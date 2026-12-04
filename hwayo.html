@@ -25,6 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;b
 :focus-visible{outline:3px solid #E9A23B;outline-offset:2px}
 .ord{border-top:1px solid #EDF0F4;padding:14px 0}.ord:first-of-type{border-top:0;padding-top:0}.oh b{display:block;font-size:16px;font-weight:800}.oh span{display:block;font-size:13px;color:#5A6474;margin:2px 0 6px}.tot td{font-weight:800;border-bottom:0}.who{display:block;font-size:12px;color:#5A6474;margin-top:2px}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.miss span{font-size:13px;padding:6px 10px;border-radius:8px;background:#F2F4F7}em.warn{font-style:normal;font-weight:700;color:#B4541A}
+.opinion{box-sizing:border-box;width:100%;min-height:96px;resize:vertical;padding:12px;border:1px solid #aeb9c8;border-radius:10px;font:inherit;background:#fff;color:#16233d}.opinion:focus{outline:2px solid #315c91;outline-offset:2px}.order-opinion{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4f8;border-radius:8px;padding:10px 12px;margin:8px 0}.order-opinion b{display:block}
 </style></head><body>
 <div id="app"><div class="head"><h1>불러오는 중</h1></div></div>
 <script>
@@ -34,7 +35,8 @@ const rpc=(fn,body)=>fetch(URL_+fn,{method:'POST',headers:{apikey:KEY,'Content-T
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-let E=null,qty={},state='idle',err='',note='';
+const OPINIONS=['dec-2026','hwayo-preorder'].includes(SLUG);
+let E=null,qty={},state='idle',err='',note='',opinion='';
 async function boot(){
   try{E=await rpc('event_get',{p_slug:SLUG})}catch(e){E=null}
   if(!E){$('#app').innerHTML='<div class="head"><h1>열 수 없어요</h1><p>인터넷 연결을 확인하고 다시 열어 주세요.</p></div>';return}
@@ -48,7 +50,7 @@ function draw(){
     $('#app').innerHTML=`<div class="head"><h1>발주를 보냈어요</h1><p>${esc(store)} · ${t.l}개 품목 · ${t.q}병 · ${won(t.a)}</p></div>
     <div class="sec"><div class="msg ok" style="margin:0 0 12px">본사에 바로 전달됐어요. 수량을 바꾸려면 아래 버튼을 누르고 다시 보내면 마지막 수량으로 바뀌어요.</div>
     <table><tr><th>품목</th><th>수량</th><th>금액</th></tr>${E.items.filter(i=>qty[i.id]>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${qty[i.id]}병</td><td>${won(qty[i.id]*i.price)}</td></tr>`).join('')}</table>
-    <button class="btn2" onclick="state='idle';draw()">수량 고치기</button></div>`;return}
+    ${opinion?`<p class="order-opinion"><b>남긴 의견</b>${esc(opinion)}</p>`:''}<button class="btn2" onclick="state='idle';draw()">수량 고치기</button></div>`;return}
   $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)}</h1><p>행사 기간 ${esc(E.period)}${dl}</p></div>
   ${E.open?'':'<div class="sec"><div class="msg warn" style="margin:0">발주 접수가 끝났어요. 본사에 문의해 주세요.</div></div>'}
   <div class="sec"><label for="st">매장</label><select id="st" onchange="pick(this.value)"><option value="">매장을 골라 주세요</option>${E.stores.map(s=>`<option value="${esc(s)}">${esc(s.replace(/^고래맥주창고\s*/,''))}</option>`).join('')}<option value="__o">목록에 없는 매장(직접 적기)</option></select>
@@ -59,12 +61,15 @@ function draw(){
   <div class="sec"><h2>행사 품목 ${E.items.length}개</h2><p class="note">수량은 병(낱개) 기준이에요. 단가는 VAT 포함이에요.</p>
   ${E.items.map(i=>`<div class="row" id="r${i.id}"><div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml':''}${i.pack?' · 박스 '+i.pack+'병':''} · ${won(i.price)}</span><span>광고선전비 ${won(i.ad)}</span></div>
   <div class="st"><button aria-label="${esc(i.name)} 1병 빼기" onclick="add('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 수량" inputmode="numeric" id="q${i.id}" placeholder="0" oninput="setq('${i.id}',this.value)"><button aria-label="${esc(i.name)} 1병 더하기" onclick="add('${i.id}',1)">+</button></div></div>`).join('')}</div>
+  ${OPINIONS?`<div class="sec"><label for="ownerOpinion">점주님 의견 (선택)</label>
+  <textarea class="opinion" id="ownerOpinion" maxlength="500" aria-describedby="opinionHint" placeholder="행사 상품이나 발주에 대한 의견을 남겨 주세요." oninput="opinion=this.value">${esc(opinion)}</textarea>
+  <p class="note" id="opinionHint">비워도 발주할 수 있어요. 최대 500자이며 본사만 확인합니다. 전화번호나 계좌번호는 적지 말아 주세요.</p></div>`:''}
   <div class="bar" id="bar"></div>`;
   refresh();
 }
 function curStore(){const v=$('#st')?.value;return v==='__o'?($('#so').value||'').trim():(v||lastStore)}
 let lastStore='';
-async function pick(v){$('#so').style.display=v==='__o'?'block':'none';$('#nt').innerHTML='';if(!v||v==='__o')return;lastStore=v;
+async function pick(v){opinion='';const field=$('#ownerOpinion');if(field)field.value='';$('#so').style.display=v==='__o'?'block':'none';$('#nt').innerHTML='';if(!v||v==='__o')return;lastStore=v;
   try{const l=await rpc('event_last',{p_slug:SLUG,p_store:v});if(l&&Object.keys(l).length){qty=l;for(const it of E.items){const el=$('#q'+it.id);if(el)el.value=qty[it.id]||''}refresh();$('#nt').innerHTML='<div class="msg info2" style="margin:12px 0 0">이 매장이 전에 보낸 수량을 불러왔어요. 고쳐서 다시 보내면 새 수량으로 바뀌어요.</div>'}}catch(e){}}
 function setq(id,v){const n=Math.max(0,Math.min(999,parseInt(String(v).replace(/[^0-9]/g,''))||0));qty[id]=n;refresh(false,id)}
 function add(id,d){qty[id]=Math.max(0,Math.min(999,(qty[id]||0)+d));$('#q'+id).value=qty[id]||'';refresh()}
@@ -73,12 +78,12 @@ function refresh(){const t=total();for(const it of E.items){const r=$('#r'+it.id
 async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl').value.trim(),t=total();
   err=store.length<2?($('#st').value==='__o'?'매장 이름을 적어 주세요.':'매장을 먼저 골라 주세요.'):!nm?'점주님 이름을 적어 주세요.':tl&&!/^[0-9]{4}$/.test(tl)?'전화번호 뒤 4자리는 숫자 4개로 적어 주세요.':t.q===0?'발주할 품목의 수량을 1병 이상 넣어 주세요.':'';
   if(err)return refresh();state='sending';refresh();
-  try{const r=await rpc('event_submit',{p_slug:SLUG,p_store:store,p_name:nm,p_tail:tl,p_lines:qty});
+  try{const r=await rpc(OPINIONS?'event_submit_with_opinion':'event_submit',{p_slug:SLUG,p_store:store,p_name:nm,p_tail:tl,p_lines:qty,...(OPINIONS?{p_opinion:opinion.trim()||null}:{})});
     if(r==='ok'){lastStore=store;state='done';err='';return draw()}
-    err=r==='closed'?'발주 접수가 끝났어요. 본사에 문의해 주세요.':r==='busy'?'지금 보내는 매장이 많아요. 1분 뒤 다시 눌러 주세요. 입력한 수량은 그대로 있어요.':'보내지 못했어요. 입력을 확인하고 다시 눌러 주세요.'}
+    err=r==='opinion_too_long'?'점주님 의견은 최대 500자까지 적을 수 있어요.':r==='closed'?'발주 접수가 끝났어요. 본사에 문의해 주세요.':r==='busy'?'지금 보내는 매장이 많아요. 1분 뒤 다시 눌러 주세요. 입력한 수량은 그대로 있어요.':'보내지 못했어요. 입력을 확인하고 다시 눌러 주세요.'}
   catch(e){err='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 입력한 수량은 그대로 있어요.'}
   state='idle';refresh()}
-async function hq(){let d;try{d=await rpc('event_hq',{p_slug:SLUG,p_token:HQ})}catch(e){}
+async function hq(){let d;try{d=await rpc(OPINIONS?'event_hq_with_opinions':'event_hq',{p_slug:SLUG,p_token:HQ})}catch(e){}
   if(!d||!d.ok){$('#app').innerHTML='<div class="head"><h1>볼 수 없어요</h1><p>본사용 링크를 다시 확인해 주세요.</p></div>';return}
   const O=d.orders;const by=E.items.map(i=>{const n=O.reduce((s,o)=>s+(o.lines[i.id]||0),0);return{...i,n,st:O.filter(o=>(o.lines[i.id]||0)>0).length}});
   const tq=O.reduce((s,o)=>s+o.qty,0),ta=O.reduce((s,o)=>s+Number(o.amt),0),tad=by.reduce((s,i)=>s+i.n*i.ad,0);
@@ -86,7 +91,7 @@ async function hq(){let d;try{d=await rpc('event_hq',{p_slug:SLUG,p_token:HQ})}c
   const fmt=x=>{const t=new Date(x);return `${t.getMonth()+1}.${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`};
   $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)} 현황</h1><p>${O.length}개 매장 · ${tq}병 · ${won(ta)} · 광고선전비 ${won(tad)}</p></div>
   <div class="sec"><a class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://jvzegpgnuolevutfgirt.supabase.co/functions/v1/event-export?e=${encodeURIComponent(SLUG)}&k=${encodeURIComponent(HQ)}">엑셀로 받기</a><button class="btn2" id="rf" onclick="reloadHq(this)">새로고침</button><p class="note" style="margin-top:8px">${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}:${String(new Date().getSeconds()).padStart(2,'0')}에 불러왔어요. 같은 매장이 다시 보내면 마지막 수량만 셉니다.</p></div>
-  <div class="sec"><h2>매장별 주문 내용</h2>${O.length?O.map(o=>{const L=E.items.filter(i=>(o.lines[i.id]||0)>0);const late=dlEnd&&new Date(o.at)>dlEnd;return `<div class="ord"><div class="oh"><b>${esc(o.store)}</b><span>${esc(o.name)}${o.tail?' '+esc(o.tail):''} · ${fmt(o.at)}${(o.sends||1)>1?` · <em class="warn">${o.sends}번 보냄(처음 ${fmt(o.first_at)})</em>`:''}${late?' · <em class="warn">마감 뒤</em>':''}</span></div><table>${L.map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${o.lines[i.id]}병</td><td>${won(o.lines[i.id]*i.price)}</td></tr>`).join('')}<tr class="tot"><td>합계</td><td>${o.qty}병</td><td>${won(o.amt)}</td></tr></table></div>`}).join(''):'<p class="note">아직 보낸 매장이 없어요. 점주님께 발주 링크를 보내 주세요.</p>'}</div>
+  <div class="sec"><h2>매장별 주문 내용</h2>${O.length?O.map(o=>{const L=E.items.filter(i=>(o.lines[i.id]||0)>0);const late=dlEnd&&new Date(o.at)>dlEnd;return `<div class="ord"><div class="oh"><b>${esc(o.store)}</b><span>${esc(o.name)}${o.tail?' '+esc(o.tail):''} · ${fmt(o.at)}${(o.sends||1)>1?` · <em class="warn">${o.sends}번 보냄(처음 ${fmt(o.first_at)})</em>`:''}${late?' · <em class="warn">마감 뒤</em>':''}</span></div>${o.opinion?`<p class="order-opinion"><b>점주님 의견</b>${esc(o.opinion)}</p>`:''}<table>${L.map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${o.lines[i.id]}병</td><td>${won(o.lines[i.id]*i.price)}</td></tr>`).join('')}<tr class="tot"><td>합계</td><td>${o.qty}병</td><td>${won(o.amt)}</td></tr></table></div>`}).join(''):'<p class="note">아직 보낸 매장이 없어요. 점주님께 발주 링크를 보내 주세요.</p>'}</div>
   <div class="sec"><h2>안 보낸 매장 ${miss.length}곳</h2>${miss.length?`<p class="note">전체 ${E.stores.length}곳 중 ${sentN}곳이 보냈어요.</p><p class="miss">${miss.map(m=>`<span>${esc(m.replace(/^고래맥주창고\s*/,''))}</span>`).join('')}</p>`:'<p class="note">목록의 매장이 모두 보냈어요.</p>'}</div>
   <div class="sec"><h2>품목별</h2>${by.some(i=>i.n>0)?`<div class="scroll"><table><tr><th>품목 · 주문한 매장</th><th>수량</th><th>금액</th></tr>${by.filter(i=>i.n>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml<span class="who">${O.filter(o=>(o.lines[i.id]||0)>0).map(o=>esc(o.store.replace(/^고래맥주창고\s*/,''))+' '+o.lines[i.id]).join(' · ')}</span></td><td>${i.n}</td><td>${won(i.n*i.price)}</td></tr>`).join('')}</table></div>`:''}<p class="note">주문이 없는 품목 ${by.filter(i=>i.n===0).length}개는 숨겼어요. 엑셀에는 모든 품목이 매장별 칸으로 나와요.</p></div>`;
   window.__hq={by,O}}
