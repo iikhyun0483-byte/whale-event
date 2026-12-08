@@ -35,7 +35,8 @@ const rpc=(fn,body)=>fetch(URL_+fn,{method:'POST',headers:{apikey:KEY,'Content-T
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-const OPINIONS=['dec-2026','hwayo-preorder'].includes(SLUG);
+const QUANTITY_INTAKE=['polar-tears-2026','talbot-2026'].includes(SLUG);
+const OPINIONS=QUANTITY_INTAKE||['dec-2026','hwayo-preorder'].includes(SLUG);
 let E=null,qty={},state='idle',err='',note='',opinion='';
 async function boot(){
   try{E=await rpc('event_get',{p_slug:SLUG})}catch(e){E=null}
@@ -63,7 +64,7 @@ function draw(){
   <div class="st"><button aria-label="${esc(i.name)} 1병 빼기" onclick="add('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 수량" inputmode="numeric" id="q${i.id}" placeholder="0" oninput="setq('${i.id}',this.value)"><button aria-label="${esc(i.name)} 1병 더하기" onclick="add('${i.id}',1)">+</button></div></div>`).join('')}</div>
   ${OPINIONS?`<div class="sec"><label for="ownerOpinion">점주님 의견 (선택)</label>
   <textarea class="opinion" id="ownerOpinion" maxlength="500" aria-describedby="opinionHint" placeholder="행사 상품이나 발주에 대한 의견을 남겨 주세요." oninput="opinion=this.value">${esc(opinion)}</textarea>
-  <p class="note" id="opinionHint">비워도 발주할 수 있어요. 최대 500자이며 본사만 확인합니다. 전화번호나 계좌번호는 적지 말아 주세요.</p></div>`:''}
+  <p class="note" id="opinionHint">${QUANTITY_INTAKE?'비워도 수량을 보낼 수 있어요.':'비워도 발주할 수 있어요.'} 최대 500자이며 본사만 확인합니다. 전화번호나 계좌번호는 적지 말아 주세요.</p></div>`:''}
   <div class="bar" id="bar"></div>`;
   refresh();
 }
@@ -74,7 +75,7 @@ async function pick(v){opinion='';const field=$('#ownerOpinion');if(field)field.
 function setq(id,v){const n=Math.max(0,Math.min(999,parseInt(String(v).replace(/[^0-9]/g,''))||0));qty[id]=n;refresh(false,id)}
 function add(id,d){qty[id]=Math.max(0,Math.min(999,(qty[id]||0)+d));$('#q'+id).value=qty[id]||'';refresh()}
 function refresh(){const t=total();for(const it of E.items){const r=$('#r'+it.id);if(r)r.classList.toggle('on',(qty[it.id]||0)>0)}
-  $('#bar').innerHTML=`${err?`<div class="msg warn" style="position:absolute;bottom:100%;left:0;right:0;margin:0 20px 8px" role="alert">${esc(err)}</div>`:''}<div class="sum"><b>${won(t.a)}</b><span>${t.l}개 품목 · ${t.q}병</span></div><button class="btn" onclick="send()" ${state==='sending'||!E.open?'disabled':''}>${state==='sending'?'보내는 중':'본사에 발주 보내기'}</button>`}
+  $('#bar').innerHTML=`${err?`<div class="msg warn" style="position:absolute;bottom:100%;left:0;right:0;margin:0 20px 8px" role="alert">${esc(err)}</div>`:''}<div class="sum"><b>${won(t.a)}</b><span>${t.l}개 품목 · ${t.q}병</span></div><button class="btn" onclick="send()" ${state==='sending'||!E.open?'disabled':''}>${state==='sending'?'보내는 중':QUANTITY_INTAKE?'본사에 수량 보내기':'본사에 발주 보내기'}</button>`}
 async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl').value.trim(),t=total();
   err=store.length<2?($('#st').value==='__o'?'매장 이름을 적어 주세요.':'매장을 먼저 골라 주세요.'):!nm?'점주님 이름을 적어 주세요.':tl&&!/^[0-9]{4}$/.test(tl)?'전화번호 뒤 4자리는 숫자 4개로 적어 주세요.':t.q===0?'발주할 품목의 수량을 1병 이상 넣어 주세요.':'';
   if(err)return refresh();state='sending';refresh();
