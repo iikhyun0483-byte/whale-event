@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>고래 본사 제품별 판매 분석</title>
+<meta name="claude:search" content="고래맥주창고 본사용 POS 제품별 월간 판매 분석판. 키움포스·오케이포스 상품별 매출 엑셀을 가져와 위스키·와인·맥주·한국·중국·일본 술의 제품별 월 판매수량과 실매출을 그래프, 근거표, 전월 대비 변화로 보여 준다. 남색 바탕 머리띠와 호박색 강조, 막대·선 그래프와 숫자 표로 된 업무용 대시보드이며 엑셀로 내보낼 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Sofia+Sans+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE 본사 정산실의 차분한 업무 대장. IDEA POS 원장을 한 장으로 묶은 월간 판매 장부.
+   PICTURE 월별 실매출 막대+수량 선, 미수집 달은 빗금. COLOUR 고래 CI 남색 #16233D, 호박색 #E9A23B, 흰 바탕.
+   TYPE IBM Plex Sans KR 본문, 숫자는 Sofia Sans Condensed. LAYOUT 상단 띠(필터·핵심 숫자) → 그래프 → 근거표 → 대조·가져오기. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1622);--ink:light-dark(#15243b,#e6ecf4);--mute:light-dark(#5b6b82,#93a3b8);--line:light-dark(#dfe5ee,#26354a);--soft:light-dark(#f3f6fa,#152131);--navy:#16233D;--amber:#E9A23B;--amb2:light-dark(#b9770f,#f2b75a);--up:light-dark(#1d7a46,#5fd08f);--dn:light-dark(#b23b2e,#ff8a7a);--hat:light-dark(#cdd6e2,#2c3c52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,"Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:auto}
+.num{font-family:"Sofia Sans Condensed","IBM Plex Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}h2{font-size:22px;margin-bottom:10px}h3{font-size:17px;margin:14px 0 6px}
+.mute{color:var(--mute)}small{font-size:13px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.amb{background:var(--amber);color:#1b1305;border-color:var(--amber)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);white-space:nowrap}td.r,th.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.warn{color:var(--amb2)}.bad{color:var(--dn)}.good{color:var(--up)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#f4f6fa}.top .mute{color:#aab6c8}
+.top h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.02em}
+.topgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.status{font-size:14px;line-height:1.6}.status b{color:var(--amber)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.filters label{display:flex;flex-direction:column;font-size:13px;color:#c4cede;gap:4px}
+.filters select,.filters input{background:#1f2f4d;color:#fff;border-color:#33466b;min-width:120px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#33466b;margin-top:20px;border-radius:10px;overflow:hidden}
+.kpi{background:#1b2a46;padding:14px 16px}.kpi small{color:#aab6c8;display:block}.kpi b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.1;margin:4px 0}
+.kpi i{font-style:normal;font-size:13px}
+@media(max-width:900px){.topgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="top band"><div class="wrap">
+  <div class="topgrid">
+    <div>
+      <small class="mute">WHALE BEER FACTORY · 본사 내부 전용</small>
+      <h1>주종·제품별 월간 판매</h1>
+      <p class="mute" style="margin:8px 0 0">위스키·양주 · 와인 · 맥주 · 한국술 · 중국술 · 일본술 — 키움포스·오케이포스 상품별 원본 기준</p>
+    </div>
+    <div class="status" id="status">자료를 불러오는 중…</div>
+  </div>
+  <div class="filters">
+    <label>POS<select id="fPos"><option value="ALL">두 POS 합산</option><option value="KIWOOM">키움포스</option><option value="OKPOS">오케이포스</option></select></label>
+    <label>주종<select id="fGroup"></select></label>
+    <label>기준 월<select id="fMonth"></select></label>
+    <label>기간 시작<select id="fFrom"></select></label>
+    <label>기간 끝<select id="fTo"></select></label>
+    <label>제품 검색<input id="fQ" type="search" placeholder="예: 발렌타인, 아사히"></label>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<style>
+.chartrow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.mix .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.mix .bar{height:14px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+.mix .bar i{display:block;height:100%}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.chartrow{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+  <div class="chartrow">
+    <div>
+      <h2 id="chartTitle">월별 실매출과 판매수량</h2>
+      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="월별 실매출 막대와 판매수량 선 그래프"></svg></div>
+      <div class="legend"><span style="--c:var(--navy)">실매출(원)</span><span style="--c:var(--amber)">판매수량</span><span style="--c:var(--hat)">미수집 · 일부만 확보(빈 점)</span></div>
+      <p class="note" id="chartNote"></p>
+    </div>
+    <div>
+      <h2 id="mixTitle">기준 월 주종 구성</h2>
+      <div class="mix" id="mix"></div>
+      <p class="note">진한 부분은 상품까지 식별된 매출, 옅은 부분은 금액키(예: '양주', '싯가')로 찍혀 제품을 알 수 없는 매출입니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.mom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.mom ol{margin:0;padding:0;list-style:none}.mom li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mom li button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+@media(max-width:800px){.mom{grid-template-columns:1fr}}
+</style>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2 id="momTitle">전월 대비 변화</h2>
+  <p class="note" id="momNote" style="margin-top:0"></p>
+  <div class="mom"><div><h3 class="good">많이 늘어난 제품</h3><ol id="momUp"></ol></div><div><h3 class="bad">많이 줄어든 제품</h3><ol id="momDn"></ol></div></div>
+</div></section>
+
+<style>
+.tablehead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#ptab th[data-k]{cursor:pointer}#ptab th[data-k].on{color:var(--ink)}
+#ptab tbody tr{cursor:pointer}#ptab tbody tr:hover{background:var(--soft)}
+#ptab tr.unid td:first-child{color:var(--mute)}#ptab td:nth-child(2),#ptab td:nth-child(3){white-space:nowrap}
+.detail{border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;background:var(--bg)}
+.detail[hidden]{display:none}
+.chip{font-size:12px;color:var(--mute)}
+</style>
+<section class="band"><div class="wrap">
+  <div class="tablehead">
+    <div><h2 style="margin:0">제품별 근거표</h2><small class="mute" id="tabNote"></small></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="fUnid" checked style="min-height:auto"> 금액키·미식별 행 포함</label><button class="amb" id="btnXlsx">엑셀로 내보내기</button></div>
+  </div>
+  <p id="xlsxMsg" class="note" style="margin:0 0 6px"></p>
+  <div class="detail" id="detail" hidden></div>
+  <div class="scroll"><table id="ptab"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="note" id="moreNote"></p>
+</div></section>
+
+<style>.recon td.r b{font-weight:600}</style>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>원장 대조 · 확보 범위</h2>
+  <p class="note" style="margin-top:0">각 POS·월 자료의 상품 행 합계를 POS 파일 총합계와 매장별 정산 원본에 대조합니다. 실매출은 POS가 취소·반품을 반영한 값이며, 분석판은 이를 다시 빼지 않습니다. 할인 전용 키(예: '4캔패키지할인')는 상품이 아니어서 '할인·조정'으로 따로 집계합니다.</p>
+  <div class="scroll"><table class="recon" id="recon"></table></div>
+  <p class="note" id="storeNote"></p>
+  <h3>최근 반영 기록</h3><ul class="note" id="logList" style="padding-left:18px;margin:0"></ul>
+</div></section>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center}
+.drop.over{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.imp li{margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>새 달 원본 가져오기</h2>
+    <p class="note" style="margin-top:0">아래 두 화면에서 내려받은 엑셀을 넣으면 합계를 검증한 뒤 본사 서버에 저장되어, 이 링크를 여는 모든 직원 화면에 반영됩니다. 같은 달을 다시 넣으면 기존 자료와 비교해 교체 여부를 묻습니다.</p>
+    <ol class="note" style="padding-left:18px">
+      <li><b>오케이포스</b> 매출관리 → 매출분석 → 상품별월매출조회 · 조회월 선택 · 매장선택 <b>전체</b> · 조회 → 엑셀 (.xls)</li>
+      <li><b>키움포스</b> 매출 관리 → 상품별 매출 → 매출 조회(구.분류별 매출) · 매장 돋보기에서 <b>전체 체크</b> · 날짜 1일~말일 · 검색 → 엑셀 내보내기 (.xlsx)</li>
+    </ol>
+    <div class="drop" id="drop"><p style="margin:0 0 10px">엑셀 파일을 여기에 끌어 놓거나</p><input type="file" id="file" accept=".xls,.xlsx" multiple style="max-width:100%"></div>
+    <ul class="imp note" id="impList" style="padding-left:18px"></ul>
+  </div>
+  <div>
+    <h2>분류 규칙 관리</h2>
+    <p class="note" style="margin-top:0">POS 분류 → 상품명 키워드 → 금액키 판별 순서로 주종을 정합니다. 본사가 지정한 주종이 가장 우선합니다. 아래는 아직 분류되지 않은 매출이 큰 상품입니다.</p>
+    <div class="scroll"><table id="unk"></table></div>
+    <p class="note" id="ovrNote"></p>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap note" id="foot"></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+// 고래 본사 분석판 — 상품 분류 규칙 (화면·내보내기·테스트가 같은 코드를 쓴다)
+const GROUPS = ['위스키·양주', '와인', '맥주', '한국술', '중국술', '일본술', '기타주류', '비주류', '분류미확인', '금액키', '할인·조정'];
+const LIQUOR = ['위스키·양주', '와인', '맥주', '한국술', '중국술', '일본술', '기타주류'];
+
+const KW = [
+  ['중국술', /제갈량|고량|연태|공부가|수정방|마오타이|모태주|우량예|오량액|이과두|백주|죽엽청|분주|노주|몽지람|해지람|천지람|양하|금문|소흥|홍성|경주\s*\d|국교|검남춘|주귀|서봉|랑주|부귀|노백간|강소백|문왕|팔대|천진|첨진|빠이주/],
+  ['일본술', /사케|준마이|긴조|긴죠|다이긴|닷사이|쿠보타|구보타|핫카이산|쿠로마츠|하쿠쓰루|하쿠츠루|겟케이칸|월계관|소츄|소주\s*\(일|우메슈|이이치코|쿠로키리|호로요이|츄하이|사와\b|니혼슈|츠루우메|키쿠스이|닛꼬|닛코|스모\s*\d|사와야|하쿠|다사이|준마이|혼조조|유즈슈|매실주|카라구치|야마타|오제키|키쿠마사|쿠니마레|마사무네|간바레|미나미|이치노쿠라|도쿠리|니고리/],
+  ['한국술', /법주|탁주|장솔|소주|진로|화요|막걸리|참이슬|처음처럼|새로\b|청하|백세주|복분자|매화수|안동|문배|원소주|토끼|대장부|일품|전통주|약주|이강주|감홍로|오미자|려\s*\d|담솔|한산|명인|고소리|오메기|선운|풍정|해창|지평|느린마을|복순|국순당|좋은데이|대선|시원|잎새|한라산|C1|맑은린/],
+  ['위스키·양주', /위스키|whisk|발렌타인|조니\s*워커|글렌|맥캘란|맥켈란|발베니|잭\s*다니엘|짐\s*빔|메이커스|와일드\s*터키|몽키\s*숄더|로얄\s*[살샬]루트|시바스|제임슨|버팔로|에반\s*윌리엄스|산토리|가쿠빈|히비키|야마자키|하쿠슈|치타|골든\s*블루|윈저|임페리얼|헤네시|레미|꼬냑|코냑|브랜디|보드카|앱솔루트|그레이\s*구스|스미노프|봄베이|탱커레이|헨드릭스|진토닉|\b진\b|럼\b|바카디|데킬라|테킬라|호세|패트론|리큐르|예거|깔루아|베일리스|피치\s*트리|미도리|말리부|아그와|캡틴\s*모건|랭스|블랙\s*보틀|커티삭|듀어스|라프로익|아드벡|탈리스커|오반|달모어|리벳|피딕|부나하벤|버번|우드포드|놉\s*크릭|불렛|포\s*로지스|싱글\s*몰트|블렌디드|몰트|쿠앵트로|압생트|그라파|칼바도스|벨스|에스|티처스|화이트\s*호스|올드\s*파|스카치|블루\s*라벨|퍼스트\s*에디션|더\s*글렌|더\s*싱글톤|싱글톤|코르동|카뮤|마르텔|쿠르부아지에|캡틴\s*큐|부커스|카발란|엑스레이티드|디사론노|아마레또|라벨\s*5|핸드릭스|올드\s*캐슬|라가불린|조니\s*블루|조니\s*블랙|더블\s*블랙|롱티|하이랜드|아일라|스페이사이드|드람뷔|예거마이스터|앱솔|벨루가|시락|그레이구스|김렛|칵테일/i],
+  ['와인', /와인|까베르네|카베르네|쇼비뇽|소비뇽|샤르도네|샤도네이|메를로|멀롯|피노|모스카토|스파클링|샴페인|샹파뉴|까바|카바\b|프로세코|프로세꼬|리슬링|진판델|말벡|쉬라즈|쉬라\b|시라\b|산지오베제|템프라니요|키안티|끼안티|로제|레드\s*블렌드|그르나슈|가메|바롤로|바르바레스코|아마로네|리오하|보르도|부르고뉴|론\b|샤또|샤토|도멘|빈야드|에스테이트|모엣|뵈브|돔\s*페리뇽|글루바인|상그리아|포트\s*와인|셰리|츠바이겔트|게뷔르츠|비오니에|베르멘티노|프리미티보|네로|몬테풀치아노|알바리뇨|토로|마주|1865|몬테스|옐로우\s*테일|간치아|마츠|칸티나|파우스트|자카니니|비에호|레시오|까사|카사|빌라|산타|테누타|카스텔로|보데가|끌로|클로|에스테이트/i],
+  ['맥주', /맥주|에일|ale\b|ipa|라거|스타우트|포터|바이젠|필스너|생맥|카스|테라|하이트|켈리|클라우드|필라이트|버드와이저|하이네켄|칭따오|칭다오|아사히|기린|삿포로|코젤|호가든|스텔라|기네스|1664|산\s*미구엘|타이거|싱하|빅웨이브|구스|곰표|제주\s*위트|블랑|크로넨버그|에델바이스|파울라너|웨팅어|벡스|밀러|코로나|레페|듀벨|발렌타인\s*맥주|사무엘|애플사이더|사이더|하이볼|카브|크래프트|비어|beer|로젠|가든\s*IPA|크림\s*에일|흑맥주|에르딩거|슈나이더|베네딕티너|외팅어|크롬바커|파운더스|브루독|라구니타스|발라스트|스컬핀|빅토리아|그롤쉬|암스텔|버드|산토리\s*프리미엄|에비스|오리온|한맥|캘리|템트|레드락|맥스|budweiser|blanc|델리리움|아잉거|트레멘스|행사\s*\d캔|\d캔\s*[\d.,]+/i],
+  ['비주류', /안주|과자|칩|땅콩|육포|치즈|소시지|쥐포|오징어|아몬드|프레첼|초콜릿|초코|젤리|감바스|햇반|라면|컵라면|어묵|음료|생수|탄산|콜라|사이다|토닉|진저|얼음|컵|봉투|쇼핑백|홀차지|까페|커피|아이스|감자|명란|나쵸|팝콘|견과|소스|떡|빵|샐러드|피자|치킨|만두|핫바|훈제|이용료|차지|배달|라자냐|아메리카노|함박|쭈꾸미|주꾸미|계란탕|주스|먹태|과일|하몽|메론|우동|볶음|파스타|스테이크|탕\b|튀김|떡볶이|순대|곱창|닭|새우|오뎅|노가리|마른안주|나초|소세지|베이컨|라떼/],
+];
+
+function norm(s) { return String(s ?? '').replace(/\s+/g, ' ').trim(); }
+
+// 상품을 알 수 없는 금액 입력 키
+function isPriceKey(n) {
+  const s = norm(n);
+  if (!s) return true;
+  if (/^[\d.,\s]+(원)?$/.test(s)) return true;                          // 7.000 / 2,750원
+  if (/^[\d,]+\s*원/.test(s)) return true;                               // 10900원 패키지
+  if (/^\d{4,}\s/.test(s)) return true;                                  // 10900 1박스
+  if (/^(싯가|시가|판매가|기타키|기타|양주|와인|맥주|사케|소주|홀소주|주류|번들|행사상품|병맥주|맥주\s*한캔|캔맥주|생맥주|하이볼|칵테일|전통주|고량주|중국술|일본술|위스키)(\s*[\d,.]+\s*원?)?$/.test(s)) return true;
+  if (/^(번들|행사상품|병?맥주|와인|양주)\s*[\d,.]+/.test(s)) return true;
+  if (/^(행사\s*)?(병?맥주|캔맥주|와인|양주|소주|사케)\s*(행사)?\s*[\d,.]*\s*원?$/.test(s)) return true; // 행사 맥주 7900, 맥주행사
+  if (/금액형|금액키|가격입력|임의금액|오픈가/.test(s)) return true;                         // 양주(금액형)
+  if (/^(양주|와인|맥주|사케|소주|주류|위스키|안주|음료|기타|중국술|일본술|전통주|고량주|하이볼|칵테일|병맥주|캔맥주|생맥주)\s*(키|\(.*\))?$/.test(s)) return true; // 와인키
+  if (/[\d,]{4,}\s*원/.test(s) && !/(ml|ML|mL|L\b|리터|병|캔|구)/.test(s)) return true;
+  if (/^\d+캔\s*[\d,]+원/.test(s)) return true;
+  if (/행사\s*\d캔\s*[\d.,]+\s*원/.test(s)) return true;
+  if (/^(바이알|테이스팅|시음)/.test(s)) return true;                          // 1캔 3000원
+  return false;
+}
+function isDiscountKey(n, net) {
+  return net < 0 && /할인|DC|에누리|쿠폰|포인트|차감|조정|증정/i.test(norm(n));
+}
+function categoryGroup(L, M) {
+  L = norm(L); M = norm(M);
+  if (/^맥주/.test(L)) return '맥주';
+  if (/^와인/.test(L) || M === '와인') return '와인';
+  if (M === '양주') return '위스키·양주';
+  if (M === '사케') return '일본술';
+  if (M === '중국술') return '중국술';
+  if (/^(안주|음료|전담|전단)/.test(L)) return '비주류';
+  if (L === '주류') return '주류?';
+  return '';
+}
+function keywordGroup(name) {
+  const s = norm(name);
+  for (const [g, re] of KW) if (re.test(s)) return g;
+  return '';
+}
+// rec: {src, code, name, L, M, net}; overrides: {"SRC|code": group}
+function classify(rec, overrides) {
+  const ov = overrides && overrides[rec.src + '|' + rec.code];
+  const priceKey = isPriceKey(rec.name);
+  if (ov) return { group: ov, ident: !priceKey, rule: '본사 지정' };
+  if (isDiscountKey(rec.name, rec.net)) return { group: '할인·조정', ident: false, rule: '할인키' };
+  const cat = categoryGroup(rec.L, rec.M);
+  const kw = keywordGroup(rec.name);
+  let group = '', rule = '';
+  if (cat === '맥주' || cat === '와인' || cat === '비주류') { group = cat; rule = 'POS분류'; }
+  else if (kw && kw !== '비주류') { group = kw; rule = '상품명'; }
+  else if (cat && cat !== '주류?') { group = cat; rule = 'POS분류'; }
+  else if (kw === '비주류') { group = kw; rule = '상품명'; }
+  else if (cat === '주류?') { group = '기타주류'; rule = 'POS분류(주류)'; }
+  if (priceKey) return { group: group && group !== '기타주류' ? group : '금액키', ident: false, rule: rule ? rule + '·금액키' : '금액키' };
+  if (!group) return { group: '분류미확인', ident: true, rule: '규칙없음' };
+  return { group, ident: true, rule };
+}
+if (typeof module !== 'undefined') module.exports = { GROUPS, LIQUOR, classify, isPriceKey, norm, keywordGroup };
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'—':Math.round(n).toLocaleString('ko-KR');
+const eok=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e8?(a/1e8).toFixed(a>=1e9?1:2)+'억':a>=1e4?Math.round(a/1e4).toLocaleString('ko-KR')+'만':Math.round(a).toLocaleString('ko-KR'))};
+const pct=(a,b)=>b>0?(a-b)/b*100:null;
+const sgn=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const SRC={OKPOS:'오케이포스',KIWOOM:'키움포스'};
+const GSEL=[['주류전체','주류 전체'],['위스키·양주','위스키·양주'],['와인','와인'],['맥주','맥주'],['한중일','한·중·일 전체'],['한국술','한국술'],['중국술','중국술'],['일본술','일본술'],['기타주류','기타 주류'],['비주류','비주류(안주·음료)'],['분류미확인','분류 미확인'],['금액키','금액키(주종 불명)'],['할인·조정','할인·조정'],['전체','전체 매출']];
+const inG=(g,sel)=>sel==='전체'||(sel==='주류전체'?LIQUOR.includes(g):sel==='한중일'?['한국술','중국술','일본술'].includes(g):g===sel);
+const prevM=m=>{let[y,mo]=m.split('-').map(Number);mo--;if(!mo){y--;mo=12}return y+'-'+String(mo).padStart(2,'0')};
+const nextM=m=>{let[y,mo]=m.split('-').map(Number);mo++;if(mo>12){y++;mo=1}return y+'-'+String(mo).padStart(2,'0')};
+const lastDay=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const nkey=n=>norm(n).toLowerCase().replace(/[\s·.,()\[\]-]/g,'');
+
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const H={apikey:KEY,Authorization:'Bearer '+KEY};
+async function sbGet(path){const r=await fetch(SB+'/rest/v1/'+path,{headers:H});if(!r.ok)throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,120));return r.json()}
+async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
+let BASE={loads:[],storeTotals:[]},IMP={},OVR={},db=null,dl=null,REC=[],LOADS={},LOG=[],ONLINE=false;
+const S={limit:50,pos:'ALL',group:'주류전체',month:'',from:'',to:'',q:'',unid:true,sort:'cur',dir:-1,sel:null};
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+function rebuild(){
+  LOADS={};for(const l of BASE.loads)LOADS[l.src+'|'+l.month]={...l,origin:l.origin||'기본 자료'};
+  for(const [k,l] of Object.entries(IMP))LOADS[k]={...l,origin:'가져온 파일'};
+  REC=[];
+  for(const l of Object.values(LOADS))for(const r of l.rows){
+    const rec={src:l.src,month:l.month,code:String(r[0]),name:norm(r[1]),L:r[2]||'',M:r[3]||'',qty:+r[4]||0,net:+r[5]||0,gross:r[6],disc:r[7]};
+    Object.assign(rec,classify(rec,OVR));rec.nk=nkey(rec.name);REC.push(rec);
+  }
+}
+const months=()=>{const ms=Object.values(LOADS).map(l=>l.month).sort();if(!ms.length)return[];const out=[];for(let m=ms[0];m<=ms[ms.length-1];m=nextM(m))out.push(m);return out};
+const srcs=()=>S.pos==='ALL'?['KIWOOM','OKPOS']:[S.pos];
+// 월 확보 상태: full(선택 POS 모두·완결) / partial(일부 POS 또는 진행 중) / none
+function cov(m){const have=srcs().filter(s=>LOADS[s+'|'+m]);const thr=have.map(s=>LOADS[s+'|'+m].through).filter(Boolean);
+  if(!have.length)return{st:'none',have,label:'미수집'};
+  if(have.length<srcs().length)return{st:'partial',have,label:SRC[have[0]]+'만'+(thr.length?' · '+thr[0].slice(5).replace('-','/')+'까지':'')};
+  if(thr.length)return{st:'partial',have,label:'진행 중 · '+thr[0].slice(5).replace('-','/')+'까지'};
+  return{st:'full',have,label:'확보'}}
+const comparable=m=>cov(m).st==='full'&&cov(prevM(m)).st==='full';
+function pass(r){return srcs().includes(r.src)&&inG(r.group,S.group)&&(S.unid||r.ident)&&(!S.q||r.name.toLowerCase().includes(S.q.toLowerCase())||r.code.includes(S.q))}
+const pid=r=>S.pos==='ALL'?r.group+'|'+r.nk:r.src+'|'+r.code;
+
+function fillSelects(){
+  const ms=months();const opt=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+  $('fGroup').innerHTML=opt(GSEL,S.group);
+  const full=ms.filter(m=>srcs().every(s=>LOADS[s+'|'+m]&&!LOADS[s+'|'+m].through));
+  if(!S.month||!ms.includes(S.month))S.month=full[full.length-1]||ms[ms.length-1]||'';
+  if(!S.to||!ms.includes(S.to))S.to=ms[ms.length-1]||'';
+  if(!S.from||!ms.includes(S.from))S.from=ms[Math.max(0,ms.length-6)]||'';
+  const mo=ms.map(m=>[m,m+' · '+cov(m).label]);
+  $('fMonth').innerHTML=opt(mo,S.month);$('fFrom').innerHTML=opt(ms.map(m=>[m,m]),S.from);$('fTo').innerHTML=opt(ms.map(m=>[m,m]),S.to);
+}
+
+function render(){
+  fillSelects();
+  const ms=months().filter(m=>m>=S.from&&m<=S.to);const M=S.month,P=prevM(M);
+  const agg=m=>{let q=0,n=0,ni=0;for(const r of REC)if(r.month===m&&pass(r)){q+=r.qty;n+=r.net;if(r.ident)ni+=r.net}return{q,n,ni}};
+  const cur=agg(M),prv=agg(P),ok=comparable(M);const gl=GSEL.find(g=>g[0]===S.group)[1];
+  // 상태
+  const loaded=Object.values(LOADS);const okM=loaded.filter(l=>l.src==='OKPOS').map(l=>l.month).sort(),kwM=loaded.filter(l=>l.src==='KIWOOM').map(l=>l.month).sort();
+  $('status').innerHTML=`<div>오케이포스 <b>${esc(okM[0]||'—')} ~ ${esc(okM[okM.length-1]||'—')}</b> (${okM.length}개월) · 키움포스 <b>${esc(kwM[0]||'—')} ~ ${esc(kwM[kwM.length-1]||'—')}</b> (${kwM.length}개월)</div><div class="mute">자료는 POS에서 내려받은 원본 파일 기준 · POS 서버 자동 수신 아님 · ${ONLINE?'본사 서버 연결됨 — 새 원본은 모든 직원 화면에 공유':'<b>서버 연결 안 됨</b> — 새로고침해 보세요'}</div>`;
+  // KPI
+  const share=cur.n?cur.ni/cur.n*100:null;
+  $('kpis').innerHTML=[
+    ['기준 월 실매출',`${esc(M)} · ${esc(gl)}`,eok(cur.n)+'원',cov(M).st!=='full'?`<i class="warn">${esc(cov(M).label)}</i>`:'<i>선택 POS 모두 확보</i>'],
+    ['판매수량','순수량(반품 반영)',fmt(cur.q),''],
+    ['전월 대비 실매출',`${esc(P)} 대비`,ok?sgn(pct(cur.n,prv.n)):'비교 불가',ok?`<i>수량 ${sgn(pct(cur.q,prv.q))}</i>`:`<i class="warn">${esc(cov(P).st==='none'?P+' 미수집':'확보 범위가 다름')}</i>`],
+    ['상품 식별 비율','금액키 제외 매출 비중',share==null?'—':Math.round(share)+'%',share!=null&&share<50?'<i class="warn">제품 순위 해석 주의</i>':'']
+  ].map(([a,b,c,d])=>`<div class="kpi"><small>${a}</small><small>${b}</small><b class="num">${c}</b>${d}</div>`).join('');
+  // 그래프 자료
+  const series=ms.map(m=>{const c=cov(m);const a=agg(m);return{m,c,n:c.st==='none'?null:a.n,q:c.st==='none'?null:a.q}});
+  window.__series=series;draw();
+  $('chartTitle').textContent=`월별 실매출과 판매수량 · ${gl}${S.q?' · “'+S.q+'”':''}`;
+  const parts=series.filter(s=>s.c.st!=='full').map(s=>s.m+' '+s.c.label);
+  $('chartNote').textContent=(parts.length?'빗금: '+parts.join(', ')+'. 자료가 없는 달은 0이 아니라 미수집으로 표시합니다. ':'')+(S.pos!=='KIWOOM'?'오케이포스는 연초 대비 매장 구성이 바뀌어(정산 기준 10월 12곳) 월별 금액 변화에 매장 수 변화가 섞여 있습니다.':'');
+  // 주종 구성
+  const gm={};for(const r of REC)if(r.month===M&&srcs().includes(r.src)){const g=gm[r.group]??={n:0,i:0};g.n+=r.net;if(r.ident)g.i+=r.net}
+  const tot=Object.values(gm).reduce((s,g)=>s+Math.max(0,g.n),0)||1;const mx=Math.max(1,...Object.values(gm).map(g=>Math.abs(g.n)));
+  $('mixTitle').textContent=`${M} 주종 구성 · ${S.pos==='ALL'?'두 POS 합산':SRC[S.pos]}`;
+  $('mix').innerHTML=GROUPS.filter(g=>gm[g]).map(g=>{const x=gm[g];const w=Math.abs(x.n)/mx*100,wi=x.n>0?Math.max(0,x.i)/x.n*w:0;return`<div class="row"><span>${esc(g)}</span><span class="bar"><i style="width:${wi}%;background:var(--navy)"></i><i style="width:${w-wi}%;background:color-mix(in srgb,var(--navy) 30%,transparent)"></i></span><span class="num">${eok(x.n)} <small class="mute">${x.n>0?Math.round(x.n/tot*100)+'%':''}</small></span></div>`}).join('')||'<p class="note">기준 월 자료 없음</p>';
+  renderMom(M,P,ok);renderTable(ms);renderRecon();renderUnk();renderDetail();
+  $('foot').textContent=`분류 규칙: POS 분류(맥주·와인 대분류, 양주·사케·중국술 중분류) → 상품명 키워드 → 금액키 판별, 본사 지정이 최우선. 같은 이름·같은 주종의 상품은 POS 합산 보기에서 하나로 묶고(용량 표기가 다르면 다른 제품), 코드별 내역은 행을 눌러 확인합니다.`;
+}
+
+function draw(){
+  const s=$('svg'),se=window.__series||[];const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pl=W<520?8:54,pr=W<520?8:46,pt=18,pb=34,iw=W-pl-pr,ih=H-pt-pb;const n=se.length||1;const bw=iw/n;
+  const mxN=Math.max(1,...se.map(x=>x.n||0)),mxQ=Math.max(1,...se.map(x=>x.q||0));
+  let h='';for(let i=0;i<=4;i++){const y=pt+ih*i/4;h+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;if(W>=520)h+=`<text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${eok(mxN*(1-i/4))}</text><text x="${W-pr+6}" y="${y+4}" font-size="11" fill="var(--amb2)">${fmt(mxQ*(1-i/4))}</text>`}
+  h+=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--soft)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--hat)" stroke-width="3"/></pattern></defs>`;
+  const pts=[];
+  se.forEach((x,i)=>{const cx=pl+bw*i+bw/2,w=Math.min(46,bw*.62);
+    if(x.n==null){h+=`<rect x="${cx-w/2}" y="${pt}" width="${w}" height="${ih}" fill="url(#hat)" rx="3"/><text x="${cx}" y="${pt+ih/2}" text-anchor="middle" font-size="11" fill="var(--mute)" transform="rotate(-90 ${cx} ${pt+ih/2})">미수집</text>`}
+    else{const bh=Math.max(0,x.n)/mxN*ih;h+=`<rect x="${cx-w/2}" y="${pt+ih-bh}" width="${w}" height="${bh}" rx="3" fill="${x.c.st==='full'?'var(--navy)':'url(#hat)'}" ${x.c.st==='full'?'':'stroke="var(--navy)"'}><title>${esc(x.m)} 실매출 ${fmt(x.n)}원 · 수량 ${fmt(x.q)} · ${esc(x.c.label)}</title></rect>`;
+      if(bw>44)h+=`<text x="${cx}" y="${pt+ih-bh-5}" text-anchor="middle" font-size="11" fill="var(--ink)" class="num">${eok(x.n)}</text>`;pts.push([cx,pt+ih-(x.q/mxQ)*ih,x.c.st==='full'])}
+    if(W>=520||i%2===0)h+=`<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(W<520?x.m.slice(5)+'월':x.m.slice(2).replace('-','.'))}</text>`});
+  let seg=[];const segs=[];for(const q of pts){if(q[2])seg.push(q);else{if(seg.length)segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);
+  for(const g of segs)if(g.length>1)h+=`<polyline points="${g.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="var(--amber)" stroke-width="2.5"/>`;
+  h+=pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${q[2]?'var(--amber)':'var(--bg)'}" stroke="var(--amber)" stroke-width="2"/>`).join('');
+  s.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe($('fig'));
+
+function prodAgg(filterMonths){
+  const P={};
+  for(const r of REC){if(!pass(r)||!filterMonths.has(r.month))continue;const k=pid(r);
+    const p=P[k]??={k,name:r.name,group:r.group,ident:r.ident,srcs:new Set(),codes:new Set(),m:{}};
+    p.srcs.add(r.src);p.codes.add(r.src+'|'+r.code);if(!r.ident)p.ident=false;
+    const x=p.m[r.month]??={q:0,n:0};x.q+=r.qty;x.n+=r.net}
+  return Object.values(P);
+}
+function renderMom(M,P,ok){
+  $('momTitle').textContent=`전월 대비 변화 · ${M} vs ${P}`;
+  if(!ok){$('momNote').textContent=`${P}와 ${M}의 확보 범위가 같지 않아(${cov(P).label} / ${cov(M).label}) 제품별 증감을 계산하지 않습니다.`;$('momUp').innerHTML=$('momDn').innerHTML='';return}
+  const ps=prodAgg(new Set([M,P])).filter(p=>p.ident).map(p=>({...p,d:(p.m[M]?.n||0)-(p.m[P]?.n||0),dq:(p.m[M]?.q||0)-(p.m[P]?.q||0)}));
+  $('momNote').textContent='상품이 식별된 행만 비교합니다. 금액키 매출은 제외. 숫자는 실매출 증감(원)과 수량 증감입니다.';
+  const li=p=>`<li><button data-k="${esc(p.k)}">${esc(p.name)}</button><span class="num ${p.d>0?'good':'bad'}">${p.d>0?'+':'−'}${eok(Math.abs(p.d))}</span><span class="num mute">${p.dq>0?'+':''}${fmt(p.dq)}개</span></li>`;
+  $('momUp').innerHTML=ps.filter(p=>p.d>0).sort((a,b)=>b.d-a.d).slice(0,10).map(li).join('')||'<li class="note">없음</li>';
+  $('momDn').innerHTML=ps.filter(p=>p.d<0).sort((a,b)=>a.d-b.d).slice(0,10).map(li).join('')||'<li class="note">없음</li>';
+}
+let ROWS=[];
+function renderTable(ms){
+  const M=S.month,P=prevM(M),ok=comparable(M);const set=new Set([...ms,M,P]);
+  ROWS=prodAgg(set).map(p=>{const c=p.m[M]||{q:0,n:0},v=p.m[P]||{q:0,n:0};let tq=0,tn=0;for(const m of ms){tq+=p.m[m]?.q||0;tn+=p.m[m]?.n||0}
+    return{...p,cq:c.q,cn:c.n,pq:v.q,pn:v.n,tq,tn,d:ok?c.n-v.n:null,dp:ok?pct(c.n,v.n):null}}).filter(p=>p.cn||p.tn||p.cq);
+  const key={cur:'cn',prev:'pn',d:'d',tot:'tn',name:'name',q:'cq'}[S.sort];
+  ROWS.sort((a,b)=>{const x=a[key],y=b[key];return(typeof x==='string'?x.localeCompare(y,'ko'):(x??-1e18)-(y??-1e18))*S.dir});
+  const th=(k,t,r)=>`<th data-k="${k}" class="${r?'r ':''}${S.sort===k?'on':''}">${t}${S.sort===k?(S.dir<0?' ▼':' ▲'):''}</th>`;
+  $('ptab').tHead.innerHTML=`<tr>${th('name','제품')}<th>주종</th><th>POS</th>${th('q',esc(M)+' 수량',1)}${th('cur',esc(M)+' 실매출',1)}<th class="r">${esc(P)} 수량</th>${th('prev',esc(P)+' 실매출',1)}${th('d','증감',1)}${th('tot','기간 합계',1)}</tr>`;
+  const show=ROWS.slice(0,S.limit);
+  $('ptab').tBodies[0].innerHTML=show.map(p=>`<tr data-k="${esc(p.k)}" class="${p.ident?'':'unid'}"><td>${esc(p.name)}${p.ident?'':' <span class="pill">금액키</span>'}${p.codes.size>1?` <span class="chip">코드 ${p.codes.size}개</span>`:''}${p.cn<0?' <span class="pill warn">반품·할인 초과</span>':''}</td><td>${esc(p.group)}</td><td>${[...p.srcs].map(s=>SRC[s].slice(0,2)).join('·')}</td><td class="r num">${fmt(p.cq)}</td><td class="r num">${fmt(p.cn)}</td><td class="r num">${fmt(p.pq)}</td><td class="r num">${fmt(p.pn)}</td><td class="r num ${p.d>0?'good':p.d<0?'bad':''}">${p.d==null?'비교 불가':(p.d>0?'+':'')+fmt(p.d)+(p.dp==null?'':' ('+sgn(p.dp)+')')}</td><td class="r num">${fmt(p.tn)}</td></tr>`).join('')||'<tr><td colspan="9" class="note">조건에 맞는 자료가 없습니다.</td></tr>';
+  const sum=(k)=>ROWS.reduce((s,p)=>s+(p[k]||0),0);
+  $('ptab').tFoot.innerHTML=`<tr><th>${ROWS.length.toLocaleString()}개 제품 합계</th><th></th><th></th><th class="r num">${fmt(sum('cq'))}</th><th class="r num">${fmt(sum('cn'))}</th><th class="r num">${fmt(sum('pq'))}</th><th class="r num">${fmt(sum('pn'))}</th><th class="r num">${ok?fmt(sum('cn')-sum('pn')):'비교 불가'}</th><th class="r num">${fmt(sum('tn'))}</th></tr>`;
+  $('tabNote').textContent=`${S.pos==='ALL'?'두 POS 합산':SRC[S.pos]} · 기간 ${S.from} ~ ${S.to} · 행을 누르면 월별·코드별 근거가 열립니다`;
+  $('moreNote').innerHTML=ROWS.length>S.limit?`상위 ${S.limit}개 표시 중 · 전체 ${ROWS.length.toLocaleString()}개 <button id="more">100개 더 보기</button> · 엑셀 내보내기에는 전부 들어갑니다.`:'';
+}
+function renderDetail(){
+  const el=$('detail');if(!S.sel){el.hidden=true;return}
+  const rs=REC.filter(r=>pid(r)===S.sel&&srcs().includes(r.src));if(!rs.length){el.hidden=true;return}
+  el.hidden=false;const ms=months().filter(m=>m>=S.from&&m<=S.to);
+  const codes={};for(const r of rs){const k=r.src+'|'+r.code;const c=codes[k]??={src:r.src,code:r.code,name:r.name,L:r.L,M:r.M,group:r.group,rule:r.rule,m:{}};const x=c.m[r.month]??={q:0,n:0};x.q+=r.qty;x.n+=r.net}
+  const cs=Object.values(codes);
+  el.innerHTML=`<div class="tablehead"><div><h3 style="margin:0">${esc(rs[0].name)}</h3><small class="mute">${esc(rs[0].group)} · 코드 ${cs.length}개 · 분류 근거: ${esc([...new Set(cs.map(c=>c.rule))].join(', '))}</small></div><button id="closeD">닫기</button></div>
+  <div class="scroll"><table><thead><tr><th>POS · 코드</th><th>POS 분류</th>${ms.map(m=>`<th class="r">${esc(m.slice(2))}</th>`).join('')}<th>주종 지정</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(SRC[c.src])} ${esc(c.code)}<br><small class="mute">${esc(c.name)}</small></td><td>${esc([c.L,c.M].filter(Boolean).join(' > ')||'없음')}</td>${ms.map(m=>{const cv=LOADS[c.src+'|'+m];const x=c.m[m];return`<td class="r num">${!cv?'<span class="mute">미수집</span>':x?fmt(x.n)+'<br><small class="mute">'+fmt(x.q)+'개</small>':'0'}</td>`}).join('')}<td><select data-ovr="${esc(c.src+'|'+c.code)}"><option value="">자동(${esc(c.group)})</option>${GROUPS.map(g=>`<option${OVR[c.src+'|'+c.code]===g?' selected':''}>${esc(g)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+  <p class="note">'미수집'은 그 달 원본이 없다는 뜻이고, '0'은 원본은 있지만 판매가 없었다는 뜻입니다.</p>`;
+  $('closeD').onclick=()=>{S.sel=null;renderDetail()};
+}
+function renderRecon(){
+  const rows=Object.values(LOADS).sort((a,b)=>a.src.localeCompare(b.src)||a.month.localeCompare(b.month));
+  $('recon').innerHTML=`<thead><tr><th>POS · 월</th><th>범위</th><th class="r">상품 행</th><th class="r">상품 합계 실매출</th><th class="r">파일 총합계</th><th class="r">매장 정산</th><th class="r">할인·조정</th><th class="r">금액키 비중</th><th>판정</th></tr></thead><tbody>`+rows.map(l=>{
+    let sum=0,dk=0,pk=0,qty=0;for(const r of REC)if(r.src===l.src&&r.month===l.month){sum+=r.net;qty+=r.qty;if(r.group==='할인·조정')dk+=r.net;if(!r.ident&&r.group!=='할인·조정')pk+=r.net}
+    const st=(BASE.storeTotals||[]).find(s=>s.src===l.src&&s.month===l.month);const f=l.fileTotal?.net;
+    const fOk=f==null?null:f===sum,sOk=st?st.net===sum:null;
+    const verdict=fOk===false?'<b class="bad">파일 총합계와 차이 '+fmt(sum-f)+'</b>':sOk===false?'<b class="bad">매장 정산과 차이 '+(sum-st.net>0?'+':'')+fmt(sum-st.net)+'원</b><br><small class="mute">'+(Math.abs(sum-st.net)>st.net*0.01?'매장 누락 의심':'POS 화면 간 집계 차이 · 원인 확인 필요')+'</small>':sOk?'<b class="good">매장 정산 일치</b>':fOk?'<span class="good">파일 합계 일치</span> <small class="mute">매장 정산 미대조</small>':'—';
+    return`<tr><td>${esc(SRC[l.src])} ${esc(l.month)}<br><small class="mute">${esc(l.origin)}</small></td><td>${esc(l.scope||'')}${l.through?'<br><small class="warn">'+esc(l.through)+'까지</small>':''}</td><td class="r num">${fmt(l.rows.length)}</td><td class="r num">${fmt(sum)}</td><td class="r num">${fmt(f)}</td><td class="r num">${st?fmt(st.net)+'<br><small class="mute">'+st.stores+'곳</small>':'—'}</td><td class="r num">${fmt(dk)}</td><td class="r num">${sum?Math.round(pk/sum*100)+'%':'—'}</td><td>${verdict}</td></tr>`}).join('')+'</tbody>';
+  const ok=(BASE.storeTotals||[]).filter(s=>s.src==='OKPOS'),kw=(BASE.storeTotals||[]).filter(s=>s.src==='KIWOOM');
+  const notes=[];for(const o of ok){const k=kw.find(x=>x.month===o.month);if(!k)continue;const a=new Set(o.names.map(nkey)),dup=k.names.filter(n=>a.has(nkey(n)));notes.push(`${o.month} 매장 목록 대조: 오케이 ${o.stores}곳 · 키움 ${k.stores}곳 · 두 POS 중복 매장 ${dup.length}곳${dup.length?' ('+dup.join(', ')+') — 합산 시 이중 계상 위험':' — 합산 가능'}`)}
+  $('storeNote').textContent=notes.join(' / ')+(notes.length?'. 오케이포스 매장 목록이 없는 달은 두 POS 사이 매장 중복을 확인하지 못했습니다.':'');$('logList').innerHTML=LOG.slice(0,8).map(x=>`<li>${esc(new Date(x.at).toLocaleString('ko-KR'))} · ${esc({import:'원본 추가',replace:'원본 교체',store_total:'매장 정산 반영',override:'주종 지정'}[x.action]||x.action)} ${esc(x.src?SRC[x.src]||x.src:'')} ${esc(x.month||'')}${x.detail?.net!=null?' · 실매출 '+fmt(+x.detail.net):''}${x.detail?.key?' · '+esc(x.detail.key)+' → '+esc(x.detail.grp||'자동'):''}</li>`).join('')||'<li>기록 없음</li>';
+}
+function renderUnk(){
+  const M=S.month;const u={};for(const r of REC)if(r.month===M&&(r.group==='분류미확인'||r.group==='기타주류')){const k=r.src+'|'+r.code;const x=u[k]??={k,src:r.src,code:r.code,name:r.name,g:r.group,cat:[r.L,r.M].filter(Boolean).join(' > '),n:0};x.n+=r.net}
+  const top=Object.values(u).sort((a,b)=>b.n-a.n).slice(0,12);
+  $('unk').innerHTML=`<thead><tr><th>${esc(M)} 상품</th><th class="r">실매출</th><th>주종 지정</th></tr></thead><tbody>`+(top.map(x=>`<tr><td>${esc(x.name)}<br><small class="mute">${esc(SRC[x.src])} ${esc(x.code)} · ${esc(x.cat||'POS 분류 없음')} · 현재 ${esc(x.g)}</small></td><td class="r num">${fmt(x.n)}</td><td><select data-ovr="${esc(x.k)}"><option value="">선택</option>${GROUPS.map(g=>`<option>${esc(g)}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="3" class="note">미분류 상품 없음</td></tr>')+'</tbody>';
+  $('ovrNote').textContent=`본사 지정 ${Object.keys(OVR).length}건 · 서버에 저장되어 모든 직원 화면에 반영됩니다.`;
+}
+
+// ── 파일 가져오기 ──
+function sheetRows(wb){const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false})}
+const toN=v=>v==null||v===''?0:typeof v==='number'?v:Number(String(v).replace(/,/g,''));
+function parseOkpos(rows,fname){
+  const meta=rows.find(r=>typeof r[0]==='string'&&/조회월\s*:/.test(r[0]))?.[0]||'';
+  const mm=meta.match(/조회월\s*:\s*(20\d\d-\d\d)/),shop=(meta.match(/매장선택\s*:\s*(\S+)/)||[])[1];
+  if(!mm)throw Error('조회월을 찾지 못했습니다');
+  const hi=rows.findIndex(r=>r[0]==='대분류');if(hi<0||rows[hi+1]?.[0]!=='대분류')throw Error('대분류/상품코드 헤더가 없습니다');
+  const h=rows[hi],h2=rows[hi+1];const ci=t=>h.indexOf(t);const iL=ci('대분류'),iM=ci('중분류'),iC=ci('상품코드'),iN=ci('상품명'),iS=h.indexOf('합계');
+  if([iL,iC,iN,iS].some(i=>i<0)||h2[iS]!=='수량'||h2[iS+1]!=='금액')throw Error('합계 수량/금액 열이 없습니다');
+  const out=[],seen=new Set();let foot=null;
+  for(const r of rows.slice(hi+2)){if(r[iL]==='합계'){foot={q:toN(r[iS]),n:toN(r[iS+1])};break}
+    const code=String(r[iC]??'').trim();if(!code)continue;if(seen.has(code))throw Error('같은 상품코드가 두 번 나옵니다: '+code);seen.add(code);
+    out.push([code,norm(r[iN]),r[iL]||'',iM>=0?r[iM]||'':'',toN(r[iS]),toN(r[iS+1]),null,null])}
+  if(!foot)throw Error('합계 행이 없습니다');
+  const sq=out.reduce((s,r)=>s+r[4],0),sn=out.reduce((s,r)=>s+r[5],0);if(sq!==foot.q||sn!==foot.n)throw Error(`상품 합계(${fmt(sn)})와 파일 합계(${fmt(foot.n)})가 다릅니다`);
+  const m=mm[1],now=new Date(),cm=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  return{src:'OKPOS',month:m,scope:shop==='전체'?'전체 매장':'일부 매장: '+shop,partialScope:shop!=='전체',through:m===cm?now.toLocaleDateString('sv'):null,via:'파일 '+fname,fileTotal:{qty:foot.q,net:foot.n},rows:out}
+}
+function parseKiwoom(rows,fname){
+  const meta=String(rows[0]?.[0]||'');const dm=meta.match(/날짜\s*:\s*(20\d\d-\d\d)-(\d\d)\s*~\s*(20\d\d-\d\d)-(\d\d)/),shop=(meta.match(/매장명\s*:\s*([^\]]*?)\s{2,}|매장명\s*:\s*(\S+)/)||[]).slice(1).find(Boolean)||'';
+  if(!dm)throw Error('조회 날짜를 찾지 못했습니다');if(dm[1]!==dm[3])throw Error('한 파일에 두 달 이상이 들어 있습니다. 월별로 내려받아 주세요');if(dm[2]!=='01')throw Error('1일부터 조회한 파일이 아닙니다');
+  const hi=rows.findIndex(r=>r.includes('상품 코드')&&r.includes('실매출'));if(hi<0)throw Error('상품 코드/실매출 헤더가 없습니다');
+  const h=rows[hi];const ci=t=>h.indexOf(t);const iN=ci('상품명'),iQ=ci('수량'),iG=ci('총매출'),iD=ci('할인'),iR=ci('실매출'),iB=ci('바코드');
+  // '상품 코드' 헤더는 A~C 병합이고 실제 코드는 그 범위 안의 한 열에 있다: 숫자 코드가 가장 많이 나오는 열을 고른다
+  const cand=[];for(let c=ci('상품 코드');c<(iB>0?iB:iN);c++)cand.push(c);
+  const sample=rows.slice(hi+1,hi+400);const iC=cand.map(c=>[c,sample.filter(r=>r[c]!=null&&/^\w{2,}$/.test(String(r[c]).trim())&&!/^(대분류|중분류)/.test(String(r[c]))).length]).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  if(iC==null||[iN,iQ,iG,iD,iR].some(i=>i<0))throw Error('키움 매출 조회 열(상품 코드·상품명·수량·총매출·할인·실매출)을 찾지 못했습니다');
+  let L='',M='';const out=[],seen=new Set(),tots=[];let zero=0;
+  for(const r of rows.slice(hi+1)){const a=r[0],b=r[1];
+    if(typeof a==='string'&&a.startsWith('대분류:')){L=a.slice(4).trim();M='';continue}
+    if(typeof b==='string'&&b.startsWith('중분류:')){M=b.slice(4).trim();continue}
+    const code=r[iC]==null?'':String(r[iC]).trim();
+    if(!code){if(r[iR]!=null)tots.push(r);continue}
+    if(seen.has(code))throw Error('같은 상품코드가 두 번 나옵니다: '+code);seen.add(code);
+    const g=toN(r[iG]),d=toN(r[iD]),n=toN(r[iR]),q=toN(r[iQ]);if(g-d!==n)throw Error('총매출−할인≠실매출 행: '+code);
+    if(!q&&!n&&!g){zero++;continue}out.push([code,norm(r[iN]),L,M,q,n,g,d])}
+  const sn=out.reduce((s,r)=>s+r[5],0),sq=out.reduce((s,r)=>s+r[4],0);
+  const last=tots.find(t=>toN(t[iR])===sn&&toN(t[iQ])===sq);
+  if(!last)throw Error(tots.length?`상품 합계(${fmt(sn)})와 일치하는 파일 총합계 줄이 없습니다 (마지막 합계 ${fmt(toN(tots[tots.length-1][iR]))})`:'총합계 행이 없습니다');
+  const ft={qty:toN(last[iQ]),gross:toN(last[iG]),disc:toN(last[iD]),net:toN(last[iR])};
+  const m=dm[1],end=+dm[4];
+  return{src:'KIWOOM',month:m,scope:'매장 '+(shop||'선택'),through:end<lastDay(m)?m+'-'+dm[4]:null,via:'파일 '+fname,zeroRows:zero,fileTotal:ft,rows:out}
+}
+async function handleFiles(files){
+  const list=$('impList');
+  for(const f of files){const li=document.createElement('li');li.textContent=f.name+' · 검사 중…';list.prepend(li);
+    try{if(!window.XLSX)throw Error('엑셀 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요');
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=sheetRows(wb);
+      const isK=String(rows[0]?.[0]||'').includes('매장명:')||rows.some(r=>r.includes('상품 코드'));
+      const isO=rows.some(r=>typeof r[0]==='string'&&/조회월\s*:/.test(r[0]));
+      const L=isK?parseKiwoom(rows,f.name):isO?parseOkpos(rows,f.name):(()=>{throw Error('확인된 POS 원본 형식이 아닙니다 (오케이 상품별월매출조회 .xls / 키움 매출 조회(구.분류별 매출) .xlsx 만 지원)')})();
+      const key=L.src+'|'+L.month,old=LOADS[key];
+      const sum=L.rows.reduce((s,r)=>s+r[5],0);
+      const desc=`${SRC[L.src]} ${L.month} · ${fmt(L.rows.length)}개 상품 · 실매출 ${fmt(sum)}원 · 파일 총합계 일치${L.through?' · '+L.through+'까지(진행 중)':''}${L.partialScope?' · ⚠ 일부 매장만':''}`;
+      li.textContent=desc+' · 서버 저장 중…';
+      const r=await saveImport(L);
+      if(r.status==='same'){li.textContent=desc+' — 이미 같은 자료가 있어 반영하지 않았습니다';continue}
+      if(r.status==='exists'){li.innerHTML=esc(desc)+` — <b class="warn">서버의 기존 자료(실매출 ${fmt(+r.old_net)})와 다릅니다.</b> `;const b=document.createElement('button');b.textContent='이 파일로 교체';b.onclick=async()=>{b.disabled=true;try{await saveImport(L,true);li.textContent=desc+' — 교체 완료'}catch(e){li.textContent=desc+' — 교체 실패: '+e.message}};li.append(b);continue}
+      li.textContent=desc+' — 서버 검증 통과 · 반영 완료 ('+(r.status==='replaced'?'교체':'추가')+')';
+    }catch(e){li.innerHTML=`<span class="bad">${esc(f.name)} · 반영 안 함: ${esc(e.message)}</span>`}}
+}
+async function saveImport(L,replace=false){
+  const payload={src:L.src,month:L.month,scope:L.scope,through:L.through||'',via:L.via,origin:'가져온 파일',file_total:L.fileTotal,zero_rows:L.zeroRows||0,rows:L.rows};
+  const r=await sbRpc('hqs_import_load',{payload,replace_existing:replace});
+  if(r.status==='exists')return r;
+  await loadAll();return r;
+}
+async function saveOvr(k,g){await sbRpc('hqs_set_override',{k,g:g||''})}
+
+// ── 엑셀 내보내기 (화면과 같은 집계 함수 사용) ──
+async function exportXlsx(){
+  const msg=$('xlsxMsg');try{
+  if(!window.XLSX)throw Error('엑셀 도구를 불러오지 못했습니다');
+  const ms=months().filter(m=>m>=S.from&&m<=S.to);const M=S.month,P=prevM(M),ok=comparable(M);const gl=GSEL.find(g=>g[0]===S.group)[1];
+  const cond=[['조건',`POS: ${S.pos==='ALL'?'두 POS 합산':SRC[S.pos]} / 주종: ${gl} / 기준 월: ${M} / 기간: ${S.from}~${S.to} / 검색: ${S.q||'없음'} / 금액키 포함: ${S.unid?'예':'아니오'}`],['출처','POS에서 내려받은 원본 파일 기준. 미수집 달은 빈칸(0 아님).'],[]];
+  const s1=[...cond,['월','확보 상태','실매출','판매수량',...GROUPS.map(g=>g+' 실매출')]];
+  for(const x of (window.__series||[])){const g={};for(const r of REC)if(r.month===x.m&&srcs().includes(r.src))g[r.group]=(g[r.group]||0)+r.net;s1.push([x.m,x.c.label,x.n,x.q,...GROUPS.map(k=>x.n==null?null:g[k]||0)])}
+  const s2=[...cond,['제품','주종','상품 식별','POS','코드 수',...ms.flatMap(m=>[m+' 수량',m+' 실매출']),'기간 수량','기간 실매출',M+' vs '+P+' 증감']];
+  for(const p of ROWS)s2.push([p.name,p.group,p.ident?'예':'금액키',[...p.srcs].map(s=>SRC[s]).join('+'),p.codes.size,...ms.flatMap(m=>LOADS_has(p,m)?[p.m[m]?.q||0,p.m[m]?.n||0]:[null,null]),p.tq,p.tn,p.d]);
+  const s3=[...cond,['POS','월','상품코드','상품명','POS 대분류','POS 중분류','주종','분류 근거','상품 식별','수량','실매출','총매출','할인']];
+  for(const r of REC)if(pass(r)&&ms.includes(r.month))s3.push([SRC[r.src],r.month,r.code,r.name,r.L,r.M,r.group,r.rule,r.ident?'예':'금액키',r.qty,r.net,r.gross,r.disc]);
+  const s4=[['POS','월','범위','상품 행','파일 총합계 실매출','매장 정산 실매출','출처']];for(const l of Object.values(LOADS)){const st=(BASE.storeTotals||[]).find(s=>s.src===l.src&&s.month===l.month);s4.push([SRC[l.src],l.month,l.scope+(l.through?' ('+l.through+'까지)':''),l.rows.length,l.fileTotal?.net,st?st.net:null,l.via])}
+  const wb=XLSX.utils.book_new();[['월별 요약',s1],['제품별',s2],['근거 행',s3],['원장 대조',s4]].forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n));
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});const fname=`고래_제품별판매_${M}_${gl.replace(/[^\w가-힣]/g,'')}.xlsx`;
+  if(dl){await dl.save({filename:fname,data:new Blob([buf])});msg.textContent=fname+' 저장 완료';}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=fname;a.click();msg.textContent=fname+' 다운로드를 요청했습니다';}
+  }catch(e){msg.textContent=e?.code==='declined'?'저장을 취소했습니다':'내보내기 실패: '+(e.message||e.code)}
+}
+const LOADS_has=(p,m)=>[...p.srcs].some(s=>LOADS[s+'|'+m])||srcs().some(s=>LOADS[s+'|'+m]);
+
+// ── 이벤트 ──
+const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
+on('fPos','change',e=>{S.pos=e.target.value;S.sel=null;render()});on('fGroup','change',e=>{S.group=e.target.value;render()});
+on('fMonth','change',e=>{S.month=e.target.value;render()});on('fFrom','change',e=>{S.from=e.target.value;if(S.from>S.to)S.to=S.from;render()});on('fTo','change',e=>{S.to=e.target.value;if(S.to<S.from)S.from=S.to;render()});
+let qt;on('fQ','input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render()},200)});
+on('fUnid','change',e=>{S.unid=e.target.checked;render()});
+on('btnXlsx','click',exportXlsx);
+$('ptab').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;S.dir=S.sort===k?-S.dir:(k==='name'?1:-1);S.sort=k;render();return}
+  const tr=e.target.closest('tbody tr[data-k]');if(tr){S.sel=tr.dataset.k;renderDetail();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+document.addEventListener('click',e=>{if(e.target.id==='more'){S.limit+=100;renderTable(months().filter(m=>m>=S.from&&m<=S.to));return}const b=e.target.closest('.mom li button');if(b){S.sel=b.dataset.k;renderDetail();$('detail').scrollIntoView({behavior:'smooth',block:'start'})}});
+document.addEventListener('change',async e=>{const s=e.target.closest('select[data-ovr]');if(!s)return;const k=s.dataset.ovr,v=s.value;const prev=OVR[k];if(v)OVR[k]=v;else delete OVR[k];rebuild();render();try{await saveOvr(k,v);$('ovrNote').textContent='저장됨: '+k+' → '+(v||'자동')}catch(err){if(prev)OVR[k]=prev;else delete OVR[k];rebuild();render();$('ovrNote').textContent='저장 실패(되돌림): '+err.message}});
+on('file','change',e=>{handleFiles([...e.target.files]);e.target.value=''});
+const dz=$('drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])});
+
+// ── 시작: 서버에서 POS·월 자료를 병렬로 내려받는다 ──
+async function loadAll(){
+  const t0=performance.now();
+  const [metas,stores,ovr,log]=await Promise.all([sbGet('hqs_loads?select=src,month,row_count,updated_at&order=src,month'),sbGet('hqs_store_totals?select=src,month,stores,gross,disc,net,names,via'),sbGet('hqs_overrides?select=key,grp'),sbGet('hqs_log?select=at,action,src,month,detail&order=at.desc&limit=12')]);
+  let done=0;const total=metas.reduce((s,m)=>s+m.row_count,0);const loads=[];const q=[...metas];
+  async function worker(){while(q.length){const m=q.shift();const [x]=await sbGet(`hqs_load_rows?src=eq.${m.src}&month=eq.${m.month}`);
+    loads.push({src:x.src,month:x.month,scope:x.scope,through:x.through,via:x.via,origin:x.origin,fileTotal:x.file_total,zeroRows:x.zero_rows,rows:x.rows||[]});done+=m.row_count;
+    $('status').textContent=`서버에서 자료 받는 중… ${Math.round(done/total*100)}% (${done.toLocaleString()} / ${total.toLocaleString()}행)`}}
+  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+  BASE={loads,storeTotals:stores};OVR=Object.fromEntries(ovr.map(o=>[o.key,o.grp]));LOG=log;IMP={};ONLINE=true;
+  rebuild();render();console.log('[hq] loaded',loads.length,'loads',Math.round(performance.now()-t0),'ms');
+}
+(async()=>{
+  $('status').textContent='서버에 연결하는 중…';
+  try{await loadAll()}
+  catch(e){ONLINE=false;$('status').innerHTML='<b>서버에서 자료를 받지 못했습니다.</b> '+esc(e.message)+' <button id="retry">다시 시도</button>';$('retry')?.addEventListener('click',()=>location.reload());console.error('[hq] load failed',e)}
+})();
+}
+</script>
+</body>
+</html>
