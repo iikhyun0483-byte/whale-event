@@ -329,7 +329,7 @@ const sq=(q,min)=>q==null?'<small>—</small>':`<span class="${q<0?'status dange
 const skReset=()=>{SK.rows=null;SK.ov=null;SK.moves=null;SK.codes=null;SK.locs=null};
 const mvLine=g=>(g.lines||[]).map(x=>`${esc(x.name?shortN(x.name):locName(x.loc))} ${x.qty>0?'+':''}${fmt(x.qty)}`).join(' → ');
 
-async function stock(){
+async function stock(tries=0){
   setCrumb('전국 재고');const tab=SK.tab;
   if(!SK.ov)view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
   try{const J=[rpc('gw_stock_overview').then(v=>SK.ov=v)];
@@ -340,6 +340,8 @@ async function stock(){
     await Promise.all(J)}
   catch(e){if(route.p!=='stock')return;view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>재고를 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 시도해 주세요. (${esc(e.message)})<button type="button" class="btn s secondary" id="skRe">다시 시도</button></div>`);$('skRe').onclick=()=>{skReset();stock()};return}
   if(route.p!=='stock')return;
+  if((!SK.ov||!SK.locs||tab==='items'&&!SK.rows||tab==='moves'&&!SK.moves||tab==='codes'&&!SK.codes)&&tries<3)return stock(tries+1);
+  if(!SK.ov||tab==='items'&&!SK.rows||tab==='codes'&&!SK.codes){view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');return}
   const o=SK.ov,pos=(o.codes||{}).POS||{n:0,linked:0,ignored:0},left=pos.n-pos.linked-pos.ignored;
   const head=`<div class="head"><div><h1>전국 재고</h1><p>고래코드 ${fmt(o.items)}개 · 재고 기록이 있는 곳 ${fmt(o.locs_with)}/${fmt(o.stores+1)}곳(본사 창고+가맹점) · ${o.last?'마지막 기록 '+tm(o.last):'아직 기록 없음'}${o.today?` · 오늘 ${fmt(o.today)}줄`:''}${o.neg?` · <span class="status danger">장부가 0 아래 ${fmt(o.neg)}건</span>`:''}</p></div><button type="button" class="btn primary" id="skNew">입출고 기록</button></div>`;
   const start=!o.moves?`<div class="callout warn" style="margin-bottom:var(--s-4)"><div><b>아직 재고 기록이 없어요.</b> 매장마다 지금 있는 수량(기초 실사)을 한 번 받아야 수량이 맞아요. 점주는 거래처 창구의 "우리 매장 재고"에서 실사를 입력해요.<div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="skAsk">전 가맹점에 실사 요청 공지 보내기</button></div></div></div>`:'';
@@ -488,12 +490,13 @@ async function shipFromEvent(slug){if(!await needMe())return;let d;try{d=await r
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ship]');if(b)shipFromEvent(b.dataset.ship);const c=e.target.closest('[data-skc]');if(c){e.stopPropagation();openStockItem(c.dataset.skc)}});
 
 // ── 로열티 청구: 매장별 남은 돈 · 청구서 보내기 · 입금 기록 (본사 열쇠 필요) ──
-let BL=null;const BLK=()=>store.get('kp_oct','');
+let BL=null,BLD='';const BLK=()=>store.get('kp_oct','');
 async function billing(){setCrumb('로열티 청구');const key=BLK();
   if(!key){view(`<div class="head"><div><h1>로열티 청구</h1><p>매장마다 받을 돈(로열티·이월 미수)과 받은 돈(입금·광선비 공제)을 한 장부로 보고, 남은 돈을 거래처 창구로 청구해요.</p></div></div>
-    <div class="card" style="padding:var(--s-6);max-width:640px"><b style="font:var(--t-title3)">본사 열쇠가 필요한 화면이에요</b><p style="color:var(--text-secondary)">매장별 돈 기록이라 10월 정산 명세 <b>본사용 링크</b>로만 열려요. 그 링크를 한 번 붙여 넣으면 이 기기에서는 다음부터 바로 열려요. 10월 정산 명세 화면에 이미 넣었다면 그대로 열려요.</p><input class="field" id="blK" placeholder="본사용 링크를 붙여 넣으세요" autocomplete="off"><p class="callout warn" id="blE" hidden style="margin-top:var(--s-3)"></p><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="blGo">열기</button></div></div>`);
+    <div class="card" style="padding:var(--s-6);max-width:640px"><b style="font:var(--t-title3)">본사 열쇠가 필요한 화면이에요</b><p style="color:var(--text-secondary)">매장별 돈 기록이라 10월 정산 명세 <b>본사용 링크</b>로만 열려요. 그 링크를 한 번 붙여 넣으면 이 기기에서는 다음부터 바로 열려요. 10월 정산 명세 화면에 이미 넣었다면 그대로 열려요.</p><input class="field" id="blK" placeholder="본사용 링크를 붙여 넣으세요" autocomplete="off" value="${esc(BLD)}"><p class="callout warn" id="blE" hidden style="margin-top:var(--s-3)"></p><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="blGo">열기</button></div></div>`);
+    $('blK').oninput=e=>{BLD=e.target.value};$('blK').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('blGo').click()};
     $('blGo').onclick=async()=>{const v=$('blK').value.trim(),h=v.includes('#')?v.slice(v.indexOf('#')+1):v;const E=$('blE');if(h.length<20){E.textContent='링크 전체를 붙여 넣어 주세요. # 뒤의 긴 글자가 열쇠예요.';E.hidden=false;return}
-      try{await rpc('gw_billing_summary',{p_key:h});store.set('kp_oct',h);BL=null;billing()}catch(e){E.textContent=/열쇠/.test(e.message)?'열쇠가 맞지 않아요. 본사용 링크인지 확인해 주세요. (점주용 링크는 안 돼요)':'확인하지 못했어요: '+e.message;E.hidden=false}};return}
+      try{await rpc('gw_billing_summary',{p_key:h});store.set('kp_oct',h);BL=null;BLD='';billing()}catch(e){E.textContent=/열쇠/.test(e.message)?'열쇠가 맞지 않아요. 본사용 링크인지 확인해 주세요. (점주용 링크는 안 돼요)':'확인하지 못했어요: '+e.message;E.hidden=false}};return}
   if(!BL)view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
   try{BL=await rpc('gw_billing_summary',{p_key:key})}catch(e){if(/열쇠/.test(e.message)){store.set('kp_oct','');return billing()}view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>청구 장부를 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 시도해 주세요. (${esc(e.message)})<button type="button" class="btn s secondary" id="blRe">다시 시도</button></div>`);$('blRe').onclick=billing;return}
   if(route.p!=='billing')return;

@@ -56,7 +56,7 @@ let payItem='로열티',payDraft={},editPf=false,docType='단가표',docDraft=''
 let S=null,kind=ls.get('kind','문의'),draft='';
 let STK=null,stkKind='실사 조정',stkLines=[],stkRes=[],stkQ='',stkT=0;
 const SKN={'실사 조정':'지금 수량 (실사)','매장 직입고':'직입고 받음','파손·폐기':'파손·폐기'};
-async function load(){S=await rpc('gw_portal',{p_token:T});if(S.partner&&S.partner.kind==='가맹점')STK=await rpc('gw_portal_stock',{p_token:T}).catch(()=>STK)}
+async function load(){const [a,b]=await Promise.all([rpc('gw_portal',{p_token:T}),rpc('gw_portal_stock',{p_token:T}).catch(()=>null)]);S=a;STK=S.partner&&S.partner.kind==='가맹점'?(b||STK):null}
 function render(){
   const P=S.partner;$('nm').textContent=P.name;document.title=P.name+' · 고래맥주창고 본사 창구';
   const B=S.bulletins,need=B.filter(b=>(b.kind==='공지'||!b.kind)&&b.need_ack&&!b.acked),urg=B.filter(b=>b.kind==='긴급 회신'&&!b.answer);
