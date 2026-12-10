@@ -869,9 +869,11 @@ function mallFind(I,name){
 }
 let SUP=null,SUPN=store.get('supn',2),SUPV=store.get('supv','q');
 const pkey=s=>norm(s).toLowerCase().replace(/\s+/g,'');
+// 달을 3개씩 나눠 불러온다(한 번에 많이 부르면 서버가 시간 초과로 끊음) · 실패한 묶음은 한 번 더
+async function salesByMonths(ms){const g=[];for(let i=0;i<ms.length;i+=3)g.push(ms.slice(i,i+3));const one=async x=>{try{return await rpc('gw_sales_by_product',{p_months:x})}catch(e){await new Promise(r=>setTimeout(r,800));return await rpc('gw_sales_by_product',{p_months:x})}};return (await Promise.all(g.map(one))).flat()}
 async function supLoad(){
   const cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur),L=ms[ms.length-1],P=ms[ms.length-2],MS=ms.slice(-Math.max(2,SUPN)),months=[...MS,cur].filter(Boolean);
-  const [rows,stock,cat,map,rules,ovr,mall]=await Promise.all([rpc('gw_sales_by_product',{p_months:months}),Promise.resolve([]),rpc('gw_catalog_suppliers').catch(()=>[]),sbAll('gw_supplier_map?select=*'),sbAll('gw_supplier_rules?select=*&active=eq.true&order=id'),sbAll('hqs_overrides?select=key,grp').catch(()=>[]),sbAll('gw_mall_products?select=code,name,supplier&order=code').catch(()=>[])]);
+  const [rows,stock,cat,map,rules,ovr,mall]=await Promise.all([salesByMonths(months),Promise.resolve([]),rpc('gw_catalog_suppliers').catch(()=>[]),sbAll('gw_supplier_map?select=*'),sbAll('gw_supplier_rules?select=*&active=eq.true&order=id'),sbAll('hqs_overrides?select=key,grp').catch(()=>[]),sbAll('gw_mall_products?select=code,name,supplier&order=code').catch(()=>[])]);
   const MI=mallIndex(mall);
   const OV=Object.fromEntries(ovr.map(o=>[o.key,o.grp])),MAP=Object.fromEntries(map.map(m=>[m.key,m])),CAT=Object.fromEntries(cat.map(c=>[pkey(c.n),c.sup])),STK={};for(const s of stock){const k=pkey(s.n);(STK[k]??={st:0,sn:0,wh:null});STK[k].st+= +s.st||0;STK[k].sn=Math.max(STK[k].sn,+s.sn||0);if(s.wh!=null)STK[k].wh=(STK[k].wh||0)+ +s.wh}
   const R=rules.map(r=>({...r,k:pkey(r.keyword)})).sort((a,b)=>b.k.length-a.k.length);
