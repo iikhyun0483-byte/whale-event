@@ -69,7 +69,7 @@
     log('완료 · 정산판 창에서 확인하세요');
     done();
   }
-  const clamp = (a, b) => (a < b ? a : b);
+  function clamp(a, b) { return a < b ? a : b; }
   async function kiwoomFrame(path) {
     const fr = document.createElement('iframe');
     fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:1200px;height:900px';
