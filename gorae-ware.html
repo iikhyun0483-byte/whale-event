@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="ds/brand/gw-face-64.png"><link rel="apple-touch-icon" href="ds/brand/gw-180.png"><link rel="manifest" href="gw.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="고래웨어"><meta name="application-name" content="고래웨어"><meta name="description" content="고래맥주창고 본사 AI 자동화 업무통합시스템"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16233D">
-<title>고래웨어</title>
+<title>고래웨어 · 고래맥주창고 본사 AI 자동화 업무통합시스템</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="ds/components.css">
 <style>
@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{colo
 /* 사이드바: 업무 흐름 순서로 묶는다 */
 .side{width:232px;flex:none;background:var(--bg-subtle);border-right:1px solid var(--line-default);display:flex;flex-direction:column;padding:var(--s-4) var(--s-3);position:sticky;top:0;height:100vh;overflow-y:auto}
 .org{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-2) var(--s-4)}
-.org i{width:32px;height:32px;border-radius:var(--r-sm);background:var(--bg-inverse);color:var(--amber-500);display:grid;place-items:center;font:800 15px/1 var(--font);font-style:normal}
+.org img{width:40px;height:40px;border-radius:var(--r-md);object-fit:cover;flex:none}
 .org b{font:800 17px/1.2 var(--font);letter-spacing:-.02em}.org small{display:block;font:500 12px/1.2 var(--font);color:var(--text-secondary)}
 .side .grp{font:600 12px/1 var(--font);color:var(--text-secondary);padding:var(--s-5) var(--s-3) var(--s-2)}
 .side a{display:flex;align-items:center;gap:var(--s-3);height:40px;padding:0 var(--s-3);border-radius:var(--r-sm);font:500 14.5px/1 var(--font);color:var(--text-secondary);text-decoration:none}
@@ -54,6 +54,9 @@ h2.h small{font:500 13px/1 var(--font);color:var(--text-secondary)}
 .loop b{display:block;font:800 24px/1.25 var(--font);letter-spacing:-.02em;margin:var(--s-2) 0 var(--s-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .loop p{margin:0;font:var(--t-body3);color:var(--text-secondary)}
 .loop p .status{font-size:13px}
+.fillbar{display:flex;align-items:center;gap:var(--s-4);margin-top:var(--s-3);padding:var(--s-4) var(--s-5);background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);text-decoration:none;flex-wrap:wrap}
+.fillbar:hover{background:var(--bg-subtle)}.fillbar span{font:600 15px/1 var(--font)}.fillbar span b{font-weight:800}.fillbar .meter{flex:1;min-width:120px;max-width:260px;margin:0}.fillbar small{font:var(--t-body3);color:var(--text-secondary);flex:2;min-width:200px}.fillbar em{font:600 14px/1 var(--font);font-style:normal;color:var(--text-secondary)}
+.loop p.src{margin-top:var(--s-2);font:500 12px/1.4 var(--font);color:var(--text-secondary);border-top:1px solid var(--line-subtle);padding-top:var(--s-2)}
 /* 목록 */
 .rows{background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);overflow:hidden}
 .row{display:flex;align-items:center;gap:var(--s-3);min-height:60px;padding:var(--s-3) var(--s-4);text-decoration:none;width:100%;text-align:left}
@@ -120,7 +123,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 </head>
 <body>
 <div class="shell">
-<aside class="side" aria-label="메뉴"><div class="org"><i>W</i><div><b>고래웨어</b><small>고래맥주창고 본사</small></div></div><nav id="side"></nav>
+<aside class="side" aria-label="메뉴"><a class="org" href="#/home" style="text-decoration:none;height:auto;padding:var(--s-2) var(--s-2) var(--s-4)"><img src="ds/brand/gw-face-96.png" alt=""><div><b>고래웨어</b><small>고래맥주창고 본사 AI 자동화 업무통합시스템</small></div></a><nav id="side"></nav>
 <div class="me">작성자 <b id="meName">-</b> · <button type="button" class="textbtn" id="meBtn" style="font:inherit;text-decoration:underline">바꾸기</button><br><span class="live" id="live"><i></i>연결 중</span></div></aside>
 <div class="main">
 <header class="bar"><button type="button" class="icon-b" id="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><a class="icon-b" href="#/home" aria-label="오늘로"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -153,20 +156,24 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',collect:'<path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/>',tasks:'<path d="M4 12l5 5L20 6"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
 
 let ME=store.get('me','');
-let D={camps:[],notices:[],tasks:[],log:[],sm:[],months:[],rules:0,bill:[],stores:[],ov:{},chans:[],msgs:[]};
+let D={camps:[],notices:[],tasks:[],log:[],sm:[],months:[],rules:0,bill:[],stores:[],ov:{},chans:[],msgs:[],members:[],routines:[],today:[],px:{partners:[],msgs:[],bulletins:[]},salesAt:null};
+const STAGES=['상품·재고','발주·취합','매출','정산','가맹점','기타'];
 let route={p:'home',x:null},live=false;
 async function loadAll(){
+  await rpc('gw_routine_tick').catch(()=>0);
+  const d0=new Date();d0.setHours(0,0,0,0);
+  const [members,routines,today,px]=await Promise.all([sbAll('gw_members?select=*&active=eq.true&order=sort,name'),sbAll('gw_routines?select=*&active=eq.true&order=id'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&at=gte.'+encodeURIComponent(d0.toISOString())),rpc('gw_partner_inbox').catch(()=>rpc('gw_partner_inbox')).catch(()=>null)]);
   const [camps,notices,tasks,gl,hl,sm,ru,bl,dec,ov,ch,ms]=await Promise.all([rpc('gw_campaign_list'),sbAll('gw_notices?select=*&status=eq.게시&order=pinned.desc,created_at.desc'),sbAll('gw_tasks?select=*&status=neq.숨김&order=due.nullslast,created_at'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&limit=40'),sbAll('hqr_log?select=at,action,detail&order=at.desc&limit=20'),sbAll('hqr_store_month?select=src,month,code,name,net,through&order=month'),sbAll('hqr_rules?select=src,code'),sbAll('hqr_billing?select=month,name,amount,paid_amt,status'),rpc('event_get',{p_slug:'dec-2026'}),rpc('gw_overview'),sbAll('gw_channels?select=*&order=sort'),sbAll('gw_messages?select=*&order=id.desc&limit=400')]);
-  const TEST=x=>/\(시험\)|\[시험\]|gw-\d{6}-\d+|^시험 /.test([x.who,x.detail,x.title,x.body].join(' '));
-  D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.filter(x=>!TEST(x)).reverse()};
+  const TEST=x=>!store.get('showtest',false)&&/\(시험\)|\[시험\]|gw-\d{6}-\d+|(^|\s)시험 (반복|유통|매장|직원|정산|메시지|할 일|요청|담당|점주|답장|디버그|위스키|맥주|문의)/.test([x.who,x.detail,x.title,x.body,x.action].join(' '));
+  D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.filter(x=>!TEST(x)).reverse(),members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,salesAt:hl[0]&&hl[0].at};
 }
-const MENU=[['업무 흐름',[['home','오늘'],['catalog','상품·재고'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['소통',[['chat','메신저'],['notices','공지'],['tasks','할 일']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
+const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품·재고'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['본사 안',[['team','누가 무엇을'],['tasks','할 일'],['chat','메신저'],['notices','공지']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 function unread(ch){const last=store.get('read_'+ch,0);return D.msgs.filter(m=>m.channel===ch&&m.id>last&&m.who!==ME).length}
-function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(t=>t.status!=='완료'&&t.status!=='숨김').length;return{chat:u,collect:op,tasks:td}}
+function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(t=>t.status!=='완료'&&t.status!=='숨김').length;const pr=(D.px.partners||[]).filter(p=>+p.open>0).length;return{chat:u,collect:op,tasks:td,partners:pr}}
 function drawNav(){
   const b=badges();
-  $('side').innerHTML=MENU.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,t])=>`<a href="#/${k}"${route.p===k?' aria-current="page"':''}>${t}${b[k]?`<span class="n${k==='chat'?'':' q'}">${b[k]}</span>`:''}</a>`).join('')).join('');
+  $('side').innerHTML=MENU.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,t])=>`<a href="#/${k}"${route.p===k?' aria-current="page"':''}>${t}${b[k]?`<span class="n${k==='chat'||k==='partners'?'':' q'}">${b[k]}</span>`:''}</a>`).join('')).join('');
   const T=[['home','오늘','home'],['chat','메신저','chat'],['collect','취합','collect'],['tasks','할 일','tasks'],['more','전체','more']];
   $('tabbar').innerHTML=T.map(([k,t,i])=>`<a href="#/${k}"${route.p===k||(k==='more'&&!T.some(x=>x[0]===route.p))?' aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[i]}</svg>${t}${b[k]?`<span class="n">${b[k]}</span>`:''}</a>`).join('');
 }
@@ -179,7 +186,7 @@ function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}<
 
 function render(){
   drawNav();const p=route.p;
-  const V={home,catalog,collect,sales:()=>frame('hq-product-sales.html','매출'),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={home,data,team,partners,catalog,collect,sales:()=>frame('hq-product-sales.html','매출'),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html};
@@ -199,27 +206,37 @@ function home(){
   for(const t of D.tasks.filter(t=>t.status!=='완료')){const d=dday(t.due);if(d!=null&&d<=2)todo.push({w:d,t:t.title,s:(t.owner||'담당 미정')+' · 할 일',h:'#/tasks',st:ddTxt(d,'기한'),c:ddCls(d)})}
   if(D.rules<stores)todo.push({w:50,t:'로열티 기준 입력',s:`${stores}곳 중 ${D.rules}곳 입력 · 나머지는 정산 보류`,h:'#/settle',st:'정산',c:'warn'});
   if(misu.length)todo.push({w:40,t:`미수 ${misu.length}건 확인`,s:eok(misu.reduce((a,b)=>a+(+b.amount-(+b.paid_amt||0)),0))+'원',h:'#/settle',st:'정산',c:'danger'});
+  const pin=(D.px.partners||[]).filter(p=>+p.open>0);
+  if(pin.length)todo.push({w:-5,t:`거래처 요청 ${pin.reduce((a,p)=>a+ +p.open,0)}건`,s:pin.slice(0,4).map(p=>p.name.replace('고래맥주창고 ','')).join(', ')+(pin.length>4?` 외 ${pin.length-4}곳`:''),h:'#/partners',st:'답장 필요',c:'danger'});
+  for(const b of D.px.bulletins||[]){if(!b.need_ack)continue;const tot=targetsOf(b.target).length,ak=b.acked.length,age=(Date.now()-new Date(b.at))/864e5;if(tot&&ak<tot&&age>=1)todo.push({w:20,t:`공지 미확인 ${tot-ak}곳`,s:b.title,h:'#/partners/공지',st:`확인 ${ak}/${tot}`,c:'warn'})}
+  const noOwner=D.tasks.filter(t=>t.status!=='완료'&&!t.owner);
+  if(noOwner.length)todo.push({w:30,t:`담당 없는 일 ${noOwner.length}건`,s:noOwner.slice(0,3).map(t=>t.title).join(', '),h:'#/team',st:'담당 정하기',c:'warn'});
   todo.sort((a,b)=>a.w-b.w);
+  const stc=st=>D.tasks.filter(t=>t.status!=='완료'&&t.stage===st).length,stTxt=st=>stc(st)?` · <span class="status muted">할 일 ${stc(st)}</span>`:'';
+  const lastResp=D.camps.reduce((a,c)=>c.last&&c.last>a?c.last:a,'');
   const msgs=D.msgs.slice(-6).reverse();
   view(`<div class="head"><div><h1>${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</h1><p>본사와 가맹점이 매달 도는 한 바퀴를 한 화면에서 봅니다. 숫자는 POS·발주 자료가 들어오는 대로 바뀝니다.</p></div><span class="live ${live?'on':''}"><i></i>${live?'실시간 반영 중':'연결 중'}</span></div>
   <div class="loop">
-   <a href="#/catalog"><span class="st">상품·재고</span><b>${fmt(O.catalog_items)}개 상품</b><p>재고 기록 ${fmt(O.inventory_movements)}건 · 최근 ${O.inventory_last?tm(O.inventory_last):'—'}</p></a>
-   <a href="#/collect"><span class="st">발주·취합</span><b>${open.length}건 진행 중</b><p>${soon.length?`<span class="status warn">${soon.length}건 마감 임박</span> · `:''}24시간 응답 ${fmt(O.event_orders_24h)}건</p></a>
-   <a href="#/sales"><span class="st">매출 · ${esc(last||'')}</span><b>${eok(ln)}원</b><p>${chg==null?'':`전월 <span class="status ${chg<0?'danger':'ok'}">${chg>0?'+':''}${chg.toFixed(1)}%</span> · `}이번 달 ${eok(cn)}원${th?' ('+th.slice(5).replace('-','.')+'까지)':''}</p></a>
-   <a href="#/settle"><span class="st">정산</span><b>${D.rules?`${D.rules}/${stores}곳 기준`:'기준 입력 전'}</b><p>${misu.length?`<span class="status danger">미수 ${misu.length}건</span>`:'미수 없음'} · 영업 매장 ${stores}곳</p></a>
+   <a href="#/catalog"><span class="st">상품·재고</span><b>${fmt(O.catalog_items)}개 상품</b><p>재고 기록 ${fmt(O.inventory_movements)}건${stTxt('상품·재고')}</p><p class="src">자료: 본사 상품 목록·입출고 · ${O.inventory_last?tm(O.inventory_last)+' 반영':'—'}</p></a>
+   <a href="#/collect"><span class="st">발주·취합</span><b>${open.length}건 진행 중</b><p>${soon.length?`<span class="status warn">${soon.length}건 마감 임박</span> · `:''}24시간 응답 ${fmt(O.event_orders_24h)}건${stTxt('발주·취합')}</p><p class="src">자료: 점주가 보낸 응답 · ${lastResp?tm(lastResp)+' 최근':'—'}</p></a>
+   <a href="#/sales"><span class="st">매출 · ${esc(last||'')}</span><b>${eok(ln)}원</b><p>${chg==null?'':`전월 <span class="status ${chg<0?'danger':'ok'}">${chg>0?'+':''}${chg.toFixed(1)}%</span> · `}이번 달 ${eok(cn)}원${th?' ('+th.slice(5).replace('-','.')+'까지)':''}${stTxt('매출')}</p><p class="src">자료: 키움·오케이포스 · ${D.salesAt?tm(D.salesAt)+' 반영':'아직 없음'}</p></a>
+   <a href="#/settle"><span class="st">정산</span><b>${D.rules?`${D.rules}/${stores}곳 기준`:'기준 입력 전'}</b><p>${misu.length?`<span class="status danger">미수 ${misu.length}건</span>`:'미수 없음'} · 영업 매장 ${stores}곳${stTxt('정산')}</p><p class="src">자료: 로열티 기준·청구 장부</p></a>
   </div>
+  <a class="fillbar" href="#/data"><span>회사 자료 채움 <b>${dataTotal()}%</b></span><div class="meter"><i style="width:${dataTotal()}%"></i></div><small>${esc(dataAreas().filter(a=>a.pct===0).map(a=>a.t).join(', ')||'비어 있는 영역 없음')}${dataAreas().some(a=>a.pct===0)?' 비어 있음':''}</small><em>자료 채우기 ›</em></a>
   <div class="cols"><div>
    <h2 class="h">지금 챙길 일 <small>${todo.length}건</small></h2>
    <div class="rows">${todo.map(x=>`<a class="row" href="${x.h}"><div class="body"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div><span class="status ${x.c}">${esc(x.st)}</span></a>`).join('')||'<div class="empty-s"><b>급한 일이 없어요</b>마감 3일 안의 취합과 기한 지난 할 일이 여기에 모여요.</div>'}</div>
    <h2 class="h">진행 중인 발주·취합 <a class="btn s secondary" href="#/collect/new">새 취합 만들기</a></h2>
    <div class="rows">${open.map(c=>{const d=dday(c.deadline),r=c.stores?c.responded/c.stores:0;return`<a class="row" href="#/collect/${c.slug}"><div class="body"><b>${esc(c.title)}</b><span>응답 ${c.responded}/${c.stores}곳 · ${fmt(c.qty)}개${+c.amt?' · '+eok(c.amt)+'원':''}</span><div class="meter"><i style="width:${r*100}%"></i></div></div><span class="status ${ddCls(d)}">${c.deadline?ddTxt(d):'마감일 없음'}</span></a>`}).join('')||'<div class="empty-s"><b>진행 중인 취합이 없어요</b><a class="btn s primary" href="#/collect/new">새 취합 만들기</a></div>'}</div>
   </div><div>
+   <h2 class="h">누가 무엇을 <a class="textbtn" href="#/team">자세히</a></h2>
+   <div class="rows">${people().map(n=>{const x=workOf(n);return`<a class="row" href="#/team"><div class="body"><b>${esc(n)}</b><span>${x.doing[0]?esc(x.doing[0].title)+(x.doing.length>1?` 외 ${x.doing.length-1}건`:''):'진행 중인 일 없음'}</span></div><span class="end">${x.late.length?`<span class="status danger">늦음 ${x.late.length}</span> · `:''}오늘 ${x.today.length}건</span></a>`}).join('')||'<div class="empty-s"><b>아직 직원 명단이 없어요</b>처음 글을 쓸 때 이름을 넣으면 명단에 들어가요.<br><br><a class="btn s secondary" href="#/team">명단 만들기</a></div>'}</div>
    <h2 class="h">메신저 <a class="textbtn" href="#/chat">전체 보기</a></h2>
    <div class="rows">${msgs.map(m=>`<a class="row" href="#/chat/${m.channel}"><div class="body"><b>${esc(m.who)} <small style="font-weight:500;color:var(--text-secondary)">· ${esc((D.chans.find(c=>c.id===m.channel)||{}).name||'')}</small></b><span>${esc(m.body.slice(0,60))}</span></div><span class="end">${tm(m.created_at)}</span></a>`).join('')||'<div class="empty-s"><b>아직 대화가 없어요</b>카톡 대신 여기서 업무 이야기를 나누면 전 직원이 바로 봐요.<br><br><a class="btn s secondary" href="#/chat">첫 메시지 쓰기</a></div>'}</div>
    <h2 class="h">공지 <a class="textbtn" href="#/notices">전체</a></h2>
    <div class="rows">${D.notices.slice(0,4).map(n=>`<a class="row" href="#/notices"><div class="body"><b>${n.pinned?'[고정] ':''}${esc(n.title)}</b><span>${esc(n.author||'')} · ${tm(n.created_at)}</span></div></a>`).join('')||'<div class="empty-s">공지가 없어요.</div>'}</div>
    <h2 class="h">최근 기록</h2>
-   <div class="rows">${D.log.slice(0,8).map(l=>`<div class="row"><div class="body"><b style="font-weight:500">${esc(l.action==='할 일 할 일'?'할 일 추가':l.action)}</b><span>${esc(l.who||'')} · ${esc(String(l.detail||'').replace(/\d{5,}/g,n=>eok(+n)+'원').replace(/KIWOOM/g,'키움').replace(/OKPOS/g,'오케이포스').slice(0,60))}</span></div><span class="end">${tm(l.at)}</span></div>`).join('')}</div>
+   <div class="rows">${D.log.slice(0,8).map(l=>`<div class="row"><div class="body"><b style="font-weight:500">${esc(l.action==='할 일 할 일'?'할 일 추가':l.action)}</b><span>${esc(l.who||'')} · ${esc(String(l.detail||'').replace(/(매출|금액|합계) (\d{5,})/g,(m0,w,n)=>w+' '+eok(+n)+'원').replace(/KIWOOM/g,'키움').replace(/OKPOS/g,'오케이포스').slice(0,60))}</span></div><span class="end">${tm(l.at)}</span></div>`).join('')}</div>
   </div></div>`);
 }
 
@@ -230,6 +247,7 @@ async function catalog(){
   setCrumb('상품·재고');
   if(!CAT.cats){CAT.cats=await rpc('gw_catalog_cats').catch(()=>[])}
   if(!CAT.rows)CAT.rows=await rpc('gw_catalog_search',{p_q:CAT.q,p_cat:CAT.cat,p_limit:80}).catch(()=>[]);
+  if(route.p!=='catalog')return;
   view(`<div class="head"><div><h1>상품·재고</h1><p>본사 상품 목록 ${fmt(D.ov.catalog_items)}개와 재고 기록을 찾아봅니다. 재고는 입출고 기록을 합한 수량이에요.</p></div></div>
   <div class="acts" style="margin-bottom:var(--s-4)"><input class="field" id="cq" placeholder="상품명·코드·제조사로 찾기" value="${esc(CAT.q)}" style="max-width:360px"><select class="field" id="cc" style="max-width:180px"><option value="">전체 종류</option>${CAT.cats.map(c=>`<option value="${c.cat}"${c.cat===CAT.cat?' selected':''}>${esc(CATN[c.cat]||c.cat)} (${c.n})</option>`).join('')}</select><button type="button" class="btn s strong" id="cgo">찾기</button></div>
   <div class="tbl"><table><thead><tr><th>상품</th><th>종류</th><th class="r">용량</th><th>판매 단위</th><th class="r">재고</th><th>가까운 유통기한</th><th>최근 입출고</th></tr></thead><tbody>
@@ -269,7 +287,8 @@ function newCamp(){
 async function campDetail(slug){
   const c=D.camps.find(x=>x.slug===slug);if(!c){view('<div class="empty-s"><b>취합을 찾지 못했어요</b><a class="btn s secondary" href="#/collect">목록으로</a></div>');return}
   setCrumb('발주·취합',c.title);view('<div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div>');
-  let E,Hq;try{[E,Hq]=await Promise.all([rpc('event_get',{p_slug:slug}),rpc('event_hq_with_opinions',{p_slug:slug,p_token:c.token})])}catch(e){view(`<div class="callout warn">불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요. (${esc(e.message)})</div>`);return}
+  let E,Hq;try{[E,Hq]=await Promise.all([rpc('event_get',{p_slug:slug}),rpc('event_hq_with_opinions',{p_slug:slug,p_token:c.token})])}catch(e){if(route.x!==slug)return;view(`<div class="callout warn">불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요. (${esc(e.message)})</div>`);return}
+  if(route.p!=='collect'||route.x!==slug)return;
   const items=E.items||[],orders=((Hq&&Hq.orders)||[]).filter(o=>!/^테스트/.test(o.name||''));
   const done=new Set(orders.map(o=>nkey(o.store))),missing=(E.stores||[]).filter(s=>!done.has(nkey(s)));
   const tot={};for(const o of orders)for(const [id,q] of Object.entries(o.lines||{}))tot[id]=(tot[id]||0)+ +q;
@@ -299,13 +318,21 @@ function chat(){
   drawMsgs();
   document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go('chat',b.dataset.ch));
   $('newch').onclick=async()=>{const n=await ask('새 대화방','예: 오픈 준비, 물류팀','');if(!n)return;if(!await needMe())return;try{const r=await rpc('gw_add_channel',{p_name:n,p_who:ME});await refresh();go('chat',r.id)}catch(e){toast('만들지 못했어요: '+e.message)}};
-  const send=async()=>{const t=$('mt').value.trim();if(!t)return;if(!await needMe())return;$('ms').disabled=true;try{await rpc('gw_post_message',{p_channel:chatCh,p_who:ME,p_body:t});$('mt').value='';if(!live){await refresh();drawMsgs()}}catch(e){toast('보내지 못했어요: '+e.message)}$('ms').disabled=false;$('mt').focus()};
+  const send=async()=>{const t=$('mt').value.trim();if(!t)return;if(!await needMe())return;$('ms').disabled=true;try{await rpc('gw_post_message',{p_channel:chatCh,p_who:ME,p_body:t});$('mt').value='';const ch0=chatCh;setTimeout(async()=>{if(!D.msgs.some(m=>m.body===t&&m.who===ME&&m.channel===ch0)){await refresh();if(route.p==='chat')drawMsgs()}},live?1500:0)}catch(e){toast('보내지 못했어요: '+e.message)}$('ms').disabled=false;$('mt').focus()};
   $('ms').onclick=send;$('mt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 }
+async function msgToTask(m){
+  const ch=(D.chans.find(c=>c.id===m.channel)||{}).name||'';
+  const r=await formModal('할 일로 만들기',taskFields({title:m.body.split('\n')[0].slice(0,80)}),'할 일 만들기',`${m.who}의 메시지를 담당자와 기한이 있는 할 일로 바꿔요. 대화방에도 등록됐다고 남겨요.`);
+  if(!r||!r.title)return;if(!await needMe())return;
+  try{await rpc('gw_save_task',{p:{...r,status:'할 일',requester:m.who,src:'msg:'+m.id,memo:(r.memo?r.memo+'\n':'')+`메신저 #${ch} ${m.who}: ${m.body.slice(0,300)}`,who:ME}});
+    await rpc('gw_post_message',{p_channel:m.channel,p_who:ME,p_body:`→ 할 일로 등록: ${r.title} · 담당 ${r.owner||'미정'}${r.due?' · 기한 '+r.due.slice(5).replace('-','.'):''}`});
+    await refresh();if(route.p==='chat')drawMsgs();toast('할 일로 만들었어요')}catch(e){toast('만들지 못했어요: '+e.message)}}
 function drawMsgs(){
   const box=$('msgs');if(!box)return;const list=D.msgs.filter(m=>m.channel===chatCh);let lastDay='';
-  box.innerHTML=list.map(m=>{const d=new Date(m.created_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});const sep=d!==lastDay?`<div class="day">${d}</div>`:'';lastDay=d;return sep+`<div class="msg ${m.who===ME?'me':''}"><div class="who">${m.who===ME?'':esc(m.who)}<time>${tm(m.created_at).slice(-5)}</time></div><div class="bub">${esc(m.body)}</div></div>`}).join('')||'<div class="empty-s"><b>첫 메시지를 남겨 보세요</b>여기 쓴 내용은 고래웨어를 연 모든 직원에게 바로 보여요.</div>';
+  box.innerHTML=list.map(m=>{const d=new Date(m.created_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});const sep=d!==lastDay?`<div class="day">${d}</div>`:'';lastDay=d;return sep+`<div class="msg ${m.who===ME?'me':''}"><div class="who">${m.who===ME?'':esc(m.who)}<time>${tm(m.created_at).slice(-5)}</time></div><div class="bub">${esc(m.body)}</div>${/^→ 할 일로 등록/.test(m.body)?'':D.tasks.some(t=>t.src==='msg:'+m.id)?'<div><span class="status ok" style="font:600 12px/1 var(--font)">할 일로 등록됨</span></div>':`<div><button type="button" class="textbtn" data-mt="${m.id}" style="min-height:32px;padding:6px 0;font-size:13px">할 일로</button></div>`}</div>`}).join('')||'<div class="empty-s"><b>첫 메시지를 남겨 보세요</b>여기 쓴 내용은 고래웨어를 연 모든 직원에게 바로 보여요.</div>';
   box.scrollTop=box.scrollHeight;
+  box.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>msgToTask(D.msgs.find(x=>x.id==b.dataset.mt)));
   const mx=list.reduce((a,m)=>Math.max(a,m.id),0);if(mx)store.set('read_'+chatCh,mx);drawNav();
 }
 
@@ -317,25 +344,195 @@ function notices(){
   <div class="rows">${D.notices.map(n=>`<div class="row" style="align-items:flex-start;padding:var(--s-5)"><div class="body"><b style="white-space:normal">${n.pinned?'<span class="status warn">고정</span> ':''}${esc(n.title)}</b><span>${esc(n.author||'')} · ${tm(n.created_at)}</span><p style="margin:var(--s-3) 0 0;white-space:pre-wrap">${esc(n.body||'')}</p></div><div class="acts"><button type="button" class="btn s ghost" data-ne="${n.id}">고치기</button><button type="button" class="btn s ghost" data-nh="${n.id}">내리기</button></div></div>`).join('')||'<div class="empty-s"><b>공지가 없어요</b>공지 쓰기로 첫 공지를 올려 보세요.</div>'}</div>`);
   const open=(n={})=>{$('nForm').hidden=false;$('nId').value=n.id||'';$('nT').value=n.title||'';$('nB').value=n.body||'';$('nP').checked=!!n.pinned;$('nSave').textContent=n.id?'고친 내용 올리기':'올리기';$('nT').focus()};
   $('nNew').onclick=()=>open();$('nCancel').onclick=()=>{$('nForm').hidden=true};
-  const save=async p=>{if(!await needMe())return;try{await rpc('gw_save_notice',{p:{...p,author:ME}});await refresh();notices();toast(p.status==='숨김'?'공지를 내렸어요':'공지를 올렸어요')}catch(e){toast('올리지 못했어요: '+e.message)}};
+  const save=async p=>{if(!await needMe())return;try{await rpc('gw_save_notice',{p:{...p,author:ME}});await refresh();if(route.p==='notices')notices();toast(p.status==='숨김'?'공지를 내렸어요':'공지를 올렸어요')}catch(e){toast('올리지 못했어요: '+e.message)}};
   $('nSave').onclick=()=>{if(!$('nT').value.trim()){toast('제목을 적어 주세요');return}save({id:$('nId').value,title:$('nT').value.trim(),body:$('nB').value,pinned:$('nP').checked})};
   document.querySelectorAll('[data-ne]').forEach(b=>b.onclick=()=>open(D.notices.find(x=>x.id==b.dataset.ne)));
   document.querySelectorAll('[data-nh]').forEach(b=>b.onclick=async()=>{const n=D.notices.find(x=>x.id==b.dataset.nh);if(await confirmBox('이 공지를 내릴까요?','내리면 목록에서 사라져요.','내리기'))save({...n,status:'숨김'})});
 }
 
+// ── 사람·업무 공통 ──
+function people(){return [...new Set([...D.members.map(m=>m.name),...D.tasks.filter(t=>t.status!=='완료').map(t=>t.owner).filter(Boolean),...(ME&&!/시험/.test(ME)?[ME]:[])])]}
+function roleOf(n){const m=D.members.find(m=>m.name===n);return m&&m.role||''}
+function isToday(t){return new Date(t).toLocaleDateString('sv')===todayS()}
+function workOf(n){const doing=D.tasks.filter(t=>t.owner===n&&t.status!=='완료').sort((a,b)=>(a.status==='진행 중'?0:1)-(b.status==='진행 중'?0:1)||(a.due||'9').localeCompare(b.due||'9'));
+  return{doing,late:doing.filter(t=>t.due&&dday(t.due)<0),today:[...D.today.filter(l=>l.who===n),...D.msgs.filter(m=>m.who===n&&isToday(m.created_at)).map(m=>({at:m.created_at,action:'메시지',detail:m.body}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)))}}
+const optPeople=v=>`<option value="">담당 미정</option>`+people().map(n=>`<option${n===v?' selected':''}>${esc(n)}</option>`).join('');
+const optStage=v=>STAGES.map(x=>`<option${x===(v||'기타')?' selected':''}>${x}</option>`).join('');
+function formModal(title,fields,ok,desc){return new Promise(res=>{const back=document.activeElement;const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${esc(title)}" style="width:min(520px,100%)"><h3>${esc(title)}</h3>${desc?`<p>${esc(desc)}</p>`:''}<div class="f" style="grid-template-columns:1fr 1fr">${fields}</div><div class="acts" style="justify-content:flex-end;margin-top:var(--s-5)"><button type="button" class="btn ghost" data-r="no">취소</button><button type="button" class="btn strong" data-r="ok">${esc(ok)}</button></div></div>`;
+  document.body.appendChild(m);const done=v=>{m.remove();back&&back.focus&&back.focus();res(v)};
+  const val=()=>{const o={};m.querySelectorAll('[name]').forEach(e=>o[e.name]=e.type==='checkbox'?e.checked:e.value.trim());return o};
+  (m.querySelector('input,select,textarea')||m.querySelector('button')).focus();
+  m.onclick=e=>{if(e.target===m)done(null)};m.onkeydown=e=>{if(e.key==='Escape')done(null);if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();done(val())}};
+  m.querySelector('[data-r="no"]').onclick=()=>done(null);m.querySelector('[data-r="ok"]').onclick=()=>done(val())})}
+const taskFields=(t={})=>`<label class="w4" style="grid-column:1/-1">할 일<input name="title" class="field" maxlength="200" value="${esc(t.title||'')}"></label><label>담당<select name="owner" class="field">${optPeople(t.owner)}</select></label><label>기한<input name="due" type="date" class="field" value="${esc(t.due||'')}"></label><label>업무 단계<select name="stage" class="field">${optStage(t.stage)}</select></label><label>메모 (선택)<input name="memo" class="field" maxlength="1000" value="${esc(t.memo||'')}"></label>`;
+
+// ── 누가 무엇을 ──
+function team(){
+  setCrumb('누가 무엇을');
+  const ppl=people(),open=D.tasks.filter(t=>t.status!=='완료'),late=open.filter(t=>t.due&&dday(t.due)<0),none=open.filter(t=>!t.owner);
+  const line=t=>{const d=dday(t.due);return`<a class="row" href="#/tasks"><div class="body"><b>${esc(t.title)}</b><span>${esc(t.stage||'기타')} · ${t.status}${t.requester&&t.requester!==t.owner?' · 요청 '+esc(t.requester):''}</span></div>${t.due?`<span class="status ${ddCls(d)}">${esc(t.due.slice(5).replace('-','.'))} ${ddTxt(d,'기한')}</span>`:'<span class="end">기한 없음</span>'}</a>`};
+  view(`<div class="head"><div><h1>누가 무엇을</h1><p>직원마다 지금 맡은 일, 늦어진 일, 오늘 한 일이에요. 할 일·메신저·취합에서 한 일이 자동으로 모여요.</p></div><button type="button" class="btn secondary" id="addM">직원 추가</button></div>
+  <div class="facts"><div class="fact"><span>진행 중인 일</span><b>${open.length}건</b></div><div class="fact"><span>기한 지남</span><b class="${late.length?'status danger':''}">${late.length}건</b></div><div class="fact"><span>담당 없음</span><b class="${none.length?'status warn':''}">${none.length}건</b></div><div class="fact"><span>오늘 기록</span><b>${D.today.length}건</b></div></div>
+  <h2 class="h">업무 단계별 진행</h2>
+  <div class="tbl"><table><thead><tr><th>단계</th><th class="r">할 일</th><th class="r">진행 중</th><th class="r">기한 지남</th><th>맡은 사람</th></tr></thead><tbody>${STAGES.map(st=>{const ts=open.filter(t=>(t.stage||'기타')===st);return`<tr><td><b>${st}</b></td><td class="r">${ts.filter(t=>t.status==='할 일').length}</td><td class="r">${ts.filter(t=>t.status==='진행 중').length}</td><td class="r">${ts.filter(t=>t.due&&dday(t.due)<0).length?`<span class="status danger">${ts.filter(t=>t.due&&dday(t.due)<0).length}</span>`:'0'}</td><td><small>${esc([...new Set(ts.map(t=>t.owner||'담당 미정'))].join(', ')||'—')}</small></td></tr>`}).join('')}</tbody></table></div>
+  ${none.length?`<h2 class="h">담당 없는 일 <small>${none.length}건 · 할 일에서 담당을 정하세요</small></h2><div class="rows">${none.map(line).join('')}</div>`:''}
+  ${ppl.map(n=>{const x=workOf(n);return`<h2 class="h">${esc(n)}${roleOf(n)?` <small>${esc(roleOf(n))}</small>`:''} <small>진행 ${x.doing.length} · ${x.late.length?`<span class="status danger">늦음 ${x.late.length}</span> · `:''}오늘 ${x.today.length}건</small></h2>
+   <div class="cols" style="gap:var(--s-4)"><div class="rows">${x.doing.map(line).join('')||'<div class="empty-s">맡은 일이 없어요.</div>'}</div>
+   <div class="rows">${x.today.slice(0,6).map(l=>`<div class="row"><div class="body"><b style="font-weight:500">${esc(l.action)}</b><span>${esc(String(l.detail||'').slice(0,60))}</span></div><span class="end">${tm(l.at).slice(-5)}</span></div>`).join('')||'<div class="empty-s">오늘 기록이 아직 없어요.</div>'}</div></div>`}).join('')||'<div class="empty-s" style="margin-top:var(--s-6)"><b>직원 명단이 비어 있어요</b>직원 추가로 본사 인원을 넣으면 사람별 현황이 보여요.</div>'}`);
+  $('addM').onclick=async()=>{const r=await formModal('직원 추가',`<label>이름<input name="name" class="field" maxlength="20" placeholder="예: 김익현"></label><label>역할<input name="role" class="field" maxlength="30" placeholder="예: 이사, 물류, 정산"></label>`,'추가','담당자 목록과 누가 무엇을에 보여요.');if(!r||!r.name)return;try{await rpc('gw_save_member',{p:{name:r.name,role:r.role,who:ME||r.name}});await refresh();if(route.p==='team')team();toast(r.name+' 님을 추가했어요')}catch(e){toast('추가하지 못했어요: '+e.message)}};
+}
+
 // ── 할 일 ──
+let TF=store.get('tf',{who:'',stage:''});
+const DOW=['','월','화','수','목','금','토','일'];
+const rtWhen=r=>r.cadence==='매일'?'매일':r.cadence==='매주'?`매주 ${DOW[r.day]||'월'}요일`:`매월 ${r.day}일`;
 function tasks(){
   setCrumb('할 일');
-  const col=s=>D.tasks.filter(t=>t.status===s);
-  const card=t=>{const d=dday(t.due);return`<div class="task"><b>${esc(t.title)}</b><div class="m">${esc(t.owner||'담당 미정')}${t.due?` · <span class="status ${ddCls(d)}" style="font-size:13px">${esc(t.due.slice(5).replace('-','.'))} ${ddTxt(d,'기한')}</span>`:''}</div>${t.memo?`<div class="m">${esc(t.memo)}</div>`:''}<div class="acts">${['할 일','진행 중','완료'].filter(s=>s!==t.status).map(s=>`<button type="button" class="btn s secondary" data-mv="${t.id}" data-st="${s}">${s==='완료'?'끝냄':s==='진행 중'?'시작':'되돌리기'}</button>`).join('')}<button type="button" class="btn s ghost" data-ed="${t.id}">고치기</button></div></div>`};
-  view(`<div class="head"><div><h1>할 일</h1><p>누가, 무엇을, 언제까지. 전 직원이 같은 보드를 봐요.</p></div></div>
-  <div class="panel" style="padding:var(--s-5);margin-bottom:var(--s-6)"><div class="f"><label class="w2">할 일<input id="tT" class="field" maxlength="200" placeholder="예: 북극곰의 눈물 미응답 매장 전화"></label><label>담당<input id="tO" class="field" maxlength="30" placeholder="이름"></label><label>기한<input id="tD" type="date" class="field"></label><label class="w4">메모 (선택)<input id="tM" class="field" maxlength="1000"></label></div><input type="hidden" id="tId"><div class="acts" style="justify-content:flex-end;margin-top:var(--s-3)"><button type="button" class="btn strong" id="tSave">할 일 추가</button></div></div>
-  <div class="kan">${['할 일','진행 중','완료'].map(s=>`<div class="col"><h3>${s} <span>${col(s).length}</span></h3>${col(s).map(card).join('')||'<p style="color:var(--text-secondary);font:var(--t-body3);margin:var(--s-2)">없어요</p>'}</div>`).join('')}</div>`);
-  const save=async(p,okMsg)=>{if(!await needMe())return;try{await rpc('gw_save_task',{p:{...p,who:ME}});await refresh();tasks();toast(okMsg)}catch(e){toast('저장하지 못했어요: '+e.message)}};
-  $('tSave').onclick=()=>{if(!$('tT').value.trim()){toast('할 일을 적어 주세요');$('tT').focus();return}const old=D.tasks.find(t=>t.id==$('tId').value);save({id:$('tId').value,title:$('tT').value.trim(),owner:$('tO').value.trim(),due:$('tD').value,memo:$('tM').value.trim(),status:old?old.status:'할 일'},old?'고쳤어요':'할 일을 추가했어요')};
+  const ok=t=>(!TF.who||(TF.who==='-'?!t.owner:t.owner===TF.who))&&(!TF.stage||(t.stage||'기타')===TF.stage);
+  const col=s=>D.tasks.filter(t=>t.status===s&&ok(t)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  const card=t=>{const d=dday(t.due);return`<div class="task"><b>${esc(t.title)}</b><div class="m">${esc(t.owner||'담당 미정')} · ${esc(t.stage||'기타')}${t.due?` · <span class="status ${t.status==='완료'?'muted':ddCls(d)}" style="font-size:13px">${esc(t.due.slice(5).replace('-','.'))}${t.status==='완료'?'':' '+ddTxt(d,'기한')}</span>`:''}</div>${t.requester&&t.requester!==t.owner?`<div class="m">요청 ${esc(t.requester)}</div>`:''}${t.memo?`<div class="m">${esc(t.memo)}</div>`:''}<div class="acts">${['할 일','진행 중','완료'].filter(s=>s!==t.status).map(s=>`<button type="button" class="btn s secondary" data-mv="${t.id}" data-st="${s}">${s==='완료'?'끝냄':s==='진행 중'?'시작':'되돌리기'}</button>`).join('')}<button type="button" class="btn s ghost" data-ed="${t.id}">고치기</button></div></div>`};
+  const chip=(k,v,label)=>`<button type="button" class="chip" aria-pressed="${TF[k]===v}" data-f="${k}" data-v="${esc(v)}">${esc(label)}</button>`;
+  view(`<div class="head"><div><h1>할 일</h1><p>누가, 무엇을, 언제까지. 전 직원이 같은 보드를 봐요. 메신저 대화도 바로 할 일로 바꿀 수 있어요.</p></div><button type="button" class="btn primary" id="tNew">할 일 추가</button></div>
+  <div class="chip-row" style="margin-bottom:var(--s-2)">${chip('who','','모든 사람')}${people().map(n=>chip('who',n,n)).join('')}${chip('who','-','담당 미정')}</div>
+  <div class="chip-row" style="margin-bottom:var(--s-5)">${chip('stage','','모든 단계')}${STAGES.map(x=>chip('stage',x,x)).join('')}</div>
+  <div class="kan">${['할 일','진행 중','완료'].map(s=>`<div class="col"><h3>${s} <span>${col(s).length}</span></h3>${(s==='완료'?col(s).slice(-15).reverse():col(s)).map(card).join('')||'<p style="color:var(--text-secondary);font:var(--t-body3);margin:var(--s-2)">없어요</p>'}</div>`).join('')}</div>
+  <h2 class="h">반복 업무 <small>한 번 등록하면 기한 3일 전에 할 일이 저절로 생겨요</small></h2>
+  <div class="rows">${D.routines.map(r=>`<div class="row"><div class="body"><b>${esc(r.title)}</b><span>${rtWhen(r)} · ${esc(r.owner||'담당 미정')} · ${esc(r.stage||'기타')}</span></div><button type="button" class="btn s ghost" data-re="${r.id}">고치기</button><button type="button" class="btn s ghost" data-rs="${r.id}">멈추기</button></div>`).join('')||'<div class="empty-s"><b>등록한 반복 업무가 없어요</b>매달 정산, 매주 발주 마감처럼 되풀이되는 일을 넣어 두세요.</div>'}
+  <div class="row"><button type="button" class="btn s secondary" id="rNew">반복 업무 추가</button></div></div>`);
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{TF[b.dataset.f]=b.dataset.v;store.set('tf',TF);tasks()});
+  const save=async(p,msg)=>{if(!await needMe())return false;try{await rpc('gw_save_task',{p:{...p,who:ME}});await refresh();if(route.p==='tasks')tasks();toast(msg);return true}catch(e){toast('저장하지 못했어요: '+e.message);return false}};
+  const edit=async(t={})=>{const r=await formModal(t.id?'할 일 고치기':'할 일 추가',taskFields(t),t.id?'저장':'추가');if(!r)return;if(!r.title){toast('할 일을 적어 주세요');return edit({...t,...r})}save({...t,...r,id:t.id||'',status:t.status||'할 일'},t.id?'고쳤어요':'할 일을 추가했어요')};
+  $('tNew').onclick=()=>edit({owner:TF.who&&TF.who!=='-'?TF.who:'',stage:TF.stage});
   document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const t=D.tasks.find(x=>x.id==b.dataset.mv);save({...t,status:b.dataset.st},b.dataset.st==='완료'?'끝냈어요':'옮겼어요')});
-  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const t=D.tasks.find(x=>x.id==b.dataset.ed);$('tId').value=t.id;$('tT').value=t.title;$('tO').value=t.owner||'';$('tD').value=t.due||'';$('tM').value=t.memo||'';$('tSave').textContent='고친 내용 저장';window.scrollTo({top:0,behavior:'smooth'});$('tT').focus()});
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(D.tasks.find(x=>x.id==b.dataset.ed)));
+  const rEdit=async(r={cadence:'매월',day:1})=>{
+    const f=`<label style="grid-column:1/-1">반복 업무<input name="title" class="field" maxlength="200" value="${esc(r.title||'')}" placeholder="예: 월 로열티 정산·청구"></label><label>주기<select name="cadence" class="field" id="rc">${['매월','매주','매일'].map(c=>`<option${c===r.cadence?' selected':''}>${c}</option>`).join('')}</select></label><label>날짜<select name="day" class="field" id="rd"></select></label><label>담당<select name="owner" class="field">${optPeople(r.owner)}</select></label><label>업무 단계<select name="stage" class="field">${optStage(r.stage)}</select></label><label style="grid-column:1/-1">메모 (선택)<input name="memo" class="field" maxlength="500" value="${esc(r.memo||'')}"></label>`;
+    const pr=formModal(r.id?'반복 업무 고치기':'반복 업무 추가',f,r.id?'저장':'추가');
+    const fill=()=>{const c=$('rc').value,d=$('rd');d.innerHTML=c==='매일'?'<option value="1">매일</option>':c==='매주'?DOW.slice(1).map((x,i)=>`<option value="${i+1}"${r.day==i+1?' selected':''}>${x}요일</option>`).join(''):Array.from({length:31},(_,i)=>`<option value="${i+1}"${r.day==i+1?' selected':''}>${i+1}일</option>`).join('');d.disabled=c==='매일'};fill();$('rc').onchange=fill;
+    const v=await pr;if(!v)return;if(!v.title){toast('반복 업무 이름을 적어 주세요');return}if(!await needMe())return;
+    try{await rpc('gw_save_routine',{p:{...r,...v,day:v.day||1,id:r.id||'',who:ME}});await refresh();if(route.p==='tasks')tasks();toast(r.id?'고쳤어요':'반복 업무를 등록했어요. 때가 되면 할 일이 생겨요')}catch(e){toast('저장하지 못했어요: '+e.message)}};
+  $('rNew').onclick=()=>rEdit();
+  document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>rEdit(D.routines.find(x=>x.id==b.dataset.re)));
+  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const r=D.routines.find(x=>x.id==b.dataset.rs);if(!await confirmBox('이 반복 업무를 멈출까요?',`${r.title} · 이미 만들어진 할 일은 그대로 남아요.`,'멈추기'))return;if(!await needMe())return;try{await rpc('gw_save_routine',{p:{...r,active:false,who:ME}});await refresh();if(route.p==='tasks')tasks();toast('멈췄어요')}catch(e){toast('멈추지 못했어요: '+e.message)}});
 }
+
+// ── 거래처 창구 ──
+const PKIND=['가맹점','유통사','수입사','기타'];
+const portalLink=p=>BASE+'partner.html?t='+p.token;
+const inviteText=p=>`[고래맥주창고 본사] ${p.name} 전용 본사 창구예요.\n본사 공지 확인, 문의·요청·자료는 여기로 보내 주세요. 휴대폰 홈 화면에 추가해 두면 편해요.\n${portalLink(p)}`;
+function targetsOf(t){const P=D.px.partners||[];if(t.startsWith('id:'))return P.filter(p=>'id:'+p.id===t);return P.filter(p=>t==='전체'||(t==='전체 가맹점'&&p.kind==='가맹점')||(t==='유통사·수입사'&&(p.kind==='유통사'||p.kind==='수입사'))||t===p.kind)}
+let PF=store.get('pf','');
+function partners(){
+  const x=route.x;if(x&&/^\d+$/.test(x))return partnerThread(+x);
+  const tab=x==='공지'?'공지':x==='목록'?'목록':'요청';setCrumb('거래처 창구',tab==='요청'?'':tab);
+  const P=D.px.partners||[],M=D.px.msgs||[];
+  const tabs=`<div class="tabs-line" role="tablist" style="margin-bottom:var(--s-5);padding:0">${[['요청','받은 요청'],['공지','거래처 공지'],['목록','거래처·창구 주소']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===tab}" data-tab="${k}">${t}</button>`).join('')}</div>`;
+  const head=`<div class="head"><div><h1>거래처 창구</h1><p>가맹점주·유통사·수입사와 본사가 주고받는 곳이에요. 거래처마다 전용 창구 주소가 있고, 보낸 문의와 공지 확인 여부가 여기에 모여요.</p></div></div>`+tabs;
+  let body='';
+  if(tab==='요청'){
+    const act=P.filter(p=>p.last).sort((a,b)=>(+b.open>0)-(+a.open>0)||String(b.last).localeCompare(String(a.last)));
+    body=`<div class="rows">${act.map(p=>{const lm=M.filter(m=>m.partner_id===p.id).slice(-1)[0];return`<a class="row" href="#/partners/${p.id}"><div class="body"><b>${esc(p.name)} <small style="font-weight:500;color:var(--text-secondary)">· ${p.kind}</small></b><span>${lm?(lm.dir==='out'?'본사: ':'')+esc(lm.body.slice(0,70)):''}</span></div><span class="end">${+p.open?`<span class="status danger">답장 필요 ${p.open}</span><br>`:'<span class="status ok">처리 끝</span><br>'}${tm(p.last)}</span></a>`}).join('')||'<div class="empty-s"><b>아직 받은 요청이 없어요</b>거래처·창구 주소 탭에서 창구 주소를 보내면, 거래처가 보낸 문의가 여기에 모여요.</div>'}</div>`;
+  }else if(tab==='공지'){
+    const B=D.px.bulletins||[];
+    body=`<div class="acts" style="margin-bottom:var(--s-4)"><button type="button" class="btn primary" id="bNew">거래처 공지 쓰기</button></div><div class="rows">${B.map(b=>{const tg=targetsOf(b.target),ak=new Set(b.acked),miss=tg.filter(p=>!ak.has(p.id));return`<div class="row" style="align-items:flex-start;padding:var(--s-5)"><div class="body"><b style="white-space:normal">${esc(b.title)}</b><span>${esc(b.target.startsWith('id:')?(tg[0]||{}).name||'':b.target)} · ${esc(b.author||'')} · ${tm(b.at)}</span>${b.body?`<p style="margin:var(--s-3) 0 0;white-space:pre-wrap">${esc(b.body)}</p>`:''}${b.need_ack?`<p style="margin:var(--s-3) 0 0"><span class="status ${miss.length?'warn':'ok'}">확인 ${ak.size}/${tg.length}</span>${miss.length?` <small>미확인: ${esc(miss.slice(0,12).map(p=>p.name.replace('고래맥주창고 ','')).join(', '))}${miss.length>12?` 외 ${miss.length-12}곳`:''}</small>`:''}</p>`:''}</div><div class="acts">${miss.length&&b.need_ack?`<button type="button" class="btn s secondary" data-bm="${b.id}">미확인 독촉 문구</button>`:''}<button type="button" class="btn s ghost" data-bh="${b.id}">내리기</button></div></div>`}).join('')||'<div class="empty-s"><b>거래처 공지가 없어요</b>공지를 올리면 거래처 창구 맨 위에 보이고, 누가 확인했는지 여기서 바로 보여요.</div>'}</div>`;
+  }else{
+    const L=P.filter(p=>!PF||p.kind===PF);
+    body=`<div class="acts" style="margin-bottom:var(--s-4);justify-content:space-between"><div class="chip-row">${['',...PKIND].map(k=>`<button type="button" class="chip" aria-pressed="${PF===k}" data-pk="${k}">${k||'전체'} ${P.filter(p=>!k||p.kind===k).length}</button>`).join('')}</div><div class="acts"><button type="button" class="btn s secondary" id="pXl">창구 주소 엑셀로 받기</button><button type="button" class="btn s strong" id="pNew">거래처 추가</button></div></div>
+    <div class="tbl"><table><thead><tr><th>거래처</th><th>구분</th><th>연락처</th><th>마지막 접속</th><th></th></tr></thead><tbody>${L.map(p=>`<tr><td><a href="#/partners/${p.id}" style="text-decoration:none"><b>${esc(p.name)}</b></a>${p.memo?`<br><small>${esc(p.memo)}</small>`:''}</td><td><small>${p.kind}</small></td><td><small>${esc(p.contact||'')}</small></td><td>${p.last_seen?`<small>${tm(p.last_seen)}</small>`:'<span class="status muted">아직 안 열어 봄</span>'}</td><td class="r"><button type="button" class="btn s secondary" data-inv="${p.id}">안내 문구 복사</button></td></tr>`).join('')||'<tr><td colspan="5"><div class="empty-s"><b>등록한 거래처가 없어요</b>거래처 추가로 유통사·수입사를 넣으면 전용 창구 주소가 생겨요.</div></td></tr>'}</tbody></table></div>`;
+  }
+  view(head+body);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go('partners',b.dataset.tab==='요청'?'':b.dataset.tab));
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PF=b.dataset.pk;store.set('pf',PF);partners()});
+  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>copy(inviteText(P.find(p=>p.id==b.dataset.inv))));
+  const pn=$('pNew');if(pn)pn.onclick=async()=>{const r=await formModal('거래처 추가',`<label>구분<select name="kind" class="field">${PKIND.map(k=>`<option${k===(PF||'유통사')?' selected':''}>${k}</option>`).join('')}</select></label><label>이름<input name="name" class="field" maxlength="60" placeholder="예: ○○유통"></label><label>담당자·연락처 (선택)<input name="contact" class="field" maxlength="60"></label><label>메모 (선택)<input name="memo" class="field" maxlength="300" placeholder="예: 위스키 수입"></label>`,'추가','추가하면 전용 창구 주소가 바로 생겨요.');if(!r||!r.name)return;if(!await needMe())return;try{await rpc('gw_partner_save',{p:{...r,who:ME}});await refresh();if(route.p==='partners')partners();toast('추가했어요. 안내 문구를 복사해 보내세요')}catch(e){toast('추가하지 못했어요: '+(/duplicate|unique/.test(e.message)?'같은 이름이 이미 있어요':e.message))}};
+  const px=$('pXl');if(px)px.onclick=()=>{if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['구분','거래처','연락처','창구 주소','안내 문구'],...P.map(p=>[p.kind,p.name,p.contact||'',portalLink(p),inviteText(p)])]),'창구 주소');XLSX.writeFile(wb,`거래처 창구 주소_${todayS()}.xlsx`)};
+  const bn=$('bNew');if(bn)bn.onclick=async()=>{const r=await formModal('거래처 공지 쓰기',`<label>받는 곳<select name="target" class="field">${['전체 가맹점','유통사·수입사','유통사','수입사','전체'].map(t=>`<option>${t}</option>`).join('')}</select></label><label style="flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:44px"><input type="checkbox" name="need_ack" checked style="width:20px;height:20px"> 확인 받기</label><label style="grid-column:1/-1">제목<input name="title" class="field" maxlength="120"></label><label style="grid-column:1/-1">내용<textarea name="body" class="field" rows="6" maxlength="5000"></textarea></label>`,'올리기','받는 곳의 창구 맨 위에 보여요.');if(!r)return;if(!r.title){toast('제목을 적어 주세요');return}if(!await needMe())return;try{await rpc('gw_bulletin_save',{p:{...r,who:ME}});await refresh();if(route.p==='partners')partners();toast('공지를 올렸어요')}catch(e){toast('올리지 못했어요: '+e.message)}};
+  document.querySelectorAll('[data-bh]').forEach(b=>b.onclick=async()=>{const x=D.px.bulletins.find(y=>y.id==b.dataset.bh);if(!await confirmBox('이 공지를 내릴까요?','내리면 거래처 창구에서도 사라져요.','내리기'))return;if(!await needMe())return;try{await rpc('gw_bulletin_save',{p:{...x,status:'숨김',who:ME}});await refresh();if(route.p==='partners')partners();toast('공지를 내렸어요')}catch(e){toast('내리지 못했어요: '+e.message)}});
+  document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{const x=D.px.bulletins.find(y=>y.id==b.dataset.bm),ak=new Set(x.acked),miss=targetsOf(x.target).filter(p=>!ak.has(p.id));copy(`[고래맥주창고 본사] 공지 확인 부탁드려요: ${x.title}\n아직 확인하지 않은 곳: ${miss.map(p=>p.name.replace('고래맥주창고 ','')).join(', ')}\n각자 전용 창구에서 확인 버튼을 눌러 주세요.`)});
+}
+function partnerThread(id){
+  const p=(D.px.partners||[]).find(x=>x.id===id);if(!p){view('<div class="empty-s"><b>거래처를 찾지 못했어요</b><a class="btn s secondary" href="#/partners/목록">거래처 목록</a></div>');return}
+  setCrumb('거래처 창구',p.name);const M=(D.px.msgs||[]).filter(m=>m.partner_id===id);
+  const pv=p.profile||{},F=p.kind==='가맹점'?PF_STORE:PF_SUP,filled=F.filter(f=>pv[f[0]]);
+  const info=`<div class="panel" style="padding:var(--s-5);margin-bottom:var(--s-5)"><div class="acts" style="justify-content:space-between"><b style="font:var(--t-title3)">${p.kind==='가맹점'?'매장 정보':'거래처 정보'} <small style="font:500 13px/1 var(--font);color:var(--text-secondary)">${filled.length}/${F.length}칸${p.profile_at?` · ${esc(p.profile_by||'')} ${tm(p.profile_at)}`:' · 아직 비어 있어요'}</small></b><button type="button" class="btn s secondary" id="pfEd">${filled.length?'정보 고치기':'본사가 직접 넣기'}</button></div>${filled.length?`<div class="grid4" style="margin-top:var(--s-4)">${filled.map(f=>`<div class="fact"><span>${f[1]}</span><b style="font-size:16px">${esc(pv[f[0]])}</b></div>`).join('')}</div>`:''}</div>`;
+  const docTbl=m=>`<div class="tbl" style="margin-top:6px;max-width:100%"><table><tbody>${m.rows.slice(0,6).map((r,i)=>`<tr>${r.slice(0,6).map(c=>i?`<td><small>${esc(c)}</small></td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div><button type="button" class="textbtn" data-dx="${m.id}">엑셀로 받기 (${m.rows.length-1}줄)</button>`;
+  view(`<div class="head"><div><h1>${esc(p.name)}</h1><p>${p.kind}${p.contact?' · '+esc(p.contact):''} · ${p.last_seen?'창구 마지막 접속 '+tm(p.last_seen):'아직 창구를 열어 보지 않았어요'}</p></div><div class="acts"><button type="button" class="btn s secondary" id="inv">안내 문구 복사</button><a class="btn s ghost" href="${esc(portalLink(p))}" target="_blank" rel="noopener">거래처 화면 보기</a></div></div>
+  ${info}<div class="chat" style="grid-template-columns:1fr;height:auto;min-height:0"><div class="thread"><div class="msgs" id="pm" style="max-height:56vh;min-height:240px">${M.map(m=>`<div class="msg ${m.dir==='out'?'me':''}"><div class="who">${m.dir==='out'?'본사 '+esc(m.who||''):esc(m.who||p.name)} · ${esc(m.kind)}${m.dir==='in'?` · <span class="status ${m.status==='완료'?'ok':m.status==='처리 중'?'muted':'danger'}">${esc(m.status)}</span>`:''}<time>${tm(m.created_at)}</time></div><div class="bub">${esc(m.body)}</div>${m.rows?docTbl(m):''}${m.dir==='in'&&!m.task_id&&!D.tasks.some(t=>t.src==='pmsg:'+m.id)?`<div><button type="button" class="textbtn" data-pt="${m.id}">할 일로</button></div>`:''}</div>`).join('')||'<div class="empty-s"><b>주고받은 내용이 없어요</b>안내 문구를 복사해 보내면 거래처가 창구에서 문의를 보낼 수 있어요.</div>'}</div>
+  <div class="compose"><textarea class="field" id="pr" maxlength="3000" placeholder="${esc(p.name)}에 답장 (거래처 창구에 바로 보여요)"></textarea><div class="acts" style="flex-direction:column;align-items:stretch"><button type="button" class="btn primary" id="ps">답장 보내기</button><button type="button" class="btn s secondary" id="pc">요청 완료</button></div></div></div></div>`);
+  const box=$('pm');box.scrollTop=box.scrollHeight;
+  $('inv').onclick=()=>copy(inviteText(p));
+  document.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>docXl(M.find(m=>m.id==b.dataset.dx)));
+  $('pfEd').onclick=async()=>{const r=await formModal(p.kind==='가맹점'?'매장 정보':'거래처 정보',pfFields(p.kind,pv),'저장','계약서나 확인한 내용으로 넣어 주세요. 점주 창구에도 같은 내용이 보여요.');if(!r)return;if(!await needMe())return;try{await rpc('gw_partner_profile_save',{p_partner:id,p_profile:r,p_who:ME});await refresh();if(route.p==='partners')partnerThread(id);toast('저장했어요')}catch(e){toast('저장하지 못했어요: '+e.message)}};
+  const send=async close=>{const t=$('pr').value.trim();if(!t&&!close){toast('답장을 적어 주세요');return}if(!await needMe())return;try{await rpc('gw_partner_reply',{p_partner:id,p_who:ME,p_body:t,p_close:!!close});$('pr').value='';await refresh();if(route.p==='partners')partnerThread(id);toast(close?'요청을 완료로 바꿨어요':'답장을 보냈어요')}catch(e){toast('보내지 못했어요: '+e.message)}};
+  $('ps').onclick=()=>send(false);$('pc').onclick=()=>send(true);
+  document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=async()=>{const m=M.find(x=>x.id==b.dataset.pt);const r=await formModal('할 일로 만들기',taskFields({title:`[${p.name.replace('고래맥주창고 ','')}] ${m.body.slice(0,60)}`,stage:p.kind==='가맹점'?'가맹점':'상품·재고'}),'할 일 만들기');if(!r||!r.title)return;if(!await needMe())return;try{await rpc('gw_save_task',{p:{...r,status:'할 일',requester:p.name,src:'pmsg:'+m.id,memo:(r.memo?r.memo+'\n':'')+`거래처 ${p.name}: ${m.body.slice(0,300)}`,who:ME}});await rpc('gw_partner_reply',{p_partner:id,p_who:ME,p_body:'',p_close:false});await refresh();if(route.p==='partners')partnerThread(id);toast('할 일로 만들었어요')}catch(e){toast('만들지 못했어요: '+e.message)}});
+}
+
+// ── 자료 채우기: 인수인계 없이 비어 있는 회사 자료 ──
+const PF_STORE=[['owner','점주 이름'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','메모']];
+const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','메모']];
+const pfFields=(kind,v={})=>(kind==='가맹점'?PF_STORE:PF_SUP).map(([k,l,t,o])=>`<label${k==='memo'||k==='address'?' style="grid-column:1/-1"':''}>${l}${t==='sel'?`<select name="${k}" class="field"><option value="">선택</option>${o.map(x=>`<option${v[k]===x?' selected':''}>${x}</option>`).join('')}</select>`:`<input name="${k}" class="field" maxlength="200" ${t==='date'?'type="date"':t==='tel'?'type="tel" inputmode="tel"':''} value="${esc(v[k]||'')}">`}</label>`).join('');
+function storeLists(){
+  const P=D.px.partners||[],st=P.filter(p=>p.kind==='가맹점'),cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur).slice(-3);
+  const posNames=[...new Set(D.sm.filter(s=>ms.includes(s.month)).map(s=>s.name))].filter(n=>!/폐점/.test(n));
+  const pk=new Set(st.map(p=>nkey(p.name))),posk=new Set(posNames.map(nkey));
+  return{st,posNames,onlyPos:posNames.filter(n=>!pk.has(nkey(n))),onlyList:st.filter(p=>!posk.has(nkey(p.name)))};
+}
+function dataAreas(){
+  const P=D.px.partners||[],{st,posNames,onlyPos,onlyList}=storeLists(),sup=P.filter(p=>p.kind==='유통사'||p.kind==='수입사'),O=D.ov;
+  const has=k=>st.filter(p=>p.profile&&p.profile[k]),pc=(a,b)=>b?Math.round(a/b*100):0;
+  const act=new Set(P.map(p=>p.id)),docs=(D.px.msgs||[]).filter(m=>m.rows&&act.has(m.partner_id));
+  return[
+   {k:'sales',t:'매출',pct:100,have:`${(D.months[0]||'').replace('-','.')} ~ ${(D.months.slice(-1)[0]||'').replace('-','.')} · 매장·월·시간대`,from:'키움·오케이포스에서 가져옴',go:['매출 보기','#/sales']},
+   {k:'cat',t:'상품·재고',pct:100,have:`상품 ${fmt(O.catalog_items)}개 · 입출고 ${fmt(O.inventory_movements)}건`,from:'본사 상품 목록',go:['상품 보기','#/catalog']},
+   {k:'list',t:'가맹점 명단',pct:pc(st.length-onlyList.length,st.length+onlyPos.length),have:`창구 ${st.length}곳 · 최근 3개월 POS ${posNames.length}곳 · 안 맞는 곳 ${onlyPos.length+onlyList.length}`,from:'본사가 맞춤',go:['명단 맞추기','#/data/list']},
+   {k:'owner',t:'점주 이름·연락처',pct:pc(has('phone').length,st.length),have:`${has('phone').length}/${st.length}곳`,from:'점주가 창구에서 입력',go:['빈 곳 보기','#/data/owner']},
+   {k:'contract',t:'가맹 계약 기간',pct:pc(has('contract_start').length,st.length),have:`${has('contract_start').length}/${st.length}곳`,from:'점주 입력 또는 계약서 보고 본사 입력',go:['빈 곳 보기','#/data/contract']},
+   {k:'royalty',t:'로열티 조건',pct:pc(has('royalty_type').length,st.length),have:`점주 입력 ${has('royalty_type').length}/${st.length}곳 · 정산 기준 ${D.rules}곳`,from:'점주 입력 후 정산 담당 확정',go:['빈 곳 보기','#/data/royalty']},
+   {k:'sup',t:'유통사·수입사 명단',pct:sup.length?pc(sup.filter(p=>p.profile&&p.profile.phone).length,sup.length):0,have:sup.length?`${sup.length}곳 · 연락처 ${sup.filter(p=>p.profile&&p.profile.phone).length}곳`:'0곳',from:'본사가 거래처 추가',go:['거래처 추가','#/partners/목록']},
+   {k:'buy',t:'매입 단가·입고',pct:sup.length?pc(sup.filter(p=>+p.docs>0).length,sup.length):0,have:`받은 표 ${docs.length}건`,from:'유통사·수입사가 창구에 붙여 넣음',go:['받은 자료','#/data/buy']},
+   {k:'bill',t:'청구·미수 장부',pct:null,have:`${D.bill.length}건`,from:'정산 담당이 입력',go:['정산 열기','#/settle']},
+   {k:'work',t:'본사 업무 기록',pct:null,have:`직원 ${D.members.length}명 · 할 일 ${D.tasks.length}건 · 반복 업무 ${D.routines.length}개`,from:'할 일·메신저·반복 업무에 쌓임',go:['누가 무엇을','#/team']},
+  ];
+}
+function dataTotal(){const a=dataAreas().filter(x=>x.pct!=null);return Math.round(a.reduce((s,x)=>s+x.pct,0)/a.length)}
+const fillAsk=()=>`[고래맥주창고 본사] 점주님, 본사에 매장 정보가 비어 있어요.\n각 매장 전용 본사 창구에서 '우리 매장 정보'를 한 번만 채워 주세요. (점주 이름·연락처·계약 기간·로열티 조건)\n창구 주소는 본사가 매장별로 따로 보내 드려요.`;
+function data(){
+  const x=route.x,A=dataAreas();
+  if(x){const a=A.find(a=>a.k===x);if(a)return dataDetail(a)}
+  setCrumb('자료 채우기');const tot=dataTotal();
+  view(`<div class="head"><div><h1>자료 채우기</h1><p>인수인계 없이 받은 회사라 비어 있는 자료를 영역별로 봐요. 자료를 가진 사람(점주·거래처·담당자)이 직접 채우면 여기 숫자가 올라가요.</p></div></div>
+  <div class="facts"><div class="fact"><span>회사 자료 채움</span><b>${tot}%</b><div class="meter" style="width:220px"><i style="width:${tot}%"></i></div></div><div class="fact"><span>다 찬 영역</span><b>${A.filter(a=>a.pct===100).length} / ${A.filter(a=>a.pct!=null).length}</b></div><div class="fact"><span>비어 있는 영역</span><b class="${A.some(a=>a.pct===0)?'status danger':''}">${A.filter(a=>a.pct===0).length}</b></div></div>
+  <h2 class="h">영역별 <small>채움 비율이 낮은 순</small></h2>
+  <div class="tbl"><table><thead><tr><th>자료</th><th>채움</th><th>지금 있는 것</th><th>누구에게 받나</th><th></th></tr></thead><tbody>
+  ${[...A].sort((a,b)=>(a.pct??101)-(b.pct??101)).map(a=>`<tr><td><b>${a.t}</b></td><td style="min-width:150px">${a.pct==null?'<small>건수로 봐요</small>':`<span class="status ${a.pct===100?'ok':a.pct===0?'danger':'warn'}">${a.pct}%</span><div class="meter" style="max-width:120px"><i style="width:${a.pct}%"></i></div>`}</td><td><small>${esc(a.have)}</small></td><td><small>${esc(a.from)}</small></td><td class="r"><a class="btn s ${a.pct!=null&&a.pct<100?'secondary':'ghost'}" href="${a.go[1]}">${a.go[0]}</a></td></tr>`).join('')}</tbody></table></div>
+  <div class="panel" style="margin-top:var(--s-6);padding:var(--s-5);font:var(--t-body2);line-height:1.7"><b>가장 빠른 순서</b><br>1) 명단 맞추기로 가맹점 명단을 하나로 맞춰요. 2) 거래처 창구 › 창구 주소 엑셀로 받기 → 매장마다 주소를 보내 점주가 매장 정보를 채우게 해요. 3) 유통사·수입사를 거래처로 추가하고 창구에 단가표를 붙여 넣게 해요. 4) 계약서가 본사에 있으면 담당자가 매장 화면에서 직접 넣어요.</div>`);
+}
+function dataDetail(a){
+  setCrumb('자료 채우기',a.t);const {st,onlyPos,onlyList}=storeLists();
+  if(a.k==='list'){
+    view(`<div class="head"><div><h1>가맹점 명단 맞추기</h1><p>창구 명단(행사 명단에서 만듦)과 최근 3개월 POS 매출 매장을 비교했어요. 이름이 다르면 같은 매장도 따로 보일 수 있어요.</p></div></div>
+    <div class="cols"><div><h2 class="h">POS에만 있는 매장 <small>${onlyPos.length}곳 · 창구가 없어요</small></h2><div class="rows">${onlyPos.map(n=>`<div class="row"><div class="body"><b>${esc(n)}</b><span>최근 3개월 매출 있음</span></div><button type="button" class="btn s secondary" data-mk="${esc(n)}">창구 만들기</button></div>`).join('')||'<div class="empty-s">없어요.</div>'}</div></div>
+    <div><h2 class="h">창구 명단에만 있는 매장 <small>${onlyList.length}곳 · 최근 POS 매출 없음</small></h2><div class="rows">${onlyList.map(p=>`<div class="row"><div class="body"><b>${esc(p.name)}</b><span>폐점·이름 다름·POS 미연동 중 하나예요</span></div><button type="button" class="btn s ghost" data-off="${p.id}">명단에서 빼기</button></div>`).join('')||'<div class="empty-s">없어요.</div>'}</div></div></div>`);
+    document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=async()=>{if(!await needMe())return;try{await rpc('gw_partner_save',{p:{kind:'가맹점',name:b.dataset.mk,who:ME}});await refresh();if(route.p==='data')data();toast('창구를 만들었어요')}catch(e){toast('만들지 못했어요: '+e.message)}});
+    document.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const p=st.find(x=>x.id==b.dataset.off);if(!await confirmBox('명단에서 뺄까요?',`${p.name} · 창구 주소도 닫혀요. 다시 넣으려면 창구 만들기를 눌러요.`,'빼기'))return;if(!await needMe())return;try{await rpc('gw_partner_save',{p:{...p,active:false,who:ME}});await refresh();if(route.p==='data')data();toast('명단에서 뺐어요')}catch(e){toast('빼지 못했어요: '+e.message)}});
+    return;
+  }
+  if(a.k==='buy'){
+    const P=D.px.partners||[],act=new Set(P.map(p=>p.id)),docs=(D.px.msgs||[]).filter(m=>m.rows&&act.has(m.partner_id)).reverse();
+    view(`<div class="head"><div><h1>매입 단가·입고 자료</h1><p>유통사·수입사가 창구에 붙여 넣은 표예요. 엑셀로 받아 바로 쓸 수 있어요.</p></div><a class="btn secondary" href="#/partners/목록">거래처 추가</a></div>
+    <div class="rows">${docs.map(m=>{const p=P.find(x=>x.id===m.partner_id)||{};return`<div class="row"><div class="body"><b>${esc(p.name||'')} · ${esc(m.doc_type||'자료')}</b><span>${m.rows.length-1}줄 · ${tm(m.created_at)}</span></div><a class="btn s ghost" href="#/partners/${m.partner_id}">대화 보기</a><button type="button" class="btn s secondary" data-xl="${m.id}">엑셀로 받기</button></div>`}).join('')||'<div class="empty-s"><b>아직 받은 표가 없어요</b>유통사·수입사를 거래처로 추가하고 창구 주소를 보내면, 단가표·입고 예정표를 붙여 넣어 보낼 수 있어요.</div>'}</div>`);
+    document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>docXl(D.px.msgs.find(m=>m.id==b.dataset.xl)));return;
+  }
+  const key={owner:'phone',contract:'contract_start',royalty:'royalty_type'}[a.k];
+  const empty=st.filter(p=>!(p.profile&&p.profile[key])),done=st.filter(p=>p.profile&&p.profile[key]);
+  view(`<div class="head"><div><h1>${a.t}</h1><p>점주가 창구에서 채우거나, 본사가 계약서를 보고 매장 화면에서 직접 넣어요.</p></div><div class="acts"><button type="button" class="btn s secondary" id="ask">점주 안내 문구 복사</button><button type="button" class="btn s secondary" id="xl">창구 주소 엑셀로 받기</button></div></div>
+  <div class="cols"><div><h2 class="h">비어 있는 곳 <small>${empty.length}곳</small></h2><div class="rows">${empty.map(p=>`<a class="row" href="#/partners/${p.id}"><div class="body"><b>${esc(p.name.replace('고래맥주창고 ',''))}</b><span>${p.last_seen?'창구 접속 '+tm(p.last_seen):'창구 아직 안 열어 봄'}</span></div><span class="end">본사가 넣기 ›</span></a>`).join('')||'<div class="empty-s"><b>모두 채웠어요</b></div>'}</div></div>
+  <div><h2 class="h">채운 곳 <small>${done.length}곳</small></h2><div class="rows">${done.map(p=>`<a class="row" href="#/partners/${p.id}"><div class="body"><b>${esc(p.name.replace('고래맥주창고 ',''))}</b><span>${esc(PF_STORE.filter(f=>p.profile[f[0]]&&['owner','phone','contract_start','contract_end','royalty_type','royalty_value'].includes(f[0])).map(f=>p.profile[f[0]]).join(' · '))}</span></div><span class="end">${p.profile_at?tm(p.profile_at):''}</span></a>`).join('')||'<div class="empty-s">아직 없어요.</div>'}</div></div></div>`);
+  $('ask').onclick=()=>copy(fillAsk());$('xl').onclick=()=>{if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['매장','채움','창구 주소','안내 문구'],...st.map(p=>[p.name,p.profile&&p.profile[key]?'채움':'비어 있음',portalLink(p),inviteText(p)])]),'가맹점 창구');XLSX.writeFile(wb,`가맹점 창구 주소_${todayS()}.xlsx`)};
+}
+function docXl(m){if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const p=(D.px.partners||[]).find(x=>x.id===m.partner_id)||{};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(m.rows),String(m.doc_type||'자료').slice(0,30));XLSX.writeFile(wb,`${p.name||'거래처'}_${m.doc_type||'자료'}_${String(m.created_at).slice(0,10)}.xlsx`)}
 
 // ── 가맹점 ──
 let RESP=null;
@@ -363,23 +560,29 @@ function library(){
 }
 function guide(){
   setCrumb('처음 쓰는 분');
-  view(`<div class="head"><div><h1>고래웨어 사용법</h1><p>로그인 없이 이 주소만 열면 됩니다. 휴대폰 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.</p></div></div>
+  view(`<img src="ds/brand/gw-scene.jpg" alt="고래웨어 마스코트" style="display:block;width:min(360px,100%);aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-xl);margin-bottom:var(--s-6)"><div class="head"><div><h1>고래웨어 사용법</h1><p>로그인 없이 이 주소만 열면 됩니다. 휴대폰 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.</p></div></div>
   <div class="panel guide" style="padding:var(--s-6);max-width:760px"><ol style="margin:0;padding-left:20px">
   <li><b>오늘</b>에서 하루를 시작하세요. 상품 → 발주 → 매출 → 정산 순서로 회사가 어디까지 왔는지, 지금 챙길 일이 무엇인지 보여 줘요.</li>
   <li><b>메신저</b>는 카톡 대신 쓰는 업무 대화방이에요. 쓴 내용은 고래웨어를 연 모든 직원에게 바로 보이고, 서버에 자동으로 남아요.</li>
   <li><b>발주·취합</b>에서 수량 취합을 직접 만들어요. 상품을 적고 만들기를 누르면 점주용 링크와 단톡방 문구가 생기고, 응답은 실시간으로 쌓여요.</li>
-  <li><b>할 일</b>에 담당자와 기한을 적으면 기한이 다가올 때 오늘 화면에 올라와요.</li>
+  <li><b>할 일</b>에 담당자·기한·업무 단계를 적어요. 메신저의 "할 일로"를 누르면 대화가 바로 할 일이 돼요. 매달·매주 하는 일은 <b>반복 업무</b>에 한 번만 넣으면 때마다 저절로 생겨요.</li>
+  <li><b>누가 무엇을</b>에서 직원마다 맡은 일, 늦어진 일, 오늘 한 일을 봐요.</li>
+  <li><b>자료 채우기</b>는 인수인계 없이 비어 있는 회사 자료(점주 연락처, 계약, 로열티, 매입 단가 등)가 몇 퍼센트 찼는지 보여 줘요. 자료를 가진 사람이 직접 채우게 하는 게 핵심이에요.</li>
+  <li><b>거래처 창구</b>는 가맹점주·유통사·수입사와 본사가 주고받는 곳이에요. 거래처마다 전용 주소가 있어 공지를 보고 확인을 누르고, 문의·요청을 보내요. 본사는 누가 확인했는지, 어떤 요청이 남았는지 한눈에 봐요.</li>
   <li><b>매출·정산·인사이트</b>는 POS 자료를 그대로 보여 줘요. 매달 키움포스·오케이포스에서 '🐋 고래 POS 가져오기' 버튼을 누르면 최신이 돼요.</li>
   <li>맨 위 검색(Ctrl+K)으로 매장·취합·상품·할 일을 바로 찾을 수 있어요. 왼쪽 위 화살표는 이전 화면으로 돌아가요.</li>
   <li>처음 글을 쓸 때 이름을 물어봐요. 이름은 이 기기에만 저장되고, 글쓴이로 표시돼요.</li></ol></div>`);
 }
-function more(){setCrumb('전체 메뉴');view(MENU.map(([g,items])=>`<h2 class="h">${g}</h2><div class="rows">${items.map(([k,t])=>`<a class="row" href="#/${k}"><div class="body"><b>${t}</b></div><span class="end">›</span></a>`).join('')}</div>`).join('')+`<h2 class="h">내 정보</h2><div class="rows"><button type="button" class="row" id="me2"><div class="body"><b>작성자 이름: ${esc(ME||'아직 없음')}</b><span>눌러서 바꾸기</span></div></button></div>`);$('me2').onclick=async()=>{await askMe();more()}}
+function more(){setCrumb('전체 메뉴');view(`<div class="acts" style="gap:var(--s-3);margin-bottom:var(--s-2)"><img src="ds/brand/gw-face-96.png" alt="" width="48" height="48" style="border-radius:var(--r-md)"><div><b style="font:var(--t-title3)">고래웨어</b><br><small style="color:var(--text-secondary)">고래맥주창고 본사 AI 자동화 업무통합시스템</small></div></div>`+MENU.map(([g,items])=>`<h2 class="h">${g}</h2><div class="rows">${items.map(([k,t])=>`<a class="row" href="#/${k}"><div class="body"><b>${t}</b></div><span class="end">›</span></a>`).join('')}</div>`).join('')+`<h2 class="h">내 정보</h2><div class="rows"><button type="button" class="row" id="me2"><div class="body"><b>작성자 이름: ${esc(ME||'아직 없음')}</b><span>눌러서 바꾸기</span></div></button></div>`);$('me2').onclick=async()=>{await askMe();more()}}
 
 // ── 이름·확인 창 ──
 function modal(html){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);const f=m.querySelector('input,button');f&&f.focus();m.onclick=e=>{if(e.target===m){m.remove();res(null)}};m.onkeydown=e=>{if(e.key==='Escape'){m.remove();res(null)}};m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const v=b.dataset.r==='ok'?(m.querySelector('input')?.value.trim()??true):null;m.remove();res(v)});const inp=m.querySelector('input');if(inp)inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){const v=inp.value.trim();m.remove();res(v)}}})}
 const ask=(t,ph,v)=>modal(`<h3>${esc(t)}</h3><input class="field" placeholder="${esc(ph)}" value="${esc(v)}" maxlength="30"><div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn ghost" data-r="no">취소</button><button type="button" class="btn strong" data-r="ok">확인</button></div>`);
 const confirmBox=(t,p,ok)=>modal(`<h3>${esc(t)}</h3><p>${esc(p)}</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-r="no">취소</button><button type="button" class="btn danger" data-r="ok">${esc(ok)}</button></div>`);
-async function askMe(){const n=await modal(`<h3>이름을 알려 주세요</h3><p>메시지·공지·할 일에 글쓴이로 표시돼요. 이 기기에만 저장돼요.</p><input class="field" placeholder="예: 김익현 이사" value="${esc(ME)}" maxlength="20"><div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn ghost" data-r="no">나중에</button><button type="button" class="btn strong" data-r="ok">저장</button></div>`);if(n){ME=n.slice(0,20);store.set('me',ME);$('meName').textContent=ME}return ME}
+async function askMe(){const list=D.members.map(m=>m.name);const r=await formModal('누구세요?',`${list.length?`<label style="grid-column:1/-1">명단에서 고르기<select name="pick" class="field"><option value="">명단에 없어요 (새로 추가)</option>${list.map(n=>`<option${n===ME?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}<label>이름<input name="name" class="field" maxlength="20" placeholder="예: 김익현"></label><label>역할 (선택)<input name="role" class="field" maxlength="30" placeholder="예: 이사, 물류, 정산"></label>`,'저장','글쓴이와 담당자로 표시돼요. 이 기기에서는 다시 묻지 않아요.');
+  if(!r)return ME;let n=r.pick||r.name;if(!n){toast('이름을 고르거나 적어 주세요');return ME}n=n.slice(0,20);
+  if(!r.pick){try{await rpc('gw_save_member',{p:{name:n,role:r.role,who:n}});await refresh()}catch(e){toast('명단에 넣지 못했어요: '+e.message)}}
+  ME=n;store.set('me',ME);$('meName').textContent=ME;render();return ME}
 async function needMe(){if(ME)return true;await askMe();return !!ME}
 $('meBtn').onclick=askMe;
 
@@ -387,9 +590,11 @@ $('meBtn').onclick=askMe;
 function searchIdx(q){q=q.toLowerCase().replace(/\s/g,'');if(!q)return[];const out=[];const has=s=>String(s).toLowerCase().replace(/\s/g,'').includes(q);
   for(const [k,t] of Object.entries(TITLE))if(has(t))out.push([t,'메뉴','#/'+k]);
   for(const c of D.camps)if(has(c.title))out.push([c.title,c.open?'취합 · 받는 중':'취합 · 마감','#/collect/'+c.slug]);
-  for(const n of new Set([...D.stores,...D.sm.map(s=>s.name)]))if(has(n)&&!/폐점/.test(n))out.push([n,'가맹점','#/stores']);
+  for(const n of new Set([...D.stores,...D.sm.map(s=>s.name)]))if(has(n)&&!/폐점/.test(n)){out.push([n,'가맹점 매출','#/stores']);const pp=(D.px.partners||[]).find(p=>p.name===n);if(pp)out.push([n,'가맹점 창구','#/partners/'+pp.id])}
   for(const t of D.tasks)if(has(t.title))out.push([t.title,'할 일 · '+t.status,'#/tasks']);
   for(const n of D.notices)if(has(n.title))out.push([n.title,'공지','#/notices']);
+  for(const n of people())if(has(n))out.push([n,'직원 · 누가 무엇을','#/team']);
+  for(const p of D.px.partners||[])if(p.kind!=='가맹점'&&has(p.name))out.push([p.name,p.kind+' · 거래처 창구','#/partners/'+p.id]);
   out.push([`상품에서 '${q}' 찾기`,'상품·재고','#/catalog?'+q]);return out.slice(0,14)}
 let qsel=0;
 $('q').oninput=e=>{const r=searchIdx(e.target.value);qsel=0;$('qres').hidden=!r.length;$('qres').innerHTML=r.map((x,i)=>`<a href="${esc(x[2])}" class="${i===0?'sel':''}">${esc(x[0])}<small>${esc(x[1])}</small></a>`).join('')};
@@ -399,7 +604,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('qres').
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
 
 // ── 실시간: 메시지·할 일·공지·기록은 바로, 나머지는 30초마다 ──
-async function refresh(){await loadAll();RESP=null}
+async function refresh(){const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
 let rt=null;
 function startRealtime(){
   if(!window.supabase)return;
@@ -412,13 +617,13 @@ function startRealtime(){
    .subscribe(s=>{live=s==='SUBSCRIBED';setLive()});
 }
 function setLive(){$('live').className='live'+(live?' on':'');$('live').innerHTML=`<i></i>${live?'실시간 연결됨':'다시 연결 중'}`}
-let softT;function soft(){clearTimeout(softT);softT=setTimeout(async()=>{await refresh().catch(()=>{});if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return drawNav();if(['home','tasks','notices','collect','stores'].includes(route.p)&&!route.x)render();else drawNav()},400)}
+let softT;function soft(){clearTimeout(softT);softT=setTimeout(async()=>{await refresh().catch(()=>{});if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return drawNav();if(route.p==='chat')drawMsgs();else if(['home','tasks','notices','collect','stores','team','data'].includes(route.p)&&!route.x||route.p==='partners')render();else drawNav()},400)}
 setInterval(()=>{if(!document.hidden)soft()},30000);
 
 (async()=>{
   $('meName').textContent=ME||'아직 없음';route=parse();
   $('view').innerHTML='<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>';
-  try{await loadAll();render();startRealtime()}catch(e){$('view').innerHTML=`<div class="callout warn">본사 서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요. <button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button><br><small>${esc(e.message)}</small></div>`}
+  try{await loadAll();render();startRealtime();if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){$('view').innerHTML=`<div class="callout warn">본사 서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요. <button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button><br><small>${esc(e.message)}</small></div>`}
 })();
 </script>
 </body></html>

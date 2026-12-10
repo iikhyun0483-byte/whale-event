@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="ds/brand/gw-face-64.png"><link rel="apple-touch-icon" href="ds/brand/gw-180.png"><meta name="apple-mobile-web-app-title" content="고래 본사 창구"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16233D"><meta name="referrer" content="no-referrer">
+<title>고래맥주창고 본사 창구</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="ds/components.css">
+<style>
+:root{--font-pretendard:"Pretendard Variable",Pretendard}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.top{background:var(--bg-surface);border-bottom:1px solid var(--line-default);padding:var(--s-4) var(--s-5)}
+.top .in{max-width:720px;margin:0 auto}.top small{display:block;font:600 13px/1.3 var(--font);color:var(--text-secondary)}.top h1{margin:var(--s-1) 0 0;font:var(--t-title2);letter-spacing:var(--ls-title2)}
+main{max-width:720px;margin:0 auto;padding:var(--s-2) 0 120px}
+.sec{background:var(--bg-surface);margin-top:10px;padding:var(--s-5)}
+.sec h2{margin:0 0 var(--s-3);font:var(--t-title3);display:flex;justify-content:space-between;align-items:baseline}.sec h2 small{font:500 13px/1 var(--font);color:var(--text-secondary)}
+.item{padding:var(--s-4) 0;border-top:1px solid var(--line-subtle)}.item:first-of-type{border-top:0;padding-top:0}
+.item b{display:block;font:600 16px/1.45 var(--font)}.item .m{font:var(--t-body3);color:var(--text-secondary);margin-top:2px}.item p{margin:var(--s-2) 0 0;white-space:pre-wrap}
+.item .acts{margin-top:var(--s-3)}
+.msgs{display:flex;flex-direction:column;gap:var(--s-3)}
+.msg{max-width:86%}.msg .who{font:600 12px/1 var(--font);color:var(--text-secondary);margin-bottom:4px}
+.msg .bub{display:inline-block;background:var(--bg-subtle);border-radius:4px var(--r-lg) var(--r-lg) var(--r-lg);padding:10px 14px;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;text-align:right}.msg.me .bub{background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-lg) 4px var(--r-lg) var(--r-lg);text-align:left}
+.empty-s{padding:var(--s-6) 0;text-align:center;color:var(--text-secondary)}.empty-s b{display:block;color:var(--text-primary);font:var(--t-title3);margin-bottom:var(--s-1)}
+label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.2 var(--font);color:var(--text-secondary);margin-top:var(--s-3)}
+.cnt{font:500 12px/1 var(--font);color:var(--text-secondary);text-align:right;margin-top:4px}
+.toastx{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-md);padding:12px 18px;font:600 15px/1.3 var(--font);box-shadow:var(--sh-lg);z-index:100;opacity:0;pointer-events:none;transition:opacity var(--d-base)}.toastx.on{opacity:1}
+.skeleton{height:120px;border-radius:var(--r-lg);margin:var(--s-4) var(--s-5)}
+@media (min-width:760px){.sec{border-radius:var(--r-lg);border:1px solid var(--line-default)}main{padding-top:var(--s-4)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in" style="display:flex;gap:var(--s-3);align-items:center"><img src="ds/brand/gw-face-96.png" alt="" width="44" height="44" style="border-radius:var(--r-md);flex:none"><div><small>고래맥주창고 본사 창구</small><h1 id="nm">불러오는 중</h1></div></div></header>
+<main id="app"><div class="skeleton"></div><div class="skeleton"></div></main>
+<div class="toastx" id="toast" role="status"></div>
+<script>
+'use strict';
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const BASE='https://iikhyun0483-byte.github.io/whale-event/';
+const T=new URLSearchParams(location.search).get('t')||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=t=>{const d=new Date(t);return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const ls={get(k,d){try{return localStorage.getItem('gwp_'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('gwp_'+k,v)}catch{}}};
+const campLink=c=>c.slug.startsWith('gw-')||['polar-tears-2026','talbot-2026'].includes(c.slug)?BASE+'collect.html?e='+c.slug:c.slug==='hwayo-preorder'?BASE+'hwayo.html':BASE+'index.html?e='+c.slug;
+const PF_STORE=[['owner','점주 이름'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','본사에 남길 말']];
+const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','본사에 남길 말']];
+function parseTable(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());const sep=lines.some(l=>l.includes('\t'))?'\t':',';return lines.map(l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,'')).slice(0,30))}
+let editPf=false,docType='단가표',docDraft='';
+let S=null,kind=ls.get('kind','문의'),draft='';
+async function load(){S=await rpc('gw_portal',{p_token:T})}
+function render(){
+  const P=S.partner;$('nm').textContent=P.name;document.title=P.name+' · 고래맥주창고 본사 창구';
+  const B=S.bulletins,need=B.filter(b=>b.need_ack&&!b.acked);
+  const ta=$('mb');if(ta)draft=ta.value;const dt=$('dt');if(dt)docDraft=dt.value;
+  const F=P.kind==='가맹점'?PF_STORE:PF_SUP,pv=P.profile||{},filled=F.filter(f=>pv[f[0]]),showForm=editPf||!filled.length;
+  $('app').innerHTML=`
+  <section class="sec"><h2>본사 공지 <small>${need.length?`<span class="status warn">확인 안 한 공지 ${need.length}건</span>`:B.some(b=>b.need_ack)?'모두 확인했어요':''}</small></h2>
+   ${B.map(b=>`<div class="item"><b>${esc(b.title)}</b><div class="m">${tm(b.at)}</div>${b.body?`<p>${esc(b.body)}</p>`:''}${b.need_ack?`<div class="acts">${b.acked?`<span class="status ok">${tm(b.acked)} 확인함</span>`:`<button type="button" class="btn s strong" data-ack="${b.id}">확인했어요</button>`}</div>`:''}</div>`).join('')||'<div class="empty-s">아직 본사 공지가 없어요.</div>'}</section>
+  <section class="sec" id="pfSec"><h2>${P.kind==='가맹점'?'우리 매장 정보':'우리 회사 정보'} <small>${filled.length?`${filled.length}/${F.length}칸 · ${tm(P.profile_at)} 저장`:'<span class="status warn">비어 있어요</span>'}</small></h2>
+   ${showForm?`${filled.length?'':`<p style="margin:0 0 var(--s-2);color:var(--text-secondary)">본사에 ${P.kind==='가맹점'?'매장':'거래처'} 정보가 없어요. 아는 칸만 한 번 채워 주세요. 나중에 고칠 수 있어요.</p>`}${F.map(([k,l,t,o])=>`<label>${l}${t==='sel'?`<select class="field" data-pf="${k}"><option value="">선택</option>${o.map(x=>`<option${pv[k]===x?' selected':''}>${x}</option>`).join('')}</select>`:`<input class="field" data-pf="${k}" maxlength="200" ${t==='date'?'type="date"':t==='tel'?'type="tel" inputmode="tel"':''} value="${esc(pv[k]||'')}">`}</label>`).join('')}<div class="acts" style="margin-top:var(--s-4)"><button type="button" class="btn strong" id="pfSave" style="flex:1">정보 저장</button>${filled.length?'<button type="button" class="btn ghost" id="pfCancel">취소</button>':''}</div>`
+   :`<div>${filled.map(f=>`<div class="item" style="padding:var(--s-2) 0"><div class="m">${f[1]}</div><b style="font-size:15px">${esc(pv[f[0]])}</b></div>`).join('')}</div><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="pfEdit">정보 고치기</button></div>`}</section>
+  ${P.kind!=='가맹점'?`<section class="sec"><h2>단가표·입고 자료 보내기</h2><p style="margin:0;color:var(--text-secondary)">엑셀에서 표를 제목 줄까지 복사해 아래에 붙여 넣으면 본사가 엑셀로 그대로 받아요.</p>
+   <div class="segmented" role="radiogroup" aria-label="자료 종류" style="margin-top:var(--s-3)">${['단가표','입고 예정','재고','기타'].map(k=>`<button type="button" role="radio" aria-checked="${k===docType}" aria-selected="${k===docType}" data-dk="${k}">${k}</button>`).join('')}</div>
+   <label>표 붙여 넣기<textarea class="field" id="dt" rows="5" placeholder="상품명	용량	단가	입고일 …"></textarea></label><div class="cnt" id="dp">붙여 넣으면 줄 수가 보여요</div>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="dsend" style="width:100%">본사에 ${docType} 보내기</button></div></section>`:''}
+  ${S.camps.length?`<section class="sec"><h2>받는 중인 발주·수량 취합</h2>${S.camps.map(c=>`<div class="item"><b>${esc(c.title)}</b><div class="m">${c.deadline?esc(c.deadline.slice(5).replace('-','.'))+'까지':'마감일 없음'}</div><div class="acts"><a class="btn s secondary" href="${esc(campLink(c))}">수량 입력하러 가기</a></div></div>`).join('')}</section>`:''}
+  <section class="sec"><h2>본사와 주고받은 내용</h2>
+   <div class="msgs" id="ms">${S.msgs.map(m=>`<div class="msg ${m.dir==='in'?'me':''}"><div class="who">${m.dir==='in'?'':esc(m.who)+' · '}${esc(m.kind)} · ${tm(m.at)}${m.dir==='in'?` · ${m.status==='완료'?'처리 끝':m.status==='처리 중'?'본사 확인함':'본사 확인 전'}`:''}</div><div class="bub">${esc(m.body)}</div></div>`).join('')||'<div class="empty-s"><b>아직 주고받은 내용이 없어요</b>궁금한 점, 요청, 자료를 아래에 적어 보내면 본사 담당자가 바로 봐요.</div>'}</div>
+  </section>
+  <section class="sec" aria-label="본사에 보내기"><h2>본사에 보내기</h2>
+   <div class="segmented" role="radiogroup" aria-label="종류">${['문의','요청','자료'].map(k=>`<button type="button" role="radio" aria-checked="${k===kind}" aria-selected="${k===kind}" data-k="${k}">${k}</button>`).join('')}</div>
+   <label>보내는 분 (선택)<input class="field" id="who" maxlength="30" placeholder="예: 점주 홍길동" value="${esc(ls.get('who',''))}"></label>
+   <label>내용<textarea class="field" id="mb" rows="4" maxlength="3000" placeholder="${kind==='자료'?'예: 이번 주 입고 예정 목록을 붙여 넣어 주세요':kind==='요청'?'예: ○○ 상품 2박스 추가 공급 요청드려요':'예: 이번 행사 기간이 언제까지인가요?'}"></textarea></label><div class="cnt"><span id="cn">0</span>/3000</div>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary l" id="send" style="width:100%">본사에 ${kind} 보내기</button></div>
+  </section>`;
+  const dta=$('dt');if(dta){dta.value=docDraft;const pv2=()=>{const r=parseTable(dta.value);$('dp').textContent=r.length?`${Math.max(r.length-1,0)}줄 · 칸 ${r[0].length}개${r.length<2?' (제목 줄과 내용을 함께 붙여 넣어 주세요)':''}`:'붙여 넣으면 줄 수가 보여요'};dta.oninput=pv2;pv2();
+   document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{docType=b.dataset.dk;render()});
+   $('dsend').onclick=async()=>{const r=parseTable(dta.value);if(r.length<2){toast('제목 줄과 내용을 함께 붙여 넣어 주세요');dta.focus();return}$('dsend').disabled=true;try{await rpc('gw_portal_doc',{p_token:T,p_who:$('who')?$('who').value.trim():'',p_doc_type:docType,p_rows:r,p_note:''});docDraft='';dta.value='';await load();render();toast(`본사에 ${docType}를 보냈어요`)}catch(e){$('dsend').disabled=false;toast('보내지 못했어요: '+e.message)}}}
+  const pe=$('pfEdit');if(pe)pe.onclick=()=>{editPf=true;render();document.querySelector('[data-pf]').focus()};
+  const pc=$('pfCancel');if(pc)pc.onclick=()=>{editPf=false;render()};
+  const ps=$('pfSave');if(ps)ps.onclick=async()=>{const o={};document.querySelectorAll('[data-pf]').forEach(e=>o[e.dataset.pf]=e.value.trim());if(!Object.values(o).some(Boolean)){toast('한 칸 이상 채워 주세요');return}ps.disabled=true;try{await rpc('gw_portal_profile',{p_token:T,p_profile:o,p_who:o.owner||o.manager||''});editPf=false;await load();render();toast('본사에 저장했어요. 고마워요')}catch(e){ps.disabled=false;toast('저장하지 못했어요: '+e.message)}};
+  const mb=$('mb');mb.value=draft;$('cn').textContent=mb.value.length;mb.oninput=()=>{$('cn').textContent=mb.value.length};
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;ls.set('kind',kind);render()});
+  document.querySelectorAll('[data-ack]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('gw_portal_ack',{p_token:T,p_bulletin:+b.dataset.ack});await load();render();toast('확인했다고 본사에 알렸어요')}catch(e){b.disabled=false;toast('알리지 못했어요: '+e.message)}});
+  $('send').onclick=async()=>{const t=mb.value.trim();if(!t){toast('내용을 적어 주세요');mb.focus();return}const w=$('who').value.trim();ls.set('who',w);$('send').disabled=true;
+    try{await rpc('gw_portal_send',{p_token:T,p_who:w,p_kind:kind,p_body:t});draft='';mb.value='';await load();render();toast('본사에 보냈어요');const ms=$('ms');ms.lastElementChild&&ms.lastElementChild.scrollIntoView({block:'center'})}
+    catch(e){$('send').disabled=false;toast('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요 ('+e.message+')')}};
+}
+(async()=>{
+  if(!T){$('nm').textContent='창구 주소가 필요해요';$('app').innerHTML='<section class="sec"><div class="empty-s"><b>주소가 잘리지 않았는지 확인해 주세요</b>본사에서 받은 창구 주소를 그대로 열어야 해요.</div></section>';return}
+  try{await load();render()}catch(e){$('nm').textContent='창구를 열지 못했어요';$('app').innerHTML=`<section class="sec"><div class="empty-s"><b>${esc(e.message)}</b>인터넷 연결을 확인한 뒤 다시 열어 주세요.<br><br><button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button></div></section>`;return}
+  setInterval(async()=>{if(document.hidden||editPf||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{await load();render()}catch{}},20000);
+})();
+</script>
+</body></html>
