@@ -41,7 +41,7 @@ const OPINIONS=QUANTITY_INTAKE||['dec-2026','hwayo-preorder'].includes(SLUG);
 let E=null,qty={},state='idle',err='',note='',opinion='';
 async function boot(){
   try{E=await rpc('event_get',{p_slug:SLUG})}catch(e){E=null}
-  if(!E){$('#app').innerHTML='<div class="head"><h1>열 수 없어요</h1><p>인터넷 연결을 확인하고 다시 열어 주세요.</p></div>';return}
+  if(!E||!Array.isArray(E.items)){E=null;setTimeout(()=>location.reload(),15000);$('#app').innerHTML='<div class="head"><h1>열 수 없어요</h1><p>인터넷 연결을 확인하고 다시 열어 주세요.</p></div>';return}
   (HQ||FORCE_HQ)?hq():draw();
 }
 function total(){let q_=0,a=0,l=0;for(const it of E.items){const n=qty[it.id]||0;if(n>0){q_+=n;a+=n*it.price;l++}}return{q:q_,a,l}}
