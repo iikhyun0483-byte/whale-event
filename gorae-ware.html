@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{colo
 h2.h{font:var(--t-title3);letter-spacing:var(--ls-title3);margin:var(--s-8) 0 var(--s-3);display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-3)}
 h2.h small{font:500 13px/1 var(--font);color:var(--text-secondary)}
 .panel{background:var(--bg-surface);border-radius:var(--r-lg);border:1px solid var(--line-default)}
-.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s-6);align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s-6);align-items:start}.cols>*{min-width:0}
 /* 첫 화면의 한 바퀴: 상품 → 발주 → 매출 → 정산 */
 .loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);overflow:hidden}
 .loop a{position:relative;display:block;padding:var(--s-5) var(--s-5) var(--s-5) var(--s-6);text-decoration:none;min-width:0}
@@ -120,7 +120,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 .guide li{margin:0 0 var(--s-3)}.guide b{font-weight:700}
 [hidden]{display:none!important}
 .textbtn{font:600 14px/1 var(--font);color:var(--text-secondary);text-decoration:none;background:none;border:0;padding:12px 0;min-height:var(--touch);display:inline-flex;align-items:center}.textbtn:hover{color:var(--text-primary)}
-@media (max-width:1100px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.loop a:nth-child(3){border-left:0}.loop a:nth-child(n+3){border-top:1px solid var(--line-default)}.loop a:nth-child(3)::before{display:none}.cols{grid-template-columns:1fr}.f{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.loop a:nth-child(3){border-left:0}.loop a:nth-child(n+3){border-top:1px solid var(--line-default)}.loop a:nth-child(3)::before{display:none}.cols{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
  .side{display:none}.search{width:auto;flex:1}.bar .crumb{max-width:42vw}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg-surface);border-top:1px solid var(--line-default);padding-bottom:env(safe-area-inset-bottom)}
