@@ -155,6 +155,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 </div></div>
 <nav class="tabbar" id="tabbar" aria-label="아래 메뉴"></nav>
 <div class="toastx" id="toast" role="status"></div><div class="noti-cards" id="notiCards" aria-live="polite"></div>
+<script>/* 서버가 잠깐 느려 시간 초과(57014)로 끊기면 조금 기다렸다 두 번까지 다시 부른다. 취소된 요청이라 두 번 저장되지 않는다 */(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{for(let i=0;;i++){const r=await f(u,o);if(i<2&&r.status>=500&&String(u).includes('supabase.co')){const t=await r.clone().text().catch(()=>'');if(/57014|statement timeout|upstream|timeout/i.test(t)||r.status===503||r.status===504){await new Promise(z=>setTimeout(z,800*(i+1)));continue}}return r}}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="classify.js"></script>
