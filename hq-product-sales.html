@@ -584,13 +584,19 @@ const dz=$('drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.clas
 async function loadAll(){
   const t0=performance.now();
   const [metas,stores,ovr,log]=await Promise.all([sbGet('hqs_loads?select=src,month,row_count,updated_at&order=src,month'),sbGet('hqs_store_totals?select=src,month,stores,gross,disc,net,names,via'),sbGet('hqs_overrides?select=key,grp'),sbGet('hqs_log?select=at,action,src,month,detail&order=at.desc&limit=12')]);
-  let done=0;const total=metas.reduce((s,m)=>s+m.row_count,0);const loads=[];const q=[...metas];
-  async function worker(){while(q.length){const m=q.shift();const [x]=await sbGet(`hqs_load_rows?src=eq.${m.src}&month=eq.${m.month}`);
-    loads.push({src:x.src,month:x.month,scope:x.scope,through:x.through,via:x.via,origin:x.origin,fileTotal:x.file_total,zeroRows:x.zero_rows,rows:x.rows||[]});done+=m.row_count;
-    $('status').textContent=`서버에서 자료 받는 중… ${Math.round(done/total*100)}% (${done.toLocaleString()} / ${total.toLocaleString()}행)`}}
-  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+  // 최근 7개월(기본 화면 6개월 + 비교 1개월)을 먼저 받아 바로 보여 주고, 이전 달은 뒤에서 이어 받는다
+  const allM=[...new Set(metas.map(m=>m.month))].sort(),recent=new Set(allM.slice(-7));
+  const first=metas.filter(m=>recent.has(m.month)),rest=metas.filter(m=>!recent.has(m.month)).sort((a,b)=>b.month.localeCompare(a.month));
+  const loads=[];const pull=async(list,n,msg)=>{const q=[...list];let done=0;const total=list.reduce((s,m)=>s+m.row_count,0)||1;
+    const worker=async()=>{while(q.length){const m=q.shift();const [x]=await sbGet(`hqs_load_rows?src=eq.${m.src}&month=eq.${m.month}`);
+      loads.push({src:x.src,month:x.month,scope:x.scope,through:x.through,via:x.via,origin:x.origin,fileTotal:x.file_total,zeroRows:x.zero_rows,rows:x.rows||[]});done+=m.row_count;msg(done,total)}};
+    await Promise.all(Array.from({length:n},worker))};
+  await pull(first,6,(d,t)=>{$('status').textContent=`최근 7개월 자료 받는 중… ${Math.round(d/t*100)}%`});
   BASE={loads,storeTotals:stores};OVR=Object.fromEntries(ovr.map(o=>[o.key,o.grp]));LOG=log;IMP={};ONLINE=true;
-  rebuild();render();console.log('[hq] loaded',loads.length,'loads',Math.round(performance.now()-t0),'ms');
+  rebuild();render();console.log('[hq] first',loads.length,'loads',Math.round(performance.now()-t0),'ms');
+  if(rest.length){const note=document.createElement('p');note.id='bgNote';note.style.cssText='margin:4px 0 0;font-size:13px;color:var(--mute)';$('status').after(note);
+    try{await pull(rest,4,(d,t)=>{note.textContent=`이전 달 자료를 이어 받는 중… ${Math.round(d/t*100)}% (최근 7개월은 다 보여요)`});rebuild();render();note.textContent='';console.log('[hq] loaded',loads.length,'loads',Math.round(performance.now()-t0),'ms')}
+    catch(e){note.textContent='이전 달 자료 일부를 받지 못했어요. 새로고침하면 다시 받아요. ('+e.message+')'}}
 }
 (async()=>{
   $('status').textContent='서버에 연결하는 중…';

@@ -121,7 +121,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 .compose{display:flex;gap:var(--s-2);padding:var(--s-3);border-top:1px solid var(--line-default)}.compose textarea{flex:1;resize:none;height:48px;max-height:140px}
 /* 하단 탭(휴대폰) */
 .tabbar{display:none}
-.toastx{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-md);padding:12px 18px;font:600 15px/1.3 var(--font);box-shadow:var(--sh-lg);z-index:100;opacity:0;pointer-events:none;transition:opacity var(--d-base)}.toastx.on{opacity:1;pointer-events:auto}.toastx{display:flex;align-items:center;gap:var(--s-3)}#toastAct{background:transparent;color:inherit;font:700 15px/1 var(--font);text-decoration:underline;min-height:44px;min-width:44px;padding:0 var(--s-2);border:0}
+.toastx{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-md);padding:12px 18px;font:600 15px/1.3 var(--font);box-shadow:var(--sh-lg);z-index:100;opacity:0;pointer-events:none;transition:opacity var(--d-base)}.toastx.on{opacity:1;pointer-events:auto}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s-3)}.pgrid.sm{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s-2)}.ptile{display:flex;flex-direction:column;gap:var(--s-1);font:var(--t-body3);color:var(--text-secondary);cursor:pointer;background:none;border:0;padding:0;text-align:left;min-width:0;word-break:keep-all}.ptile>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptile.pick[aria-pressed=true] .photo{outline:3px solid var(--action-primary);outline-offset:2px}.prgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:var(--s-6);align-items:start}.prgrid>div:last-child{position:sticky;top:var(--s-4)}@media(max-width:860px){.prgrid{grid-template-columns:1fr}.prgrid>div:last-child{position:static}.pgrid{grid-template-columns:repeat(3,1fr);gap:var(--s-2)}.pgrid.sm{grid-template-columns:repeat(3,1fr)}}.toastx{display:flex;align-items:center;gap:var(--s-3)}#toastAct{background:transparent;color:inherit;font:700 15px/1 var(--font);text-decoration:underline;min-height:44px;min-width:44px;padding:0 var(--s-2);border:0}
 .modal{position:fixed;inset:0;background:var(--bg-overlay);display:grid;place-items:center;z-index:90;padding:var(--s-5)}.modal>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:min(420px,100%);box-shadow:var(--sh-lg)}
 .modal h3{margin:0 0 var(--s-2);font:var(--t-title3)}.modal p{margin:0 0 var(--s-4);color:var(--text-secondary)}
 .frame{width:100%;height:calc(100vh - 60px - 72px);border:1px solid var(--line-default);border-radius:var(--r-lg);background:var(--bg-surface)}
@@ -193,7 +193,7 @@ async function loadAll(){
   if(fails>=12)throw Error('본사 서버 응답 없음');LOADFAIL=fails;
   D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||D.stores||[],ov,chans:ch?ch.filter(c=>!TEST({title:c.name})):D.chans,msgs:ms?ms.filter(x=>!TEST(x)).reverse():D.msgs,members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,inv:inv||D.inv||{},cat:cat||D.cat||{items:0,fake:0,by_source:[],moves:0,fake_moves:0},settings:settings?Object.fromEntries(settings.map(x=>[x.key,x.value])):(D.settings||{}),baseRows:D.baseRows,fb:fbk?fbk.filter(f=>!TEST({who:f.who,body:f.body})):(D.fb||[]),pulse:pulse?pulse.filter(p=>!TEST({who:p.who})):(D.pulse||[]),qna:qna?qna.filter(q=>!TEST({who:q.who,body:q.question})):(D.qna||[]),qans:qans||D.qans||[],nrep:nrep||D.nrep||[],salesAt:hl[0]&&hl[0].at};
 }
-const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품 목록'],['stock','전국 재고'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['settle','정산'],['billing','로열티 청구'],['adfund','광선비']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['history','요청 처리 기록'],['tasks','할 일'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정'],['planned','개발 예정 기능']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['kb','고래 자료함'],['stores','가맹점'],['survey','점주 설문'],['opening','오픈 지원'],['oct','10월 정산 명세'],['insight','매출 인사이트'],['library','자료실'],['datamap','자료 지도'],['guide','처음 쓰는 분']]]];
+const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품 목록'],['stock','전국 재고'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['settle','정산'],['billing','로열티 청구'],['adfund','광선비'],['showcard','쇼카드'],['promo','홍보엔진']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['history','요청 처리 기록'],['tasks','할 일'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정'],['planned','개발 예정 기능']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['kb','고래 자료함'],['photos','고래 사진함'],['stores','가맹점'],['survey','점주 설문'],['opening','오픈 지원'],['oct','10월 정산 명세'],['insight','매출 인사이트'],['library','자료실'],['datamap','자료 지도'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 function unread(ch){const last=store.get('read_'+ch,0);return D.msgs.filter(m=>m.channel===ch&&m.id>last&&m.who!==ME).length}
 function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(isOpen).length;const pr=(D.px.partners||[]).filter(p=>+p.open>0).length,rq=D.tasks.filter(t=>t.req_kind&&t.owner===ME&&t.req_status==='요청됨').length,fbn=(D.fb||[]).filter(f=>f.status==='접수').length+(D.qna||[]).filter(q=>!(D.qans||[]).some(a=>a.qna_id===q.id)).length;/* 답장·송금 확인이 남은 거래처 수 */return{chat:u,collect:op,tasks:td,partners:pr,req:rq,fb:fbn}}
@@ -212,7 +212,7 @@ function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}<
 
 function render(){
   drawNav();drawUrgent();const p=route.p;
-  const V={stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>keyPage('opening'),oct:()=>keyPage('oct'),home,data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>keyPage('opening'),oct:()=>keyPage('oct'),home,data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html;tapify()};
@@ -565,6 +565,189 @@ async function openAd(id){const e=(AD||[]).find(x=>x.id==id);if(!e)return;const 
     const ok=await confirmBox(`${fmt(t)}원을 확정할까요?`,`매장 ${e.stores.length}곳의 광선비를 지금 금액으로 묶고, ${String(e.d_to).slice(0,7).replace('-','.')} 정산에서 공제해요. 확정한 뒤에는 실적이 바뀌어도 금액이 그대로예요.`,`${e.stores.length}곳 확정하기`);if(!ok)return;
     try{await rpc('gw_ad_confirm',{p_key:key,p_event:e.id,p_rows:e.stores.map(s=>({store:s.store,qty:s.qty,amount:s.amount})),p_month:String(e.d_to).slice(0,7),p_who:ME});BL=null;history.back();re('확정했어요. 로열티 청구 장부에 공제로 들어갔어요')}catch(x){toast('확정하지 못했어요: '+x.message)}};
 }
+
+
+// ── 고래 사진함: 매장·상품·행사 사진을 모아 홍보엔진이 쓰게 함 ──
+Object.assign(PLANNED,{
+  engine_photos:{t:'홍보엔진 시연 서버 사진 옮기기',where:['고래 사진함','#/photos'],why:'홍보엔진 시연 서버(별도 DB)의 비공개 저장소에 원본 사진 85장이 있어요. 다른 서버의 비공개 사진을 꺼내 옮기는 일이라 관리자 승인이 필요해요.',need:'옮기기 승인'},
+  ai_copy:{t:'AI 홍보 문구 자동 쓰기',where:['홍보엔진','#/promo'],why:'AI 서비스 키가 서버에 등록돼 있지 않아요. 키는 노트북 설정 파일에만 있어요. 지금은 문구를 직접 적어요.',need:'AI 키를 서버 비밀값으로 등록'},
+  auto_post:{t:'SNS 자동 올리기',where:['홍보엔진','#/promo'],why:'인스타그램·블로그·플레이스 계정이 연결돼 있지 않아요(각 회사 공식 연결 승인 필요). 지금은 만든 이미지를 받아서 직접 올려요.',need:'채널별 계정 연결·승인'},
+  engine_main:{t:'홍보엔진 본체(쇼츠 영상·여러 채널 한꺼번에)',where:['홍보엔진','#/promo'],why:'홍보엔진 본체는 인터넷 주소로 배포되지 않아 노트북에서만 돌아요. 고래웨어에는 이미지 홍보물 만들기만 들어 있어요. 본체가 사진을 가져가는 연결 통로(gw_photos_for_promo)는 준비돼 있어요.',need:'홍보엔진 서버 배포'},
+  sc_supplier:{t:'업체에 쇼카드 참여 요청 자동 보내기',where:['쇼카드','#/showcard'],why:'수입사·업체 연락처와 업체 창구가 고래웨어에 아직 없어요. 지금은 요청 문구를 복사해 카톡으로 보내요.',need:'업체 창구(거래처 창구에 업체 추가)'},
+  sc_ship:{t:'한가람 배송 자동 조회',where:['쇼카드','#/showcard'],why:'한가람 배송 시스템과 연결돼 있지 않아요. 출고일·송장은 직접 적어요.',need:'한가람 배송 자료 연결'}
+});
+const PK=['매장 외관','매장 안','진열대','상품','행사','손님·사람','음식·안주','기타'];
+const purl=(b,p)=>SB+'/storage/v1/object/public/'+b+'/'+String(p).split('/').map(encodeURIComponent).join('/');
+const pthumb=r=>purl(r.bucket,r.thumb||r.path);
+const stOpts=(sel,none)=>`<option value="">${none||'매장 없음 (본사)'}</option>`+(D.px.partners||[]).filter(p=>p.kind==='가맹점').sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>`<option value="${p.id}"${String(sel)===String(p.id)?' selected':''}>${esc(shortN(p.name))}</option>`).join('');
+async function pShrink(file,max){const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw Error('사진을 읽지 못했어요 (JPG·PNG·WEBP만 돼요)');const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return{blob,w:bmp.width,h:bmp.height}}
+async function pSha(file){const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pPut(path,blob){const r=await fetch(SB+'/storage/v1/object/gw-photos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob});if(!r.ok)throw Error('올리지 못했어요 ('+r.status+')')}
+// 사진 한 장 올리기: 같은 사진이면 올리지 않음
+async function pUpload(file,prefix,add){if(file.size>40*1024*1024)throw Error('40MB보다 커요');const sh=await pSha(file);
+  const d=await fetch(SB+'/rest/v1/gw_photos?select=id&sha=eq.'+sh,{headers:H}).then(r=>r.json()).catch(()=>[]);if(d&&d.length)return{dup:true,id:d[0].id};
+  const big=await pShrink(file,2560),th=await pShrink(file,480),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),day=new Date().toLocaleDateString('sv').replace(/-/g,''),path=`${prefix}/${day}/${id}.jpg`,thumb=`${prefix}/${day}/${id}_t.jpg`;
+  await pPut(path,big.blob);await pPut(thumb,th.blob);
+  return add({path,thumb,sha:sh,bytes:big.blob.size,w:big.w,h:big.h,taken_at:file.lastModified?new Date(file.lastModified).toISOString():''})}
+
+const PH={k:'',store:'',src:'',use:false,q:'',rows:null,total:0,st:null};
+async function photos(){setCrumb('고래 사진함');
+  if(!PH.rows)view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
+  try{const [st,l]=await Promise.all([rpc('gw_photo_stats'),PH.rows?null:rpc('gw_photos_list',{p_kind:PH.k,p_store:PH.store?+PH.store:null,p_src:PH.src,p_use:PH.use,p_q:PH.q,p_limit:60,p_offset:0})]);PH.st=st;if(l){PH.rows=l.rows;PH.total=l.total}}
+  catch(e){if(route.p!=='photos')return;view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>사진함을 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 시도해 주세요. (${esc(e.message)})<button type="button" class="btn s secondary" id="phRe">다시 시도</button></div>`);$('phRe').onclick=()=>{PH.rows=null;photos()};return}
+  if(route.p!=='photos'||!PH.rows)return;const s=PH.st,bs=s.by_src||{};
+  view(`<div class="head"><div><h1>고래 사진함</h1><p>사진 ${fmt(s.total)}장 · 매장 사진이 있는 곳 ${fmt(s.stores)}/${fmt(s.store_total)}곳 · 홍보에 쓸 수 있는 사진 ${fmt(s.use_ok)}장${s.people_wait?` · <span class="status warn">사람이 나와 동의 확인할 사진 ${fmt(s.people_wait)}장</span>`:''}</p></div><button type="button" class="btn primary" id="phNew">사진 올리기</button></div>
+   ${s.stores<s.store_total?`<div class="callout warn" style="margin-bottom:var(--s-4)"><div><b>매장 사진이 있는 매장이 ${fmt(s.stores)}곳이에요.</b> 홍보물을 매장마다 만들려면 매장 외관·안·진열대 사진이 있어야 해요. 점주는 거래처 창구 "우리 매장 사진 보내기"로 올려요.<div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="phAsk">전 가맹점에 사진 요청 공지 보내기</button></div></div></div>`:''}
+   ${planned('engine_photos')}
+   <div class="chip-row" style="margin-bottom:var(--s-3)">${['',...PK].map(k=>`<button type="button" class="chip" aria-pressed="${PH.k===k}" data-pk="${k}">${k||'전체'}${k&&s.by_kind&&s.by_kind[k]?' '+fmt(s.by_kind[k]):''}</button>`).join('')}</div>
+   <div class="acts" style="margin-bottom:var(--s-3)"><select class="field" id="phS" style="max-width:200px">${stOpts(PH.store,'모든 매장')}</select><select class="field" id="phC" style="max-width:160px"><option value="">모든 출처</option>${['본사 올림','점주 올림','상품 사진','홍보엔진'].map(x=>`<option${PH.src===x?' selected':''}>${x}</option>`).join('')}</select><input class="field" id="phQ" placeholder="상품명·매장·메모" value="${esc(PH.q)}" style="max-width:220px"><button type="button" class="btn s strong" id="phGo">찾기</button>
+    <label style="display:flex;gap:var(--s-2);align-items:center;min-height:44px"><input type="checkbox" id="phU"${PH.use?' checked':''} style="width:20px;height:20px">홍보에 쓸 수 있는 것만</label></div>
+   <p style="font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-2)">${fmt(PH.total)}장${PH.total>PH.rows.length?`, 그중 ${fmt(PH.rows.length)}장을 보여요`:''}. 올린 사진이 먼저, 상품 사진은 뒤에 나와요.</p>
+   ${PH.rows.length?`<div class="pgrid">${PH.rows.map(r=>`<div class="ptile" data-open="photo" data-k="${r.id}"><div class="photo" style="aspect-ratio:1;border-radius:var(--r-md)"><img src="${pthumb(r)}" alt="${esc(r.kind+' '+(r.item||shortN(r.store)||''))}" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div><span>${esc(r.kind)}${r.store?' · '+esc(shortN(r.store)):r.item?' · '+esc(r.item):''}</span>${r.people&&!r.use_ok?'<span class="status warn">동의 확인 전</span>':''}</div>`).join('')}</div>`
+    :`<div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>${PH.k||PH.store||PH.src||PH.q||PH.use?'조건에 맞는 사진이 없어요':'아직 사진이 없어요'}</b>${PH.k||PH.store||PH.src||PH.q||PH.use?'다른 조건을 골라 보세요.':'"사진 올리기"로 매장·행사 사진을 올려요.'}</div>`}
+   ${PH.total>PH.rows.length?`<div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="phMore">더 보기 (${fmt(PH.total-PH.rows.length)}장 남음)</button></div>`:''}`);
+  const re=()=>{PH.rows=null;photos()};
+  $('phNew').onclick=()=>photoUpload({});if($('phAsk'))$('phAsk').onclick=askPhotos;
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PH.k=b.dataset.pk;re()});
+  $('phS').onchange=e=>{PH.store=e.target.value;re()};$('phC').onchange=e=>{PH.src=e.target.value;re()};$('phU').onchange=e=>{PH.use=e.target.checked;re()};
+  const go=()=>{PH.q=$('phQ').value.trim();re()};$('phGo').onclick=go;$('phQ').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go()};
+  if($('phMore'))$('phMore').onclick=async()=>{$('phMore').disabled=true;try{const l=await rpc('gw_photos_list',{p_kind:PH.k,p_store:PH.store?+PH.store:null,p_src:PH.src,p_use:PH.use,p_q:PH.q,p_limit:60,p_offset:PH.rows.length});PH.rows=PH.rows.concat(l.rows);const y=scrollY;await photos();scrollTo(0,y)}catch(e){toast('더 불러오지 못했어요: '+e.message);$('phMore').disabled=false}}}
+async function askPhotos(){if(!await needMe())return;const n=((PH.st||{}).store_total)||0;
+  const ok=await modal(`<h3>${fmt(n)}곳에 사진 요청 공지를 보낼까요?</h3><p>거래처 창구 맨 위에 올라가요. 점주는 "우리 매장 사진 보내기"에서 휴대폰으로 찍거나 앨범에서 골라 보내요.</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-r="no">취소</button><button type="button" class="btn strong" data-r="ok">${fmt(n)}곳에 보내기</button></div>`);if(!ok)return;
+  try{await rpc('gw_bulletin_save',{p:{title:'매장 사진 보내 주세요 (홍보물 만들기용)',body:'거래처 창구 아래 "우리 매장 사진 보내기"에서 매장 외관, 매장 안, 진열대, 행사 사진을 보내 주세요. 본사가 그 사진으로 매장 홍보물을 만들어요. 손님 얼굴이 나온 사진은 "사람이 나와요"를 눌러 주세요.',target:'전체 가맹점',kind:'공지',need_ack:true,who:ME}});toast(`${fmt(n)}곳에 보냈어요`)}catch(e){toast('보내지 못했어요: '+e.message)}}
+async function photoUpload(pre){if(!await needMe())return;
+  return new Promise(res=>{const back=document.activeElement,m=document.createElement('div');m.className='modal';let files=[];const st={};
+    m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="사진 올리기" style="width:min(640px,100%);max-height:92vh;overflow:auto"><h3>사진 올리기</h3>
+     <div class="acts"><label class="btn secondary" style="cursor:pointer">찍기<input type="file" accept="image/*" capture="environment" id="puCam" hidden></label><label class="btn secondary" style="cursor:pointer">앨범에서 고르기<input type="file" accept="image/*" multiple id="puAlb" hidden></label></div>
+     <div id="puDrop" style="border:2px dashed var(--line-strong);border-radius:var(--r-lg);padding:var(--s-5);text-align:center;color:var(--text-secondary);margin:var(--s-3) 0">사진을 여기에 끌어다 놓아도 돼요 (한 번에 50장까지)</div>
+     <div class="f"><label>어느 매장 사진인가요<select class="field" id="puS">${stOpts(pre.store||'')}</select></label><label>종류<select class="field" id="puK">${PK.map(k=>`<option${k===(pre.kind||'매장 안')?' selected':''}>${k}</option>`).join('')}</select></label>
+     <label style="grid-column:1/-1;display:flex;gap:var(--s-2);align-items:center;min-height:44px"><input type="checkbox" id="puP" style="width:20px;height:20px">손님·직원 얼굴이 나와요 (홍보에 쓰기 전 동의 확인)</label></div>
+     <div id="puL" class="rows" style="margin-top:var(--s-3)"></div>
+     <div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn ghost" id="puX">닫기</button><button type="button" class="btn strong" id="puGo" disabled>사진 올리기</button></div></div>`;
+    document.body.appendChild(m);const q=s=>m.querySelector(s);let busy=false;
+    const close=()=>{if(busy)return;m.remove();back&&back.focus&&back.focus();res()};
+    const draw=()=>{q('#puL').innerHTML=files.map((f,i)=>`<div class="row"><div class="body"><b style="white-space:normal">${esc(f.name)}</b><span>${(f.size/1048576).toFixed(1)}MB</span></div><span class="${/실패/.test(st[i]||'')?'status danger':/같은 사진/.test(st[i]||'')?'status muted':/올렸어요/.test(st[i]||'')?'status ok':''}">${esc(st[i]||'올리기 전')}</span></div>`).join('');const b=q('#puGo');b.disabled=!files.length||busy;b.textContent=files.length?`${files.length}장 올리기`:'사진 올리기'};
+    const add=l=>{const im=[...l].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name));if(files.length+im.length>50){toast('한 번에 50장까지 올려요. 앞의 '+(50-files.length)+'장만 넣었어요')}files=files.concat(im).slice(0,50);draw()};
+    q('#puCam').onchange=e=>add(e.target.files);q('#puAlb').onchange=e=>add(e.target.files);
+    const dz=q('#puDrop');dz.ondragover=e=>{e.preventDefault()};dz.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+    q('#puX').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+    q('#puGo').onclick=async()=>{busy=true;draw();const meta={store_id:q('#puS').value,kind:q('#puK').value,people:q('#puP').checked};let ok=0,dup=0,bad=0;
+      for(let i=0;i<files.length;i++){if(/올렸어요|같은 사진/.test(st[i]||''))continue;st[i]='올리는 중';draw();
+        try{const r=await pUpload(files[i],'h',x=>rpc('gw_photo_add',{p:{...meta,...x,who:ME}}));if(r.dup){st[i]='같은 사진이 이미 있어요';dup++}else{st[i]='올렸어요';ok++}}catch(e){st[i]='실패: '+e.message;bad++}draw()}
+      busy=false;draw();PH.rows=null;if(route.p==='photos')photos();toast(`${ok}장 올렸어요${dup?` · 같은 사진 ${dup}장은 건너뜀`:''}${bad?` · 실패 ${bad}장은 다시 눌러 주세요`:''}`);if(!bad){m.remove();res()}};
+    draw();q('#puAlb').parentElement.focus()})}
+async function openPhoto(id){const dr=drawer('사진','<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
+  let r=(PH.rows||[]).find(x=>x.id==id);if(!r){try{r=(await rpc('gw_photos_list',{p_limit:200})).rows.find(x=>x.id==id)}catch(e){}}
+  if(!r){drBody(dr,'<div class="callout warn">사진을 찾지 못했어요.</div>');return}
+  let item=r.item_code?{code:r.item_code,name:r.item}:null;
+  const ok=drBody(dr,`<div class="photo" style="border-radius:var(--r-lg);background:var(--bg-sunken)"><img src="${purl(r.bucket,r.path)}" alt="${esc(r.kind)}" style="width:100%;max-height:60vh;object-fit:contain;display:block"></div>
+   ${kv([['출처',r.src+(r.who?' · '+r.who:'')],['올린 날',tm(r.created_at)],['찍은 날(파일 날짜)',r.taken_at?tm(r.taken_at):''],['크기',r.w?`${r.w}×${r.h}`:''],['권리',r.rights]])}
+   <div class="f" style="margin-top:var(--s-4)"><label>종류<select class="field" id="poK">${PK.map(k=>`<option${k===r.kind?' selected':''}>${k}</option>`).join('')}</select></label><label>매장<select class="field" id="poS">${stOpts(r.store_id||'')}</select></label>
+    <div style="grid-column:1/-1"><span style="font:var(--t-body3);color:var(--text-secondary)">상품</span><button type="button" class="btn secondary" id="poI" style="width:100%;justify-content:flex-start;margin-top:var(--s-1)">${item?esc(item.name)+' · '+esc(item.code):'상품 고르기 (없으면 비워 둬요)'}</button></div>
+    <label style="grid-column:1/-1">메모<input class="field" id="poN" maxlength="300" value="${esc(r.note||'')}" placeholder="예: 12월 크리스마스 진열"></label></div>
+   <div class="row" style="min-height:64px"><div class="body"><b>사람이 나와요</b><span>손님·직원 얼굴이 보이면 켜요</span></div><button type="button" class="switch" role="switch" aria-checked="${r.people}" id="poP" aria-label="사람이 나와요"></button></div>
+   <div class="row" style="min-height:64px"><div class="body"><b>홍보에 써도 돼요</b><span>${r.people?'사람이 나온 사진은 본인 동의를 받은 뒤에 켜요':'홍보엔진이 이 사진을 가져가요'}</span></div><button type="button" class="switch" role="switch" aria-checked="${r.use_ok}" id="poU" aria-label="홍보에 써도 돼요"></button></div>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="poSave">저장</button><a class="btn s ghost" href="${purl(r.bucket,r.path)}" target="_blank" rel="noopener">원본 크게 보기</a><button type="button" class="btn s danger" id="poHide">사진함에서 숨기기</button></div>`,
+   r.use_ok&&!r.people?`<a class="btn primary" style="flex:1" href="#/promo/${r.id}">이 사진으로 홍보물 만들기</a>`:'');if(!ok)return;
+  const q=s=>dr.querySelector(s);let ppl=r.people,use=r.use_ok;
+  q('#poP').onclick=e=>{ppl=!ppl;e.currentTarget.setAttribute('aria-checked',ppl);if(ppl&&use){use=false;q('#poU').setAttribute('aria-checked','false')}};
+  q('#poU').onclick=e=>{use=!use;e.currentTarget.setAttribute('aria-checked',use)};
+  q('#poI').onclick=async()=>{const it=await pickItem('사진 속 상품',item?item.name:'');if(it){item=it;q('#poI').textContent=it.name+' · '+it.code}};
+  q('#poSave').onclick=async()=>{if(!await needMe())return;try{await rpc('gw_photo_update',{p:{id:r.id,kind:q('#poK').value,store_id:q('#poS').value,item_code:item?item.code:'',note:q('#poN').value,people:ppl,use_ok:use,who:ME}});PH.rows=null;if(route.p==='photos')photos();toast('저장했어요')}catch(e){toast('저장하지 못했어요: '+e.message)}};
+  q('#poHide').onclick=async()=>{const ok=await confirmBox('사진함에서 숨길까요?','목록과 홍보엔진에서 안 보여요. 되돌릴 수 있어요.','숨기기');if(!ok||!await needMe())return;try{await rpc('gw_photo_update',{p:{id:r.id,hidden:true,who:ME}});history.back();PH.rows=null;if(route.p==='photos')photos();actToast('숨겼어요','되돌리기',async()=>{await rpc('gw_photo_update',{p:{id:r.id,hidden:false,who:ME}});PH.rows=null;if(route.p==='photos')photos()})}catch(e){toast('숨기지 못했어요: '+e.message)}}}
+
+// ── 쇼카드: 종류 선정 → 참여 업체 확정 → 업체가 본사로 공급 → 한가람 배송 (업체 부담) ──
+let SC=null;const SCS=['후보','참여 요청','참여 확정','본사 입고','출고','매장 도착','불참'];
+const SCT=['가격 쇼카드','상품 설명 POP','행사 POP','선반 띠지','스탠드형','행거형','기타'];
+const scNeed=(l,n)=>l.per_store*(l.stores||n);
+const scCls=s=>s==='불참'?'status muted':s==='매장 도착'?'status ok':s==='참여 요청'||s==='후보'?'':'status warn';
+async function showcard(){setCrumb('쇼카드');if(!SC)view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
+  try{SC=(await rpc('gw_sc_list')).filter(r=>!/^\[시험\]/.test(r.title)||/^\[시험\]/.test(ME||''))}catch(e){if(route.p!=='showcard')return;view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>쇼카드를 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 시도해 주세요. (${esc(e.message)})<button type="button" class="btn s secondary" id="scRe">다시 시도</button></div>`);$('scRe').onclick=showcard;return}
+  if(route.p!=='showcard')return;
+  view(`<div class="head"><div><h1>쇼카드</h1><p>쇼카드 종류를 고르면 → 참여 업체를 확정하고 → 업체가 본사로 쇼카드를 보내고 → 한가람에서 매장으로 배송해요. 쇼카드 비용은 편의점처럼 업체가 부담해요.</p></div><button type="button" class="btn primary" id="scNew">새 회차 만들기</button></div>
+   ${planned('sc_supplier')}
+   ${SC.length?SC.map(r=>{const L=r.lines||[],n=r.stores,c=k=>L.filter(l=>l.status===k).length,act=L.filter(l=>l.status!=='불참');return`<section class="sec" style="margin-bottom:var(--s-6)">
+    <div style="display:flex;justify-content:space-between;gap:var(--s-3);align-items:flex-start;flex-wrap:wrap"><div><h2 style="font:var(--t-title2);margin:0">${esc(r.title)} ${r.status==='끝남'?'<span class="status muted">끝남</span>':''}</h2>
+     <p style="margin:var(--s-1) 0 0;color:var(--text-secondary)">종류 ${fmt(act.length)}개 · 참여 확정 ${fmt(c('참여 확정')+c('본사 입고')+c('출고')+c('매장 도착'))} · 본사 입고 ${fmt(c('본사 입고')+c('출고')+c('매장 도착'))} · 출고 ${fmt(c('출고')+c('매장 도착'))} · 배송 ${esc(r.ship_by)} · 매장 ${fmt(n)}곳${r.due?' · 마감 '+esc(String(r.due).slice(5).replace('-','.')):''}</p></div>
+     <div class="acts">${r.status==='끝남'?'':`<button type="button" class="btn s secondary" data-scadd="${r.id}">종류 추가</button>${c('본사 입고')?`<button type="button" class="btn s secondary" data-scship="${r.id}">${esc(r.ship_by)} 출고 ${c('본사 입고')}개</button>`:''}`}<button type="button" class="btn s ghost" data-scedit="${r.id}">회차 정보</button></div></div>
+    ${L.length?`<div class="tbl" style="margin-top:var(--s-3)"><table><thead><tr><th>상품</th><th>쇼카드</th><th class="r">필요 수량</th><th>업체</th><th>상태</th><th>입고·출고</th></tr></thead><tbody>${L.map(l=>`<tr data-open="scl" data-k="${l.id}"><td><b>${esc(l.name)}</b>${l.item_code?`<br><small>${esc(l.item_code)}</small>`:''}</td><td>${esc(l.card_type)}${l.size?`<br><small>${esc(l.size)}</small>`:''}</td><td class="r">${fmt(scNeed(l,n))}<br><small>매장당 ${fmt(l.per_store)}</small></td><td>${l.supplier?esc(l.supplier):'<span class="status warn">업체 미정</span>'}<br><small>${esc(l.cost_by)}</small></td><td><span class="${scCls(l.status)}">${esc(l.status)}</span></td><td><small>${l.recv_at?'입고 '+esc(String(l.recv_at).slice(5).replace('-','.'))+(l.qty_recv!=null?` ${fmt(l.qty_recv)}장`:''):''}${l.ship_at?'<br>출고 '+esc(String(l.ship_at).slice(5).replace('-','.')):''}</small></td></tr>`).join('')}</tbody></table></div>`
+     :'<div class="empty-s" style="margin-top:var(--s-3)"><b>아직 고른 쇼카드 종류가 없어요</b>"종류 추가"로 쇼카드를 붙일 상품을 골라요.</div>'}
+    ${(r.log||[]).length?`<details style="margin-top:var(--s-3)"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">바뀐 기록 ${fmt(r.log.length)}건</summary><div class="rows">${r.log.map(g=>`<div class="row"><div class="body"><b style="white-space:normal">${esc(g.what)}</b><span>${tm(g.at)} · ${esc(g.who||'')}</span></div></div>`).join('')}</div></details>`:''}</section>`}).join('')
+   :'<div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>아직 쇼카드 회차가 없어요</b>"새 회차 만들기"로 시작해요. 예: 1월 쇼카드</div>'}`);
+  $('scNew').onclick=()=>scRound({});
+  document.querySelectorAll('[data-scedit]').forEach(b=>b.onclick=()=>scRound(SC.find(r=>r.id==b.dataset.scedit)));
+  document.querySelectorAll('[data-scadd]').forEach(b=>b.onclick=()=>scAdd(SC.find(r=>r.id==b.dataset.scadd)));
+  document.querySelectorAll('[data-scship]').forEach(b=>b.onclick=()=>scShip(SC.find(r=>r.id==b.dataset.scship)))}
+async function scRound(r){if(!await needMe())return;const v=await formModal(r.id?'회차 정보':'새 쇼카드 회차',`<label style="grid-column:1/-1">이름<input class="field" name="title" maxlength="80" value="${esc(r.title||'')}" placeholder="예: 1월 쇼카드"></label><label>배송<input class="field" name="ship_by" maxlength="30" value="${esc(r.ship_by||'한가람')}"></label><label>업체 회신 마감<input class="field" type="date" name="due" value="${esc(r.due||'')}"></label><label style="grid-column:1/-1">메모<input class="field" name="memo" maxlength="300" value="${esc(r.memo||'')}"></label>${r.id&&r.status!=='끝남'?'<label style="grid-column:1/-1;display:flex;gap:var(--s-2);align-items:center;min-height:44px"><input type="checkbox" name="end" style="width:20px;height:20px">이 회차 끝내기</label>':''}`,r.id?'저장':'만들기');
+  if(!v)return;try{await rpc('gw_sc_round_save',{p:{id:r.id||'',title:v.title,ship_by:v.ship_by,due:v.due,memo:v.memo,status:v.end==='on'||v.end===true?'끝남':'',who:ME}});SC=null;showcard();toast(r.id?'저장했어요':'회차를 만들었어요')}catch(e){toast('저장하지 못했어요: '+e.message)}}
+async function scAdd(r){if(!await needMe())return;const it=await pickItem('쇼카드를 붙일 상품','');if(!it)return;
+  const v=await formModal('쇼카드 종류 — '+it.name,`<label>쇼카드 모양<select class="field" name="card_type">${SCT.map(t=>`<option>${t}</option>`).join('')}</select></label><label>크기 (선택)<input class="field" name="size" maxlength="30" placeholder="예: A6, 90×55mm"></label><label>매장당 장수<input class="field" name="per_store" inputmode="numeric" value="1"></label><label>보낼 매장 수<input class="field" name="stores" inputmode="numeric" placeholder="비우면 전 가맹점 ${r.stores}곳"></label><label style="grid-column:1/-1">참여 업체(수입사)<input class="field" name="supplier" maxlength="60" placeholder="비우면 상품 장부의 수입사"></label>`,'추가하기','쇼카드 비용은 업체 부담으로 기록돼요.');
+  if(!v)return;if(!/^\d+$/.test(v.per_store||'')||+v.per_store<1){toast('매장당 장수를 1 이상 숫자로 적어 주세요');return}if(v.stores&&!/^\d+$/.test(v.stores)){toast('매장 수는 숫자로 적어 주세요');return}
+  try{await rpc('gw_sc_line_save',{p:{round_id:r.id,item_code:it.code,...v,who:ME}});SC=null;showcard();toast(it.name+' 쇼카드를 추가했어요')}catch(e){toast('추가하지 못했어요: '+e.message)}}
+async function scShip(r){if(!await needMe())return;const L=r.lines.filter(l=>l.status==='본사 입고');
+  const v=await formModal(`${r.ship_by}에서 ${L.length}개 출고`,`<label>출고일<input class="field" type="date" name="d" value="${new Date().toLocaleDateString('sv')}"></label><label>송장·메모 (선택)<input class="field" name="t" maxlength="200"></label><label style="grid-column:1/-1;display:flex;gap:var(--s-2);align-items:center;min-height:44px"><input type="checkbox" name="b" checked style="width:20px;height:20px">전 가맹점에 "쇼카드 보냈어요" 공지 보내기</label>`,`${L.length}개 출고로 기록`,L.map(l=>l.name).join(', '));if(!v)return;
+  try{for(const l of L)await rpc('gw_sc_line_save',{p:{id:l.id,status:'출고',ship_at:v.d,tracking:v.t,who:ME}});
+    if(v.b==='on'||v.b===true)await rpc('gw_bulletin_save',{p:{title:`쇼카드 보냈어요 (${r.title})`,body:`${r.ship_by}에서 ${v.d}에 보냈어요.\n${L.map(l=>`· ${l.name} ${l.card_type} ${l.per_store}장`).join('\n')}\n받으시면 진열해 주세요.`,target:'전체 가맹점',kind:'공지',need_ack:true,who:ME}});
+    SC=null;showcard();toast(`${L.length}개를 출고로 기록했어요`)}catch(e){toast('기록하지 못했어요: '+e.message)}}
+async function openScLine(id){let r,l;for(const x of SC||[]){const y=(x.lines||[]).find(z=>z.id==id);if(y){r=x;l=y}}if(!l)return;const need=scNeed(l,r.stores);
+  const nxt={'후보':['참여 요청','업체에 참여 요청 보냄'],'참여 요청':['참여 확정','업체가 참여 확정'],'참여 확정':['본사 입고','본사에 쇼카드 도착'],'본사 입고':['출고',r.ship_by+'에서 출고'],'출고':['매장 도착','매장 도착 확인']}[l.status];
+  const msg=`[고래맥주창고 쇼카드 참여 요청] ${r.title}\n상품: ${l.name}\n쇼카드: ${l.card_type}${l.size?' '+l.size:''}\n수량: 매장 ${l.stores||r.stores}곳 × ${l.per_store}장 = ${need}장\n비용: 업체 부담\n본사로 보내 주시면 ${r.ship_by}에서 매장으로 배송해요.${r.due?'\n회신 마감: '+r.due:''}`;
+  const dr=drawer('쇼카드 · '+l.name,`${kv([['회차',r.title],['쇼카드',l.card_type+(l.size?' · '+l.size:'')],['필요 수량',`${fmt(need)}장 (매장 ${fmt(l.stores||r.stores)}곳 × ${fmt(l.per_store)}장)`],['참여 업체',l.supplier||'미정'],['비용',l.cost_by],['상태',l.status],['본사 입고',l.recv_at?`${l.recv_at}${l.qty_recv!=null?' · '+fmt(l.qty_recv)+'장':''}`:''],['출고',l.ship_at?`${l.ship_at}${l.tracking?' · '+l.tracking:''}`:''],['메모',l.memo],['마지막 수정',l.updated_by?l.updated_by+' '+tm(l.updated_at):'']])}
+   ${l.qty_recv!=null&&l.qty_recv<need?`<div class="callout warn" style="margin:var(--s-3) 0">받은 수량이 필요 수량보다 ${fmt(need-l.qty_recv)}장 적어요.</div>`:''}
+   <h4 class="h">업체에 보낼 요청 문구</h4><pre style="white-space:pre-wrap;font:var(--t-body2);background:var(--bg-sunken);padding:var(--s-3);border-radius:var(--r-md);margin:0">${esc(msg)}</pre>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="slCopy">문구 복사</button><button type="button" class="btn s ghost" id="slEdit">정보 고치기</button>${l.status!=='불참'&&!['출고','매장 도착'].includes(l.status)?'<button type="button" class="btn s ghost" id="slNo">불참으로</button>':''}${['후보','불참'].includes(l.status)?'<button type="button" class="btn s danger" id="slDel">이 종류 빼기</button>':''}</div>`,
+   nxt?`<button type="button" class="btn primary" id="slNext" style="flex:1">${esc(nxt[1])}</button>`:'');
+  const q=s=>dr.querySelector(s),save=async(p,m)=>{if(!await needMe())return;try{await rpc('gw_sc_line_save',{p:{id:l.id,...p,who:ME}});history.back();SC=null;await showcard();toast(m)}catch(e){toast('저장하지 못했어요: '+e.message)}};
+  q('#slCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('복사했어요. 카톡에 붙여 넣어 보내요')}catch(e){toast('복사하지 못했어요. 문구를 길게 눌러 복사해 주세요')}};
+  q('#slEdit').onclick=async()=>{const v=await formModal('정보 고치기',`<label>쇼카드 모양<select class="field" name="card_type">${SCT.map(t=>`<option${t===l.card_type?' selected':''}>${t}</option>`).join('')}</select></label><label>크기<input class="field" name="size" value="${esc(l.size||'')}"></label><label>매장당 장수<input class="field" name="per_store" inputmode="numeric" value="${l.per_store}"></label><label>보낼 매장 수<input class="field" name="stores" inputmode="numeric" value="${l.stores??''}" placeholder="비우면 전 가맹점"></label><label style="grid-column:1/-1">참여 업체<input class="field" name="supplier" value="${esc(l.supplier||'')}"></label><label style="grid-column:1/-1">메모<input class="field" name="memo" value="${esc(l.memo||'')}"></label>`,'저장');if(!v)return;if(!/^\d+$/.test(v.per_store||'')){toast('매장당 장수를 숫자로 적어 주세요');return}save(v,'고쳤어요')};
+  if(q('#slNo'))q('#slNo').onclick=()=>save({status:'불참'},'불참으로 바꿨어요');
+  if(q('#slDel'))q('#slDel').onclick=async()=>{const ok=await confirmBox('이 종류를 뺄까요?',l.name+' 쇼카드를 회차에서 빼요.','빼기');if(!ok||!await needMe())return;try{await rpc('gw_sc_line_del',{p_id:l.id,p_who:ME});history.back();SC=null;showcard();toast('뺐어요')}catch(e){toast('빼지 못했어요: '+e.message)}};
+  if(q('#slNext'))q('#slNext').onclick=async()=>{const to=nxt[0];
+    if(to==='참여 확정'&&!l.supplier){toast('참여 업체를 먼저 적어 주세요 (정보 고치기)');return}
+    if(to==='본사 입고'){const v=await formModal('본사에 쇼카드 도착',`<label>도착한 날<input class="field" type="date" name="d" value="${new Date().toLocaleDateString('sv')}"></label><label>받은 장수<input class="field" name="n" inputmode="numeric" value="${need}"></label>`,'입고로 기록');if(!v)return;if(!/^\d+$/.test(v.n||'')){toast('받은 장수를 숫자로 적어 주세요');return}return save({status:to,recv_at:v.d,qty_recv:v.n},'본사 입고로 기록했어요')}
+    if(to==='출고'){const v=await formModal(r.ship_by+'에서 출고',`<label>출고일<input class="field" type="date" name="d" value="${new Date().toLocaleDateString('sv')}"></label><label>송장·메모<input class="field" name="t" maxlength="200"></label>`,'출고로 기록');if(!v)return;return save({status:to,ship_at:v.d,tracking:v.t},'출고로 기록했어요')}
+    save({status:to},`${to}(으)로 바꿨어요`)}}
+
+// ── 홍보엔진(고래웨어 안): 사진함 사진으로 홍보 이미지 만들기 ──
+const PRF={sq:['인스타 정사각',1080,1080],st:['스토리·릴스 표지',1080,1920],pop:['매장 POP (A4 세로 인쇄)',1240,1754]};
+let PR={photo:null,fmt:'sq',title:'',sub:'',price:'',store:''};
+async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(route.x)?+route.x:null;
+  view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
+  let L;try{L=await rpc('gw_photos_list',{p_kind:'',p_store:null,p_src:'',p_use:true,p_q:'',p_limit:120,p_offset:0})}catch(e){if(route.p!=='promo')return;view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>사진을 불러오지 못했어요</b>(${esc(e.message)})<button type="button" class="btn s secondary" id="prRe">다시 시도</button></div>`);$('prRe').onclick=promo;return}
+  if(route.p!=='promo')return;const R=L.rows.filter(r=>!r.people);if(pid){const f=R.find(r=>r.id===pid);if(f)PR.photo=f}if(PR.photo&&!R.some(r=>r.id===PR.photo.id))R.unshift(PR.photo);
+  view(`<div class="head"><div><h1>홍보엔진</h1><p>고래 사진함 사진으로 SNS·매장 홍보 이미지를 만들어요. 홍보에 써도 되는 사진만 보여요.</p></div><button type="button" class="btn primary" id="prDl"${PR.photo?'':' disabled'}>이미지 받기</button></div>
+   ${planned('ai_copy')}${planned('auto_post')}${planned('engine_main')}
+   <div class="prgrid"><div>
+    <h2 class="h" style="margin-top:0">1. 사진 고르기 <small>${fmt(L.total)}장 중</small></h2>
+    ${R.length?`<div class="pgrid sm">${R.map(r=>`<button type="button" class="ptile pick" data-prp="${r.id}" aria-pressed="${PR.photo&&PR.photo.id===r.id}"><div class="photo" style="aspect-ratio:1;border-radius:var(--r-md)"><img src="${pthumb(r)}" alt="${esc(r.kind)}" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div><span>${esc(r.kind)}${r.store?' · '+esc(shortN(r.store)):r.item?' · '+esc(r.item):''}</span></button>`).join('')}</div>`:'<div class="empty-s"><b>홍보에 쓸 수 있는 사진이 없어요</b><a href="#/photos">고래 사진함</a>에서 사진을 올려요.</div>'}
+    <h2 class="h">2. 문구</h2><div class="f"><label style="grid-column:1/-1">큰 제목 <small id="prTc">${PR.title.length}/20</small><input class="field" id="prT" maxlength="20" value="${esc(PR.title)}" placeholder="예: 이번 주 위스키 특가"></label>
+     <label style="grid-column:1/-1">한 줄 설명 <small id="prSc">${PR.sub.length}/40</small><input class="field" id="prS" maxlength="40" value="${esc(PR.sub)}" placeholder="예: 발렌타인 12년 2병 사면 잔 증정"></label>
+     <label>가격·혜택 (선택)<input class="field" id="prP" maxlength="16" value="${esc(PR.price)}" placeholder="예: 39,900원"></label><label>매장<select class="field" id="prM">${stOpts(PR.store,'고래맥주창고 (전 매장)')}</select></label></div>
+    <h2 class="h">3. 모양</h2><div class="segmented" role="radiogroup" aria-label="모양">${Object.entries(PRF).map(([k,v])=>`<button type="button" role="radio" aria-checked="${PR.fmt===k}" aria-selected="${PR.fmt===k}" data-prf="${k}">${v[0]}</button>`).join('')}</div></div>
+   <div><h2 class="h" style="margin-top:0">미리 보기</h2><canvas id="prC" style="width:100%;max-width:420px;border-radius:var(--r-lg);background:var(--bg-sunken);display:block" aria-label="홍보 이미지 미리 보기"></canvas><p style="font:var(--t-body3);color:var(--text-secondary)" id="prInfo"></p></div></div>`);
+  const draw=()=>prDraw();
+  document.querySelectorAll('[data-prp]').forEach(b=>b.onclick=()=>{PR.photo=R.find(r=>r.id==b.dataset.prp);document.querySelectorAll('[data-prp]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('prDl').disabled=false;draw()});
+  $('prT').oninput=e=>{PR.title=e.target.value;$('prTc').textContent=PR.title.length+'/20';draw()};$('prS').oninput=e=>{PR.sub=e.target.value;$('prSc').textContent=PR.sub.length+'/40';draw()};
+  $('prP').oninput=e=>{PR.price=e.target.value;draw()};$('prM').onchange=e=>{PR.store=e.target.value;draw()};
+  document.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{PR.fmt=b.dataset.prf;document.querySelectorAll('[data-prf]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)});draw()});
+  $('prDl').onclick=()=>{const c=$('prC');if(!PR.photo||!c.width)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`고래홍보_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 받았어요')},'image/png')};
+  draw()}
+let prImg=null,prImgSrc='';
+async function prDraw(){const c=$('prC');if(!c)return;const[,W,Hh]=PRF[PR.fmt];c.width=W;c.height=Hh;const g=c.getContext('2d');const css=getComputedStyle(document.documentElement),cv=k=>css.getPropertyValue(k).trim();
+  g.fillStyle=cv('--bg-sunken');g.fillRect(0,0,W,Hh);
+  if(!PR.photo){g.fillStyle=cv('--text-secondary');g.font=`600 ${W*0.04}px Pretendard Variable, Pretendard, sans-serif`;g.textAlign='center';g.fillText('왼쪽에서 사진을 골라요',W/2,Hh/2);$('prInfo').textContent='';return}
+  const src=purl(PR.photo.bucket,PR.photo.path);if(prImgSrc!==src){prImgSrc=src;prImg=new Image();prImg.crossOrigin='anonymous';prImg.src=src;await prImg.decode().catch(()=>{});}
+  if(prImgSrc!==src||$('prC')!==c)return;await document.fonts.ready;
+  const im=prImg,s=Math.max(W/im.naturalWidth,Hh/im.naturalHeight)||1,dw=im.naturalWidth*s,dh=im.naturalHeight*s;try{g.drawImage(im,(W-dw)/2,(Hh-dh)/2,dw,dh)}catch(e){}
+  const gr=g.createLinearGradient(0,Hh*0.38,0,Hh);gr.addColorStop(0,'rgba(14,22,38,0)');gr.addColorStop(1,'rgba(14,22,38,.86)');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  const pad=W*0.07,F='Pretendard Variable, Pretendard, sans-serif';g.textAlign='left';g.fillStyle='#fff';
+  const wrap=(t,size,wt,maxLines)=>{g.font=`${wt} ${size}px ${F}`;const out=[];let line='';for(const ch of[...t]){const tst=line+ch;if(g.measureText(tst).width>W-pad*2&&line){out.push(line);line=ch}else line=tst}if(line)out.push(line);return out.slice(0,maxLines)};
+  let y=Hh-pad;const store=PR.store?shortN(((D.px.partners||[]).find(p=>String(p.id)===String(PR.store))||{}).name||''):'';
+  g.font=`700 ${W*0.034}px ${F}`;g.globalAlpha=.9;g.fillText('고래맥주창고'+(store?' '+store:''),pad,y);g.globalAlpha=1;y-=W*0.06;
+  if(PR.sub){const ls=wrap(PR.sub,W*0.042,500,2).reverse();for(const l of ls){g.font=`500 ${W*0.042}px ${F}`;g.fillText(l,pad,y);y-=W*0.056}}
+  if(PR.title){const ls=wrap(PR.title,W*0.085,800,2).reverse();for(const l of ls){g.font=`800 ${W*0.085}px ${F}`;g.fillText(l,pad,y);y-=W*0.1}}
+  if(PR.price){g.font=`800 ${W*0.05}px ${F}`;const tw=g.measureText(PR.price).width,bh=W*0.085;g.fillStyle=cv('--action-primary');const bx=pad,by=y-bh+W*0.02;g.beginPath();g.roundRect(bx,by,tw+W*0.06,bh,W*0.02);g.fill();g.fillStyle=cv('--text-primary');g.fillText(PR.price,bx+W*0.03,by+bh*0.7)}
+  $('prInfo').textContent=`${PRF[PR.fmt][0]} · ${W}×${Hh}px`}
 
 // ── 발주·취합 ──
 const storeLink=c=>c.slug.startsWith('gw-')||['polar-tears-2026','talbot-2026'].includes(c.slug)?BASE+'collect.html?e='+c.slug:c.slug==='hwayo-preorder'?BASE+'hwayo.html':BASE+'index.html?e='+c.slug;
@@ -1393,6 +1576,8 @@ let MALL=null;async function mallLoad(){if(!MALL){const rows=await sbAll('gw_mal
 async function respLoad(){if(RESP)return RESP;const R={};await Promise.all(D.camps.filter(c=>c.open).map(async c=>{try{const h=await rpc('event_hq_with_opinions',{p_slug:c.slug,p_token:c.token});for(const o of (h&&h.orders)||[])if(!/^테스트/.test(o.name||''))(R[nkey(o.store)]??=[]).push(c.slug)}catch{}}));RESP=R;return R}
 const OPEN={
   task:ds=>openTask(ds.id),
+  photo:ds=>openPhoto(ds.k),
+  scl:ds=>openScLine(ds.k),
   sitem:ds=>openStockItem(ds.k),
   sloc:ds=>openStockLoc(ds.k),
   bill:ds=>openBill(ds.k),
@@ -1608,6 +1793,8 @@ function startRealtime(){
   const cli=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});notiRealtime(cli);
   rt=cli.channel('gw').on('postgres_changes',{event:'INSERT',schema:'public',table:'gw_messages'},p=>{if(TEST(p.new))return;D.msgs.push(p.new);if(route.p==='chat'&&p.new.channel===chatCh)drawMsgs();else{drawNav();if(route.p==='home')home();if(p.new.who!==ME)toast(`${p.new.who}: ${p.new.body.slice(0,40)}`)}})
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_stock_moves'},()=>skLive())
+   .on('postgres_changes',{event:'*',schema:'public',table:'gw_sc_lines'},()=>{if(route.p==='showcard'&&!document.querySelector('.modal')&&!DR){SC=null;showcard()}})
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'gw_photos'},()=>{if(route.p==='photos'&&!document.querySelector('.modal')&&!DR){PH.rows=null;photos()}})
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_tasks'},()=>soft())
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_notices'},()=>soft())
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'gw_log'},()=>soft())

@@ -55,8 +55,13 @@ function parseTable(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.t
 let payItem='로열티',payDraft={},editPf=false,docType='단가표',docDraft='';
 let S=null,kind=ls.get('kind','문의'),draft='';
 let STK=null,stkKind='실사 조정',stkLines=[],stkRes=[],stkQ='',stkT=0;
+let PHO=null,phoFiles=[],phoSt={},phoKind='매장 안',phoPpl=false,phoBusy=false;
+const PHK=['매장 외관','매장 안','진열대','행사','음식·안주','기타'];
+const purl=p=>SB+'/storage/v1/object/public/gw-photos/'+p;
+async function pShrink(file,max){const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw Error('사진을 읽지 못했어요 (JPG·PNG·WEBP만 돼요)');const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return{blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),w:bmp.width,h:bmp.height}}
+async function pPut(path,blob){const r=await fetch(SB+'/storage/v1/object/gw-photos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob});if(!r.ok)throw Error('올리지 못했어요 ('+r.status+')')}
 const SKN={'실사 조정':'지금 수량 (실사)','매장 직입고':'직입고 받음','파손·폐기':'파손·폐기'};
-async function load(){const [a,b]=await Promise.all([rpc('gw_portal',{p_token:T}),rpc('gw_portal_stock',{p_token:T}).catch(()=>null)]);S=a;STK=S.partner&&S.partner.kind==='가맹점'?(b||STK):null}
+async function load(){const [a,b,c]=await Promise.all([rpc('gw_portal',{p_token:T}),rpc('gw_portal_stock',{p_token:T}).catch(()=>null),rpc('gw_portal_photos',{p_token:T}).catch(()=>null)]);S=a;const g=S.partner&&S.partner.kind==='가맹점';STK=g?(b||STK):null;PHO=g?(c||PHO):null}
 function render(){
   const P=S.partner;$('nm').textContent=P.name;document.title=P.name+' · 고래맥주창고 본사 창구';
   const B=S.bulletins,need=B.filter(b=>(b.kind==='공지'||!b.kind)&&b.need_ack&&!b.acked),urg=B.filter(b=>b.kind==='긴급 회신'&&!b.answer);
@@ -87,6 +92,14 @@ function render(){
    ${stkLines.length?`<div style="margin-top:var(--s-3)">${stkLines.map((l,ix)=>`<div class="item" style="display:flex;gap:var(--s-2);align-items:center"><div style="flex:1;min-width:0"><b style="word-break:keep-all">${esc(l.name)}</b><div class="m">${esc(l.code)}${l.cur!=null?' · 지금 장부 '+l.cur+'개':''}</div></div><input class="field" data-sl="${ix}" inputmode="numeric" maxlength="6" value="${esc(l.n)}" placeholder="${stkKind==='실사 조정'?'센 수량':'수량'}" aria-label="${esc(l.name)} 수량" style="width:104px;margin:0"><button type="button" class="btn s ghost" data-sx="${ix}">빼기</button></div>`).join('')}</div>
    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="ssave" style="width:100%">${stkLines.length}개 상품 ${stkKind==='실사 조정'?'실사 저장':stkKind==='매장 직입고'?'직입고 저장':'파손·폐기 저장'}</button></div>`:''}
    ${STK&&STK.items.length?`<h3 style="font:var(--t-title3);margin:var(--s-5) 0 var(--s-1)">지금 장부</h3>${STK.items.map(i=>`<div class="item" style="display:flex;justify-content:space-between;gap:12px;padding:var(--s-2) 0"><span style="word-break:keep-all">${esc(i.name)}</span><b style="font-feature-settings:'tnum';${i.q<0?'color:var(--danger-fg)':''}">${Number(i.q).toLocaleString()}개</b></div>`).join('')}`:''}
+  </section>`:''}
+  ${P.kind==='가맹점'?`<section class="sec" id="phoSec"><h2>우리 매장 사진 보내기 <small>${PHO&&PHO.n?`보낸 사진 ${PHO.n}장`:'아직 보낸 사진 없음'}</small></h2>
+   <p style="margin:0;color:var(--text-secondary)">본사가 이 사진으로 우리 매장 홍보물을 만들어요. 매장 외관, 매장 안, 진열대, 행사 사진이면 좋아요.</p>
+   <div class="acts" style="margin-top:var(--s-3)"><label class="btn secondary" style="cursor:pointer">찍기<input type="file" accept="image/*" capture="environment" id="phCam" hidden></label><label class="btn secondary" style="cursor:pointer">앨범에서 고르기<input type="file" accept="image/*" multiple id="phAlb" hidden></label></div>
+   <label>종류<select class="field" id="phK">${PHK.map(k=>`<option${k===phoKind?' selected':''}>${k}</option>`).join('')}</select></label>
+   <label style="display:flex;gap:var(--s-2);align-items:center;min-height:44px"><input type="checkbox" id="phP"${phoPpl?' checked':''} style="width:20px;height:20px">손님·직원 얼굴이 나와요</label>
+   ${phoFiles.length?`<div>${phoFiles.map((f,i)=>`<div class="item" style="display:flex;justify-content:space-between;gap:12px"><span style="word-break:break-all">${esc(f.name)}</span><small style="${/실패/.test(phoSt[i]||'')?'color:var(--danger-fg)':''}">${esc(phoSt[i]||'보내기 전')}</small></div>`).join('')}</div><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="phGo" style="width:100%"${phoBusy?' disabled':''}>${phoFiles.length}장 보내기</button></div>`:''}
+   ${PHO&&PHO.rows.length?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2);margin-top:var(--s-3)">${PHO.rows.map(r=>`<img src="${purl(r.thumb||r.path)}" alt="${esc(r.kind)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-md)">`).join('')}</div>`:''}
   </section>`:''}
   ${P.kind==='가맹점'?`<section class="sec" id="paySec"><h2>본사에 송금 신고</h2><p style="margin:0;color:var(--text-secondary)">본사 계좌로 돈을 보냈으면 알려 주세요. 본사가 통장에서 확인하면 아래 주고받은 내용에 "입금 확인"으로 바뀌어요.</p>
    <div class="segmented" role="radiogroup" aria-label="무엇에 대한 돈" style="margin-top:var(--s-3)">${['로열티','광고선전비','행사 상품 대금','기타'].map(k=>`<button type="button" role="radio" aria-checked="${k===payItem}" aria-selected="${k===payItem}" data-pi="${k}">${k}</button>`).join('')}</div>
@@ -122,6 +135,20 @@ function render(){
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const ta=document.querySelector(`[data-rt="${b.dataset.rs}"]`),a=ta.value.trim();if(!a){toast('회신 내용을 적어 주세요');ta.focus();return}b.disabled=true;try{await rpc('gw_portal_reply',{p_token:T,p_bulletin:+b.dataset.rs,p_answer:a});await load();render();toast('본사에 회신했어요')}catch(e){b.disabled=false;toast('보내지 못했어요: '+e.message)}});
   document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const x=S.bulletins.find(y=>y.id==b.dataset.ra);x.answer=null;render();const ta=document.querySelector(`[data-rt="${x.id}"]`);if(ta)ta.focus()});
   document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=async()=>{try{await rpc('gw_portal_reply',{p_token:T,p_bulletin:+b.dataset.ev,p_answer:b.dataset.v});await load();render();toast(`${b.dataset.v}으로 본사에 알렸어요`)}catch(e){toast('보내지 못했어요: '+e.message)}});
+  if($('phoSec')){
+   const addF=l=>{const im=[...l].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name));phoFiles=phoFiles.concat(im).slice(0,30);if(im.length&&phoFiles.length>=30)toast('한 번에 30장까지 보내요');render();$('phoSec').scrollIntoView({block:'start'})};
+   $('phCam').onchange=e=>addF(e.target.files);$('phAlb').onchange=e=>addF(e.target.files);$('phK').onchange=e=>{phoKind=e.target.value};$('phP').onchange=e=>{phoPpl=e.target.checked};
+   const g=$('phGo');if(g)g.onclick=async()=>{phoBusy=true;let ok=0,dup=0,bad=0;const w=($('who')&&$('who').value.trim())||ls.get('who','');
+     for(let i=0;i<phoFiles.length;i++){if(/보냈어요|같은 사진/.test(phoSt[i]||''))continue;phoSt[i]='보내는 중';render();
+       try{const f=phoFiles[i],h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+         const big=await pShrink(f,2560),th=await pShrink(f,480),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),day=new Date().toLocaleDateString('sv').replace(/-/g,''),path=`s/${PHO.pid}/${day}/${id}.jpg`,thumb=`s/${PHO.pid}/${day}/${id}_t.jpg`;
+         const ex=await fetch(SB+'/rest/v1/gw_photos?select=id&sha=eq.'+h,{headers:{apikey:KEY}}).then(r=>r.json()).catch(()=>[]);
+         if(ex&&ex.length){phoSt[i]='같은 사진이 이미 있어요';dup++}else{await pPut(path,big.blob);await pPut(thumb,th.blob);
+           const r=await rpc('gw_portal_photo_add',{p_token:T,p_who:w,p:{path,thumb,sha:h,bytes:big.blob.size,w:big.w,h:big.h,taken_at:f.lastModified?new Date(f.lastModified).toISOString():'',kind:phoKind,people:phoPpl}});
+           if(r.dup){phoSt[i]='같은 사진이 이미 있어요';dup++}else{phoSt[i]='보냈어요';ok++}}}
+       catch(e){phoSt[i]='실패: '+e.message;bad++}}
+     phoBusy=false;if(!bad){phoFiles=[];phoSt={}}await load();render();toast(`${ok}장 보냈어요${dup?` · 같은 사진 ${dup}장은 건너뜀`:''}${bad?` · 실패 ${bad}장은 다시 눌러 주세요`:''}`)};
+  }
   if($('stkSec')){
    document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{stkKind=b.dataset.sk;render();$('stkSec').scrollIntoView({block:'start'})});
    const drawRes=()=>{const R=$('sres');if(!R)return;R.innerHTML=stkRes.map(i=>`<button type="button" class="item" data-sadd="${esc(i.code)}" style="display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line-subtle);font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:var(--s-3) 0"><b>${esc(i.name)}</b><div class="m">${esc(i.code)}</div></button>`).join('')||(stkQ.length>=2?'<div class="m" style="padding:var(--s-2) 0">찾는 상품이 없어요. 본사에 문의로 상품 이름을 알려 주세요.</div>':'');
