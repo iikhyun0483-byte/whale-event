@@ -163,12 +163,12 @@ let route={p:'home',x:null},live=false;
 async function loadAll(){
   await rpc('gw_routine_tick').catch(()=>0);
   const d0=new Date();d0.setHours(0,0,0,0);
-  const [members,routines,today,px,inv]=await Promise.all([sbAll('gw_members?select=*&active=eq.true&order=sort,name'),sbAll('gw_routines?select=*&active=eq.true&order=id'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&at=gte.'+encodeURIComponent(d0.toISOString())),rpc('gw_partner_inbox').catch(()=>rpc('gw_partner_inbox')).catch(()=>null),rpc('gw_inventory_scope').catch(()=>null)]);
+  const [members,routines,today,px,inv,settings]=await Promise.all([sbAll('gw_members?select=*&active=eq.true&order=sort,name'),sbAll('gw_routines?select=*&active=eq.true&order=id'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&at=gte.'+encodeURIComponent(d0.toISOString())),rpc('gw_partner_inbox').catch(()=>rpc('gw_partner_inbox')).catch(()=>null),rpc('gw_inventory_scope').catch(()=>null),sbAll('gw_settings?select=key,value').catch(()=>null)]);
   const [camps,notices,tasks,gl,hl,sm,ru,bl,dec,ov,ch,ms]=await Promise.all([rpc('gw_campaign_list'),sbAll('gw_notices?select=*&status=eq.게시&order=pinned.desc,created_at.desc'),sbAll('gw_tasks?select=*&status=neq.숨김&order=due.nullslast,created_at'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&limit=40'),sbAll('hqr_log?select=at,action,detail&order=at.desc&limit=20'),sbAll('hqr_store_month?select=src,month,code,name,net,through&order=month'),sbAll('hqr_rules?select=src,code'),sbAll('hqr_billing?select=month,name,amount,paid_amt,status'),rpc('event_get',{p_slug:'dec-2026'}),rpc('gw_overview'),sbAll('gw_channels?select=*&order=sort'),sbAll('gw_messages?select=*&order=id.desc&limit=400')]);
   const TEST=x=>!store.get('showtest',false)&&/\(시험\)|\[시험\]|gw-\d{6}-\d+|(^|\s)시험 (반복|유통|매장|직원|정산|메시지|할 일|요청|담당|점주|답장|디버그|위스키|맥주|문의)/.test([x.who,x.detail,x.title,x.body,x.action].join(' '));
-  D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.filter(x=>!TEST(x)).reverse(),members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,inv:inv||D.inv||{},salesAt:hl[0]&&hl[0].at};
+  D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.filter(x=>!TEST(x)).reverse(),members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,inv:inv||D.inv||{},settings:settings?Object.fromEntries(settings.map(x=>[x.key,x.value])):(D.settings||{}),baseRows:D.baseRows,salesAt:hl[0]&&hl[0].at};
 }
-const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품·재고'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['본사 안',[['team','누가 무엇을'],['tasks','할 일'],['chat','메신저'],['notices','공지']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
+const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품·재고'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['본사 안',[['team','누가 무엇을'],['kpi','성과'],['tasks','할 일'],['chat','메신저'],['notices','공지']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 function unread(ch){const last=store.get('read_'+ch,0);return D.msgs.filter(m=>m.channel===ch&&m.id>last&&m.who!==ME).length}
 function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(t=>t.status!=='완료'&&t.status!=='숨김').length;const pr=(D.px.partners||[]).filter(p=>+p.open>0).length;/* 답장·송금 확인이 남은 거래처 수 */return{chat:u,collect:op,tasks:td,partners:pr}}
@@ -187,7 +187,7 @@ function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}<
 
 function render(){
   drawNav();const p=route.p;
-  const V={home,data,team,partners,catalog,collect,sales:()=>frame('hq-product-sales.html','매출'),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={home,data,team,partners,kpi,catalog,collect,sales:()=>frame('hq-product-sales.html','매출'),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html};
@@ -305,10 +305,11 @@ async function campDetail(slug){
   <h2 class="h">미응답 ${missing.length}곳</h2><div class="copybox" id="rm" style="max-height:180px;overflow:auto">${esc(remind)}</div><div class="acts" style="margin-top:var(--s-2)"><button type="button" class="btn s secondary" data-cp="rm">독촉 문구 복사</button></div></div></div>
   <h2 class="h">매장별 응답 <small>${orders.length}곳</small></h2><div class="tbl"><table><thead><tr><th>매장</th><th>담당</th>${items.map(i=>`<th class="r">${esc(i.name.slice(0,12))}</th>`).join('')}<th class="r">합계</th><th>의견</th><th>보낸 시각</th></tr></thead><tbody>
   ${orders.map(o=>`<tr><td>${esc(o.store)}</td><td><small>${esc(o.name)}</small></td>${items.map(i=>`<td class="r">${o.lines&&o.lines[i.id]?fmt(o.lines[i.id]):''}</td>`).join('')}<td class="r"><b>${fmt(o.qty)}</b></td><td><small>${esc(o.opinion||'')}</small></td><td><small>${tm(o.at)}</small></td></tr>`).join('')||`<tr><td colspan="${items.length+5}"><div class="empty-s"><img class="mascot" src="ds/brand/m-hello.png" alt=""><b>아직 응답이 없어요</b>위 문구를 복사해 단톡방에 올리세요.</div></td></tr>`}</tbody></table></div>`);
-  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy($(b.dataset.cp).innerText,b));
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{copy($(b.dataset.cp).innerText,b);logEv(b.dataset.cp==='rm'?'독촉 문구 복사':'취합 문구 복사',E.title)});
   $('tg').onclick=async()=>{if(!await needMe())return;try{await rpc('gw_set_campaign_open',{p_slug:slug,p_open:!c.open,p_who:ME});await refresh();toast(c.open?'마감했어요':'다시 받기 시작했어요');campDetail(slug)}catch(e){toast('바꾸지 못했어요: '+e.message)}};
   $('xl').onclick=()=>{if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['매장','담당','연락처 끝자리',...items.map(i=>i.name),'합계','금액','의견','보낸 시각'],...orders.map(o=>[o.store,o.name,o.tail||'',...items.map(i=>o.lines&&o.lines[i.id]?+o.lines[i.id]:null),+o.qty,+o.amt,o.opinion||'',tm(o.at)]),[],['미응답',missing.join(', ')]]),'매장별');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['상품','용량','단가','합계'],...items.map(i=>[i.name,i.ml,i.price,tot[i.id]||0])]),'상품별');XLSX.writeFile(wb,`${E.title}_${todayS()}.xlsx`)};
 }
+function logEv(a,d){rpc('gw_log_event',{p_who:ME||'',p_action:a,p_detail:String(d||'').slice(0,120)}).catch(()=>{})}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('복사했어요')}catch{toast('길게 눌러 직접 복사해 주세요')}ta.remove()}}
 
 // ── 메신저 ──
@@ -453,12 +454,12 @@ function partners(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go('partners',b.dataset.tab==='요청'?'':b.dataset.tab));
   bindPay(()=>partners());
   document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PF=b.dataset.pk;store.set('pf',PF);partners()});
-  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>copy(inviteText(P.find(p=>p.id==b.dataset.inv))));
+  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const p=P.find(p=>p.id==b.dataset.inv);copy(inviteText(p));logEv('창구 안내 복사',p.name)});
   const pn=$('pNew');if(pn)pn.onclick=async()=>{const r=await formModal('거래처 추가',`<label>구분<select name="kind" class="field">${PKIND.map(k=>`<option${k===(PF||'유통사')?' selected':''}>${k}</option>`).join('')}</select></label><label>이름<input name="name" class="field" maxlength="60" placeholder="예: ○○유통"></label><label>담당자·연락처 (선택)<input name="contact" class="field" maxlength="60"></label><label>메모 (선택)<input name="memo" class="field" maxlength="300" placeholder="예: 위스키 수입"></label>`,'추가','추가하면 전용 창구 주소가 바로 생겨요.');if(!r||!r.name)return;if(!await needMe())return;try{await rpc('gw_partner_save',{p:{...r,who:ME}});await refresh();if(route.p==='partners')partners();toast('추가했어요. 안내 문구를 복사해 보내세요')}catch(e){toast('추가하지 못했어요: '+(/duplicate|unique/.test(e.message)?'같은 이름이 이미 있어요':e.message))}};
   const px=$('pXl');if(px)px.onclick=()=>{if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['구분','거래처','연락처','창구 주소','안내 문구'],...P.map(p=>[p.kind,p.name,p.contact||'',portalLink(p),inviteText(p)])]),'창구 주소');XLSX.writeFile(wb,`거래처 창구 주소_${todayS()}.xlsx`)};
   const bn=$('bNew');if(bn)bn.onclick=async()=>{const r=await formModal('거래처 공지 쓰기',`<label>받는 곳<select name="target" class="field">${['전체 가맹점','유통사·수입사','유통사','수입사','전체'].map(t=>`<option>${t}</option>`).join('')}</select></label><label style="flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:44px"><input type="checkbox" name="need_ack" checked style="width:20px;height:20px"> 확인 받기</label><label style="grid-column:1/-1">제목<input name="title" class="field" maxlength="120"></label><label style="grid-column:1/-1">내용<textarea name="body" class="field" rows="6" maxlength="5000"></textarea></label>`,'올리기','받는 곳의 창구 맨 위에 보여요.');if(!r)return;if(!r.title){toast('제목을 적어 주세요');return}if(!await needMe())return;try{await rpc('gw_bulletin_save',{p:{...r,who:ME}});await refresh();if(route.p==='partners')partners();toast('공지를 올렸어요')}catch(e){toast('올리지 못했어요: '+e.message)}};
   document.querySelectorAll('[data-bh]').forEach(b=>b.onclick=async()=>{const x=D.px.bulletins.find(y=>y.id==b.dataset.bh);if(!await confirmBox('이 공지를 내릴까요?','내리면 거래처 창구에서도 사라져요.','내리기'))return;if(!await needMe())return;try{await rpc('gw_bulletin_save',{p:{...x,status:'숨김',who:ME}});await refresh();if(route.p==='partners')partners();toast('공지를 내렸어요')}catch(e){toast('내리지 못했어요: '+e.message)}});
-  document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{const x=D.px.bulletins.find(y=>y.id==b.dataset.bm),ak=new Set(x.acked),miss=targetsOf(x.target).filter(p=>!ak.has(p.id));copy(`[고래맥주창고 본사] 공지 확인 부탁드려요: ${x.title}\n아직 확인하지 않은 곳: ${miss.map(p=>p.name.replace('고래맥주창고 ','')).join(', ')}\n각자 전용 창구에서 확인 버튼을 눌러 주세요.`)});
+  document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{const x=D.px.bulletins.find(y=>y.id==b.dataset.bm),ak=new Set(x.acked),miss=targetsOf(x.target).filter(p=>!ak.has(p.id));logEv('공지 독촉 복사',x.title);copy(`[고래맥주창고 본사] 공지 확인 부탁드려요: ${x.title}\n아직 확인하지 않은 곳: ${miss.map(p=>p.name.replace('고래맥주창고 ','')).join(', ')}\n각자 전용 창구에서 확인 버튼을 눌러 주세요.`)});
 }
 const PAYS=()=>{const act=new Set((D.px.partners||[]).map(p=>p.id));return (D.px.msgs||[]).filter(m=>m.kind==='송금 신고'&&act.has(m.partner_id))};
 const payBtns=m=>m.status==='입금 확인 전'?`<span class="acts" style="display:inline-flex;justify-content:flex-end"><button type="button" class="btn s strong" data-pc="${m.id}">입금 확인</button><button type="button" class="btn s ghost" data-pn="${m.id}">입금 안 보임</button></span>`:'';
@@ -555,6 +556,94 @@ function dataDetail(a){
 }
 function docXl(m){if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const p=(D.px.partners||[]).find(x=>x.id===m.partner_id)||{};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(m.rows),String(m.doc_type||'자료').slice(0,30));XLSX.writeFile(wb,`${p.name||'거래처'}_${m.doc_type||'자료'}_${String(m.created_at).slice(0,10)}.xlsx`)}
 
+// ── 성과: 고래웨어가 업무에 도움이 됐다는 증거 ──
+const BCAT=['취합·독촉','엑셀 정리','정산·입금 확인','전화·카톡 응대','자료 찾기','기타'];
+let KPI=null;
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+ +x,0)/a.length:null};
+const f1=x=>x==null?'—':(Math.round(x*10)/10).toLocaleString('ko-KR');
+function golive(){return (D.settings||{}).golive||todayS()}
+// 카톡 내보내기 분석(브라우저 안에서만, 원문은 저장하지 않음)
+function parseKakao(txt){
+  const out=[];let day=null,last=null;const t2=(ap,h,m)=>{h=+h;if(ap==='오후'&&h<12)h+=12;if(ap==='오전'&&h===12)h=0;return[h,+m]};
+  for(const raw of txt.replace(/\r/g,'').split('\n')){const l=raw.trim();if(!l)continue;let m;
+    if((m=l.match(/^-+\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/))){day=[+m[1],+m[2],+m[3]];continue}
+    if((m=l.match(/^\[(.+?)\]\s*\[(오전|오후)\s*(\d{1,2}):(\d{2})\]\s*(.*)$/))&&day){const [h,mi]=t2(m[2],m[3],m[4]);last={t:new Date(day[0],day[1]-1,day[2],h,mi),who:m[1],text:m[5]};out.push(last);continue}
+    if((m=l.match(/^(\d{4})[.년]\s*(\d{1,2})[.월]\s*(\d{1,2})[.일]?\s*(오전|오후)\s*(\d{1,2}):(\d{2}),\s*(.+?)\s*:\s*(.*)$/))){const [h,mi]=t2(m[4],m[5],m[6]);last={t:new Date(+m[1],+m[2]-1,+m[3],h,mi),who:m[7],text:m[8]};out.push(last);continue}
+    if((m=l.match(/^(\d{4})[.년]\s*(\d{1,2})[.월]\s*(\d{1,2})[.일]?\s*(오전|오후)\s*(\d{1,2}):(\d{2})/)))continue;
+    if(last)last.text+='\n'+l}
+  return out}
+function kakaoStats(ms){
+  if(ms.length<2)return null;ms.sort((a,b)=>a.t-b.t);
+  const RE_REM=/(아직|미응답|미제출|빨리|서둘|독촉|확인\s*부탁|보내\s*주|올려\s*주|입력\s*부탁|마감|언제까지|회신|답\s*주)/,RE_CF=/(맞나요|맞아요\?|맞는지|맞죠|맞습니까|이거\s*맞)/;
+  const from=ms[0].t,to=ms[ms.length-1].t,days=Math.max(1,Math.round((to-from)/864e5)+1),weeks=days/7;
+  const q=[],rep=[];ms.forEach((m,i)=>{if(/\?|？/.test(m.text)){q.push(m);const n=ms.slice(i+1).find(x=>x.who!==m.who);if(n)rep.push((n.t-m.t)/6e4)}});
+  rep.sort((a,b)=>a-b);const n2=rep.length,med=n2?(n2%2?rep[(n2-1)/2]:(rep[n2/2-1]+rep[n2/2])/2):null;
+  const rem=ms.filter(m=>RE_REM.test(m.text)).length,cf=ms.filter(m=>RE_CF.test(m.text)).length,ah=ms.filter(m=>{const h=m.t.getHours(),d=m.t.getDay();return d===0||d===6||h<9||h>=19}).length;
+  return{msgs:ms.length,people:new Set(ms.map(m=>m.who)).size,days,from:from.toLocaleDateString('sv'),to:to.toLocaleDateString('sv'),per_week:Math.round(ms.length/weeks),reminders:rem,reminders_per_week:Math.round(rem/weeks*10)/10,questions:q.length,confirm:cf,confirm_per_week:Math.round(cf/weeks*10)/10,reply_med_min:med==null?null:Math.round(med),reply_1h_pct:rep.length?Math.round(rep.filter(x=>x<=60).length/rep.length*100):null,after_hours_pct:Math.round(ah/ms.length*100)}}
+function baselineWeekly(rows,before){const gl=golive(),R=rows.filter(r=>before?r.day<gl:r.day>=gl);const by={};for(const r of R){const k=r.category;(by[k]??={m:0,days:new Set(),ppl:new Set()});by[k].m+= +r.minutes;by[k].days.add(r.who+r.day);by[k].ppl.add(r.who)}
+  const o={};for(const [k,v] of Object.entries(by))o[k]=Math.round(v.m/v.days.size*5);return{o,n:R.length,ppl:new Set(R.map(r=>r.who)).size}}
+async function kpi(){
+  const sub=route.x||'';setCrumb('성과',sub==='기준값'?'업무시간 기록':sub==='카톡'?'카톡 분석':'');
+  if(!KPI){view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');try{[KPI,D.baseRows]=await Promise.all([rpc('gw_kpi'),sbAll('gw_baseline?select=*&hidden=eq.false&order=day.desc,id.desc')])}catch(e){view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>성과를 불러오지 못했어요</b>잠시 뒤 다시 열어 주세요.</div>`);return}if(route.p!=='kpi')return}
+  const tabs=`<div class="tabs-line" role="tablist" style="margin-bottom:var(--s-5);padding:0">${[['','도입 전·후 비교'],['기준값','업무시간 기록'],['카톡','카톡 분석']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===sub}" data-kt="${k}">${t}</button>`).join('')}</div>`;
+  const head=`<div class="head"><div><h1>성과</h1><p>고래웨어가 실제로 도움이 됐는지 도입 전(카톡 시절)과 도입 후를 같은 잣대로 비교해요. 도입 후 숫자는 서버 기록에서 자동으로 계산돼요.</p></div><div class="acts"><span class="status muted">도입일 ${esc(golive().slice(2).replace(/-/g,'.'))}</span><button type="button" class="btn s ghost" id="glEd">도입일 바꾸기</button><button type="button" class="btn s secondary" id="kXl">성과 보고서 엑셀로 받기</button></div></div>`+tabs;
+  const W=KPI.weeks||[],gl=golive(),after=W.filter(w=>new Date(w.w+'T00:00:00').getTime()+7*864e5>new Date(gl+'T00:00:00').getTime()),act=after.filter(w=>w.actions>0);
+  const K=(KPI.kakao||[])[0],kk=K&&K.s,bb=baselineWeekly(D.baseRows||[],true),ba=baselineWeekly(D.baseRows||[],false);
+  const sumCat=(o,cs)=>{const v=cs.map(c=>o[c]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+  const NO='<small>기록 없음</small>';
+  const rows=[
+   ['취합·독촉 메시지 (주당)',kk?f1(kk.reminders_per_week)+'건':NO,act.length?f1(avg(act.map(w=>w.reminders)))+'건':NO,'카톡 분석 ↔ 독촉 문구 복사 기록'],
+   ['질문에 첫 답이 오기까지',kk&&kk.reply_med_min!=null?f1(kk.reply_med_min/60)+'시간':NO,avg(act.map(w=>w.reply_h))!=null?f1(avg(act.map(w=>w.reply_h)))+'시간':NO,'카톡 질문 ↔ 거래처 창구 첫 답장 (중간값)'],
+   ['"이거 맞아요?" 확인 질문 (주당)',kk?f1(kk.confirm_per_week)+'건':NO,'<small>측정 안 함</small>','카톡 분석'],
+   ['근무 시간 밖 업무 메시지',kk?kk.after_hours_pct+'%':NO,NO,'카톡 분석 (주말·19시 이후·9시 전)'],
+   ['반복 노가다 시간 (1명·주당)',sumCat(bb.o,['취합·독촉','엑셀 정리'])!=null?fmt(sumCat(bb.o,['취합·독촉','엑셀 정리']))+'분':NO,sumCat(ba.o,['취합·독촉','엑셀 정리'])!=null?fmt(sumCat(ba.o,['취합·독촉','엑셀 정리']))+'분':NO,'직원 업무시간 기록 (취합·독촉 + 엑셀 정리)'],
+   ['정산·입금 확인 시간 (1명·주당)',bb.o['정산·입금 확인']!=null?fmt(bb.o['정산·입금 확인'])+'분':NO,ba.o['정산·입금 확인']!=null?fmt(ba.o['정산·입금 확인'])+'분':NO,'직원 업무시간 기록'],
+   ['할 일 기한 내 완료율','<small>카톡엔 기한 기록 없음</small>',avg(act.map(w=>w.ontime))!=null?Math.round(avg(act.map(w=>w.ontime)))+'%':NO,'할 일 보드'],
+   ['반복 업무 자동 생성 (누적)','0건',fmt(W.reduce((a,w)=>a+ +w.routine_auto,0))+'건','반복 업무'],
+   ['송금 신고 → 입금 확인','<small>카톡·전화로 확인</small>',avg(act.map(w=>w.pay_h))!=null?f1(avg(act.map(w=>w.pay_h)))+'시간':NO,'거래처 창구 송금 신고'],
+  ];
+  let body='';
+  if(sub===''){
+    const ready=(kk?1:0)+(bb.n?1:0);
+    body=`${ready<2?`<div class="panel" style="padding:var(--s-5);margin-bottom:var(--s-5)"><b>도입 전 기준값 ${ready}/2 준비됨</b><p style="margin:var(--s-2) 0 0;color:var(--text-secondary)">${kk?'':'카톡 분석 탭에서 본사 단톡방 내보내기 파일을 한 번 분석해 주세요. '}${bb.n?'':'업무시간 기록 탭에서 직원들이 1주일만 업무 시간을 적어 주세요. '}기준값이 있어야 "얼마나 줄었는지"를 증명할 수 있어요.</p></div>`:''}
+    <div class="facts" style="margin-bottom:var(--s-2)"><div class="fact"><span>도입 후 쓴 주</span><b>${act.length}주</b></div><div class="fact"><span>이번 주 쓴 직원</span><b>${(W[W.length-1]||{}).people||0}명</b></div><div class="fact"><span>지금 기한 지난 일</span><b class="${KPI.now.late_open?'status danger':''}">${KPI.now.late_open}건</b></div><div class="fact"><span>입금 확인 기다림</span><b>${KPI.now.pay_wait}건</b></div></div>
+    <h2 class="h">도입 전·후 비교 <small>기록이 없으면 0이 아니라 "기록 없음"으로 보여요</small></h2>
+    <div class="tbl"><table><thead><tr><th>지표</th><th class="r">도입 전</th><th class="r">도입 후</th><th>근거</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td><small>${r[3]}</small></td></tr>`).join('')}</tbody></table></div>
+    <h2 class="h">주별 기록 <small>도입일이 든 주부터 · 시험 기록 제외</small></h2>
+    <div class="tbl"><table><thead><tr><th>주</th><th class="r">쓴 직원</th><th class="r">기록</th><th class="r">메시지</th><th class="r">새 할 일</th><th class="r">끝낸 일</th><th class="r">기한 내</th><th class="r">반복 자동</th><th class="r">독촉</th><th class="r">거래처 요청</th><th class="r">첫 답장</th><th class="r">자료 채움</th></tr></thead><tbody>${after.length?'':`<tr><td colspan="12"><div class="empty-s"><img class="mascot" src="ds/brand/m-guide.png" alt=""><b>도입일부터 주마다 쌓여요</b>도입일 전에는 고래웨어 기록이 없어서 0이 아니라 비워 둬요.</div></td></tr>`}${after.slice().reverse().map(w=>{const sn=(KPI.snaps||[]).filter(x=>x.day>=w.w&&x.day<new Date(new Date(w.w).getTime()+7*864e5).toLocaleDateString('sv')).slice(-1)[0];return`<tr><td>${w.w.slice(5).replace('-','.')}~</td><td class="r">${w.people||'<small>0</small>'}</td><td class="r">${fmt(w.actions)}</td><td class="r">${fmt(w.msgs)}</td><td class="r">${fmt(w.tasks_new)}</td><td class="r">${fmt(w.tasks_done)}</td><td class="r">${w.ontime==null?'<small>—</small>':w.ontime+'%'}</td><td class="r">${fmt(w.routine_auto)}</td><td class="r">${fmt(w.reminders)}</td><td class="r">${fmt(w.req)}</td><td class="r">${w.reply_h==null?'<small>—</small>':f1(w.reply_h)+'시간'}</td><td class="r">${sn?sn.d.data_pct+'%':'<small>—</small>'}</td></tr>`}).join('')}</tbody></table></div>
+    <h2 class="h">발주·취합별 응답 속도</h2>
+    <div class="tbl"><table><thead><tr><th>취합</th><th class="r">응답</th><th class="r">마감일까지 응답</th><th class="r">절반 응답까지</th></tr></thead><tbody>${(KPI.camps||[]).map(c=>`<tr><td><b>${esc(c.title)}</b><br><small>${tm(c.created).slice(0,5)} 시작${c.deadline?' · '+esc(c.deadline.slice(5).replace('-','.'))+' 마감':''}</small></td><td class="r">${c.resp}/${c.stores}곳</td><td class="r">${c.resp_by_deadline==null?'<small>마감일 없음</small>':Math.round(c.resp_by_deadline/c.stores*100)+'%'}</td><td class="r">${c.days_to_half==null?'<small>아직</small>':f1(c.days_to_half)+'일'}</td></tr>`).join('')}</tbody></table></div>`;
+  }else if(sub==='기준값'){
+    const mine=(D.baseRows||[]).filter(r=>r.who===ME).slice(0,20),all=D.baseRows||[];
+    body=`<div class="panel" style="padding:var(--s-6)"><p style="margin:0 0 var(--s-4);color:var(--text-secondary)">직원마다 1주일만, 하루 끝에 아래 일에 쓴 시간을 적어 주세요. 도입일 전에 적은 것은 "도입 전", 뒤에 적은 것은 "도입 후"로 자동 비교돼요.</p>
+    <div class="f"><label>날짜<input id="bD" type="date" class="field" value="${todayS()}"></label><label>업무 종류<select id="bC" class="field">${BCAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label>걸린 시간 (분)<input id="bM" class="field" inputmode="numeric" placeholder="예: 40"></label><label>몇 번 (선택)<input id="bT" class="field" inputmode="numeric" placeholder="예: 5"></label><label class="w4">메모 (선택)<input id="bN" class="field" maxlength="200" placeholder="예: 북극곰 취합 미응답 매장에 카톡 돌림"></label></div>
+    <div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn primary" id="bSave">기록하기</button></div></div>
+    <h2 class="h">종류별 합계 <small>기록 ${all.length}건 · ${new Set(all.map(r=>r.who)).size}명 · 하루 평균을 주 5일로 환산</small></h2>
+    <div class="tbl"><table><thead><tr><th>업무 종류</th><th class="r">도입 전 (1명·주당)</th><th class="r">도입 후 (1명·주당)</th></tr></thead><tbody>${BCAT.map(c=>`<tr><td>${c}</td><td class="r">${bb.o[c]!=null?fmt(bb.o[c])+'분':'<small>기록 없음</small>'}</td><td class="r">${ba.o[c]!=null?fmt(ba.o[c])+'분':'<small>기록 없음</small>'}</td></tr>`).join('')}</tbody></table></div>
+    <h2 class="h">내가 적은 기록 <small>${esc(ME||'이름을 먼저 정해 주세요')}</small></h2>
+    <div class="rows">${mine.map(r=>`<div class="row"><div class="body"><b>${esc(r.category)} · ${fmt(r.minutes)}분${r.times>1?` · ${r.times}번`:''}</b><span>${esc(r.day.slice(5).replace('-','.'))}${r.memo?' · '+esc(r.memo):''}</span></div><button type="button" class="btn s ghost" data-bh="${r.id}">지우기</button></div>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-guide.png" alt=""><b>아직 적은 기록이 없어요</b>오늘 한 일부터 적어 보세요.</div>'}</div>`;
+  }else{
+    body=`<div class="panel" style="padding:var(--s-6)"><p style="margin:0 0 var(--s-3);color:var(--text-secondary)">카톡 본사 단톡방에서 메뉴 › 대화 내용 내보내기로 받은 .txt 파일을 고르세요. 분석은 이 화면 안에서만 하고, 대화 원문은 서버에 올리지 않아요. 숫자 요약만 저장돼요.</p>
+    <div class="f"><label class="w2">파일 (.txt)<input type="file" id="kF" accept=".txt,text/plain" class="field"></label><label class="w2">이름 (예: 본사 단톡방 11월)<input id="kL" class="field" maxlength="60" value="본사 단톡방"></label></div><div id="kR" style="margin-top:var(--s-4)"></div></div>
+    <h2 class="h">저장한 분석</h2><div class="rows">${(KPI.kakao||[]).map(k=>`<div class="row"><div class="body"><b>${esc(k.label)} · ${esc((k.from||'').slice(2).replace(/-/g,'.'))}~${esc((k.to||'').slice(2).replace(/-/g,'.'))}</b><span>메시지 ${fmt(k.s.msgs)}개 · 독촉 주당 ${f1(k.s.reminders_per_week)}건 · 첫 답 ${k.s.reply_med_min==null?'—':f1(k.s.reply_med_min/60)+'시간'} · 근무 시간 밖 ${k.s.after_hours_pct}%</span></div><span class="end">${esc(k.who||'')}<br>${tm(k.at)}</span></div>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-data.png" alt=""><b>아직 분석한 카톡이 없어요</b>도입 전 기준값이 되는 가장 확실한 자료예요.</div>'}</div>`;
+  }
+  view(head+body);
+  document.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>go('kpi',b.dataset.kt));
+  $('glEd').onclick=async()=>{const r=await formModal('도입일 바꾸기',`<label style="grid-column:1/-1">고래웨어를 본격적으로 쓰기 시작한 날<input name="d" type="date" class="field" value="${esc(golive())}"></label>`,'저장','이 날 전은 "도입 전", 이 날부터는 "도입 후"로 계산해요.');if(!r||!r.d)return;if(!await needMe())return;try{await rpc('gw_setting_set',{p_key:'golive',p_value:r.d,p_who:ME});await refresh();KPI=null;if(route.p==='kpi')kpi();toast('도입일을 바꿨어요')}catch(e){toast('바꾸지 못했어요: '+e.message)}};
+  $('kXl').onclick=()=>{if(!window.XLSX)return toast('엑셀 도구를 불러오지 못했어요');const wb=XLSX.utils.book_new();const strip=h=>String(h).replace(/<[^>]+>/g,'');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['고래웨어 성과 보고서',todayS()],['도입일',golive()],[],['지표','도입 전','도입 후','근거'],...rows.map(r=>r.map(strip))]),'도입 전후 비교');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['주 시작','쓴 직원','기록','메시지','새 할 일','끝낸 일','기한 내 완료율(%)','반복 자동','독촉','거래처 요청','첫 답장(시간)','송금 신고','입금 확인(시간)'],...after.map(w=>[w.w,w.people,w.actions,w.msgs,w.tasks_new,w.tasks_done,w.ontime,w.routine_auto,w.reminders,w.req,w.reply_h,w.pay_n,w.pay_h])]),'주별 기록');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['취합','대상','응답','마감일까지 응답','절반 응답까지(일)'],...(KPI.camps||[]).map(c=>[c.title,c.stores,c.resp,c.resp_by_deadline,c.days_to_half])]),'취합 응답');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['날짜','직원','업무 종류','분','횟수','메모'],...(D.baseRows||[]).map(r=>[r.day,r.who,r.category,r.minutes,r.times,r.memo||''])]),'업무시간 기록');
+    XLSX.writeFile(wb,`고래웨어 성과 보고서_${todayS()}.xlsx`)};
+  const bs=$('bSave');if(bs)bs.onclick=async()=>{const m=$('bM').value.replace(/\D/g,'');if(!m){toast('걸린 시간(분)을 적어 주세요');$('bM').focus();return}if(!await needMe())return;bs.disabled=true;try{await rpc('gw_baseline_add',{p:{who:ME,day:$('bD').value,category:$('bC').value,minutes:m,times:$('bT').value.replace(/\D/g,''),memo:$('bN').value}});KPI=null;await kpi();toast('기록했어요')}catch(e){bs.disabled=false;toast('기록하지 못했어요: '+e.message)}};
+  document.querySelectorAll('[data-bh]').forEach(b=>b.onclick=async()=>{if(!await confirmBox('이 기록을 지울까요?','성과 비교에서 빠져요.','지우기'))return;try{await rpc('gw_baseline_hide',{p_id:+b.dataset.bh,p_who:ME});KPI=null;kpi();toast('지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}});
+  const kf=$('kF');if(kf)kf.onchange=async()=>{const f=kf.files[0];if(!f)return;if(f.size>30e6){toast('30MB보다 작은 파일을 골라 주세요');return}const txt=await f.text();const st=kakaoStats(parseKakao(txt));const box=$('kR');
+    if(!st){box.innerHTML='<div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>카톡 대화를 읽지 못했어요</b>카톡의 "대화 내용 내보내기"로 받은 .txt 파일인지 확인해 주세요.</div>';return}
+    box.innerHTML=`<div class="grid4">${[['기간',`${st.from.slice(2).replace(/-/g,'.')}~${st.to.slice(2).replace(/-/g,'.')}`],['메시지',fmt(st.msgs)+'개 · 주당 '+fmt(st.per_week)],['독촉 메시지',fmt(st.reminders)+'개 · 주당 '+f1(st.reminders_per_week)],['"맞아요?" 확인',fmt(st.confirm)+'개'],['질문',fmt(st.questions)+'개'],['첫 답까지 (중간값)',st.reply_med_min==null?'—':f1(st.reply_med_min/60)+'시간'],['1시간 안에 답',st.reply_1h_pct==null?'—':st.reply_1h_pct+'%'],['근무 시간 밖',st.after_hours_pct+'%']].map(([a,b])=>`<div class="fact"><span>${a}</span><b style="font-size:18px">${b}</b></div>`).join('')}</div><div class="acts" style="margin-top:var(--s-4);justify-content:flex-end"><button type="button" class="btn primary" id="kSave">요약을 기준값으로 저장</button></div>`;
+    $('kSave').onclick=async()=>{if(!await needMe())return;try{await rpc('gw_kakao_save',{p:{who:ME,label:$('kL').value,from:st.from,to:st.to,summary:st}});KPI=null;await kpi();toast('기준값으로 저장했어요. 대화 원문은 올리지 않았어요')}catch(e){toast('저장하지 못했어요: '+e.message)}}};
+}
+
 // ── 가맹점 ──
 let RESP=null;
 async function stores(){
@@ -588,6 +677,7 @@ function guide(){
   <li><b>발주·취합</b>에서 수량 취합을 직접 만들어요. 상품을 적고 만들기를 누르면 점주용 링크와 단톡방 문구가 생기고, 응답은 실시간으로 쌓여요.</li>
   <li><b>할 일</b>에 담당자·기한·업무 단계를 적어요. 메신저의 "할 일로"를 누르면 대화가 바로 할 일이 돼요. 매달·매주 하는 일은 <b>반복 업무</b>에 한 번만 넣으면 때마다 저절로 생겨요.</li>
   <li><b>누가 무엇을</b>에서 직원마다 맡은 일, 늦어진 일, 오늘 한 일을 봐요.</li>
+  <li><b>성과</b>는 고래웨어가 실제로 도움이 됐는지 도입 전(카톡 시절)과 후를 비교해요. 처음 1주일은 직원마다 업무시간 기록을 적고, 본사 단톡방 카톡 내보내기 파일을 한 번 분석해 주세요.</li>
   <li><b>자료 채우기</b>는 인수인계 없이 비어 있는 회사 자료(점주 연락처, 계약, 로열티, 매입 단가 등)가 몇 퍼센트 찼는지 보여 줘요. 자료를 가진 사람이 직접 채우게 하는 게 핵심이에요.</li>
   <li><b>거래처 창구</b>는 가맹점주·유통사·수입사와 본사가 주고받는 곳이에요. 거래처마다 전용 주소가 있어 공지를 보고 확인을 누르고, 문의·요청을 보내요. 본사는 누가 확인했는지, 어떤 요청이 남았는지 한눈에 봐요.</li>
   <li><b>매출·정산·인사이트</b>는 POS 자료를 그대로 보여 줘요. 매달 키움포스·오케이포스에서 '🐋 고래 POS 가져오기' 버튼을 누르면 최신이 돼요.</li>
@@ -625,7 +715,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('qres').
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
 
 // ── 실시간: 메시지·할 일·공지·기록은 바로, 나머지는 30초마다 ──
-async function refresh(){const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
+async function refresh(){KPI=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
 let rt=null;
 function startRealtime(){
   if(!window.supabase)return;
@@ -644,7 +734,7 @@ setInterval(()=>{if(!document.hidden)soft()},30000);
 (async()=>{
   $('meName').textContent=ME||'아직 없음';route=parse();
   $('view').innerHTML='<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>';
-  try{await loadAll();render();startRealtime();if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){$('view').innerHTML=`<div class="empty-s" style="margin-top:var(--s-10)"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>본사 서버에 연결하지 못했어요</b>인터넷 연결을 확인한 뒤 다시 열어 주세요. 입력한 내용은 서버에 이미 저장돼 있어요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button>${/fetch|network|load/i.test(e.message)?'':`<br><br><small>${esc(e.message)}</small>`}</div>`}
+  try{await loadAll();render();startRealtime();if(store.get('snapday','')!==todayS()&&!store.get('showtest',false)){rpc('gw_kpi_snapshot',{p:{data_pct:dataTotal(),areas:Object.fromEntries(dataAreas().map(a=>[a.k,a.pct]))}}).then(()=>store.set('snapday',todayS())).catch(()=>{})}if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){$('view').innerHTML=`<div class="empty-s" style="margin-top:var(--s-10)"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>본사 서버에 연결하지 못했어요</b>인터넷 연결을 확인한 뒤 다시 열어 주세요. 입력한 내용은 서버에 이미 저장돼 있어요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button>${/fetch|network|load/i.test(e.message)?'':`<br><br><small>${esc(e.message)}</small>`}</div>`}
 })();
 </script>
 </body></html>
