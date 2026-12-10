@@ -23,6 +23,7 @@
   const done = () => { const b = document.createElement('button'); b.textContent = '닫기'; b.style.cssText = 'margin-top:8px;padding:4px 12px'; b.onclick = () => box.remove(); box.appendChild(b); };
 
   const MODE = window.__wsMode === 'settle' ? 'settle' : 'sales';
+  window.__wsMode = undefined; // 다음 버튼 누를 때 영향 없게
   const ORIG_PAGE = PAGE;
   try {
     if (!/kiwoompaypos\.co\.kr$|okpos\.co\.kr$/.test(location.hostname)) throw Error('키움포스 또는 오케이포스 화면에서 눌러 주세요');
