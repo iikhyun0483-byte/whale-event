@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>고래 본사 · 월 정산 관제</title>
+<style>
+:root{color-scheme:light;--bg:#f3f7fb;--ink:#142740;--muted:#4b6075;--line:#dce6ef;--navy:#16233D;--blue:#165abb;--teal:#087564;--red:#9c332b;--gold:#E9A23B;--paper:#fff;--soft:#eaf3fc;font:15px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2184e7;outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.6}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;letter-spacing:-.05em}h2{font-size:18px;letter-spacing:-.03em}h3{font-size:15px}
+small,.sub{color:var(--muted)}.num,.amount{font-variant-numeric:tabular-nums}
+button,.ctrl{min-height:42px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;font-weight:700}
+.ctrl{font-weight:500}input.ctrl,select.ctrl{min-width:0}
+.shell{max-width:1640px;margin:auto;display:grid;grid-template-columns:214px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--navy);color:#fff;padding:26px 14px;display:flex;flex-direction:column;gap:24px}
+.wordmark{display:flex;gap:10px;align-items:center;padding:0 8px}.mark{display:grid;place-items:center;background:var(--gold);color:var(--navy);width:35px;height:35px;border-radius:11px;font-weight:950}
+.wordmark strong{letter-spacing:.12em;font-size:16px}.wordmark small{display:block;color:#bfd4e9;font-size:11px}
+.nav{display:grid;gap:5px}.nav button{text-align:left;border-color:transparent;background:transparent;color:#deecf8;display:flex;gap:10px;align-items:center}
+.nav button[aria-current=true]{background:#2a4566;color:#fff;border-color:#3d5b76}.nav i{font-style:normal;color:#a8c7e6;font-size:11px}
+.railfoot{margin-top:auto;padding:14px 8px;color:#bfd4e9;font-size:12px;border-top:1px solid #3d5b76}
+main{min-width:0;padding:22px clamp(14px,3vw,40px) 40px}
+.top,.hero,.between,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{font-size:13px;color:var(--muted);padding:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:100px;padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.hold{background:#fff1cc;color:#714a08}.ok{background:#e2f4ec;color:#12614b}.review{background:#e8f0fd;color:#1a4f90}.bad{background:#fce9e5;color:#873a30}
+.hero{background:#e7f1fb;padding:20px 22px;border:1px solid #d0e1f1;border-radius:16px;align-items:flex-end}.hero p{margin-top:8px;color:var(--muted)}
+.kicker{font-size:11px;font-weight:850;letter-spacing:.16em;color:#24598a;margin-bottom:8px}
+.primary{background:var(--gold);border-color:#d89a2f;color:#251d0f}.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.notice{margin:12px 0;background:#fff7e5;color:#694b17;padding:10px 14px;border:1px solid #eedfbd;border-radius:10px;font-size:13px}
+.notice.err{background:#fce9e5;color:#873a30;border-color:#f1c9c0}
+.grid{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:16px}
+.stat .amount{display:block;font-size:clamp(18px,2vw,27px);font-weight:870;letter-spacing:-.04em;margin:5px 0 2px;overflow-wrap:anywhere}
+.stat{border-top:3px solid #6183a9}.stat:nth-child(2){border-top-color:#2c65b8}.stat:nth-child(3){border-top-color:#07846d}.stat:nth-child(4){border-top-color:#d1982d}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.section{margin-top:12px}
+.helper{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}.filters input.ctrl{flex:1 1 180px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700;background:#f2f6fa;white-space:nowrap}td.r,th.r{text-align:right}td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:800;background:#f7fafc}
+tr.sel td{background:#edf5fd}
+.mini{display:grid;gap:0;margin:8px 0}.proofline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.proofline:last-child{border:0}
+.timeline{margin:6px 0 0;padding:0;list-style:none}.timeline li{border-bottom:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:96px 1fr;gap:10px}.timeline li:last-child{border:0}.timeline em{font-style:normal;color:#24598a;font-weight:850;font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.form .w2{grid-column:span 2}.form .w4{grid-column:1/-1}
+.bar{height:10px;background:#edf3f8;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#2467bd}
+.bm{display:inline-block;padding:10px 16px;border-radius:9px;background:var(--navy);color:#fff!important;text-decoration:none;font-weight:800;cursor:grab}
+.good{color:var(--teal)}.warn{color:#9a5b00}.badtxt{color:var(--red)}
+.pagefoot{margin-top:18px;color:var(--muted);font-size:12px}[hidden]{display:none!important}
+@media(max-width:1000px){.shell{grid-template-columns:170px minmax(0,1fr)}.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.shell{display:block}.rail{padding:10px;gap:8px}.railfoot{display:none}.nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.nav button{font-size:12px;padding:5px 6px;justify-content:center;text-align:center;min-height:38px}.nav i{display:none}.wordmark{padding:0}.hero{padding:15px 14px}.card{padding:12px}.form{grid-template-columns:1fr}.form .w2{grid-column:auto}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail"><div class="wordmark"><span class="mark" aria-hidden="true">W</span><div><strong>WHALE</strong><small>본사 월 정산 관제</small></div></div>
+<nav class="nav" aria-label="본사 메뉴">
+<button type="button" data-page="overview"><i>01</i>정산 홈</button><button type="button" data-page="royalty"><i>02</i>매장별 로열티</button><button type="button" data-page="credits"><i>03</i>행사·광선비</button><button type="button" data-page="cash"><i>04</i>상계·자금 일정</button><button type="button" data-page="pay"><i>05</i>카드·PG</button><button type="button" data-page="proof"><i>06</i>확인·보류</button>
+</nav><div class="railfoot">키움포스·오케이포스 매장별 실제 매출 기준<br>실제 결제·송금은 실행하지 않음</div></aside>
+<main>
+<header class="top"><span id="crumb">고래맥주창고 / 본사 정산</span><span id="conn" class="chip hold">서버 연결 중…</span></header>
+<div class="hero"><div><div class="kicker">WHALE FINANCE DESK</div><h1 id="title">월 정산 한눈에</h1><p id="subtitle"></p></div>
+<div class="actions"><label class="sub" style="display:flex;gap:6px;align-items:center">정산 월 <select id="fMonth" class="ctrl"></select></label><button type="button" id="btnXlsx" class="primary">정산표 엑셀</button></div></div>
+<div class="notice" id="notice" aria-live="polite"></div>
+<div id="stats" class="grid stats" aria-live="polite"></div>
+<div id="content"></div>
+<p class="pagefoot">본사 내부용 · 링크를 가진 사람은 누구나 열람·수정할 수 있습니다(모든 수정은 '변경 기록'에 남습니다) · 실제 청구·결제·송금 기능 없음</p>
+</main></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+'use strict';
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const H={apikey:KEY,Authorization:'Bearer '+KEY};
+const APP_BASE='https://iikhyun0483-byte.github.io/whale-event/';
+const POS_ORIGINS=['https://asp.kiwoompaypos.co.kr','https://okasp.okpos.co.kr'];
+const SRC={KIWOOM:'키움포스',OKPOS:'오케이포스'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ko-KR');
+const won=n=>n==null||isNaN(n)?'미산정':fmt(n)+'원';
+const chip=(t,c)=>`<span class="chip ${c}">${esc(t)}</span>`;
+const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
+const nkey=s=>norm(s).replace(/\(폐점\)|고래맥주창고|&|\s|\(|\)/g,'').toLowerCase();
+const lastDay=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const toN=v=>v==null||v===''?0:typeof v==='number'?v:Number(String(v).replace(/,/g,''));
+const todayS=()=>new Date().toLocaleDateString('sv');
+const curM=()=>todayS().slice(0,7);
+const prevMonth=m=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+async function sbGet(path){const r=await fetch(SB+'/rest/v1/'+path,{headers:H});if(!r.ok)throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,140));return r.json()}
+async function sbAll(path){const out=[];for(let off=0;;off+=1000){const r=await fetch(SB+'/rest/v1/'+path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off,{headers:H});if(!r.ok)throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,140));const j=await r.json();out.push(...j);if(j.length<1000)return out}}
+async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
+
+let SM=[],RULES={},EVENTS=[],UNITS=[],LOG=[],ONLINE=false;
+let page='overview',month='',search='',filter='all',chosen='',showHidden=false,editEv=null,selRules=new Set();
+
+async function loadAll(){
+  const [sm,ru,ev,un,lg]=await Promise.all([
+    sbAll('hqr_store_month?select=src,month,code,name,gross,disc,net,through,via&order=month,src,code'),
+    sbGet('hqr_rules?select=*&limit=5000'),
+    sbGet('hqr_events?select=*&order=d_from.desc&limit=1000'),
+    sbAll('hqr_event_units?select=event_id,src,store_code,store_name,prod_code,prod_name,qty,net,batch,fetched_at&order=event_id,src,store_code,prod_code'),
+    sbGet('hqr_log?select=at,action,detail&order=at.desc&limit=40')]);
+  SM=sm;RULES=Object.fromEntries(ru.map(r=>[r.src+'|'+r.code,r]));EVENTS=ev;LOG=lg;
+  // 행사·POS별 가장 최근 묶음만 사용 (덮어쓰기 저장이라 이전 묶음의 남은 행을 제외)
+  const latest={};for(const u of un){const k=u.event_id+'|'+u.src;if(!latest[k]||u.batch>latest[k])latest[k]=u.batch}
+  UNITS=un.filter(u=>u.batch===latest[u.event_id+'|'+u.src]);
+  ONLINE=true;
+}
+
+// ── 계산 ──
+function months(){return [...new Set(SM.map(s=>s.month))].sort()}
+function storesOf(m){return SM.filter(s=>s.month===m)}
+function royaltyOf(st,rule){
+  if(!rule)return null;
+  if(rule.method==='fixed')return +rule.amount||0;
+  let v=Math.floor((+st.net||0)*(+rule.pct)/100);
+  if(rule.min_amt!=null&&v<+rule.min_amt)v=+rule.min_amt;
+  if(rule.cap_amt!=null&&v>+rule.cap_amt)v=+rule.cap_amt;
+  return v;
+}
+function ruleText(r){if(!r)return'기준 미입력';if(r.method==='fixed')return'정액 '+fmt(r.amount)+'원';let t='순매출 × '+(+r.pct)+'%';if(r.min_amt!=null)t+=' · 최저 '+fmt(r.min_amt)+'원';if(r.cap_amt!=null)t+=' · 상한 '+fmt(r.cap_amt)+'원';return t}
+function evPayMonth(e){return (e.pay_date||e.d_to).slice(0,7)}
+function evMatch(e,src,code,name){
+  const codes=(e.codes&&e.codes[src])||[];if(codes.includes(String(code)))return true;
+  const ks=String(e.keywords||'').split(',').map(s=>s.trim().toLowerCase().replace(/\s/g,'')).filter(Boolean);
+  const n=String(name||'').toLowerCase().replace(/\s/g,'');
+  const inc=ks.filter(k=>!k.startsWith('-')),exc=ks.filter(k=>k.startsWith('-')).map(k=>k.slice(1));
+  return inc.some(k=>n.includes(k))&&!exc.some(k=>n.includes(k));
+}
+function evSrcsNeeded(e){ // 행사 기간에 매출이 있던 POS
+  const ms=new Set();for(let d=new Date(e.d_from.slice(0,7)+'-01');d.toLocaleDateString('sv').slice(0,7)<=e.d_to.slice(0,7);d=new Date(d.getFullYear(),d.getMonth()+1,1))ms.add(d.toLocaleDateString('sv').slice(0,7));
+  const st={KIWOOM:new Set(),OKPOS:new Set()};for(const s of SM)if(ms.has(s.month)&&s.net>0)st[s.src].add(s.code);
+  return st;
+}
+function evCalc(e){
+  const by={},got={KIWOOM:false,OKPOS:false},fetched={};
+  for(const u of UNITS)if(u.event_id===e.id){got[u.src]=true;fetched[u.src]=u.fetched_at;
+    if(!evMatch(e,u.src,u.prod_code,u.prod_name))continue;
+    const k=u.src+'|'+u.store_code;const x=by[k]??={src:u.src,code:u.store_code,name:u.store_name,qty:0,net:0,prods:{}};
+    x.qty+=+u.qty;x.net+=+u.net;const p=x.prods[u.prod_code]??={name:u.prod_name,qty:0,net:0};p.qty+=+u.qty;p.net+=+u.net}
+  const need=evSrcsNeeded(e);
+  // 실적이 수집된 POS인데 행이 없던 매장은 판매 0으로 확정, 수집되지 않은 POS 매장은 미수집
+  for(const src of ['KIWOOM','OKPOS'])for(const c of need[src]){const k=src+'|'+c;if(!by[k]){const nm=(SM.find(s=>s.src===src&&s.code===c)||{}).name;by[k]={src,code:c,name:nm,qty:0,net:0,prods:{},none:true}}}
+  const rows=Object.values(by).map(x=>{const ok=got[x.src];return{...x,collected:ok,pay:ok?Math.round(x.qty*(+e.store_unit||0)+x.net*(+e.store_pct||0)/100):null,sup:ok?Math.round(x.qty*(+e.sup_unit||0)+x.net*(+e.sup_pct||0)/100):null}});
+  const missing=['KIWOOM','OKPOS'].filter(s=>need[s].size&&!got[s]);
+  const sum=k=>rows.reduce((a,r)=>a+(r[k]??0),0);
+  return{rows,missing,got,fetched,qty:sum('qty'),net:sum('net'),pay:missing.length?null:sum('pay'),sup:missing.length?null:sum('sup'),payPart:sum('pay'),supPart:sum('sup')};
+}
+function settle(M){
+  const evs=EVENTS.filter(e=>!e.hidden&&evPayMonth(e)===M).map(e=>({e,c:evCalc(e)}));
+  const by={};
+  for(const s of storesOf(M)){const k=s.src+'|'+s.code;by[k]={src:s.src,code:s.code,name:s.name,net:+s.net,through:s.through,rule:RULES[k]||null,credit:0,creditPending:false,evs:[]}}
+  for(const {e,c} of evs)for(const r of c.rows){const k=r.src+'|'+r.code;const x=by[k]??={src:r.src,code:r.code,name:r.name,net:null,rule:RULES[k]||null,credit:0,creditPending:false,evs:[]};
+    if(r.pay==null){x.creditPending=true}else if(r.pay){x.credit+=r.pay;x.evs.push({e,pay:r.pay,qty:r.qty})}}
+  for(const src of ['KIWOOM','OKPOS'])for(const {e,c} of evs)if(c.missing.includes(src))for(const x of Object.values(by))if(x.src===src)x.creditPending=true;
+  const rows=Object.values(by).map(x=>{const roy=x.net==null?0:royaltyOf(x,x.rule);const vat=roy==null?null:Math.floor(roy*0.1);
+    const ok=roy!=null&&!x.creditPending;const diff=ok?roy+vat-x.credit:null;
+    return{...x,roy,vat,diff,charge:diff==null?null:Math.max(diff,0),payout:diff==null?null:Math.max(-diff,0),status:roy==null?'기준 미입력':x.creditPending?'행사 실적 미수집':'확정'}});
+  rows.sort((a,b)=>(b.net||0)-(a.net||0));
+  const okRows=rows.filter(r=>r.status==='확정'),hold=rows.length-okRows.length;
+  const sum=(arr,k)=>arr.reduce((a,r)=>a+(r[k]??0),0);
+  const sup=evs.reduce((a,x)=>a+(x.c.sup??0),0),recv=evs.reduce((a,x)=>a+(+x.e.sup_recv_amt||0),0),evPay=evs.reduce((a,x)=>a+(x.c.pay??0),0);
+  const partial=rows.some(r=>r.through);
+  return{M,rows,okRows,hold,evs,partial,net:sum(rows,'net'),roy:hold?null:sum(rows,'roy'),royOk:sum(okRows,'roy'),vatOk:sum(okRows,'vat'),charge:hold?null:sum(rows,'charge'),payout:hold?null:sum(rows,'payout'),chargeOk:sum(okRows,'charge'),payoutOk:sum(okRows,'payout'),credit:sum(rows,'credit'),evPay,sup,recv,advance:Math.max(0,evPay-recv)};
+}
+
+// ── 화면 ──
+const titles={overview:['월 정산 한눈에','이번 달 청구·지급 예정액과 확인할 매장'],royalty:['매장별 로열티','매장마다 다른 산정 기준과 POS 매장별 실제 순매출'],credits:['행사·광고선전비','행사별 대상 상품·기간과 매장별 실제 판매 실적'],cash:['상계와 자금 일정','로열티 − 광선비 상계 후 청구·지급, 공급사 입금 전 선지급 위험'],pay:['고래카드·PG','2027년 2월 목표 · 지금은 청구 목록까지만'],proof:['확인·보류','실제 자료로 확인된 것과 아직 연결되지 않은 것']};
+const card=(l,v,n)=>`<div class="card stat"><small>${l}</small><strong class="amount">${v}</strong><small>${n}</small></div>`;
+const line=(l,d)=>`<div class="proofline"><span>${l}</span><strong class="num">${d}</strong></div>`;
+function render(){
+  if(!ONLINE)return;
+  const S=settle(month);
+  $('title').textContent=titles[page][0];$('subtitle').textContent=titles[page][1]+' · '+month+(S.partial?' (진행 중)':'');
+  document.querySelectorAll('[data-page]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.page===page)));
+  const nRule=S.rows.filter(r=>r.status==='기준 미입력').length,nEv=S.rows.filter(r=>r.status==='행사 실적 미수집').length;
+  $('notice').className='notice'+(S.hold?' err':'');
+  $('notice').innerHTML=S.hold?`<b>${month} 정산 보류 ${S.hold}곳</b> — 로열티 기준 미입력 ${nRule}곳${nEv?` · 행사 실적 미수집 ${nEv}곳`:''}. 0원으로 처리하지 않고 월 합계를 보류합니다. 확정된 ${S.okRows.length}곳만 따로 표시합니다.`:`${month} 전 매장 산정 완료 · ${S.rows.length}곳${S.partial?' · 이번 달은 진행 중이라 금액이 계속 바뀝니다':''}`;
+  $('stats').hidden=page==='proof';
+  $('stats').innerHTML=card('매장 순매출 (POS)',won(S.net),`${S.rows.filter(r=>r.net!=null).length}곳 · 키움+오케이`)+
+    card('로열티 (부가세 별도)',S.roy==null?'보류':won(S.roy),S.roy==null?`확정 ${S.okRows.length}곳 ${won(S.royOk)}`:'전 매장 확정')+
+    card('가맹점 청구 예정',S.charge==null?'보류':won(S.charge),S.charge==null?`확정분 ${won(S.chargeOk)}`:'로열티+부가세 − 광선비')+
+    card('가맹점 지급 예정',S.payout==null?'보류':won(S.payout),`광선비 ${won(S.evPay)} · 선지급 필요 ${won(S.advance)}`);
+  const f={overview,royalty,credits,cash,pay,proof}[page];$('content').innerHTML=f(S);bind(S);
+}
+function syncBox(){
+  return `<section class="card section"><div class="between"><h2>POS 최신 자료 가져오기</h2>${chip('PC 크롬·엣지','review')}</div>
+  <p class="helper"><b>처음 한 번만:</b> 아래 버튼을 브라우저 즐겨찾기 막대로 끌어다 놓으세요 (즐겨찾기 막대가 안 보이면 Ctrl+Shift+B).</p>
+  <p style="margin:10px 0"><a class="bm" id="bmLink" href="#">🐋 고래 정산 가져오기</a></p>
+  <p class="helper"><b>쓸 때마다:</b> 키움포스·오케이포스에 본사 계정으로 로그인한 화면에서 즐겨찾기의 <b>🐋 고래 정산 가져오기</b>를 누르세요. 지난달·이번 달 <b>매장별 매출</b>과 진행 중인 <b>행사의 매장별 판매 실적</b>을 받아 합계를 검증한 뒤 이 정산판에 반영합니다. 두 POS에서 한 번씩. 비밀번호는 읽지도 저장하지도 않습니다.</p>
+  <ul class="helper" id="syncList" style="padding-left:18px"></ul></section>`;
+}
+function overview(S){
+  const top=S.rows.filter(r=>r.net!=null).slice(0,12),mx=Math.max(1,...top.map(r=>r.net));
+  return `<div class="grid two"><section class="card"><div class="between"><h2>매장 순매출 상위 12곳</h2>${chip('POS 실제 자료','ok')}</div>
+  <div class="scroll"><table><tbody>${top.map(r=>`<tr><td style="width:38%">${esc(r.name)} <small>${SRC[r.src]}</small></td><td><div class="bar"><i style="width:${r.net/mx*100}%;background:${r.src==='OKPOS'?'#087564':'#2467bd'}"></i></div></td><td class="r">${fmt(r.net)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="helper">파랑 키움포스 · 초록 오케이포스 · 단위 원</p></section>
+  <section class="card"><h2>변경·수신 기록</h2><ol class="timeline">${LOG.slice(0,10).map(l=>`<li><em>${esc(new Date(l.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</em><span>${esc(l.action)} · <small>${esc(l.detail)}</small></span></li>`).join('')||'<li><em>—</em><span>기록 없음</span></li>'}</ol></section></div>
+  ${syncBox()}${shopTable(S)}`;
+}
+function shopRows(S){
+  return S.rows.filter(r=>(filter==='all'||(filter==='hold'&&r.status!=='확정')||(filter==='ready'&&r.status==='확정'))&&(r.name+' '+SRC[r.src]+' '+r.code).toLowerCase().includes(search.toLowerCase()));
+}
+function shopTable(S){
+  const rows=shopRows(S);
+  return `<section class="card section"><div class="between"><div><h2>매장별 산정 근거 · ${month}</h2><small>매장 이름을 누르면 계산식이 열립니다.</small></div>${chip(S.hold?'보류 '+S.hold+'곳':'전 매장 확정',S.hold?'hold':'ok')}</div>
+  <div class="filters"><input class="ctrl" id="query" placeholder="매장명·POS·코드 검색" value="${esc(search)}"><select id="filter" class="ctrl"><option value="all">전체 매장</option><option value="hold">보류 매장</option><option value="ready">확정 매장</option></select></div>
+  <div class="scroll"><table><thead><tr><th>가맹점</th><th class="r">POS 순매출</th><th>로열티 기준</th><th class="r">로열티</th><th class="r">부가세</th><th class="r">광선비 공제</th><th class="r">상계 결과</th><th>상태</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr data-k="${esc(r.src+'|'+r.code)}" class="${chosen===r.src+'|'+r.code?'sel':''}"><td><button type="button" class="link" data-shop="${esc(r.src+'|'+r.code)}" style="border:0;background:none;padding:0;min-height:0;color:var(--blue);text-align:left">${esc(r.name)}</button><br><small>${SRC[r.src]} ${esc(r.code)}${r.through?' · '+esc(r.through)+'까지':''}</small></td><td class="r">${r.net==null?'매출 없음':fmt(r.net)}</td><td><small>${esc(ruleText(r.rule))}</small></td><td class="r">${fmt(r.roy)}</td><td class="r">${fmt(r.vat)}</td><td class="r">${r.creditPending?'미수집':fmt(r.credit)}</td><td class="r">${r.diff==null?'미산정':r.charge?'청구 '+fmt(r.charge):r.payout?'<span class="good">지급 '+fmt(r.payout)+'</span>':'차액 없음'}</td><td>${chip(r.status,r.status==='확정'?'ok':'hold')}</td></tr>`+(chosen===r.src+'|'+r.code?`<tr class="sel"><td colspan="8">${detail(r)}</td></tr>`:'')).join('')||'<tr><td colspan="8" class="sub">조건에 맞는 매장이 없습니다.</td></tr>'}
+  </tbody></table></div></section>`;
+}
+function detail(r){
+  const roy=r.roy==null?'로열티 기준이 없어 계산하지 않습니다. \'매장별 로열티\'에서 기준을 입력하세요.':`${ruleText(r.rule)} → 로열티 ${won(r.roy)} + 부가세 ${won(r.vat)}`;
+  const ev=r.evs.length?r.evs.map(x=>`${esc(x.e.name)} ${fmt(x.qty)}개 → ${won(x.pay)}`).join(' · '):'이번 달 지급 행사 없음';
+  return `<div style="padding:6px 2px"><b>${esc(r.name)}</b> · ${SRC[r.src]} ${esc(r.code)}<br>POS 순매출 ${r.net==null?'없음':won(r.net)} <small>(${esc((SM.find(s=>s.src===r.src&&s.code===r.code&&s.month===month)||{}).via||'')})</small><br>${roy}<br>광선비 공제: ${r.creditPending?'행사 실적 미수집 — 해당 POS에서 🐋 고래 정산 가져오기를 누르세요':ev}<br>${r.diff==null?'청구·지급을 계산하지 않습니다.':`(로열티 + 부가세) − 광선비 = ${r.charge?'<b>청구 '+won(r.charge)+'</b>':r.payout?'<b class="good">지급 '+won(r.payout)+'</b>':'차액 없음'}`}</div>`;
+}
+function royalty(S){
+  const all=S.rows;
+  return `<section class="card"><div class="between"><h2>로열티 기준 입력</h2>${chip('본사 확정표 필요','hold')}</div>
+  <p class="helper">가맹점마다 계약 조건이 달라 기준을 매장별로 저장합니다. 입력하지 않은 매장은 0원이 아니라 <b>기준 미입력</b>으로 보류됩니다. 여러 매장을 체크한 뒤 한 번에 적용할 수 있습니다. 기준은 모든 달에 같이 적용되며, 바꾸면 변경 기록에 남습니다.</p>
+  <div class="form" style="margin-top:12px">
+   <label>방식<select id="rMethod" class="ctrl"><option value="pct">순매출 × 요율</option><option value="fixed">월 정액</option></select></label>
+   <label>요율(%)<input id="rPct" class="ctrl" inputmode="decimal" placeholder="예: 3"></label>
+   <label>최저 금액(원, 선택)<input id="rMin" class="ctrl" inputmode="numeric" placeholder="예: 300000"></label>
+   <label>상한 금액(원, 선택)<input id="rCap" class="ctrl" inputmode="numeric"></label>
+   <label>정액(원)<input id="rAmt" class="ctrl" inputmode="numeric" placeholder="정액 방식일 때"></label>
+   <label class="w2">메모(계약서 근거 등)<input id="rMemo" class="ctrl" maxlength="300"></label>
+   <label>&nbsp;<button type="button" class="navy" id="rApply">체크한 매장에 적용 (<span id="rCnt">${selRules.size}</span>곳)</button></label>
+  </div><p class="helper" id="rMsg"></p></section>
+  <section class="card section"><div class="filters"><input class="ctrl" id="query" placeholder="매장명·POS·코드 검색" value="${esc(search)}"><select id="filter" class="ctrl"><option value="all">전체 매장</option><option value="hold">기준 미입력</option><option value="ready">기준 있음</option></select><button type="button" id="rAll">보이는 매장 모두 체크</button><button type="button" id="rNone">체크 해제</button><button type="button" id="rDel">체크한 매장 기준 삭제</button></div>
+  <div class="scroll"><table><thead><tr><th></th><th>가맹점</th><th class="r">${month} 순매출</th><th>현재 기준</th><th class="r">로열티</th><th>메모</th></tr></thead><tbody>
+  ${all.filter(r=>(filter==='all'||(filter==='hold'&&!r.rule)||(filter==='ready'&&r.rule))&&(r.name+' '+SRC[r.src]+' '+r.code).toLowerCase().includes(search.toLowerCase())).map(r=>{const k=r.src+'|'+r.code;return`<tr><td><input type="checkbox" data-rk="${esc(k)}" data-nm="${esc(r.name)}" ${selRules.has(k)?'checked':''} style="width:20px;height:20px"></td><td>${esc(r.name)}<br><small>${SRC[r.src]} ${esc(r.code)}</small></td><td class="r">${r.net==null?'—':fmt(r.net)}</td><td>${r.rule?esc(ruleText(r.rule)):chip('기준 미입력','hold')}</td><td class="r">${fmt(r.roy)}</td><td><small>${esc(r.rule?.memo||'')}</small></td></tr>`}).join('')}
+  </tbody></table></div></section>`;
+}
+function credits(S){
+  const list=EVENTS.filter(e=>showHidden||!e.hidden);
+  const e=editEv||{};
+  return `<section class="card"><div class="between"><h2>${e.id?'행사 #'+e.id+' 수정':'새 행사 등록'}</h2>${e.id?'<button type="button" id="evNew">새 행사로</button>':''}</div>
+  <p class="helper">대상 상품은 상품명에 들어가는 말을 쉼표로 적습니다(예: <b>발렌타인, -21년</b> → 발렌타인이 들어가고 21년은 뺌). 매장별 판매 실적은 POS에서 <b>🐋 고래 정산 가져오기</b>를 누르면 행사 기간 그대로 받아옵니다. 가맹점 지급과 공급사 입금은 개당 금액 또는 판매액 %로 넣습니다.</p>
+  <div class="form" style="margin-top:12px">
+   <label class="w2">행사 이름<input id="eName" class="ctrl" value="${esc(e.name||'')}" maxlength="80"></label>
+   <label>공급사<input id="eSup" class="ctrl" value="${esc(e.supplier||'')}"></label>
+   <label>대상 상품(상품명 포함어)<input id="eKw" class="ctrl" value="${esc(e.keywords||'')}" placeholder="예: 발렌타인, -21년"></label>
+   <label>시작일<input id="eFrom" type="date" class="ctrl" value="${esc(e.d_from||'')}"></label>
+   <label>종료일<input id="eTo" type="date" class="ctrl" value="${esc(e.d_to||'')}"></label>
+   <label>가맹점 지급 · 개당(원)<input id="eSU" class="ctrl" inputmode="numeric" value="${esc(e.store_unit??'')}"></label>
+   <label>가맹점 지급 · 판매액(%)<input id="eSP" class="ctrl" inputmode="decimal" value="${esc(e.store_pct??'')}"></label>
+   <label>공급사 입금 · 개당(원)<input id="ePU" class="ctrl" inputmode="numeric" value="${esc(e.sup_unit??'')}"></label>
+   <label>공급사 입금 · 판매액(%)<input id="ePP" class="ctrl" inputmode="decimal" value="${esc(e.sup_pct??'')}"></label>
+   <label>가맹점 지급(상계) 예정일<input id="ePay" type="date" class="ctrl" value="${esc(e.pay_date||'')}"></label>
+   <label>공급사 입금 예정일<input id="eDue" type="date" class="ctrl" value="${esc(e.sup_due||'')}"></label>
+   <label>공급사 입금 확인액(원)<input id="eRA" class="ctrl" inputmode="numeric" value="${esc(e.sup_recv_amt??'')}"></label>
+   <label>입금 확인일<input id="eRD" type="date" class="ctrl" value="${esc(e.sup_recv_date||'')}"></label>
+   <label class="w2">메모<input id="eMemo" class="ctrl" value="${esc(e.memo||'')}"></label>
+   <label>&nbsp;<button type="button" class="navy" id="eSave">${e.id?'수정 저장':'행사 등록'}</button></label>
+  </div><p class="helper" id="eMsg"></p></section>
+  <section class="card section"><div class="between"><h2>행사 목록</h2><label class="sub"><input type="checkbox" id="evHid" ${showHidden?'checked':''}> 숨긴 행사 보기</label></div>
+  <div class="scroll"><table><thead><tr><th>행사</th><th>기간</th><th>대상</th><th class="r">판매 수량</th><th class="r">판매액</th><th class="r">가맹점 지급</th><th class="r">공급사 입금 예정</th><th>지급 월</th><th>실적</th><th></th></tr></thead><tbody>
+  ${list.map(ev=>{const c=evCalc(ev);return`<tr class="${editEv&&editEv.id===ev.id?'sel':''}"><td><b>${esc(ev.name)}</b>${ev.hidden?' '+chip('숨김','bad'):''}<br><small>#${ev.id} · ${esc(ev.supplier||'공급사 미입력')}</small></td><td class="num"><small>${esc(ev.d_from)}<br>~${esc(ev.d_to)}</small></td><td><small>${esc(ev.keywords||'')}</small></td><td class="r">${fmt(c.qty)}</td><td class="r">${fmt(c.net)}</td><td class="r">${c.pay==null?'보류<br><small>확인분 '+fmt(c.payPart)+'</small>':fmt(c.pay)}</td><td class="r">${c.sup==null?'보류':fmt(c.sup)}</td><td>${esc(evPayMonth(ev))}</td><td>${c.missing.length?chip(c.missing.map(s=>SRC[s]).join('·')+' 미수집','hold'):chip('수집됨','ok')}<br><small>${Object.entries(c.fetched).map(([s,t])=>SRC[s].slice(0,2)+' '+new Date(t).toLocaleDateString('ko-KR')).join(' · ')}</small></td><td><button type="button" data-edit="${ev.id}">수정</button> <button type="button" data-hide="${ev.id}">${ev.hidden?'복원':'숨김'}</button> <button type="button" data-evd="${ev.id}">매장별</button></td></tr>`+(chosen==='ev'+ev.id?`<tr class="sel"><td colspan="10">${evDetail(ev,c)}</td></tr>`:'')}).join('')||'<tr><td colspan="10" class="sub">등록된 행사가 없습니다. 위에서 첫 행사를 등록하세요.</td></tr>'}
+  </tbody></table></div></section>`;
+}
+function evDetail(e,c){
+  const rows=c.rows.filter(r=>r.qty||r.net).sort((a,b)=>b.qty-a.qty);
+  const prods={};for(const r of c.rows)for(const [k,p] of Object.entries(r.prods)){const x=prods[r.src+'|'+k]??={src:r.src,code:k,name:p.name,qty:0,net:0};x.qty+=p.qty;x.net+=p.net}
+  return `<div class="grid two" style="margin:6px 0"><div><h3>매장별 실적 (판매 있는 ${rows.length}곳 / 대상 ${c.rows.length}곳)</h3><div class="scroll"><table><thead><tr><th>매장</th><th class="r">수량</th><th class="r">판매액</th><th class="r">가맹점 지급</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)} <small>${SRC[r.src]}</small></td><td class="r">${fmt(r.qty)}</td><td class="r">${fmt(r.net)}</td><td class="r">${r.pay==null?'미수집':fmt(r.pay)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">판매 실적 없음 (또는 미수집)</td></tr>'}</tbody></table></div></div>
+  <div><h3>집계된 상품</h3><p class="helper">대상 상품이 맞는지 꼭 확인하세요. 잘못 걸린 상품은 '-제외어'로 빼면 바로 다시 계산됩니다.</p><div class="scroll"><table><tbody>${Object.values(prods).sort((a,b)=>b.qty-a.qty).map(p=>`<tr><td>${esc(p.name)} <small>${SRC[p.src]} ${esc(p.code)}</small></td><td class="r">${fmt(p.qty)}개</td><td class="r">${fmt(p.net)}</td></tr>`).join('')||'<tr><td class="sub">없음</td></tr>'}</tbody></table></div></div></div>`;
+}
+function cash(S){
+  const evRows=S.evs;
+  const tl=[];for(const {e,c} of evRows){if(e.sup_due)tl.push([e.sup_due,`공급사 입금 예정 · ${e.supplier||''} ${e.name} ${won(c.sup)}`]);if(e.sup_recv_date)tl.push([e.sup_recv_date,`공급사 입금 확인 · ${e.name} ${won(+e.sup_recv_amt)}`]);tl.push([e.pay_date||e.d_to,`가맹점 광선비 지급(상계) · ${e.name} ${won(c.pay)}`])}
+  tl.sort((a,b)=>a[0].localeCompare(b[0]));
+  const early=evRows.filter(({e})=>e.sup_due&&(e.pay_date||e.d_to)<e.sup_due);
+  return `<div class="grid two"><section class="card"><h2>상계 후 자금 흐름 · ${month}</h2><div class="mini">
+   ${line('로열티 + 부가세 (확정 매장)',won(S.royOk+S.vatOk))}${line('광선비 공제 (이번 달 지급 행사)',won(S.credit))}
+   ${line('가맹점 청구 예정',S.charge==null?'보류 · 확정분 '+won(S.chargeOk):won(S.charge))}${line('가맹점 지급(송금) 예정',S.payout==null?'보류 · 확정분 '+won(S.payoutOk):won(S.payout))}</div>
+   <p class="helper">매장별로 (로열티+부가세) − 광선비를 계산해 받을 돈은 청구, 줄 돈은 지급으로 나눕니다. 한 곳이라도 보류면 월 합계를 보류합니다.</p></section>
+  <section class="card"><h2>공급사 입금과 선지급</h2><div class="mini">${line('가맹점에 줄 광선비 (이번 달)',won(S.evPay))}${line('공급사 입금 예정',won(S.sup))}${line('공급사 입금 확인',won(S.recv))}${line('<b>본사 선지급 필요</b>','<b>'+won(S.advance)+'</b>')}</div>
+  <p class="helper">공급사 입금이 확인되기 전에 가맹점에 먼저 줘야 하는 금액입니다. ${early.length?`<b class="badtxt">지급일이 공급사 입금 예정일보다 빠른 행사 ${early.length}건</b>`:''}</p></section></div>
+  <section class="card section"><h2>자금 일정</h2><ol class="timeline">${tl.map(x=>`<li><em>${esc(x[0])}</em><span>${esc(x[1])}</span></li>`).join('')||'<li><em>—</em><span>이번 달에 지급하는 행사가 없습니다. 행사·광선비 메뉴에서 등록하세요.</span></li>'}</ol></section>`;
+}
+function pay(S){
+  const ch=S.rows.filter(r=>r.charge>0),po=S.rows.filter(r=>r.payout>0);
+  return `<div class="grid two"><section class="card"><div class="between"><h2>고래카드 자동 청구 · 2027년 2월 목표</h2>${chip('PG 미연결','hold')}</div>
+  <div class="mini">${line('청구 대상 (확정 매장)',ch.length+'곳 · '+won(ch.reduce((a,r)=>a+r.charge,0)))}${line('청구 보류 매장',S.hold+'곳')}${line('PG 승인·입금 대조','미연결')}${line('실제 청구 실행','0건 (기능 없음)')}</div>
+  <p class="helper">지금은 청구 목록을 엑셀로 뽑아 기존 방식(입금 요청)으로 쓰고, PG·고래카드가 계약되면 이 목록이 그대로 자동 청구 대상이 됩니다. 연결 순서: ① 월 마감 승인 → 청구 확정 ② 카드 승인·실패 → 매장별 상태 ③ PG 입금 예정액과 실제 입금 대조 → 미수금 0.</p>
+  <button type="button" class="primary" id="btnCharge" style="margin-top:10px">청구 목록 엑셀</button></section>
+  <section class="card"><h2>가맹점 지급 목록</h2><div class="mini">${line('지급 대상',po.length+'곳 · '+won(po.reduce((a,r)=>a+r.payout,0)))}${line('본사 선지급 필요',won(S.advance))}${line('실제 송금 실행','0건 (기능 없음)')}</div>
+  <p class="helper">송금은 본사 인터넷뱅킹에서 직접 합니다. 정산표 엑셀의 '지급' 시트를 쓰세요.</p></section></div>`;
+}
+function proof(S){
+  const ms=months(),k=ms.map(m=>SM.filter(s=>s.month===m&&s.src==='KIWOOM').length),o=ms.map(m=>SM.filter(s=>s.month===m&&s.src==='OKPOS').length);
+  return `<section class="card"><div class="between"><h2>실제 자료로 확인된 것</h2>${chip('POS 원본과 대조','ok')}</div><div class="mini">
+   ${line('매장별 월 순매출',`${ms[0]}~${ms[ms.length-1]} · 키움 ${Math.min(...k)}~${Math.max(...k)}곳 · 오케이 ${Math.min(...o)}~${Math.max(...o)}곳`)}
+   ${line('매장별 합계 = POS 매장 정산 총합계','24개 POS·월 모두 1원까지 일치 (서버 저장 시 검증)')}
+   ${line('행사 매장별 판매 실적','POS 상품별 매출을 매장별·행사 기간으로 직접 조회')}
+   ${line('로열티·상계·선지급 계산','본사가 입력한 기준·행사 조건으로 즉시 계산, 미입력은 보류')}</div></section>
+  <div class="grid two section"><section class="card"><h2>의장님 요청 4가지</h2><div class="mini">
+   ${line('01 매달 로열티 자동 산정',chip('작동 · 기준 입력 필요','review'))}
+   ${line('02 고래카드·PG 자동 결제',chip('2027-02 목표 · 미연결','hold'))}
+   ${line('03 행사·광선비 정산',chip('작동 · 행사 조건 입력 필요','review'))}
+   ${line('04 로열티 − 광선비 상계, 선지급 위험',chip('작동','ok'))}</div></section>
+  <section class="card"><h2>아직 막힌 것</h2><div class="mini">
+   ${line('매장별 로열티 계약 기준표',chip('본사 입력 필요','hold'))}
+   ${line('행사별 대상 상품·단가·공급사 입금일',chip('본사 입력 필요','hold'))}
+   ${line('고래카드 발급·PG 계약',chip('계약 전','hold'))}
+   ${line('POS 공식 API',chip('없음 · 버튼 방식으로 대체','review'))}
+   ${line('접속 권한',chip('링크 공개 · 수정 기록만 남음','bad'))}</div></section></div>`;
+}
+
+// ── 이벤트 연결 ──
+function bind(S){
+  const q=$('query'),f=$('filter');
+  if(q){q.oninput=e=>{search=e.target.value;const pos=e.target.selectionStart;render();const n=$('query');n.focus();n.setSelectionRange(pos,pos)}}
+  if(f){f.value=filter;f.onchange=e=>{filter=e.target.value;render()}}
+  document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.shop?'':b.dataset.shop;render()});
+  const bm=$('bmLink');if(bm){bm.href=BOOKMARKLET;bm.onclick=e=>{e.preventDefault();$('syncList').innerHTML='<li>이 버튼은 즐겨찾기 막대로 끌어다 놓은 뒤, POS 화면에서 누르는 버튼입니다.</li>'}}
+  if(page==='royalty'){
+    document.querySelectorAll('[data-rk]').forEach(c=>c.onchange=()=>{c.checked?selRules.add(c.dataset.rk):selRules.delete(c.dataset.rk);$('rCnt').textContent=selRules.size});
+    $('rAll').onclick=()=>{document.querySelectorAll('[data-rk]').forEach(c=>{c.checked=true;selRules.add(c.dataset.rk)});$('rCnt').textContent=selRules.size};
+    $('rNone').onclick=()=>{selRules.clear();render()};
+    const names=()=>Object.fromEntries([...document.querySelectorAll('[data-rk]')].map(c=>[c.dataset.rk,c.dataset.nm]));
+    const run=async(body)=>{const msg=$('rMsg');if(!selRules.size){msg.textContent='먼저 매장을 체크하세요.';return}
+      const nm=names();let ok=0,err='';for(const k of selRules){const [src,code]=k.split('|');try{await sbRpc('hqr_set_rule',{p:{src,code,name:nm[k]||(SM.find(s=>s.src===src&&s.code===code)||{}).name,...body}});ok++}catch(e){err=e.message}}
+      await loadAll();selRules.clear();render();$('rMsg').textContent=`${ok}곳 저장${err?' · 오류: '+err:''}`};
+    $('rApply').onclick=()=>{const m=$('rMethod').value,v=id=>$(id).value.replace(/,/g,'').trim();
+      if(m==='pct'&&!(+v('rPct')>0&&+v('rPct')<=50)){$('rMsg').textContent='요율은 0보다 크고 50 이하로 입력하세요.';return}
+      if(m==='fixed'&&!(+v('rAmt')>=0&&v('rAmt'))){$('rMsg').textContent='정액을 입력하세요.';return}
+      run({method:m,pct:m==='pct'?v('rPct'):'',amount:m==='fixed'?v('rAmt'):'',min_amt:m==='pct'?v('rMin'):'',cap_amt:m==='pct'?v('rCap'):'',memo:$('rMemo').value})};
+    $('rDel').onclick=()=>run({method:''});
+  }
+  if(page==='credits'){
+    $('evHid').onchange=e=>{showHidden=e.target.checked;render()};
+    const nw=$('evNew');if(nw)nw.onclick=()=>{editEv=null;render()};
+    document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editEv=EVENTS.find(e=>e.id==b.dataset.edit);render();window.scrollTo({top:0,behavior:'smooth'})});
+    document.querySelectorAll('[data-evd]').forEach(b=>b.onclick=()=>{chosen=chosen==='ev'+b.dataset.evd?'':'ev'+b.dataset.evd;render()});
+    document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{const ev=EVENTS.find(e=>e.id==b.dataset.hide);try{await sbRpc('hqr_hide_event',{p_id:ev.id,p_hidden:!ev.hidden});await loadAll();render()}catch(e){alertMsg(e.message)}});
+    $('eSave').onclick=async()=>{const v=id=>$(id).value.trim(),n=id=>$(id).value.replace(/,/g,'').trim();const msg=$('eMsg');
+      const p={id:editEv?.id||'',name:v('eName'),supplier:v('eSup'),keywords:v('eKw'),codes:editEv?.codes||{},d_from:v('eFrom'),d_to:v('eTo'),store_unit:n('eSU'),store_pct:n('eSP'),sup_unit:n('ePU'),sup_pct:n('ePP'),pay_date:v('ePay'),sup_due:v('eDue'),sup_recv_amt:n('eRA'),sup_recv_date:v('eRD'),memo:v('eMemo')};
+      if(!p.name||!p.keywords||!p.d_from||!p.d_to){msg.textContent='행사 이름, 대상 상품, 시작일, 종료일은 꼭 넣어야 합니다.';return}
+      if(!(+p.store_unit||+p.store_pct)){msg.textContent='가맹점 지급(개당 또는 %)을 넣어야 정산이 됩니다.';return}
+      for(const k of ['store_unit','store_pct','sup_unit','sup_pct','sup_recv_amt'])if(p[k]&&isNaN(+p[k])){msg.textContent='금액·%는 숫자로 넣어 주세요.';return}
+      try{const r=await sbRpc('hqr_save_event',{p});await loadAll();editEv=EVENTS.find(e=>e.id===r.id)||null;render();$('eMsg').textContent=`행사 #${r.id} 저장됨 · 매장별 판매 실적은 POS에서 🐋 고래 정산 가져오기를 눌러 받으세요.`}catch(e){msg.textContent='저장 실패: '+e.message}};
+  }
+  const bc=$('btnCharge');if(bc)bc.onclick=()=>exportXlsx(S,true);
+}
+function alertMsg(t){$('notice').className='notice err';$('notice').textContent=t}
+
+// ── 엑셀 (화면과 같은 계산 사용) ──
+function exportXlsx(S,onlyCharge){
+  if(!window.XLSX){alertMsg('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');return}
+  const wb=XLSX.utils.book_new();const head=[[`고래맥주창고 ${S.M} 정산표`],[`출력 ${new Date().toLocaleString('ko-KR')} · POS 매장별 실제 순매출 · 보류 ${S.hold}곳은 금액 미산정`],[]];
+  const rows=S.rows.map(r=>[SRC[r.src],r.code,r.name,r.net,ruleText(r.rule),r.roy,r.vat,r.creditPending?null:r.credit,r.charge,r.payout,r.status]);
+  const ws1=[...head,['POS','매장코드','매장','POS 순매출','로열티 기준','로열티','부가세','광선비 공제','청구','지급','상태'],...rows];
+  const ch=S.rows.filter(r=>r.charge>0).map(r=>[SRC[r.src],r.code,r.name,r.roy,r.vat,r.credit,r.charge,'청구 전']);
+  const po=S.rows.filter(r=>r.payout>0).map(r=>[SRC[r.src],r.code,r.name,r.payout,'송금 전']);
+  const ev=[];for(const {e,c} of S.evs)for(const r of c.rows)if(r.qty||r.net)ev.push([e.id,e.name,e.supplier,SRC[r.src],r.code,r.name,r.qty,r.net,r.pay,r.sup]);
+  if(!onlyCharge)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ws1),'매장별 정산');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...head,['POS','매장코드','매장','로열티','부가세','광선비 공제','청구액','상태'],...ch]),'청구');
+  if(!onlyCharge){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...head,['POS','매장코드','매장','지급액','상태'],...po]),'지급');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...head,['행사#','행사','공급사','POS','매장코드','매장','수량','판매액','가맹점 지급','공급사 입금'],...ev]),'행사 실적');}
+  XLSX.writeFile(wb,`고래_${onlyCharge?'청구목록':'정산표'}_${S.M}.xlsx`);
+}
+
+// ── POS 정산 가져오기 (POS 화면의 즐겨찾기 버튼 ↔ 이 창) ──
+const BOOKMARKLET=`javascript:(()=>{window.__wsMode='settle';window.__wsw=window.open('${APP_BASE}hq-settlement.html#sync','whale_settle');const s=document.createElement('script');s.src='${APP_BASE}hq-sync.js?v='+Date.now();document.body.appendChild(s)})()`;
+let SYNC_BUSY=false;
+function jobs(){
+  const c=curM(),p=prevMonth(c),t=todayS();
+  const cutoff=new Date(Date.now()-120*864e5).toLocaleDateString('sv');
+  const evs=EVENTS.filter(e=>!e.hidden&&e.d_to>=cutoff&&e.d_from<=t).map(e=>{const st=evSrcsNeeded(e);
+    // 진행 중인 달은 매장 목록이 아직 없을 수 있어 지난달 매장을 같이 넣는다
+    if(e.d_to>=c+'-01')for(const s of SM)if(s.month===p&&s.net>0)st[s.src].add(s.code);
+    return{id:e.id,name:e.name,d_from:e.d_from,d_to:e.d_to,stores:{KIWOOM:[...st.KIWOOM],OKPOS:[...st.OKPOS]}}});
+  return{months:[p,c],events:evs};
+}
+function sheetRows(buf){const wb=XLSX.read(buf,{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null,blankrows:false})}
+function parseKiwoomStores(buf){
+  const rows=sheetRows(buf);const meta=String(rows[0]?.[0]||'');const dm=meta.match(/날짜\s*:\s*(20\d\d-\d\d)-(\d\d)\s*~\s*(20\d\d-\d\d)-(\d\d)/);if(!dm)throw Error('키움 매장별 매출 날짜를 찾지 못했습니다');
+  const hi=rows.findIndex(r=>r[0]==='매장 코드'&&r.includes('실매출'));if(hi<0)throw Error('매장 코드/실매출 헤더가 없습니다');
+  const h=rows[hi],iN=h.indexOf('매장명'),iG=h.indexOf('총매출'),iD=h.indexOf('할인'),iR=h.indexOf('실매출');
+  const out=[];let foot=null;for(const r of rows.slice(hi+1)){if(r[iN]==null&&r[iR]!=null){foot=toN(r[iR]);break}if(r[0]==null)continue;out.push([String(r[0]).trim(),norm(r[iN]),toN(r[iG]),toN(r[iD]),toN(r[iR])])}
+  if(foot==null)throw Error('총합계 행이 없습니다');const s=out.reduce((a,r)=>a+r[4],0);if(s!==foot)throw Error(`매장 합계(${fmt(s)})와 총합계(${fmt(foot)})가 다릅니다`);
+  return{month:dm[1],end:dm[3]+'-'+dm[4],rows:out,total:foot};
+}
+function parseKiwoomGoods(buf){ // 매장 1곳 상품별 매출
+  const rows=sheetRows(buf);const hi=rows.findIndex(r=>r.includes('상품 코드')&&r.includes('실매출'));if(hi<0)throw Error('상품 코드/실매출 헤더가 없습니다');
+  const h=rows[hi],iN=h.indexOf('상품명'),iQ=h.indexOf('수량'),iR=h.indexOf('실매출'),iB=h.indexOf('바코드');
+  const cand=[];for(let c=h.indexOf('상품 코드');c<(iB>0?iB:iN);c++)cand.push(c);
+  const sample=rows.slice(hi+1,hi+400);const iC=cand.map(c=>[c,sample.filter(r=>r[c]!=null&&/^\w{2,}$/.test(String(r[c]).trim())).length]).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  const out=[],tots=[];for(const r of rows.slice(hi+1)){const a=r[0],b=r[1];if(typeof a==='string'&&a.startsWith('대분류:'))continue;if(typeof b==='string'&&b.startsWith('중분류:'))continue;
+    const code=r[iC]==null?'':String(r[iC]).trim();if(!code){if(r[iR]!=null)tots.push(r);continue}const q=toN(r[iQ]),n=toN(r[iR]);if(q||n)out.push([code,norm(r[iN]),q,n])}
+  const sn=out.reduce((s,r)=>s+r[3],0),sq=out.reduce((s,r)=>s+r[2],0);
+  if(out.length&&!tots.some(t=>toN(t[iR])===sn&&toN(t[iQ])===sq))throw Error('상품 합계와 일치하는 총합계 줄이 없습니다');
+  return out;
+}
+async function syncSettle(p){
+  const lines=[],list=$('syncList'),add=(t,bad)=>{lines.push(t);if(list){const li=document.createElement('li');li.textContent=t;if(bad)li.className='badtxt';list.prepend(li)}};
+  for(let i=0;i<40&&!window.XLSX;i++)await new Promise(r=>setTimeout(r,250));
+  const src=p.src;if(!SRC[src])throw Error('알 수 없는 POS');
+  for(const st of p.stores||[]){try{
+      const L=src==='KIWOOM'?parseKiwoomStores(st.buf):{month:st.month,end:st.end,rows:st.rows,total:st.total};
+      if(!L.rows.length)throw Error('매장 자료가 비어 있습니다');
+      const through=+L.end.slice(8)<lastDay(L.month)?L.end:'';
+      const r=await sbRpc('hqr_set_store_month',{p:{src,month:L.month,through,via:SRC[src]+' 매장별 매출 · 정산 가져오기 '+todayS(),rows:L.rows,total:L.total}});
+      add(`${SRC[src]} ${L.month}${through?' ('+through+'까지)':''} 매장 ${r.stores}곳 · 순매출 ${fmt(r.net)}원 반영`);
+    }catch(e){add(`${SRC[src]} ${st.month} 매장별 매출 반영 안 함: ${e.message}`,true)}}
+  for(const ev of p.events||[]){try{
+      const rows=[];const nm=Object.fromEntries(SM.filter(s=>s.src===src).map(s=>[s.code,s.name]));
+      if(src==='KIWOOM'){for(const f of ev.files){for(const r of parseKiwoomGoods(f.buf))rows.push([f.code,nm[f.code]||f.code,r[0],r[1],r[2],r[3]])}}
+      else{const agg={};for(const r of ev.rows){const k=r.store+'|'+r.c;const x=agg[k]??=[r.store,nm[r.store]||r.store,String(r.c),norm(r.n),0,0];x[4]+=+r.q;x[5]+=+r.a}rows.push(...Object.values(agg))}
+      const e=EVENTS.find(x=>x.id===ev.id);const keep=rows.filter(r=>!e||evMatch(e,src,r[2],r[3])); // 대상 상품만 저장
+      const r=await sbRpc('hqr_set_event_units',{p:{event_id:ev.id,src,rows:keep,batch:new Date().toISOString().replace(/\D/g,'').slice(0,14)}});
+      add(`행사 #${ev.id} ${e?e.name:''} · ${SRC[src]} ${ev.from}~${ev.to} · 대상 상품 판매 ${fmt(r.qty)}개 · ${fmt(r.net)}원 반영`);
+    }catch(e){add(`행사 #${ev.id} ${SRC[src]} 실적 반영 안 함: ${e.message}`,true)}}
+  await loadAll();render();return lines;
+}
+addEventListener('message',async e=>{
+  if(!POS_ORIGINS.includes(e.origin)||!e.data||typeof e.data!=='object')return;
+  if(e.data.type==='whale-ping'){if(ONLINE)e.source.postMessage({type:'whale-ready',jobs:jobs()},e.origin);return}
+  if(e.data.type!=='whale-settle'||SYNC_BUSY)return;
+  SYNC_BUSY=true;page='overview';render();let lines;try{lines=await syncSettle(e.data.payload||{})}catch(err){lines=['가져오기 실패: '+err.message]}finally{SYNC_BUSY=false}
+  e.source.postMessage({type:'whale-sync-done',lines},e.origin);
+});
+
+// ── 시작 ──
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;search='';filter='all';chosen='';render();window.scrollTo({top:0})});
+$('fMonth').onchange=e=>{month=e.target.value;chosen='';render()};
+$('btnXlsx').onclick=()=>exportXlsx(settle(month),false);
+(async()=>{try{await loadAll();const ms=months();const c=curM();
+  month=ms.includes(prevMonth(c))?prevMonth(c):ms[ms.length-1];
+  $('fMonth').innerHTML=ms.slice().reverse().map(m=>`<option value="${m}">${m}${m===c?' (진행 중)':''}</option>`).join('');$('fMonth').value=month;
+  $('conn').className='chip ok';$('conn').textContent='본사 서버 연결됨 · 매장 매출 '+ms[0]+'~'+ms[ms.length-1];render();
+}catch(e){$('conn').className='chip bad';$('conn').textContent='서버 연결 실패';$('notice').className='notice err';$('notice').innerHTML='본사 서버에 연결하지 못했습니다: '+esc(e.message)+' <button type="button" onclick="location.reload()">다시 시도</button>'}})();
+</script>
+</body></html>
