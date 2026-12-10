@@ -22,7 +22,8 @@ main{max-width:720px;margin:0 auto;padding:var(--s-2) 0 120px}
 .msg{max-width:86%}.msg .who{font:600 12px/1 var(--font);color:var(--text-secondary);margin-bottom:4px}
 .msg .bub{display:inline-block;background:var(--bg-subtle);border-radius:4px var(--r-lg) var(--r-lg) var(--r-lg);padding:10px 14px;white-space:pre-wrap;word-break:break-word}
 .msg.me{align-self:flex-end;text-align:right}.msg.me .bub{background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-lg) 4px var(--r-lg) var(--r-lg);text-align:left}
-.empty-s{padding:var(--s-6) 0;text-align:center;color:var(--text-secondary)}.empty-s b{display:block;color:var(--text-primary);font:var(--t-title3);margin-bottom:var(--s-1)}
+.empty-s{padding:var(--s-6) 0;text-align:center;color:var(--text-secondary)}.empty-s .mascot{display:block;width:96px;height:96px;margin:0 auto var(--s-4);border-radius:var(--r-xl);object-fit:cover}
+.empty-s b{display:block;color:var(--text-primary);font:var(--t-title3);margin-bottom:var(--s-1)}
 label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.2 var(--font);color:var(--text-secondary);margin-top:var(--s-3)}
 .cnt{font:500 12px/1 var(--font);color:var(--text-secondary);text-align:right;margin-top:4px}
 .toastx{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-md);padding:12px 18px;font:600 15px/1.3 var(--font);box-shadow:var(--sh-lg);z-index:100;opacity:0;pointer-events:none;transition:opacity var(--d-base)}.toastx.on{opacity:1}
@@ -70,7 +71,7 @@ function render(){
    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="dsend" style="width:100%">본사에 ${docType} 보내기</button></div></section>`:''}
   ${S.camps.length?`<section class="sec"><h2>받는 중인 발주·수량 취합</h2>${S.camps.map(c=>`<div class="item"><b>${esc(c.title)}</b><div class="m">${c.deadline?esc(c.deadline.slice(5).replace('-','.'))+'까지':'마감일 없음'}</div><div class="acts"><a class="btn s secondary" href="${esc(campLink(c))}">수량 입력하러 가기</a></div></div>`).join('')}</section>`:''}
   <section class="sec"><h2>본사와 주고받은 내용</h2>
-   <div class="msgs" id="ms">${S.msgs.map(m=>`<div class="msg ${m.dir==='in'?'me':''}"><div class="who">${m.dir==='in'?'':esc(m.who)+' · '}${esc(m.kind)} · ${tm(m.at)}${m.dir==='in'?` · ${m.status==='완료'?'처리 끝':m.status==='처리 중'?'본사 확인함':'본사 확인 전'}`:''}</div><div class="bub">${esc(m.body)}</div></div>`).join('')||'<div class="empty-s"><b>아직 주고받은 내용이 없어요</b>궁금한 점, 요청, 자료를 아래에 적어 보내면 본사 담당자가 바로 봐요.</div>'}</div>
+   <div class="msgs" id="ms">${S.msgs.map(m=>`<div class="msg ${m.dir==='in'?'me':''}"><div class="who">${m.dir==='in'?'':esc(m.who)+' · '}${esc(m.kind)} · ${tm(m.at)}${m.dir==='in'?` · ${m.status==='완료'?'처리 끝':m.status==='처리 중'?'본사 확인함':'본사 확인 전'}`:''}</div><div class="bub">${esc(m.body)}</div></div>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-welcome.png" alt=""><b>아직 주고받은 내용이 없어요</b>궁금한 점, 요청, 자료를 아래에 적어 보내면 본사 담당자가 바로 봐요.</div>'}</div>
   </section>
   <section class="sec" aria-label="본사에 보내기"><h2>본사에 보내기</h2>
    <div class="segmented" role="radiogroup" aria-label="종류">${['문의','요청','자료'].map(k=>`<button type="button" role="radio" aria-checked="${k===kind}" aria-selected="${k===kind}" data-k="${k}">${k}</button>`).join('')}</div>
@@ -92,8 +93,8 @@ function render(){
     catch(e){$('send').disabled=false;toast('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요 ('+e.message+')')}};
 }
 (async()=>{
-  if(!T){$('nm').textContent='창구 주소가 필요해요';$('app').innerHTML='<section class="sec"><div class="empty-s"><b>주소가 잘리지 않았는지 확인해 주세요</b>본사에서 받은 창구 주소를 그대로 열어야 해요.</div></section>';return}
-  try{await load();render()}catch(e){$('nm').textContent='창구를 열지 못했어요';$('app').innerHTML=`<section class="sec"><div class="empty-s"><b>${esc(e.message)}</b>인터넷 연결을 확인한 뒤 다시 열어 주세요.<br><br><button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button></div></section>`;return}
+  if(!T){$('nm').textContent='창구 주소가 필요해요';$('app').innerHTML='<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>주소가 잘리지 않았는지 확인해 주세요</b>본사에서 받은 창구 주소를 그대로 열어야 해요.</div></section>';return}
+  try{await load();render()}catch(e){$('nm').textContent='창구를 열지 못했어요';$('app').innerHTML=`<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>${esc(e.message)}</b>인터넷 연결을 확인한 뒤 다시 열어 주세요.<br><br><button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button></div></section>`;return}
   setInterval(async()=>{if(document.hidden||editPf||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{await load();render()}catch{}},20000);
 })();
 </script>
