@@ -51,10 +51,10 @@ const km=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.
 function list(){const L=ST.map(s=>({...s,d:ME_POS&&s.lat!=null?km(ME_POS,s):null})).sort((a,b)=>(a.d??1e9)-(b.d??1e9)||a.name.localeCompare(b.name));return L}
 function render(){const L=list();
   $('app').innerHTML=`<section class="sec"><h2>매장 ${L.length}곳</h2>
-   <div class="acts"><button type="button" class="btn secondary" id="near">내 위치에서 가까운 순</button></div>
+   <div class="acts"><button type="button" class="btn secondary" id="near">내 위치에서 가까운 순</button><button type="button" class="btn ghost" id="kshare">카카오톡으로 알리기</button></div>
    ${L.some(s=>s.lat!=null)?'<div id="fmap" style="height:300px;border-radius:var(--r-lg);margin-top:var(--s-4);border:1px solid var(--line-default)" role="region" aria-label="매장 지도"></div><p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 0">지도 © OpenStreetMap 기여자</p>':''}
    <div style="margin-top:var(--s-4)">${L.length?L.map(s=>`<div class="item"><b>${esc(s.name)}${s.d!=null?` <small style="font:var(--t-body3);color:var(--text-secondary)">${s.d<1?Math.round(s.d*1000)+'m':s.d.toFixed(1)+'km'}</small>`:''}</b><div class="m">${esc(s.addr||'')}${s.hours?' · '+esc(s.hours):''}</div>
-     <div class="acts">${s.phone?`<a class="btn s secondary" href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">전화</a>`:''}${s.pickup?`<button type="button" class="btn s secondary" data-pk="${s.id}">픽업 예약</button>`:''}</div></div>`).join('')
+     <div class="acts">${s.lat!=null?`<a class="btn s secondary" href="https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}" target="_blank" rel="noopener">길찾기</a>`:''}${s.phone?`<a class="btn s secondary" href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">전화</a>`:''}${s.pickup?`<button type="button" class="btn s secondary" data-pk="${s.id}">픽업 예약</button>`:''}</div></div>`).join('')
     :'<div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>아직 안내할 매장이 없어요</b>매장 정보를 준비하고 있어요. 곧 이 페이지에서 가까운 매장을 찾을 수 있어요.</div>'}</div></section>
   <section class="sec" id="pkBox" hidden></section>
   <section class="sec"><h2>가맹 문의</h2><p style="margin:0;color:var(--text-secondary)">고래맥주창고 가맹이 궁금하면 남겨 주세요. 본사 담당자가 연락드려요.</p>
@@ -63,6 +63,8 @@ function render(){const L=list();
    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="lGo">가맹 문의 보내기</button></div></section>`;
   $('near').onclick=()=>{if(!navigator.geolocation){toast('이 기기에서는 위치를 쓸 수 없어요');return}navigator.geolocation.getCurrentPosition(p=>{ME_POS={lat:p.coords.latitude,lng:p.coords.longitude};render();toast('가까운 순으로 보여 드려요')},()=>toast('위치를 허용하면 가까운 순으로 보여 드려요. 브라우저 설정에서 위치 권한을 켜 주세요'),{timeout:10000})};
   document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>pickForm(ST.find(s=>String(s.id)===b.dataset.pk)));
+  $('kshare').onclick=async()=>{const u=location.origin+location.pathname,t='고래맥주창고 가까운 매장 찾기 · 픽업 예약';try{await new Promise((res,rej)=>{if(window.Kakao&&Kakao.Share)return res();const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';sc.onload=res;sc.onerror=()=>rej(Error('카카오톡을 불러오지 못했어요'));document.head.appendChild(sc)});
+    if(!Kakao.isInitialized())Kakao.init('0cc45f7028f4da75f3d62f63367bfe4e');Kakao.Share.sendDefault({objectType:'text',text:t,link:{webUrl:u,mobileWebUrl:u},buttonTitle:'매장 찾기'})}catch(e){try{await navigator.clipboard.writeText(t+' '+u);toast('주소를 복사했어요. 카톡에 붙여 넣어 주세요')}catch{toast('카카오톡을 열지 못했어요')}}};
   $('lGo').onclick=async()=>{const n=$('lN').value.trim(),p=$('lP').value.trim();if(!n){toast('이름을 적어 주세요');$('lN').focus();return}if(p.replace(/[^0-9]/g,'').length<9){toast('연락처를 적어 주세요');$('lP').focus();return}
     $('lGo').disabled=true;try{await rpc('gw_lead_public',{p_name:n,p_phone:p,p_region:$('lR').value,p_memo:$('lM').value});['lN','lP','lR','lM'].forEach(i=>$(i).value='');toast('보냈어요. 본사 담당자가 연락드려요')}catch(e){toast('보내지 못했어요: '+e.message)}$('lGo').disabled=false};
   drawMap()}

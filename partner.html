@@ -219,7 +219,12 @@ function drawPrev(){const P=$('pprev');if(!P||!posP)return;const who=()=>($('who
   $('pno').onclick=()=>{posP=null;ordBusy=false;P.innerHTML=''};
   $('pgo').onclick=async()=>{const b=$('pgo');b.disabled=true;ordBusy=true;try{const r=await rpc('gw_portal_pos_apply',{p_token:T,p_who:who(),p_file:posP.file,p_date:$('pd').value||null,p_rows:posP.rows});posP=null;ordBusy=false;await load();render();
     toast(r.unmatched.length?`${r.matched}줄을 뺐어요. 못 찾은 상품 ${r.unmatched.length}개는 본사에 알려 주세요`:`${r.matched}줄 모두 재고에서 뺐어요`)}catch(e){b.disabled=false;toast('빼지 못했어요: '+e.message)}}}
-const _renderA=render;render=function(){_renderA();drawB()};
+// 매장 주소 칸 옆 "주소 찾기" (카카오 우편번호, 키 없음)
+function pcLoad(){return new Promise((res,rej)=>{if(window.daum&&daum.Postcode)return res();const sc=document.createElement('script');sc.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';sc.onload=res;sc.onerror=()=>rej(Error('주소 찾기를 불러오지 못했어요'));document.head.appendChild(sc)})}
+function addrBtn(){const inp=document.querySelector('[data-pf="address"]');if(!inp||inp.dataset.pc)return;inp.dataset.pc='1';const b=document.createElement('button');b.type='button';b.className='btn s secondary';b.textContent='주소 찾기';b.style.marginTop='var(--s-2)';inp.after(b);
+  b.onclick=async()=>{try{await pcLoad()}catch(e){toast(e.message);return}const box=document.createElement('div');box.style.cssText='height:420px;margin-top:var(--s-2);border:1px solid var(--line-default);border-radius:var(--r-md);overflow:hidden';b.after(box);b.hidden=true;
+    new daum.Postcode({oncomplete:d=>{inp.value=d.roadAddress||d.jibunAddress||d.address;box.remove();b.hidden=false;inp.focus();toast('주소를 넣었어요. 저장을 눌러 주세요')},width:'100%',height:'100%'}).embed(box)}}
+const _renderA=render;render=function(){_renderA();drawB();addrBtn()};
 const _loadA=load;load=async function(){await Promise.all([_loadA(),loadB()])};
 
 (async()=>{
