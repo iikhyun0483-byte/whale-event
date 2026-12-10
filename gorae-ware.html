@@ -1150,7 +1150,7 @@ async function kpi(){
    ['질문에 첫 답이 오기까지',kk&&kk.reply_med_min!=null?f1(kk.reply_med_min/60)+'시간':NO,avg(act.map(w=>w.reply_h))!=null?f1(avg(act.map(w=>w.reply_h)))+'시간':NO,'카톡 질문 ↔ 거래처 창구 첫 답장 (중간값)'],
    ['"이거 맞아요?" 확인 질문 (주당)',kk?f1(kk.confirm_per_week)+'건':NO,'<small>측정 안 함</small>','카톡 분석'],
    ['근무 시간 밖 업무 메시지',kk?kk.after_hours_pct+'%':NO,NO,'카톡 분석 (주말·19시 이후·9시 전)'],
-   ['반복 노가다 시간 (1명·주당)',sumCat(bb.o,['취합·독촉','엑셀 정리'])!=null?fmt(sumCat(bb.o,['취합·독촉','엑셀 정리']))+'분':NO,sumCat(ba.o,['취합·독촉','엑셀 정리'])!=null?fmt(sumCat(ba.o,['취합·독촉','엑셀 정리']))+'분':NO,'직원 업무시간 기록 (취합·독촉 + 엑셀 정리)'],
+   ['단순반복업무 시간 (1명·주당)',sumCat(bb.o,['취합·독촉','엑셀 정리'])!=null?fmt(sumCat(bb.o,['취합·독촉','엑셀 정리']))+'분':NO,sumCat(ba.o,['취합·독촉','엑셀 정리'])!=null?fmt(sumCat(ba.o,['취합·독촉','엑셀 정리']))+'분':NO,'직원 업무시간 기록 (취합·독촉 + 엑셀 정리)'],
    ['정산·입금 확인 시간 (1명·주당)',bb.o['정산·입금 확인']!=null?fmt(bb.o['정산·입금 확인'])+'분':NO,ba.o['정산·입금 확인']!=null?fmt(ba.o['정산·입금 확인'])+'분':NO,'직원 업무시간 기록'],
    ['할 일 기한 내 완료율','<small>카톡엔 기한 기록 없음</small>',avg(act.map(w=>w.ontime))!=null?Math.round(avg(act.map(w=>w.ontime)))+'%':NO,'할 일 보드'],
    ['반복 업무 자동 생성 (누적)','0건',fmt(W.reduce((a,w)=>a+ +w.routine_auto,0))+'건','반복 업무'],
