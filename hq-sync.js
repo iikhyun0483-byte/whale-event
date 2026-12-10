@@ -161,9 +161,12 @@
     let F = w.document.form1;
     for (const m of (jobs.months || MONTHS)) {
       const end = m === cur ? today : m + '-' + pad(lastDay(m));
-      F.date1_1.value = m + '-01'; F.date1_2.value = end; F.ss_SEL_CNT.value = '500'; F.S_METHOD.value = 'search';
-      const j = await okposQuery(w);
-      const D = j.Data || [];
+      let D = [], j = {};
+      for (let t = 0; t < 3 && !D.length; t++) { // 화면을 막 연 직후 첫 조회가 비어 오는 경우가 있어 다시 조회
+        if (t) await sl(1200);
+        F.date1_1.value = m + '-01'; F.date1_2.value = end; F.ss_SEL_CNT.value = '500'; F.S_METHOD.value = 'search';
+        j = await okposQuery(w); D = j.Data || [];
+      }
       out.stores.push({ month: m, end, rows: D.map(x => [x.SHOP_CD, x.SHOP_NM, +x.TOT_SALE_AMT || 0, +x.TOT_DC_AMT || 0, +x.DCM_SALE_AMT || 0]), total: D.length ? +D[0].SUM_SALE_AMT : 0 });
       log(m + ' 매장 ' + D.length + '곳 받음');
     }
