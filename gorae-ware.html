@@ -57,6 +57,15 @@ h2.h small{font:500 13px/1 var(--font);color:var(--text-secondary)}
 .urgent{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;padding:var(--s-3) clamp(14px,3.5vw,48px);background:var(--danger-bg,var(--bg-subtle));color:var(--danger-fg);border-bottom:1px solid var(--line-default)}.urgent b{font:800 14px/1 var(--font)}.urgent span{flex:1;min-width:180px;font:600 14px/1.4 var(--font);color:var(--text-primary)}
 .stars{display:inline-flex;gap:2px;vertical-align:middle}.stars svg{fill:var(--line-default)}.stars svg.on{fill:var(--action-primary)}
 .star-in{display:flex;gap:2px}.star-in button{width:var(--touch);height:var(--touch);display:grid;place-items:center;border-radius:var(--r-sm)}.star-in button svg{fill:var(--line-default);transition:fill var(--d-fast)}.star-in button.on svg{fill:var(--action-primary)}.star-in button:hover{background:var(--bg-subtle)}
+.bell{position:relative;order:3}.search{order:2}.bell-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-full);background:var(--danger-fg);color:var(--text-inverse);font:700 11px/18px var(--font);text-align:center}
+.np{position:absolute;top:58px;right:clamp(8px,3vw,40px);width:min(400px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);box-shadow:var(--sh-lg);z-index:40}
+.np-head{display:flex;justify-content:space-between;align-items:center;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line-subtle);position:sticky;top:0;background:var(--bg-surface)}.np-head b{font:var(--t-title3)}
+.np-item{display:flex;gap:var(--s-3);padding:var(--s-3) var(--s-4);text-decoration:none;border-bottom:1px solid var(--line-subtle)}.np-item:hover{background:var(--bg-subtle)}.np-item.new{background:var(--info-bg)}
+.np-item img,.noti-card img{width:48px;height:48px;border-radius:var(--r-md);object-fit:cover;flex:none}.np-item span,.noti-card span{min-width:0;display:flex;flex-direction:column;gap:2px}.np-item b,.noti-card b{font:700 14.5px/1.4 var(--font)}.np-item small,.noti-card small{font:var(--t-body3);color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.np-item em{font:500 12px/1 var(--font);font-style:normal;color:var(--text-secondary)}
+.noti-cards{position:fixed;right:16px;bottom:24px;z-index:95;display:flex;flex-direction:column;gap:var(--s-2);width:min(380px,calc(100vw - 32px))}
+.noti-card{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);box-shadow:var(--sh-lg);text-decoration:none;animation:ncIn var(--d-base) ease-out}.noti-card .nc-x{margin-left:auto;align-self:flex-start;width:32px;height:32px;font:500 20px/1 var(--font);color:var(--text-secondary)}
+@keyframes ncIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){.noti-cards{bottom:72px;right:8px}.np{top:56px;right:8px}}
 .fillbar{display:flex;align-items:center;gap:var(--s-4);margin-top:var(--s-3);padding:var(--s-4) var(--s-5);background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);text-decoration:none;flex-wrap:wrap}
 .fillbar:hover{background:var(--bg-subtle)}.fillbar span{font:600 15px/1 var(--font)}.fillbar span b{font-weight:800}.fillbar .meter{flex:1;min-width:120px;max-width:260px;margin:0}.fillbar small{font:var(--t-body3);color:var(--text-secondary);flex:2;min-width:200px}.fillbar em{font:600 14px/1 var(--font);font-style:normal;color:var(--text-secondary)}
 .loop p.src{margin-top:var(--s-2);font:500 12px/1.4 var(--font);color:var(--text-secondary);border-top:1px solid var(--line-subtle);padding-top:var(--s-2)}
@@ -132,13 +141,15 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 <div class="main">
 <header class="bar"><button type="button" class="icon-b" id="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><a class="icon-b" href="#/home" aria-label="오늘로"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></a>
 <div class="crumb" id="crumb">오늘</div>
+<button type="button" class="icon-b bell" id="bell" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-n" id="bellN" hidden>0</span></button><div class="np" id="notiPanel" hidden></div>
 <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="검색: 매장·취합·상품·할 일 (Ctrl+K)" autocomplete="off"><div class="res" id="qres" hidden></div></div></header>
 <div id="urgent" aria-live="polite"></div><div class="wrap" id="view"></div>
 </div></div>
 <nav class="tabbar" id="tabbar" aria-label="아래 메뉴"></nav>
-<div class="toastx" id="toast" role="status"></div>
+<div class="toastx" id="toast" role="status"></div><div class="noti-cards" id="notiCards" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="classify.js"></script>
 <script>
 'use strict';
 const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE',H={apikey:KEY,Authorization:'Bearer '+KEY};
@@ -171,7 +182,7 @@ async function loadAll(){
   const [camps,notices,tasks,gl,hl,sm,ru,bl,dec,ov,ch,ms]=await Promise.all([rpc('gw_campaign_list'),sbAll('gw_notices?select=*&status=eq.게시&order=pinned.desc,created_at.desc'),sbAll('gw_tasks?select=*&status=neq.숨김&order=due.nullslast,created_at'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&limit=40'),sbAll('hqr_log?select=at,action,detail&order=at.desc&limit=20'),sbAll('hqr_store_month?select=src,month,code,name,net,through&order=month'),sbAll('hqr_rules?select=src,code'),sbAll('hqr_billing?select=month,name,amount,paid_amt,status'),rpc('event_get',{p_slug:'dec-2026'}),rpc('gw_overview'),sbAll('gw_channels?select=*&order=sort'),sbAll('gw_messages?select=*&order=id.desc&limit=400')]);
   D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.filter(x=>!TEST(x)).reverse(),members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,inv:inv||D.inv||{},settings:settings?Object.fromEntries(settings.map(x=>[x.key,x.value])):(D.settings||{}),baseRows:D.baseRows,fb:fbk?fbk.filter(f=>!TEST({who:f.who,body:f.body})):(D.fb||[]),pulse:pulse?pulse.filter(p=>!TEST({who:p.who})):(D.pulse||[]),qna:qna?qna.filter(q=>!TEST({who:q.who,body:q.question})):(D.qna||[]),qans:qans||D.qans||[],nrep:nrep||D.nrep||[],salesAt:hl[0]&&hl[0].at};
 }
-const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품·재고'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['tasks','할 일'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
+const MENU=[['업무 흐름',[['home','오늘'],['data','자료 채우기'],['catalog','상품·재고'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['tasks','할 일'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 function unread(ch){const last=store.get('read_'+ch,0);return D.msgs.filter(m=>m.channel===ch&&m.id>last&&m.who!==ME).length}
 function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(isOpen).length;const pr=(D.px.partners||[]).filter(p=>+p.open>0).length,rq=D.tasks.filter(t=>t.req_kind&&t.owner===ME&&t.req_status==='요청됨').length,fbn=(D.fb||[]).filter(f=>f.status==='접수').length+(D.qna||[]).filter(q=>!(D.qans||[]).some(a=>a.qna_id===q.id)).length;/* 답장·송금 확인이 남은 거래처 수 */return{chat:u,collect:op,tasks:td,partners:pr,req:rq,fb:fbn}}
@@ -183,14 +194,14 @@ function drawNav(){
 }
 function parse(){const h=location.hash.replace(/^#\/?/,'').split('/');return{p:TITLE[h[0]]||h[0]==='more'?h[0]:'home',x:h[1]?decodeURIComponent(h.slice(1).join('/')):null}}
 function go(p,x){location.hash='#/'+p+(x?'/'+encodeURIComponent(x):'')}
-window.addEventListener('hashchange',()=>{route=parse();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{route=parse();const np=$('notiPanel');if(np)np.hidden=true;render();window.scrollTo(0,0)});
 let navCount=0;window.addEventListener('hashchange',()=>navCount++);
 $('back').onclick=()=>{if(navCount>0){navCount-=2;history.back()}else if(route.x)go(route.p);else if(route.p!=='home')go('home')};
 function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}</span>`:'');document.title=t+' · 고래웨어'}
 
 function render(){
   drawNav();drawUrgent();const p=route.p;
-  const V={home,data,team,partners,kpi,req,fb,catalog,collect,sales:()=>frame('hq-product-sales.html','매출'),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={home,data,team,partners,kpi,req,fb,sup,notify,catalog,collect,sales:()=>frame('hq-product-sales.html','매출'),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html};
@@ -259,7 +270,7 @@ async function catalog(){
   if(!CAT.cats){CAT.cats=await rpc('gw_catalog_cats').catch(()=>[])}
   if(!CAT.rows)CAT.rows=await rpc('gw_catalog_search',{p_q:CAT.q,p_cat:CAT.cat,p_limit:80}).catch(()=>[]);
   if(route.p!=='catalog')return;
-  view(`<div class="head"><div><h1>상품·재고</h1><p>본사 상품 목록 ${fmt(D.ov.catalog_items)}개를 찾아봅니다. 재고는 기록이 있는 곳만 보여요: 매장 ${D.inv.store_locs||0}곳(${esc((D.inv.store_names||[]).join(', '))}), 창고 ${D.inv.wh_locs||0}곳. 창고 기록은 본사 재고로 더하지 않아요.</p></div></div>
+  view(`<div class="head"><div><h1>상품·재고</h1><p><a href="#/sup">수입사별 판매·재고 보기 ›</a><br>본사 상품 목록 ${fmt(D.ov.catalog_items)}개를 찾아봅니다. 재고는 기록이 있는 곳만 보여요: 매장 ${D.inv.store_locs||0}곳(${esc((D.inv.store_names||[]).join(', '))}), 창고 ${D.inv.wh_locs||0}곳. 창고 기록은 본사 재고로 더하지 않아요.</p></div></div>
   <div class="acts" style="margin-bottom:var(--s-4)"><input class="field" id="cq" placeholder="상품명·코드·제조사로 찾기" value="${esc(CAT.q)}" style="max-width:360px"><select class="field" id="cc" style="max-width:180px"><option value="">전체 종류</option>${CAT.cats.map(c=>`<option value="${c.cat}"${c.cat===CAT.cat?' selected':''}>${esc(CATN[c.cat]||c.cat)} (${c.n})</option>`).join('')}</select><button type="button" class="btn s strong" id="cgo">찾기</button></div>
   <div class="tbl"><table><thead><tr><th>상품</th><th>종류</th><th class="r">용량</th><th>판매 단위</th><th class="r">매장 재고</th><th class="r">창고 기록</th><th>가까운 유통기한</th><th>최근 입출고</th></tr></thead><tbody>
   ${CAT.rows.map(i=>{const e=dday(i.expiry);return`<tr><td><b>${esc(i.name)}</b><br><small>${esc(i.code)}${i.maker?' · '+esc(i.maker):''}</small></td><td><small>${esc(CATN[i.cat]||i.cat)}</small></td><td class="r">${i.ml?fmt(i.ml)+'ml':''}</td><td><small>${(i.skus||[]).map(s=>`${esc(s.unit)}${s.pack>1?'×'+s.pack:''}${s.sale&&s.sale!=='ON'?' ('+esc(s.sale)+')':''}`).join(', ')}</small></td><td class="r">${i.store_n?`${fmt(i.store_stock)}<br><small>기록 ${i.store_n}곳</small>`:'<small>미확인</small>'}</td><td class="r">${i.wh_stock!=null?fmt(i.wh_stock):'<small>—</small>'}</td><td>${i.expiry?`<span class="status ${e<=30?'danger':e<=90?'warn':'muted'}">${esc(i.expiry)}</span>`:'<small>없음</small>'}</td><td><small>${i.moved?tm(i.moved):''}</small></td></tr>`}).join('')||'<tr><td colspan="8"><div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>찾는 상품이 없어요</b>다른 이름이나 코드로 찾아보세요.</div></td></tr>'}</tbody></table></div>
@@ -589,8 +600,8 @@ function dataDetail(a){
   if(a.k==='buy'){
     const P=D.px.partners||[],act=new Set(P.map(p=>p.id)),docs=(D.px.msgs||[]).filter(m=>m.rows&&act.has(m.partner_id)).reverse();
     view(`<div class="head"><div><h1>매입 단가·입고 자료</h1><p>유통사·수입사가 창구에 붙여 넣은 표예요. 엑셀로 받아 바로 쓸 수 있어요.</p></div><a class="btn secondary" href="#/partners/목록">거래처 추가</a></div>
-    <div class="rows">${docs.map(m=>{const p=P.find(x=>x.id===m.partner_id)||{};return`<div class="row"><div class="body"><b>${esc(p.name||'')} · ${esc(m.doc_type||'자료')}</b><span>${m.rows.length-1}줄 · ${tm(m.created_at)}</span></div><a class="btn s ghost" href="#/partners/${m.partner_id}">대화 보기</a><button type="button" class="btn s secondary" data-xl="${m.id}">엑셀로 받기</button></div>`}).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-data.png" alt=""><b>아직 받은 표가 없어요</b>유통사·수입사를 거래처로 추가하고 창구 주소를 보내면, 단가표·입고 예정표를 붙여 넣어 보낼 수 있어요.</div>'}</div>`);
-    document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>docXl(D.px.msgs.find(m=>m.id==b.dataset.xl)));return;
+    <div class="rows">${docs.map(m=>{const p=P.find(x=>x.id===m.partner_id)||{};return`<div class="row"><div class="body"><b>${esc(p.name||'')} · ${esc(m.doc_type||'자료')}</b><span>${m.rows.length-1}줄 · ${tm(m.created_at)}</span></div><a class="btn s ghost" href="#/partners/${m.partner_id}">대화 보기</a><button type="button" class="btn s secondary" data-xl="${m.id}">엑셀로 받기</button><button type="button" class="btn s secondary" data-da="${m.id}">표 상품을 이 수입사로</button></div>`}).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-data.png" alt=""><b>아직 받은 표가 없어요</b>유통사·수입사를 거래처로 추가하고 창구 주소를 보내면, 단가표·입고 예정표를 붙여 넣어 보낼 수 있어요.</div>'}</div>`);
+    document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>docXl(D.px.msgs.find(m=>m.id==b.dataset.xl)));document.querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>docAssign(D.px.msgs.find(m=>m.id==b.dataset.da)));return;
   }
   const key={owner:'phone',contract:'contract_start',royalty:'royalty_type'}[a.k];
   const empty=st.filter(p=>!(p.profile&&p.profile[key])),done=st.filter(p=>p.profile&&p.profile[key]);
@@ -786,6 +797,149 @@ function fb(){
 function starPick(e){const b=e.target.closest('.modal [data-ms]');if(!b)return;const n=+b.dataset.ms,box=b.closest('.star-in');box.querySelectorAll('[data-ms]').forEach(x=>{x.classList.toggle('on',+x.dataset.ms<=n);x.setAttribute('aria-checked',+x.dataset.ms===n)});box.querySelector('[name=score]').value=n}
 document.addEventListener('click',starPick);
 
+// ── 수입사별 상품: 판매수량·실매출·매장 재고 ──
+let SUP=null;
+const pkey=s=>norm(s).toLowerCase().replace(/\s+/g,'');
+async function supLoad(){
+  const cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur),L=ms[ms.length-1],P=ms[ms.length-2],months=[P,L,cur].filter(Boolean);
+  const [rows,stock,cat,map,rules,ovr]=await Promise.all([rpc('gw_sales_by_product',{p_months:months}),rpc('gw_stock_by_name').catch(()=>[]),rpc('gw_catalog_suppliers').catch(()=>[]),sbAll('gw_supplier_map?select=*'),sbAll('gw_supplier_rules?select=*&active=eq.true&order=id'),sbAll('hqs_overrides?select=key,grp').catch(()=>[])]);
+  const OV=Object.fromEntries(ovr.map(o=>[o.key,o.grp])),MAP=Object.fromEntries(map.map(m=>[m.key,m])),CAT=Object.fromEntries(cat.map(c=>[pkey(c.n),c.sup])),STK={};for(const s of stock){const k=pkey(s.n);(STK[k]??={st:0,sn:0,wh:null});STK[k].st+= +s.st||0;STK[k].sn=Math.max(STK[k].sn,+s.sn||0);if(s.wh!=null)STK[k].wh=(STK[k].wh||0)+ +s.wh}
+  const R=rules.map(r=>({...r,k:pkey(r.keyword)})).sort((a,b)=>b.k.length-a.k.length);
+  const PR={},unk={m:{}};
+  for(const r of rows){const c=classify({src:r.s,code:r.c,name:r.n,L:r.l,M:r.m,net:+r.v},OV);
+    if(!c.ident){const x=unk.m[r.mo]??={q:0,v:0};x.q+= +r.q;x.v+= +r.v;continue}
+    const k=pkey(r.n),p=PR[k]??={k,name:norm(r.n),group:c.group,src:new Set(),m:{}};p.src.add(r.s);const x=p.m[r.mo]??={q:0,v:0};x.q+= +r.q;x.v+= +r.v}
+  for(const p of Object.values(PR)){const mp=MAP[p.k];let how='';
+    if(mp){p.sup=mp.supplier;how='직접 지정'}else{const ru=R.find(r=>p.k.includes(r.k));if(ru){p.sup=ru.supplier;how=`규칙 "${ru.keyword}"`}else if(CAT[p.k]){p.sup=CAT[p.k];how='상품 목록'}}
+    p.how=how;p.stock=STK[p.k]||null}
+  SUP={L,P,cur,PR:Object.values(PR),unk,rules,map};
+}
+const mv=(p,mo,f)=>p.m&&p.m[mo]?p.m[mo][f]:0;
+function supNames(){const s=new Set([...(D.px.partners||[]).filter(p=>p.kind==='수입사'||p.kind==='유통사').map(p=>p.name),...(SUP?SUP.rules.map(r=>r.supplier):[]),...(SUP?SUP.map.map(m=>m.supplier):[]),...(SUP?SUP.PR.map(p=>p.sup).filter(Boolean):[])]);return [...s].sort((a,b)=>a.localeCompare(b,'ko'))}
+async function supAssign(items,after){
+  const names=supNames();const r=await formModal('수입사 지정',`<label style="grid-column:1/-1">수입사 고르기<select name="pick" class="field"><option value="">새로 적기</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><label style="grid-column:1/-1">새 수입사 이름<input name="name" class="field" maxlength="60" placeholder="예: 디아지오코리아"></label><label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="partner" style="width:20px;height:20px"> 거래처 창구에도 수입사로 추가 (단가표·입고 자료를 받을 수 있어요)</label>`,'지정하기',`상품 ${items.length}개를 이 수입사로 묶어요. 나중에 언제든 바꿀 수 있어요.`);
+  if(!r)return;const s=r.pick||r.name;if(!s){toast('수입사를 고르거나 적어 주세요');return}if(!await needMe())return;
+  try{await rpc('gw_supplier_assign',{p_items:items.map(p=>({key:p.k,name:p.name})),p_supplier:s,p_who:ME});
+    if(r.partner&&!(D.px.partners||[]).some(p=>p.name===s))await rpc('gw_partner_save',{p:{kind:'수입사',name:s,who:ME}}).catch(()=>{});
+    SUP=null;await refresh();toast(`${items.length}개 상품을 ${s}로 지정했어요`);after&&after()}catch(e){toast('지정하지 못했어요: '+e.message)}}
+async function sup(){
+  const x=route.x;setCrumb('수입사별 상품',x||'');
+  if(!SUP){view('<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:360px;border-radius:var(--r-lg)"></div>');try{await supLoad()}catch(e){view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>판매 자료를 불러오지 못했어요</b>잠시 뒤 다시 열어 주세요. (${esc(e.message)})</div>`);return}if(route.p!=='sup')return}
+  const {L,P,cur,PR,unk}=SUP,lbl=m=>m?m.slice(2).replace('-','.'):'';
+  const by={};for(const p of PR){const s=p.sup||'수입사 미지정',g=by[s]??={s,items:[],q:{},v:{},st:0,sn:0};g.items.push(p);for(const mo of [P,L,cur]){g.q[mo]=(g.q[mo]||0)+mv(p,mo,'q');g.v[mo]=(g.v[mo]||0)+mv(p,mo,'v')}if(p.stock){g.st+=p.stock.st;g.sn++}}
+  const totL=PR.reduce((a,p)=>a+mv(p,L,'v'),0),asgL=PR.filter(p=>p.sup).reduce((a,p)=>a+mv(p,L,'v'),0),unkL=(unk.m[L]||{}).v||0;
+  const chg=(a,b)=>b?((a/b-1)*100):null,pct=c=>c==null?'<small>—</small>':`<span class="status ${c<0?'danger':'ok'}">${c>0?'+':''}${c.toFixed(1)}%</span>`;
+  if(!x){
+    const G=Object.values(by).sort((a,b)=>(a.s==='수입사 미지정')-(b.s==='수입사 미지정')||(b.v[L]||0)-(a.v[L]||0));
+    view(`<div class="head"><div><h1>수입사별 상품</h1><p>POS 판매 자료(키움·오케이)를 수입사별로 묶어 판매수량·실매출·매장 재고를 봐요. 상품마다 수입사를 한 번 정해 두면 다음 달부터 저절로 묶여요.</p></div><div class="acts"><button type="button" class="btn secondary" id="ruleNew">수입사 규칙 추가</button><a class="btn primary" href="#/sup/수입사 미지정">미지정 상품 정하기</a></div></div>
+    <div class="facts"><div class="fact"><span>${lbl(L)} 실매출 중 수입사 지정</span><b class="${totL&&asgL/totL<.5?'status warn':''}">${totL?Math.round(asgL/totL*100):0}%</b><div class="meter" style="width:200px"><i style="width:${totL?asgL/totL*100:0}%"></i></div></div><div class="fact"><span>수입사</span><b>${G.filter(g=>g.s!=='수입사 미지정').length}곳</b></div><div class="fact"><span>수입사 미지정 상품</span><b>${fmt((by['수입사 미지정']||{items:[]}).items.length)}개</b></div><div class="fact"><span>${lbl(L)} 상품명 확인불가 매출</span><b>${eok(unkL)}원</b><small style="display:block;color:var(--text-secondary);font:var(--t-body3)">POS 가격 버튼(싯가 등) · 수입사를 알 수 없음</small></div></div>
+    <h2 class="h">수입사별 <small>${lbl(L)} 실매출 순 · ${lbl(cur)}는 ${todayS().slice(8)}일까지 일부</small></h2>
+    <div class="tbl"><table><thead><tr><th>수입사</th><th class="r">상품</th><th class="r">${lbl(P)} 수량</th><th class="r">${lbl(L)} 수량</th><th class="r">${lbl(L)} 실매출</th><th class="r">전월 대비</th><th class="r">${lbl(cur)} (일부)</th><th class="r">매장 재고</th></tr></thead><tbody>
+    ${G.map(g=>`<tr style="cursor:pointer" data-go="${esc(g.s)}"><td><a href="#/sup/${encodeURIComponent(g.s)}" style="text-decoration:none"><b>${esc(g.s)}</b></a></td><td class="r">${fmt(g.items.length)}</td><td class="r">${fmt(g.q[P])}</td><td class="r">${fmt(g.q[L])}</td><td class="r"><b>${eok(g.v[L])}</b></td><td class="r">${pct(chg(g.v[L],g.v[P]))}</td><td class="r">${fmt(g.q[cur])}개<br><small>${eok(g.v[cur])}원</small></td><td class="r">${g.sn?`${fmt(g.st)}<br><small>기록 ${g.sn}개 상품</small>`:'<small>미확인</small>'}</td></tr>`).join('')}
+    <tr><td><b>상품명 확인불가</b><br><small>POS 가격 버튼 매출</small></td><td class="r">—</td><td class="r">${fmt((unk.m[P]||{}).q)}</td><td class="r">${fmt((unk.m[L]||{}).q)}</td><td class="r">${eok(unkL)}</td><td class="r">${pct(chg(unkL,(unk.m[P]||{}).v))}</td><td class="r">${fmt((unk.m[cur]||{}).q)}개</td><td class="r"><small>—</small></td></tr></tbody></table></div>
+    <h2 class="h">수입사 규칙 <small>상품 이름에 이 단어가 들어가면 그 수입사로 묶어요 · 직접 지정이 먼저예요</small></h2>
+    <div class="rows">${SUP.rules.map(r=>`<div class="row"><div class="body"><b>${esc(r.keyword)} → ${esc(r.supplier)}</b><span>${esc(r.by||'')} · ${tm(r.at)} · 맞는 상품 ${PR.filter(p=>p.how===`규칙 "${r.keyword}"`).length}개</span></div><button type="button" class="btn s ghost" data-ro="${r.id}">멈추기</button></div>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-data.png" alt=""><b>아직 규칙이 없어요</b>예: "조니워커"가 들어가면 디아지오코리아. 한 번 만들면 새 상품도 저절로 묶여요.</div>'}</div>
+    <p style="font:var(--t-body3);color:var(--text-secondary);margin-top:var(--s-4)">매장 재고는 재고 기록이 있는 매장(${D.inv.store_locs||0}곳)만 합친 수예요. 창고 기록은 더하지 않아요. 같은 이름의 상품은 두 POS를 합쳐 하나로 봐요.</p>`);
+    document.querySelectorAll('[data-go]').forEach(t=>t.onclick=e=>{if(e.target.closest('a'))return;go('sup',t.dataset.go)});
+    document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=async()=>{const r=SUP.rules.find(x=>x.id==b.dataset.ro);if(!await confirmBox('이 규칙을 멈출까요?',`${r.keyword} → ${r.supplier} · 직접 지정한 상품은 그대로예요.`,'멈추기'))return;if(!await needMe())return;try{await rpc('gw_supplier_rule_save',{p:{id:r.id,active:false,supplier:r.supplier,keyword:r.keyword,who:ME}});SUP=null;sup();toast('규칙을 멈췄어요')}catch(e){toast('멈추지 못했어요: '+e.message)}});
+    $('ruleNew').onclick=async()=>{const names=supNames();const r=await formModal('수입사 규칙 추가',`<label style="grid-column:1/-1">상품 이름에 들어가는 단어<input name="keyword" class="field" maxlength="40" placeholder="예: 조니워커, 발렌타인, 글렌피딕"></label><label style="grid-column:1/-1">수입사<input name="supplier" class="field" maxlength="60" list="supl" placeholder="예: 디아지오코리아"><datalist id="supl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>`,'규칙 만들기','띄어쓰기는 무시하고 찾아요. 여러 단어면 규칙을 여러 개 만들어 주세요.');if(!r)return;if(!r.keyword||!r.supplier){toast('단어와 수입사를 적어 주세요');return}const k=pkey(r.keyword),n=SUP.PR.filter(p=>p.k.includes(k)).length;if(!await needMe())return;try{await rpc('gw_supplier_rule_save',{p:{...r,who:ME}});SUP=null;await sup();toast(`규칙을 만들었어요. 맞는 상품 ${n}개`)}catch(e){toast('만들지 못했어요: '+e.message)}};
+    return;
+  }
+  const g=by[x]||{s:x,items:[],q:{},v:{}},qs=store.get('supq',''),items=g.items.filter(p=>!qs||p.k.includes(pkey(qs))).sort((a,b)=>mv(b,L,'v')-mv(a,L,'v')||mv(b,cur,'v')-mv(a,cur,'v'));
+  view(`<div class="head"><div><h1>${esc(x)}</h1><p>${x==='수입사 미지정'?'수입사가 아직 정해지지 않은 상품이에요. 매출이 큰 것부터 골라 수입사를 정해 주세요.':`상품 ${fmt(g.items.length)}개 · ${lbl(L)} ${fmt(g.q[L])}개 · ${eok(g.v[L])}원`}</p></div><div class="acts"><a class="btn ghost" href="#/sup">수입사별로</a><button type="button" class="btn primary" id="supSet" disabled>고른 상품 수입사 정하기</button></div></div>
+  <div class="acts" style="margin-bottom:var(--s-4)"><input class="field" id="supq" placeholder="상품 이름으로 찾기" value="${esc(qs)}" style="max-width:320px"><label style="display:flex;align-items:center;gap:8px;font:600 14px/1 var(--font)"><input type="checkbox" id="supAll" style="width:20px;height:20px"> 보이는 상품 모두 고르기</label><small id="supN" style="color:var(--text-secondary)"></small></div>
+  <div class="tbl"><table><thead><tr><th></th><th>상품</th><th>주종</th><th class="r">${lbl(P)} 수량</th><th class="r">${lbl(L)} 수량</th><th class="r">${lbl(L)} 실매출</th><th class="r">${lbl(cur)} (일부)</th><th class="r">매장 재고</th><th>묶인 방법</th></tr></thead><tbody>
+  ${items.slice(0,400).map(p=>`<tr><td><input type="checkbox" data-pk="${esc(p.k)}" style="width:20px;height:20px" aria-label="${esc(p.name)} 고르기"></td><td><b>${esc(p.name)}</b><br><small>${[...p.src].map(s=>s==='KIWOOM'?'키움':'오케이').join('·')}</small></td><td><small>${esc(GL(p.group))}</small></td><td class="r">${fmt(mv(p,P,'q'))}</td><td class="r">${fmt(mv(p,L,'q'))}</td><td class="r">${eok(mv(p,L,'v'))}</td><td class="r">${fmt(mv(p,cur,'q'))}</td><td class="r">${p.stock?`${fmt(p.stock.st)}<br><small>기록 ${p.stock.sn}곳</small>`:'<small>미확인</small>'}</td><td><small>${esc(p.how||'—')}</small></td></tr>`).join('')||`<tr><td colspan="9"><div class="empty-s"><img class="mascot" src="ds/brand/${qs?'m-think':'m-cheer'}.png" alt=""><b>${qs?'찾는 상품이 없어요':'모두 정했어요'}</b></div></td></tr>`}</tbody></table></div>
+  ${items.length>400?`<p style="font:var(--t-body3);color:var(--text-secondary)">매출이 큰 400개만 보여요. 이름으로 찾으면 좁혀져요.</p>`:''}`);
+  const sel=()=>[...document.querySelectorAll('[data-pk]:checked')].map(c=>items.find(p=>p.k===c.dataset.pk));
+  const upd=()=>{const n=sel().length;$('supSet').disabled=!n;$('supN').textContent=n?`${n}개 고름`:''};
+  document.querySelectorAll('[data-pk]').forEach(c=>c.onchange=upd);
+  $('supAll').onchange=e=>{document.querySelectorAll('[data-pk]').forEach(c=>c.checked=e.target.checked);upd()};
+  $('supSet').onclick=()=>supAssign(sel(),()=>{if(route.p==='sup')sup()});
+  $('supq').oninput=e=>{store.set('supq',e.target.value);clearTimeout(sup.t);sup.t=setTimeout(()=>{sup();const n=$('supq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
+}
+const GL=g=>g==='금액키'?'상품명 확인불가':g==='분류미확인'?'주종 확인불가':g;
+// 거래처가 보낸 표의 상품을 그 수입사로 지정
+async function docAssign(m){const p=(D.px.partners||[]).find(x=>x.id===m.partner_id)||{};const head=(m.rows[0]||[]).map(String);let ci=head.findIndex(h=>/상품|품명|제품|name/i.test(h));if(ci<0)ci=0;
+  const items=[...new Map(m.rows.slice(1).map(r=>String(r[ci]||'').trim()).filter(Boolean).map(n=>[pkey(n),{k:pkey(n),name:n}])).values()];
+  if(!items.length){toast('표에서 상품 이름을 찾지 못했어요');return}
+  if(!await confirmBox(`상품 ${items.length}개를 ${p.name}로 지정할까요?`,`"${head[ci]||'첫 칸'}" 칸의 이름으로 묶어요. POS 상품 이름과 같아야 판매가 묶여요.`,'지정하기'))return;if(!await needMe())return;
+  try{await rpc('gw_supplier_assign',{p_items:items.map(i=>({key:i.k,name:i.name})),p_supplier:p.name,p_who:ME});SUP=null;toast(`${items.length}개 상품을 ${p.name}로 지정했어요`)}catch(e){toast('지정하지 못했어요: '+e.message)}}
+
+// ── 알림: 알림함 · 알림 카드 · 휴대폰 알림 · 카톡 공유 · 알림톡 ──
+const MASC=m=>`ds/brand/m-${['hello','data','guide','ok','think','cheer','oops','welcome'].includes(m)?m:'hello'}.png`;
+let NOTI=[],NST=null,swReg=null;
+async function notiLoad(){if(!ME){NOTI=[];return}try{NOTI=await sbAll('gw_notifications?select=*&to_who=eq.'+encodeURIComponent(ME)+'&order=id.desc&limit=60')}catch{}}
+function notiBadge(){const n=NOTI.filter(x=>!x.read_at).length,b=$('bellN');if(b){b.textContent=n>99?'99+':n;b.hidden=!n}}
+function notiPanel(){
+  const p=$('notiPanel');if(!p)return;if(!p.hidden){p.hidden=true;return}
+  p.hidden=false;p.innerHTML=`<div class="np-head"><b>알림</b><span class="acts"><button type="button" class="textbtn" id="npAll">모두 읽음</button><a class="textbtn" href="#/notify">알림 설정</a></span></div>
+  <div class="np-list">${!ME?'<div class="empty-s"><img class="mascot" src="ds/brand/m-welcome.png" alt=""><b>이름을 먼저 정해 주세요</b>나에게 온 알림을 모아 보여 드려요.</div>':NOTI.map(n=>`<a class="np-item${n.read_at?'':' new'}" href="${esc(n.link||'#/home')}" data-ni="${n.id}"><img src="${MASC(n.mascot)}" alt=""><span><b>${esc(n.title)}</b><small>${esc(n.body||'')}</small><em>${tm(n.created_at)} · <button type="button" class="textbtn" data-ns="${n.id}" style="min-height:24px;padding:0;font-size:12px;display:inline">카톡 공유</button></em></span></a>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-ok.png" alt=""><b>새 알림이 없어요</b>요청·답장·공지가 오면 여기에 모여요.</div>'}</div>`;
+  p.querySelectorAll('[data-ni]').forEach(a=>a.onclick=()=>{p.hidden=true;rpc('gw_notif_read',{p_who:ME,p_ids:[+a.dataset.ni]}).then(()=>{const n=NOTI.find(x=>x.id==a.dataset.ni);if(n)n.read_at=new Date().toISOString();notiBadge()}).catch(()=>{})});
+  p.querySelectorAll('[data-ns]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const n=NOTI.find(x=>x.id==b.dataset.ns);kakaoShare({title:n.title,desc:n.body,link:n.link,mascot:n.mascot})});
+  const all=$('npAll');if(all)all.onclick=async()=>{if(!ME)return;await rpc('gw_notif_read',{p_who:ME,p_ids:null}).catch(()=>{});NOTI.forEach(n=>n.read_at=n.read_at||new Date().toISOString());notiBadge();p.hidden=true;notiPanel()};
+}
+function notiCard(n){
+  const box=$('notiCards');if(!box)return;const el=document.createElement('a');el.className='noti-card';el.href=n.link||'#/home';el.setAttribute('role','status');
+  el.innerHTML=`<img src="${MASC(n.mascot)}" alt=""><span><b>${esc(n.title)}</b><small>${esc(n.body||'')}</small></span><button type="button" class="nc-x" aria-label="닫기">×</button>`;
+  el.querySelector('.nc-x').onclick=e=>{e.preventDefault();el.remove()};el.onclick=()=>{rpc('gw_notif_read',{p_who:ME,p_ids:[n.id]}).catch(()=>{});setTimeout(()=>el.remove(),50)};
+  box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.remove(),8000);
+  // 화면을 안 보고 있고 휴대폰 알림이 꺼져 있으면 브라우저 알림으로라도
+  if(document.hidden&&window.Notification&&Notification.permission==='granted'&&!(NST&&NST.this)){try{new Notification(n.title,{body:n.body||'',icon:MASC(n.mascot),tag:'gw-'+n.id})}catch{}}
+}
+function notiRealtime(cli){
+  cli.channel('gw-noti').on('postgres_changes',{event:'INSERT',schema:'public',table:'gw_notifications'},p=>{const n=p.new;if(!ME||n.to_who!==ME)return;NOTI.unshift(n);notiBadge();notiCard(n);if(!$('notiPanel').hidden){$('notiPanel').hidden=true;notiPanel()}}).subscribe();
+}
+// 휴대폰 알림 켜기(브라우저 공식 웹 푸시)
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function swReady(){if(!('serviceWorker' in navigator))return null;try{swReg=swReg||await navigator.serviceWorker.register('sw.js');return swReg}catch{return null}}
+async function myEndpoint(){const r=await swReady();if(!r||!r.pushManager)return null;try{const s=await r.pushManager.getSubscription();return s?s.endpoint:null}catch{return null}}
+async function pushOn(){
+  if(!await needMe())return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'아이폰은 Safari 공유 버튼 › 홈 화면에 추가한 뒤, 홈 화면의 고래웨어에서 켜 주세요':'이 브라우저는 휴대폰 알림을 지원하지 않아요. 크롬이나 사파리에서 열어 주세요');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){toast('알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요');return}
+  const key=(D.settings||{}).vapid_public;if(!key){toast('알림 준비가 아직 안 됐어요. 잠시 뒤 다시 눌러 주세요');return}
+  try{const r=await swReady();const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+    await rpc('gw_push_subscribe',{p_who:ME,p_sub:sub.toJSON(),p_ua:navigator.userAgent});toast('휴대폰 알림을 켰어요. 시험 알림을 보내 볼게요');await rpc('gw_notif_test',{p_who:ME});await notiStatus();if(route.p==='notify')notify()}
+  catch(e){toast('켜지 못했어요: '+e.message)}}
+async function pushOff(){const r=await swReady();try{const s=r&&await r.pushManager.getSubscription();if(s){await rpc('gw_push_unsubscribe',{p_endpoint:s.endpoint});await s.unsubscribe()}toast('이 기기 알림을 껐어요')}catch(e){toast('끄지 못했어요: '+e.message)}await notiStatus();if(route.p==='notify')notify()}
+async function notiStatus(){try{NST=await rpc('gw_notify_status',{p_who:ME||'',p_endpoint:await myEndpoint()||''})}catch{NST=null}return NST}
+// 카톡 공유: 카카오 키가 있으면 고래 그림 카드, 없으면 휴대폰 공유 창(카카오톡 선택), 그것도 없으면 복사
+let kakaoReady=null;
+function kakaoLoad(){const key=(D.settings||{}).kakao_js_key;if(!key)return Promise.resolve(false);if(kakaoReady)return kakaoReady;
+  kakaoReady=new Promise(res=>{const s=document.createElement('script');s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';s.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(key);res(true)}catch{res(false)}};s.onerror=()=>res(false);document.head.appendChild(s)});return kakaoReady}
+async function kakaoShare({title,desc,link,mascot}){
+  const url=BASE+'gorae-ware.html'+(link||''),img=BASE+(mascot?MASC(mascot):'ds/brand/gw-512.png');
+  if(await kakaoLoad()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title,description:desc||'',imageUrl:img,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'고래웨어에서 보기',link:{mobileWebUrl:url,webUrl:url}}]});return}catch(e){}}
+  const text=`[고래웨어] ${title}\n${desc||''}\n${url}`;
+  if(navigator.share){try{await navigator.share({title:'[고래웨어] '+title,text:`${title}\n${desc||''}`,url});return}catch(e){if(e.name==='AbortError')return}}
+  copy(text);toast('문구를 복사했어요. 카톡 단톡방에 붙여 넣어 주세요');
+}
+// 알림 설정 화면
+async function notify(){
+  setCrumb('알림 설정');if(!NST)await notiStatus();if(route.p!=='notify')return;
+  const S=NST||{},kk=!!(D.settings||{}).kakao_js_key,ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const st=(ok,t)=>`<span class="status ${ok?'ok':'warn'}">${t}</span>`;
+  view(`<div class="head"><div><h1>알림 설정</h1><p>요청·답장·공지가 오면 나에게 알려 주는 방법 세 가지예요. ①은 지금 바로 켤 수 있고, ②③은 회사 준비가 끝나면 켜져요.</p></div></div>
+  <div class="panel" style="padding:var(--s-6);margin-bottom:var(--s-5)"><div class="acts" style="justify-content:space-between"><b style="font:var(--t-title3)">① 휴대폰 앱 알림</b>${st(S.this,S.this?'이 기기 켜짐':'이 기기 꺼짐')}</div>
+   <p style="color:var(--text-secondary);margin:var(--s-2) 0 var(--s-4)">고래웨어를 닫아 둬도 휴대폰에 고래 알림이 와요. 번호는 필요 없어요. 회사 전체 ${fmt(S.people)}명 · 기기 ${fmt(S.devices)}대 켜짐${S.last_push?' · 마지막 발송 '+tm(S.last_push):''}</p>
+   ${ios&&!standalone?'<p class="status warn" style="margin:0 0 var(--s-3)">아이폰은 Safari 아래 공유 버튼 › "홈 화면에 추가"를 한 뒤, 홈 화면의 고래웨어 아이콘으로 열어서 켜 주세요.</p>':''}
+   <div class="acts">${S.this?'<button type="button" class="btn secondary" id="pTest">시험 알림 보내기</button><button type="button" class="btn ghost" id="pOff">이 기기 알림 끄기</button>':'<button type="button" class="btn primary" id="pOn">이 기기 알림 켜기</button>'}</div></div>
+  <div class="panel" style="padding:var(--s-6);margin-bottom:var(--s-5)"><div class="acts" style="justify-content:space-between"><b style="font:var(--t-title3)">② 카톡 단톡방 공유</b>${st(kk,kk?'고래 그림 카드로 공유':'공유 창으로 공유 (키 넣으면 그림 카드)')}</div>
+   <p style="color:var(--text-secondary);margin:var(--s-2) 0 var(--s-4)">알림함의 "카톡 공유"를 누르면 단톡방을 골라 보낼 수 있어요. 카카오 개발자 사이트(developers.kakao.com)에서 앱을 만들고 사이트 도메인에 <b>https://iikhyun0483-byte.github.io</b>를 등록한 뒤, JavaScript 키를 아래에 넣으면 고래 캐릭터 그림 카드로 올라가요.</p>
+   <div class="acts"><input class="field" id="kKey" placeholder="카카오 JavaScript 키 (32자리)" value="${esc((D.settings||{}).kakao_js_key||'')}" style="max-width:340px"><button type="button" class="btn secondary" id="kSaveKey">키 저장</button><button type="button" class="btn ghost" id="kTry">공유 시험</button></div></div>
+  <div class="panel" style="padding:var(--s-6)"><div class="acts" style="justify-content:space-between"><b style="font:var(--t-title3)">③ 카카오 알림톡</b>${st(!!S.alimtalk&&/보냄/.test(S.alimtalk),S.alimtalk?S.alimtalk:'회사 가입 전')}</div>
+   <p style="color:var(--text-secondary);margin:var(--s-2) 0 var(--s-3)">"고래맥주창고" 카카오 채널에서 개인 카톡으로 와요(삼성서비스센터 방식). 받으려면 아래에 내 번호를 넣고 받기에 동의해 주세요. 번호는 화면에서 다시 볼 수 없고, 알림톡을 보낼 때만 써요. 지금 동의 ${fmt(S.phones)}명.</p>
+   <div class="acts" style="margin-bottom:var(--s-4)"><input class="field" id="ph" inputmode="tel" placeholder="010-0000-0000" style="max-width:220px">${S.phone?`<span class="status ok">${esc(S.phone)} 받는 중</span><button type="button" class="btn ghost" id="phOff">받지 않기</button>`:''}<button type="button" class="btn secondary" id="phOn">${S.phone?'번호 바꾸기':'카톡 알림 받기'}</button></div>
+   <details><summary style="cursor:pointer;font:600 14px/1.5 var(--font)">회사에서 할 일 (한 번만)</summary><ol style="margin:var(--s-3) 0 0;padding-left:20px;color:var(--text-secondary)"><li>카카오톡 채널 "고래맥주창고"를 만들고 사업자 인증을 받아요.</li><li>알림톡 발송 대행사(솔라피)에 가입하고 채널을 연결해요. 발신 번호도 등록해요.</li><li>알림톡 문구 틀을 등록해 카카오 검수를 받아요. 틀 안에 <b>#{제목}</b>, <b>#{내용}</b>, <b>#{링크}</b> 세 칸을 넣어 주세요.</li><li>받은 값 5개(API 키, API 비밀값, 채널 ID, 문구 틀 ID, 발신 번호)를 Claude에게 "알림톡 키 넣어줘"라고 하면, Supabase 화면에서 직접 입력하도록 안내해요. 그때부터 ①과 같은 알림이 카톡으로도 가요.</li></ol></details></div>`);
+  const on=$('pOn');if(on)on.onclick=pushOn;const off=$('pOff');if(off)off.onclick=pushOff;
+  const te=$('pTest');if(te)te.onclick=async()=>{try{await rpc('gw_notif_test',{p_who:ME});toast('시험 알림을 보냈어요. 몇 초 안에 와요')}catch(e){toast('보내지 못했어요: '+e.message)}};
+  $('kSaveKey').onclick=async()=>{if(!await needMe())return;try{await rpc('gw_setting_set',{p_key:'kakao_js_key',p_value:$('kKey').value.trim(),p_who:ME});kakaoReady=null;await refresh();notify();toast('키를 저장했어요')}catch(e){toast('저장하지 못했어요: '+e.message)}};
+  $('kTry').onclick=()=>kakaoShare({title:'고래웨어 공유 시험이에요',desc:'이 카드가 보이면 카톡 공유가 잘 돼요.',link:'#/home',mascot:'cheer'});
+  $('phOn').onclick=async()=>{const v=$('ph').value.trim();if(!v){toast('휴대폰 번호를 적어 주세요');$('ph').focus();return}if(!await needMe())return;try{await rpc('gw_contact_set',{p_who:ME,p_phone:v,p_consent:true});NST=null;await notify();toast('카톡 알림 받기에 동의했어요')}catch(e){toast('저장하지 못했어요: '+e.message)}};
+  const po=$('phOff');if(po)po.onclick=async()=>{if(!await confirmBox('카톡 알림을 받지 않을까요?','등록한 번호가 지워져요.','받지 않기'))return;try{await rpc('gw_contact_set',{p_who:ME,p_phone:'',p_consent:false});NST=null;await notify();toast('번호를 지웠어요')}catch(e){toast('지우지 못했어요: '+e.message)}};
+}
+
 // ── 가맹점 ──
 let RESP=null;
 async function stores(){
@@ -842,9 +996,10 @@ const confirmBox=(t,p,ok)=>modal(`<h3>${esc(t)}</h3><p>${esc(p)}</p><div class="
 async function askMe(){const list=D.members.map(m=>m.name);const r=await formModal(ME?'작성자 바꾸기':'고래웨어에 오신 걸 환영해요',`<div style="grid-column:1/-1;text-align:center"><img src="ds/brand/m-welcome.png" alt="" width="112" height="112" style="display:block;margin:0 auto;border-radius:var(--r-xl)"></div>${list.length?`<label style="grid-column:1/-1">명단에서 고르기<select name="pick" class="field"><option value="">명단에 없어요 (새로 추가)</option>${list.map(n=>`<option${n===ME?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}<label>이름<input name="name" class="field" maxlength="20" placeholder="예: 김익현"></label><label>역할 (선택)<input name="role" class="field" maxlength="30" placeholder="예: 이사, 물류, 정산"></label>`,'저장','이름을 알려 주시면 글쓴이와 담당자로 표시돼요. 이 기기에서는 다시 묻지 않아요.');
   if(!r)return ME;let n=r.pick||r.name;if(!n){toast('이름을 고르거나 적어 주세요');return ME}n=n.slice(0,20);
   if(!r.pick){try{await rpc('gw_save_member',{p:{name:n,role:r.role,who:n}});await refresh()}catch(e){toast('명단에 넣지 못했어요: '+e.message)}}
-  ME=n;store.set('me',ME);$('meName').textContent=ME;render();return ME}
+  ME=n;store.set('me',ME);$('meName').textContent=ME;await notiLoad();notiBadge();render();return ME}
 async function needMe(){if(ME)return true;await askMe();return !!ME}
 $('meBtn').onclick=askMe;
+$('bell').onclick=e=>{e.stopPropagation();notiPanel()};document.addEventListener('click',e=>{const p=$('notiPanel');if(p&&!p.hidden&&!e.target.closest('#notiPanel,#bell'))p.hidden=true});
 $('fbBtn').onclick=()=>sendFeedback($('crumb').innerText.replace(/\s+/g,' '));
 
 // ── 전체 검색 ──
@@ -865,11 +1020,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('qres').
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
 
 // ── 실시간: 메시지·할 일·공지·기록은 바로, 나머지는 30초마다 ──
-async function refresh(){KPI=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
+async function refresh(){KPI=null;NST=null;if(route.p!=='sup')SUP=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
 let rt=null;
 function startRealtime(){
   if(!window.supabase)return;
-  const cli=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});
+  const cli=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});notiRealtime(cli);
   rt=cli.channel('gw').on('postgres_changes',{event:'INSERT',schema:'public',table:'gw_messages'},p=>{D.msgs.push(p.new);if(route.p==='chat'&&p.new.channel===chatCh)drawMsgs();else{drawNav();if(route.p==='home')home();if(p.new.who!==ME)toast(`${p.new.who}: ${p.new.body.slice(0,40)}`)}})
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_tasks'},()=>soft())
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_notices'},()=>soft())
@@ -884,7 +1039,7 @@ setInterval(()=>{if(!document.hidden)soft()},30000);
 (async()=>{
   $('meName').textContent=ME||'아직 없음';route=parse();
   $('view').innerHTML='<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>';
-  try{await loadAll();render();startRealtime();if(store.get('snapday','')!==todayS()&&!store.get('showtest',false)){rpc('gw_kpi_snapshot',{p:{data_pct:dataTotal(),areas:Object.fromEntries(dataAreas().map(a=>[a.k,a.pct]))}}).then(()=>store.set('snapday',todayS())).catch(()=>{})}if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){$('view').innerHTML=`<div class="empty-s" style="margin-top:var(--s-10)"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>본사 서버에 연결하지 못했어요</b>인터넷 연결을 확인한 뒤 다시 열어 주세요. 입력한 내용은 서버에 이미 저장돼 있어요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button>${/fetch|network|load/i.test(e.message)?'':`<br><br><small>${esc(e.message)}</small>`}</div>`}
+  swReady();try{await loadAll();await notiLoad();notiBadge();render();startRealtime();if(store.get('snapday','')!==todayS()&&!store.get('showtest',false)){rpc('gw_kpi_snapshot',{p:{data_pct:dataTotal(),areas:Object.fromEntries(dataAreas().map(a=>[a.k,a.pct]))}}).then(()=>store.set('snapday',todayS())).catch(()=>{})}if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){$('view').innerHTML=`<div class="empty-s" style="margin-top:var(--s-10)"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>본사 서버에 연결하지 못했어요</b>인터넷 연결을 확인한 뒤 다시 열어 주세요. 입력한 내용은 서버에 이미 저장돼 있어요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button>${/fetch|network|load/i.test(e.message)?'':`<br><br><small>${esc(e.message)}</small>`}</div>`}
 })();
 </script>
 </body></html>
