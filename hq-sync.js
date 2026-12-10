@@ -12,7 +12,11 @@
   const cur = ym(now), prev = ym(new Date(now.getFullYear(), now.getMonth() - 1, 1));
   const today = cur + '-' + pad(now.getDate());
   const lastDay = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
-  const MONTHS = [prev, cur];
+  let MONTHS = [prev, cur];
+  if (/^20\d\d-\d\d$/.test(window.__wsFrom || '') && window.__wsFrom <= prev) { // 과거 전체 가져오기
+    MONTHS = []; for (let d0 = new Date(+window.__wsFrom.slice(0, 4), +window.__wsFrom.slice(5) - 1, 1); ym(d0) <= cur; d0 = new Date(d0.getFullYear(), d0.getMonth() + 1, 1)) MONTHS.push(ym(d0));
+  }
+  window.__wsFrom = undefined;
 
   // 진행 상황 표시
   const box = document.createElement('div');
@@ -110,6 +114,20 @@
       log(m + ' 매장별 매출 받음');
     }
     fr.remove();
+    out.hourly = [];
+    try {
+      fr = await kiwoomFrame('/views/PosSales/TermSaleList.aspx');
+      d = fr.contentDocument; f = d.forms[0]; B = 'ctl00$ctl00$LayoutContent$MainContent$ctl00$';
+      for (const m of (jobs.months || MONTHS)) {
+        const end = m === cur ? today : m + '-' + pad(lastDay(m));
+        f.elements[B + 'ucPopupStoreSearchTime$hdnSelected'].value = all.join(',');
+        f.elements[B + 'ucDateRangeTime$txtStdt'].value = m + '-01';
+        f.elements[B + 'ucDateRangeTime$txtEddt'].value = end;
+        out.hourly.push({ month: m, end, buf: await kiwoomExport(f, B + 'ucGridExportTime$uc_btnExcel$popupExportReason$btnExportExcel') });
+        log(m + ' 시간대별 매출 받음');
+      }
+      fr.remove();
+    } catch (e) { log('시간대별 매출 못 받음: ' + e.message, true); }
     const evs = (jobs.events || []).filter(e => (e.stores && e.stores.KIWOOM || []).length);
     if (evs.length) {
       fr = await kiwoomFrame('/views/PosSales/GoodsSalesList.aspx');
@@ -142,6 +160,7 @@
     document.body.appendChild(fr);
     const f = document.createElement('form'); f.method = 'post'; f.action = action; f.target = name;
     for (const e of base.elements) { if (!e.name) continue; const i = document.createElement('input'); i.type = 'hidden'; i.name = e.name; i.value = e.value; f.appendChild(i); }
+    if (pgm === '000000') { const mm = H.document.documentElement.outerHTML.match(new RegExp("\\[4\\] = '(\\d+)';\\s*menu_arr\\[\\d+\\]\\[5\\] = '" + nm + "'")); if (mm) pgm = mm[1]; }
     f.elements.pgm_id.value = pgm; f.elements.pgm_nm.value = nm;
     document.body.appendChild(f);
     const loaded = new Promise(r => fr.onload = r); f.submit(); await loaded; f.remove();
@@ -171,6 +190,20 @@
       log(m + ' 매장 ' + D.length + '곳 받음');
     }
     fr.remove();
+    out.gender = [];
+    try {
+      fr = await okposFrame('/sale/etc/custnum010.jsp', '000000', '객수매출현황');
+      let g;
+      for (let i = 0; i < 40; i++) { await sl(250); try { g = fr.contentWindow.frames[0]; if (g && g.$ && g.document.form1 && g.document.form1.SHEETSEQ) break; } catch (e) {} }
+      const G = g.document.form1;
+      for (const m of (jobs.months || MONTHS)) {
+        G.date1_1.value = m + '-01'; G.date1_2.value = m === cur ? today : m + '-' + pad(lastDay(m)); G.S_METHOD.value = 'search'; G.SHEETSEQ.value = '1';
+        const j = await okposQuery(g);
+        out.gender.push({ month: m, rows: (j.Data || []).filter(x => x.COM_CD_NM).map(x => [x.COM_CD_NM, +x.FD_GST_CNT || 0, +x.DCM_SALE_AMT || 0]) });
+      }
+      fr.remove();
+      log('객층(성별) 자료 받음');
+    } catch (e) { log('객층 자료 못 받음: ' + e.message, true); }
     const evs = (jobs.events || []).filter(e => (e.stores && e.stores.OKPOS || []).length);
     if (evs.length) {
       fr = await okposFrame('/sale/etc/prod_month010.jsp', '000691', '상품별월매출조회');
