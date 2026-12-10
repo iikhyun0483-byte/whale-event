@@ -597,7 +597,11 @@ async function loadAll(){
   REST=rest;PULL=pull;BASE={loads,storeTotals:stores};OVR=Object.fromEntries(ovr.map(o=>[o.key,o.grp]));LOG=log;IMP={};ONLINE=true;
   rebuild();render();console.log('[hq] first',loads.length,'loads',Math.round(performance.now()-t0),'ms');
   // 이전 달은 기간을 바꿀 때만 받는다 (서버 전송량 절약)
-  if(rest.length){const note=document.createElement('p');note.id='bgNote';note.style.cssText='margin:4px 0 0;font-size:13px;color:var(--mute)';note.textContent=`이전 ${new Set(rest.map(m=>m.month)).size}개월 자료는 기간을 그 달로 바꾸면 받아 와요.`;$('status').after(note)}
+  if(rest.length){const note=document.createElement('p');note.id='bgNote';note.style.cssText='margin:4px 0 0;font-size:13px;color:var(--mute)';$('status').after(note);
+    // 최근 7개월을 먼저 보여 주고, 나머지 달도 전부 이어서 받는다 (느려도 전체 자료)
+    const all=REST.slice();REST=[];note.textContent='이전 달 자료 받는 중… 0%';
+    try{await pull(all,4,(d,t)=>{note.textContent=`이전 ${new Set(all.map(m=>m.month)).size}개월 자료 받는 중… ${Math.round(d/t*100)}% · 다 받으면 전체 기간이 보여요`});note.textContent='';note.remove();rebuild();render()}
+    catch(e){REST=all.filter(m=>!loads.some(l=>l.src===m.src&&l.month===m.month));note.textContent='이전 달 자료 일부를 받지 못했어요. 그 달을 고르면 다시 받아요. ('+e.message+')';rebuild();render()}}
 }
 (async()=>{
   $('status').textContent='서버에 연결하는 중…';

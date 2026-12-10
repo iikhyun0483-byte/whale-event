@@ -1799,7 +1799,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('qres').
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
 
 // ── 실시간: 메시지·할 일·공지·기록은 바로, 나머지는 30초마다 ──
-async function refresh(){if(FULL_AT&&Date.now()-FULL_AT<600000){await loadLive();return}KPI=null;NST=null;if(route.p!=='sup')SUP=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
+async function refresh(){KPI=null;NST=null;if(route.p!=='sup')SUP=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
 let rt=null;
 function startRealtime(){
   if(!window.supabase)return;
