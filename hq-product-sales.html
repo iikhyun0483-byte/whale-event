@@ -279,11 +279,11 @@ function rebuild(){
     Object.assign(rec,classify(rec,OVR));rec.nk=nkey(rec.name);REC.push(rec);
   }
 }
-const months=()=>{const ms=Object.values(LOADS).map(l=>l.month).sort();if(!ms.length)return[];const out=[];for(let m=ms[0];m<=ms[ms.length-1];m=nextM(m))out.push(m);return out};
+let REST=[],PULL=null;const months=()=>{const ms=[...Object.values(LOADS).map(l=>l.month),...REST.map(m=>m.month)].sort();if(!ms.length)return[];const out=[];for(let m=ms[0];m<=ms[ms.length-1];m=nextM(m))out.push(m);return out};
 const srcs=()=>S.pos==='ALL'?['KIWOOM','OKPOS']:[S.pos];
 // 월 확보 상태: full(선택 POS 모두·완결) / partial(일부 POS 또는 진행 중) / none
 function cov(m){const have=srcs().filter(s=>LOADS[s+'|'+m]);const thr=have.map(s=>LOADS[s+'|'+m].through).filter(Boolean);
-  if(!have.length)return{st:'none',have,label:'미수집'};
+  if(!have.length)return{st:'none',have,label:REST.some(x=>x.month===m)?'고르면 받아요':'미수집'};
   if(have.length<srcs().length)return{st:'partial',have,label:SRC[have[0]]+'만'+(thr.length?' · '+thr[0].slice(5).replace('-','/')+'까지':'')};
   if(thr.length)return{st:'partial',have,label:'진행 중 · '+thr[0].slice(5).replace('-','/')+'까지'};
   return{st:'full',have,label:'확보'}}
@@ -567,7 +567,9 @@ const LOADS_has=(p,m)=>[...p.srcs].some(s=>LOADS[s+'|'+m])||srcs().some(s=>LOADS
 // ── 이벤트 ──
 const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
 on('fPos','change',e=>{S.pos=e.target.value;S.sel=null;render()});on('fGroup','change',e=>{S.group=e.target.value;render()});
-on('fMonth','change',e=>{S.month=e.target.value;render()});on('fFrom','change',e=>{S.from=e.target.value;if(S.from>S.to)S.to=S.from;render()});on('fTo','change',e=>{S.to=e.target.value;if(S.to<S.from)S.from=S.to;render()});
+async function need(){const lo=[S.from,S.month&&prevM(S.month)].filter(Boolean).sort()[0]||S.from,hi=S.to>S.month?S.to:S.month;const want=REST.filter(m=>m.month>=lo&&m.month<=hi);if(!want.length||!PULL)return render();const note=$('bgNote');REST=REST.filter(m=>!want.includes(m));
+  try{await PULL(want,4,(d,t)=>{if(note)note.textContent=`선택한 기간 자료 받는 중… ${Math.round(d/t*100)}%`});if(note)note.textContent=REST.length?`이전 ${new Set(REST.map(m=>m.month)).size}개월 자료는 기간을 그 달로 바꾸면 받아 와요.`:'';rebuild()}catch(e){REST=REST.concat(want);if(note)note.textContent='자료를 받지 못했어요. 다시 골라 주세요. ('+e.message+')'}render()}
+on('fMonth','change',e=>{S.month=e.target.value;need()});on('fFrom','change',e=>{S.from=e.target.value;if(S.from>S.to)S.to=S.from;need()});on('fTo','change',e=>{S.to=e.target.value;if(S.to<S.from)S.from=S.to;need()});
 let qt;on('fQ','input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render()},200)});
 on('fUnid','change',e=>{S.unid=e.target.checked;render()});
 on('btnXlsx','click',exportXlsx);
@@ -592,11 +594,10 @@ async function loadAll(){
       loads.push({src:x.src,month:x.month,scope:x.scope,through:x.through,via:x.via,origin:x.origin,fileTotal:x.file_total,zeroRows:x.zero_rows,rows:x.rows||[]});done+=m.row_count;msg(done,total)}};
     await Promise.all(Array.from({length:n},worker))};
   await pull(first,6,(d,t)=>{$('status').textContent=`최근 7개월 자료 받는 중… ${Math.round(d/t*100)}%`});
-  BASE={loads,storeTotals:stores};OVR=Object.fromEntries(ovr.map(o=>[o.key,o.grp]));LOG=log;IMP={};ONLINE=true;
+  REST=rest;PULL=pull;BASE={loads,storeTotals:stores};OVR=Object.fromEntries(ovr.map(o=>[o.key,o.grp]));LOG=log;IMP={};ONLINE=true;
   rebuild();render();console.log('[hq] first',loads.length,'loads',Math.round(performance.now()-t0),'ms');
-  if(rest.length){const note=document.createElement('p');note.id='bgNote';note.style.cssText='margin:4px 0 0;font-size:13px;color:var(--mute)';$('status').after(note);
-    try{await pull(rest,4,(d,t)=>{note.textContent=`이전 달 자료를 이어 받는 중… ${Math.round(d/t*100)}% (최근 7개월은 다 보여요)`});rebuild();render();note.textContent='';console.log('[hq] loaded',loads.length,'loads',Math.round(performance.now()-t0),'ms')}
-    catch(e){note.textContent='이전 달 자료 일부를 받지 못했어요. 새로고침하면 다시 받아요. ('+e.message+')'}}
+  // 이전 달은 기간을 바꿀 때만 받는다 (서버 전송량 절약)
+  if(rest.length){const note=document.createElement('p');note.id='bgNote';note.style.cssText='margin:4px 0 0;font-size:13px;color:var(--mute)';note.textContent=`이전 ${new Set(rest.map(m=>m.month)).size}개월 자료는 기간을 그 달로 바꾸면 받아 와요.`;$('status').after(note)}
 }
 (async()=>{
   $('status').textContent='서버에 연결하는 중…';

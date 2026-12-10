@@ -189,8 +189,16 @@ let D={camps:[],notices:[],tasks:[],log:[],sm:[],months:[],rules:0,bill:[],store
 const STAGES=['상품·재고','발주·취합','매출','정산','가맹점','기타'];
 let route={p:'home',x:null},live=false,LOADFAIL=0;
 function TEST(x){if(store.get('showtest',false))return false;const v=[x.who,x.detail,x.title,x.body,x.action,x.name,x.question].map(a=>String(a??''));return /\(시험\)|\[시험\]|gw-\d{6}-\d+|@시험 /.test(v.join(' '))||v.some(a=>/^시험 /.test(a))}
+let FULL_AT=0;
+// 30초마다는 바뀌는 것만 가볍게 받는다 (전체는 처음과 10분마다)
+async function loadLive(){const d0=new Date();d0.setHours(0,0,0,0);const lastId=(D.msgs||[]).reduce((a,m)=>Math.max(a,m.id),0);
+  const S=(p,fb)=>p.catch(e=>{console.warn('불러오기 실패',e.message);return fb});
+  const [camps,notices,tasks,gl,today,px,nm]=await Promise.all([S(rpc('gw_campaign_list'),D.camps),S(sbAll('gw_notices?select=*&status=eq.게시&order=pinned.desc,created_at.desc'),D.notices),S(sbAll('gw_tasks?select=*&status=neq.숨김&order=due.nullslast,created_at'),D.tasks),S(sbAll('gw_log?select=at,who,action,detail&order=at.desc&limit=40'),null),S(sbAll('gw_log?select=at,who,action,detail&order=at.desc&at=gte.'+encodeURIComponent(d0.toISOString())),D.today),S(rpc('gw_partner_inbox'),null),S(sbAll('gw_messages?select=*&order=id&id=gt.'+lastId),[])]);
+  D.camps=camps;D.notices=notices.filter(x=>!TEST(x));D.tasks=tasks.filter(x=>!TEST(x));D.today=today.filter(x=>!TEST(x));if(px)D.px=px;
+  if(gl){const hl=(D.log||[]).filter(l=>l.who==='매출·정산');D.log=[...gl.filter(x=>!TEST(x)),...hl].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30)}
+  const ids=new Set(D.msgs.map(m=>m.id));for(const m of nm)if(!ids.has(m.id)&&!TEST(m))D.msgs.push(m)}
 async function loadAll(){
-  await rpc('gw_routine_tick').catch(()=>0);
+  FULL_AT=Date.now();await rpc('gw_routine_tick').catch(()=>0);
   const d0=new Date();d0.setHours(0,0,0,0);
   const [members,routines,today,px,inv,settings,fbk,pulse,qna,qans,nrep,cat]=await Promise.all([sbAll('gw_members?select=*&active=eq.true&order=sort,name'),sbAll('gw_routines?select=*&active=eq.true&order=id'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&at=gte.'+encodeURIComponent(d0.toISOString())),rpc('gw_partner_inbox').catch(()=>rpc('gw_partner_inbox')).catch(()=>null),rpc('gw_stock_overview').catch(()=>null),sbAll('gw_settings?select=key,value').catch(()=>null),sbAll('gw_feedback?select=*&order=id.desc').catch(()=>null),sbAll('gw_pulse?select=*&order=week.desc').catch(()=>null),sbAll('gw_qna?select=*&order=id.desc').catch(()=>null),sbAll('gw_qna_answers?select=*&order=id').catch(()=>null),sbAll('gw_notice_replies?select=*').catch(()=>null),rpc('gw_catalog_scope').catch(()=>null)]);
   let fails=0;const S=(p,fb)=>p.catch(e=>{fails++;console.warn('불러오기 실패',e.message);return fb});
@@ -1791,7 +1799,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('qres').
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
 
 // ── 실시간: 메시지·할 일·공지·기록은 바로, 나머지는 30초마다 ──
-async function refresh(){KPI=null;NST=null;if(route.p!=='sup')SUP=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
+async function refresh(){if(FULL_AT&&Date.now()-FULL_AT<600000){await loadLive();return}KPI=null;NST=null;if(route.p!=='sup')SUP=null;const keep=D.msgs;await loadAll();const ids=new Set(D.msgs.map(m=>m.id));const lastId=D.msgs.reduce((a,m)=>Math.max(a,m.id),0);for(const m of keep)if(!ids.has(m.id)&&m.id>lastId)D.msgs.push(m);RESP=null}
 let rt=null;
 function startRealtime(){
   if(!window.supabase)return;
@@ -1809,6 +1817,11 @@ function startRealtime(){
 function setLive(){$('live').className='live'+(live?' on':'');$('live').innerHTML=`<i></i>${live?'실시간 연결됨':'다시 연결 중'}`}
 let softT;function soft(){clearTimeout(softT);softT=setTimeout(async()=>{await refresh().catch(()=>{});if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return drawNav();if(route.p==='chat')drawMsgs();else if(['home','tasks','collect','stores','team'].includes(route.p)&&!route.x||['partners','req','fb','notices','data'].includes(route.p))render();else{drawNav();drawUrgent()}},400)}
 setInterval(()=>{if(!document.hidden)soft()},30000);
+// 새 버전 알림: 배포되면 화면 위에 띄워 옛 화면이 계속 열려 있지 않게 한다 (10분마다 확인)
+(()=>{let tag=null;const chk=async()=>{try{const r=await fetch(location.pathname+'?vchk='+Date.now(),{method:'HEAD',cache:'no-store'});const e=r.headers.get('etag')||r.headers.get('last-modified');if(!e)return;
+  if(tag&&e!==tag&&!$('verBar')){const b=document.createElement('div');b.id='verBar';b.className='banner';b.setAttribute('role','status');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--s-6) + env(safe-area-inset-bottom));z-index:90;display:flex;gap:var(--s-3);align-items:center;box-shadow:var(--sh-lg);max-width:calc(100% - var(--s-8));background:var(--bg-surface);border-radius:var(--r-lg)';
+    b.innerHTML='<span>고래웨어 새 버전이 나왔어요</span><button type="button" class="btn s primary" id="verGo">새로 열기</button>';document.body.appendChild(b);$('verGo').onclick=()=>location.reload()}
+  tag=e}catch(_){}};chk();setInterval(chk,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 (async()=>{
   $('meName').textContent=ME||'아직 없음';route=parse();

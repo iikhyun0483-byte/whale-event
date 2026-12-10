@@ -171,7 +171,7 @@ function render(){
 (async()=>{
   if(!T){$('nm').textContent='창구 주소가 필요해요';$('app').innerHTML='<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>주소가 잘리지 않았는지 확인해 주세요</b>본사에서 받은 창구 주소를 그대로 열어야 해요.</div></section>';return}
   try{await load();render()}catch(e){$('nm').textContent='창구를 열지 못했어요';$('app').innerHTML=`<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>${esc(e.message)}</b>인터넷 연결을 확인한 뒤 다시 열어 주세요.<br><br><button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button></div></section>`;return}
-  setInterval(async()=>{if(document.hidden||editPf||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{await load();render()}catch{}},20000);
+  setInterval(async()=>{if(document.hidden||editPf||phoBusy||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{S=await rpc('gw_portal',{p_token:T});render()}catch{}},60000);
 })();
 </script>
 </body></html>
