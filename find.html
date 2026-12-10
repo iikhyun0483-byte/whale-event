@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="ds/brand/gw-face-64.png"><link rel="apple-touch-icon" href="ds/brand/gw-180.png"><meta name="apple-mobile-web-app-title" content="고래 매장 찾기"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16233D"><meta name="referrer" content="no-referrer">
+<title>고래맥주창고 매장 찾기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="ds/components.css">
+<style>
+:root{--font-pretendard:"Pretendard Variable",Pretendard}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.top{background:var(--bg-surface);border-bottom:1px solid var(--line-default);padding:var(--s-4) var(--s-5)}
+.top .in{max-width:720px;margin:0 auto}.top small{display:block;font:600 13px/1.3 var(--font);color:var(--text-secondary)}.top h1{margin:var(--s-1) 0 0;font:var(--t-title2);letter-spacing:var(--ls-title2)}
+main{max-width:720px;margin:0 auto;padding:var(--s-2) 0 120px}
+.sec{background:var(--bg-surface);margin-top:10px;padding:var(--s-5)}
+.sec h2{margin:0 0 var(--s-3);font:var(--t-title3);display:flex;justify-content:space-between;align-items:baseline}.sec h2 small{font:500 13px/1 var(--font);color:var(--text-secondary)}
+.item{padding:var(--s-4) 0;border-top:1px solid var(--line-subtle)}.item:first-of-type{border-top:0;padding-top:0}
+.item b{display:block;font:600 16px/1.45 var(--font)}.item .m{font:var(--t-body3);color:var(--text-secondary);margin-top:2px}.item p{margin:var(--s-2) 0 0;white-space:pre-wrap}
+.item .acts{margin-top:var(--s-3)}
+.msgs{display:flex;flex-direction:column;gap:var(--s-3)}
+.msg{max-width:86%}.msg .who{font:600 12px/1 var(--font);color:var(--text-secondary);margin-bottom:4px}
+.msg .bub{display:inline-block;background:var(--bg-subtle);border-radius:4px var(--r-lg) var(--r-lg) var(--r-lg);padding:10px 14px;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;text-align:right}.msg.me .bub{background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-lg) 4px var(--r-lg) var(--r-lg);text-align:left}
+.empty-s{padding:var(--s-6) 0;text-align:center;color:var(--text-secondary)}.empty-s .mascot{display:block;width:96px;height:96px;margin:0 auto var(--s-4);border-radius:var(--r-xl);object-fit:cover}
+.empty-s b{display:block;color:var(--text-primary);font:var(--t-title3);margin-bottom:var(--s-1)}
+label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.2 var(--font);color:var(--text-secondary);margin-top:var(--s-3)}
+.cnt{font:500 12px/1 var(--font);color:var(--text-secondary);text-align:right;margin-top:4px}
+.toastx{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-md);padding:12px 18px;font:600 15px/1.3 var(--font);box-shadow:var(--sh-lg);z-index:100;opacity:0;pointer-events:none;transition:opacity var(--d-base)}.toastx.on{opacity:1}
+.skeleton{height:120px;border-radius:var(--r-lg);margin:var(--s-4) var(--s-5)}
+@media (min-width:760px){.sec{border-radius:var(--r-lg);border:1px solid var(--line-default)}main{padding-top:var(--s-4)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="in" style="display:flex;gap:var(--s-3);align-items:center"><img src="ds/brand/gw-face-96.png" alt="" width="44" height="44" style="border-radius:var(--r-md);flex:none"><div><small>고래맥주창고</small><h1>가까운 매장 찾기</h1></div></div></header>
+<main id="app"><div class="skeleton"></div></main>
+<div class="toastx" id="toast" role="status" aria-live="polite"></div>
+<script>/* 서버가 잠깐 느려 시간 초과(57014)로 끊기면 조금 기다렸다 두 번까지 다시 부른다. 취소된 요청이라 두 번 저장되지 않는다 */(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{for(let i=0;;i++){const r=await f(u,o);if(i<2&&r.status>=500&&String(u).includes('supabase.co')){const t=await r.clone().text().catch(()=>'');if(/57014|statement timeout|upstream|timeout/i.test(t)||r.status===503||r.status===504){await new Promise(z=>setTimeout(z,800*(i+1)));continue}}return r}}})();</script>
+<script>
+'use strict';
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+let ST=[],ME_POS=null,SEL=null,map=null;
+const km=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function list(){const L=ST.map(s=>({...s,d:ME_POS&&s.lat!=null?km(ME_POS,s):null})).sort((a,b)=>(a.d??1e9)-(b.d??1e9)||a.name.localeCompare(b.name));return L}
+function render(){const L=list();
+  $('app').innerHTML=`<section class="sec"><h2>매장 ${L.length}곳</h2>
+   <div class="acts"><button type="button" class="btn secondary" id="near">내 위치에서 가까운 순</button></div>
+   ${L.some(s=>s.lat!=null)?'<div id="fmap" style="height:300px;border-radius:var(--r-lg);margin-top:var(--s-4);border:1px solid var(--line-default)" role="region" aria-label="매장 지도"></div><p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 0">지도 © OpenStreetMap 기여자</p>':''}
+   <div style="margin-top:var(--s-4)">${L.length?L.map(s=>`<div class="item"><b>${esc(s.name)}${s.d!=null?` <small style="font:var(--t-body3);color:var(--text-secondary)">${s.d<1?Math.round(s.d*1000)+'m':s.d.toFixed(1)+'km'}</small>`:''}</b><div class="m">${esc(s.addr||'')}${s.hours?' · '+esc(s.hours):''}</div>
+     <div class="acts">${s.phone?`<a class="btn s secondary" href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">전화</a>`:''}${s.pickup?`<button type="button" class="btn s secondary" data-pk="${s.id}">픽업 예약</button>`:''}</div></div>`).join('')
+    :'<div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>아직 안내할 매장이 없어요</b>매장 정보를 준비하고 있어요. 곧 이 페이지에서 가까운 매장을 찾을 수 있어요.</div>'}</div></section>
+  <section class="sec" id="pkBox" hidden></section>
+  <section class="sec"><h2>가맹 문의</h2><p style="margin:0;color:var(--text-secondary)">고래맥주창고 가맹이 궁금하면 남겨 주세요. 본사 담당자가 연락드려요.</p>
+   <label>이름<input class="field" id="lN" maxlength="40" autocomplete="name"></label><label>연락처<input class="field" id="lP" inputmode="tel" maxlength="30" autocomplete="tel"></label><label>희망 지역<input class="field" id="lR" maxlength="60"></label><label>궁금한 점 (선택)<textarea class="field" id="lM" rows="3" maxlength="1000"></textarea></label>
+   <p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-3) 0 0">남긴 이름·연락처는 가맹 상담 연락에만 써요.</p>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="lGo">가맹 문의 보내기</button></div></section>`;
+  $('near').onclick=()=>{if(!navigator.geolocation){toast('이 기기에서는 위치를 쓸 수 없어요');return}navigator.geolocation.getCurrentPosition(p=>{ME_POS={lat:p.coords.latitude,lng:p.coords.longitude};render();toast('가까운 순으로 보여 드려요')},()=>toast('위치를 허용하면 가까운 순으로 보여 드려요. 브라우저 설정에서 위치 권한을 켜 주세요'),{timeout:10000})};
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>pickForm(ST.find(s=>String(s.id)===b.dataset.pk)));
+  $('lGo').onclick=async()=>{const n=$('lN').value.trim(),p=$('lP').value.trim();if(!n){toast('이름을 적어 주세요');$('lN').focus();return}if(p.replace(/[^0-9]/g,'').length<9){toast('연락처를 적어 주세요');$('lP').focus();return}
+    $('lGo').disabled=true;try{await rpc('gw_lead_public',{p_name:n,p_phone:p,p_region:$('lR').value,p_memo:$('lM').value});['lN','lP','lR','lM'].forEach(i=>$(i).value='');toast('보냈어요. 본사 담당자가 연락드려요')}catch(e){toast('보내지 못했어요: '+e.message)}$('lGo').disabled=false};
+  drawMap()}
+function drawMap(){const el=$('fmap');if(!el||!window.L)return;if(map){map.remove();map=null}map=L.map(el,{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--action-primary').trim(),b=[];
+  ST.filter(s=>s.lat!=null).forEach(s=>{L.circleMarker([s.lat,s.lng],{radius:8,color:col,fillColor:col,fillOpacity:.85,weight:2}).addTo(map).bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.addr||'')}`);b.push([s.lat,s.lng])});
+  if(ME_POS)b.push([ME_POS.lat,ME_POS.lng]);b.length===1?map.setView(b[0],14):map.fitBounds(b,{padding:[24,24]})}
+function pickForm(s){const B=$('pkBox');B.hidden=false;const mn=new Date(Date.now()+36e5),mx=new Date(Date.now()+7*864e5),f=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  B.innerHTML=`<h2>${esc(s.name)} 픽업 예약</h2><div class="callout info"><div>받을 때 매장에서 신분증으로 성인인지 확인하고 결제해요. 만 19세 미만은 예약할 수 없어요.</div></div>
+   <label>이름<input class="field" id="pN" maxlength="40" autocomplete="name"></label><label>연락처<input class="field" id="pP" inputmode="tel" maxlength="30" autocomplete="tel"></label>
+   <label>원하는 상품과 수량<textarea class="field" id="pW" rows="3" maxlength="500" placeholder="예: 기네스 4캔, 하이네켄 6캔"></textarea></label>
+   <label>받을 때<input class="field" type="datetime-local" id="pT" min="${f(mn)}" max="${f(mx)}"></label>
+   <label style="flex-direction:row;align-items:center;gap:var(--s-2);min-height:44px;color:var(--text-primary)"><input type="checkbox" id="pA" style="width:20px;height:20px">만 19세 이상이에요</label>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="pGo">픽업 예약하기</button><button type="button" class="btn ghost" id="pNo">닫기</button></div>`;
+  B.scrollIntoView({block:'start'});$('pN').focus();$('pNo').onclick=()=>{B.hidden=true};
+  $('pGo').onclick=async()=>{const n=$('pN').value.trim(),p=$('pP').value.trim(),w=$('pW').value.trim(),t=$('pT').value;
+    if(!$('pA').checked){toast('만 19세 이상만 예약할 수 있어요');return}if(!n){toast('이름을 적어 주세요');$('pN').focus();return}if(p.replace(/[^0-9]/g,'').length<9){toast('연락처를 적어 주세요');$('pP').focus();return}if(!w){toast('원하는 상품을 적어 주세요');$('pW').focus();return}
+    $('pGo').disabled=true;try{await rpc('gw_pickup_add',{p_store:s.id,p_name:n,p_phone:p,p_want:w,p_pick_at:t?new Date(t).toISOString():null});B.innerHTML=`<h2>예약했어요</h2><p style="margin:0">${esc(s.name)}에서 준비해 둘게요. 받으러 오실 때 신분증을 가져와 주세요.</p>`}catch(e){$('pGo').disabled=false;toast('예약하지 못했어요: '+e.message)}}}
+(async()=>{try{ST=await rpc('gw_public_stores',{});render();addEventListener('load',drawMap)}catch(e){$('app').innerHTML=`<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>매장 목록을 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 열어 주세요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button></div></section>`}})();
+</script>
+</body></html>

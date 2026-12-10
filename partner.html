@@ -31,6 +31,7 @@ label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.2 var(--font);c
 @media (min-width:760px){.sec{border-radius:var(--r-lg);border:1px solid var(--line-default)}main{padding-top:var(--s-4)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script><script src="posparse.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="in" style="display:flex;gap:var(--s-3);align-items:center"><img src="ds/brand/gw-face-96.png" alt="" width="44" height="44" style="border-radius:var(--r-md);flex:none"><div><small>고래맥주창고 본사 창구</small><h1 id="nm">불러오는 중</h1></div></div></header>
@@ -85,7 +86,7 @@ function render(){
    ${S.adfund.map(a=>`<div class="item"><b>${esc(a.event)}</b><div class="m">${esc(String(a.from).slice(5).replace('-','.'))}~${esc(String(a.to).slice(5).replace('-','.'))} · 판매 ${Number(a.qty).toLocaleString()}개 · ${a.stage==='예상'?'<span class="status warn">예상 (행사 중 계속 바뀜)</span>':a.stage==='확정'?'<span class="status ok">확정 · 정산에서 공제</span>':'<span class="status ok">지급 완료</span>'}</div><p style="font:700 20px/1.3 var(--font);margin:var(--s-2) 0 0;font-feature-settings:'tnum'">${Number(a.amount).toLocaleString()}원</p></div>`).join('')}</section>`:''}
   ${P.kind==='가맹점'?`<section class="sec" id="stkSec"><h2>우리 매장 재고 <small>${STK&&STK.items.length?`품목 ${STK.items.length}개`:'<span class="status warn">실사 전</span>'}</small></h2>
    <p style="margin:0;color:var(--text-secondary)">지금 매장에 있는 수량을 세어 적으면(실사) 본사 장부가 그 수량으로 맞춰져요. 본사가 보낸 출고는 자동으로 더해져요.</p>
-   <p style="margin:var(--s-2) 0 0;font:var(--t-body3);color:var(--text-secondary)"><b>개발 예정</b> · 팔린 수량은 아직 자동으로 빠지지 않아요. POS 자료가 매장별로 들어오지 않아서예요. 그래서 가끔 다시 실사해 주세요.</p>
+   <p style="margin:var(--s-2) 0 0;font:var(--t-body3);color:var(--text-secondary)">팔린 수량은 아래 "판매 파일 올리기"로 POS 판매 파일을 올리면 빠져요. <b>개발 예정</b> · POS에서 자동으로 받아 오기는 POS 업체 연동이 필요해요. 지금은 본사가 재고 조사를 하지 않는 기간이라, 본사가 요청할 때 실사해 주세요.</p>
    <div class="segmented" role="radiogroup" aria-label="무엇을 적나요" style="margin-top:var(--s-3)">${Object.entries(SKN).map(([k,t])=>`<button type="button" role="radio" aria-checked="${k===stkKind}" aria-selected="${k===stkKind}" data-sk="${k}">${t}</button>`).join('')}</div>
    <label>상품 찾기<input class="field" id="sq" placeholder="상품 이름, 고래코드, 바코드 숫자" value="${esc(stkQ)}" autocomplete="off"></label>
    <div id="sres"></div>
@@ -93,6 +94,7 @@ function render(){
    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="ssave" style="width:100%">${stkLines.length}개 상품 ${stkKind==='실사 조정'?'실사 저장':stkKind==='매장 직입고'?'직입고 저장':'파손·폐기 저장'}</button></div>`:''}
    ${STK&&STK.items.length?`<h3 style="font:var(--t-title3);margin:var(--s-5) 0 var(--s-1)">지금 장부</h3>${STK.items.map(i=>`<div class="item" style="display:flex;justify-content:space-between;gap:12px;padding:var(--s-2) 0"><span style="word-break:keep-all">${esc(i.name)}</span><b style="font-feature-settings:'tnum';${i.q<0?'color:var(--danger-fg)':''}">${Number(i.q).toLocaleString()}개</b></div>`).join('')}`:''}
   </section>`:''}
+  ${P.kind==='가맹점'?'<div id="bSec"></div>':''}
   ${P.kind==='가맹점'?`<section class="sec" id="phoSec"><h2>우리 매장 사진 보내기 <small>${PHO&&PHO.n?`보낸 사진 ${PHO.n}장`:'아직 보낸 사진 없음'}</small></h2>
    <p style="margin:0;color:var(--text-secondary)">본사가 이 사진으로 우리 매장 홍보물을 만들어요. 매장 외관, 매장 안, 진열대, 행사 사진이면 좋아요.</p>
    <div class="acts" style="margin-top:var(--s-3)"><label class="btn secondary" style="cursor:pointer">찍기<input type="file" accept="image/*" capture="environment" id="phCam" hidden></label><label class="btn secondary" style="cursor:pointer">앨범에서 고르기<input type="file" accept="image/*" multiple id="phAlb" hidden></label></div>
@@ -168,10 +170,62 @@ function render(){
     try{await rpc('gw_portal_send',{p_token:T,p_who:w,p_kind:kind,p_body:t});draft='';mb.value='';await load();render();toast('본사에 보냈어요');const ms=$('ms');ms.lastElementChild&&ms.lastElementChild.scrollIntoView({block:'center'})}
     catch(e){$('send').disabled=false;toast('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요 ('+e.message+')')}};
 }
+// 가맹점 화면 추가: 발주하기 · 판매 파일 올리기 · 발주 추천 · 픽업 예약
+let ORDS=null,SUG=null,PKS=null,cart=(()=>{try{return JSON.parse(ls.get('cart','[]'))||[]}catch{return[]}})(),cRes=[],cQ='',cT=0,ordBusy=false,posP=null;
+const OSC={'주문':'warn','확인':'','출고':'ok','도착':'muted','취소':'muted'};
+const tmm=t=>{const d=new Date(t);return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const saveCart=()=>ls.set('cart',JSON.stringify(cart));
+async function loadB(){const[a,b,c]=await Promise.all([rpc('gw_portal_orders',{p_token:T}).catch(()=>ORDS),rpc('gw_portal_suggest',{p_token:T}).catch(()=>SUG),rpc('gw_portal_pickups',{p_token:T}).catch(()=>PKS)]);ORDS=a;SUG=b;PKS=c}
+function drawB(){const box=$('bSec');if(!box||!S||!S.partner||S.partner.kind!=='가맹점')return;const who=()=>($('who')&&$('who').value.trim())||ls.get('who','');
+  const open=(ORDS||[]).filter(o=>!['도착','취소'].includes(o.status)),pk=(PKS||[]).filter(k=>['접수','준비됨'].includes(k.status));
+  box.innerHTML=`<section class="sec" id="ordSec"><h2>발주하기 <small>${open.length?`진행 중 ${open.length}건`:''}</small></h2>
+   <p style="margin:0;color:var(--text-secondary)">상품을 담아 본사에 발주해요. 본사가 출고하면 "도착했어요"를 눌러 주세요. 그러면 우리 매장 재고에 자동으로 들어가요.</p>
+   <label style="display:block;margin-top:var(--s-3)">상품 찾기<input class="field" id="cq" placeholder="상품명·코드·바코드 (두 글자 이상)" value="${esc(cQ)}" autocomplete="off"></label>
+   <div id="cres"></div>
+   ${cart.length?`<h3 style="font:var(--t-title3);margin:var(--s-4) 0 var(--s-2)">담은 상품 ${cart.length}개</h3>${cart.map((c,i)=>`<div class="item" style="display:flex;gap:var(--s-3);align-items:center"><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="m">${esc(c.code)}${c.unit?' · '+esc(c.unit):''}</div></div><input class="field" data-oq="${i}" inputmode="numeric" value="${esc(String(c.qty))}" aria-label="${esc(c.name)} 수량" style="width:80px"><button type="button" class="btn s ghost" data-ox="${i}">빼기</button></div>`).join('')}
+    <label style="display:block;margin-top:var(--s-3)">본사에 남길 말 (선택)<input class="field" id="onote" maxlength="300"></label>
+    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="osend">${cart.length}개 상품 발주하기</button></div>`:''}
+   ${SUG&&SUG.has_sales&&SUG.rows.some(r=>r.suggest>0)?`<h3 style="font:var(--t-title3);margin:var(--s-5) 0 var(--s-2)">발주 추천 <small style="font:var(--t-body3);color:var(--text-secondary)">최근 판매 기준 14일치</small></h3>${SUG.rows.filter(r=>r.suggest>0).slice(0,10).map(r=>`<div class="item" style="display:flex;gap:var(--s-3);align-items:center"><div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="m">하루 ${r.avg}개 · 재고 ${r.stock}개 · ${r.days_left<=3?`<span class="status danger">${r.days_left}일 뒤 떨어져요</span>`:`${r.days_left}일 뒤 떨어져요`}</div></div><button type="button" class="btn s secondary" data-sg="${esc(r.item)}">${r.suggest}개 담기</button></div>`).join('')}`
+    :`<p style="margin:var(--s-4) 0 0;color:var(--text-secondary);font:var(--t-body3)">발주 추천은 판매 파일이 쌓이면 나와요 (개발 중 · 자료 수집 필요: 우리 매장 POS 판매 파일).</p>`}
+   ${(ORDS||[]).length?`<h3 style="font:var(--t-title3);margin:var(--s-5) 0 var(--s-2)">우리 매장 발주</h3>${ORDS.slice(0,10).map(o=>`<div class="item"><b>${tmm(o.at)} · <span class="status ${OSC[o.status]}">${esc(o.status)}</span></b><div class="m">${esc(o.lines.map(l=>`${l.name} ${o.status==='출고'||o.status==='도착'?(l.ship_qty??0):l.qty}`).join(', '))}</div>
+     ${o.status==='출고'?`<div class="acts" style="margin-top:var(--s-2)"><button type="button" class="btn s primary" data-oa="${o.id}">도착했어요</button></div>`:o.status==='주문'?`<div class="acts" style="margin-top:var(--s-2)"><button type="button" class="btn s ghost" data-oc="${o.id}">발주 취소</button></div>`:''}</div>`).join('')}`:''}</section>
+  <section class="sec" id="posSec"><h2>판매 파일 올리기</h2>
+   <p style="margin:0;color:var(--text-secondary)">POS에서 받은 "상품별 판매" 엑셀·CSV 파일을 올리면 우리 매장 재고에서 판매 수량만큼 빠져요. 이 기록으로 발주 추천이 나와요.</p>
+   <label style="display:block;margin-top:var(--s-3)">판매일 (파일에 없으면)<input class="field" type="date" id="pd" value="${new Date(Date.now()-864e5).toLocaleDateString('sv')}"></label>
+   <div class="acts" style="margin-top:var(--s-3)"><label class="btn secondary" style="cursor:pointer">파일 고르기<input type="file" id="pf" accept=".xlsx,.xls,.csv" hidden></label></div><div id="pprev"></div></section>
+  <section class="sec" id="pkSec"><h2>픽업 예약 <small>${pk.length?`<span class="status warn">${pk.length}건</span>`:''}</small></h2>
+   ${(PKS||[]).length?PKS.slice(0,20).map(k=>`<div class="item"><b>${esc(k.name)} · <span class="status ${k.status==='접수'?'warn':k.status==='준비됨'?'ok':'muted'}">${esc(k.status)}</span></b><div class="m" style="white-space:pre-wrap">${esc(k.want)}\n받을 때 ${k.pick_at?tmm(k.pick_at):'정하지 않음'} · <a href="tel:${esc(k.phone.replace(/[^0-9+]/g,''))}">${esc(k.phone)}</a></div>
+     ${['접수','준비됨'].includes(k.status)?`<div class="acts" style="margin-top:var(--s-2)">${k.status==='접수'?`<button type="button" class="btn s secondary" data-pk="${k.id}" data-v="준비됨">준비됨</button>`:`<button type="button" class="btn s secondary" data-pk="${k.id}" data-v="받아감">받아감</button>`}<button type="button" class="btn s ghost" data-pk="${k.id}" data-v="취소">취소</button></div>`:''}</div>`).join('')
+    :'<p style="margin:0;color:var(--text-secondary)">손님이 매장 찾기 페이지에서 예약하면 여기 보여요. 받을 때 신분증을 확인하고 결제해요. 예약을 받으려면 본사에 매장 주소와 "픽업 예약 받기"를 요청해 주세요.</p>'}</section>`;
+  const drawRes=()=>{const R=$('cres');if(!R)return;R.innerHTML=cRes.map(i=>`<button type="button" class="item" data-cadd="${esc(i.code)}" style="display:block;width:100%;text-align:left;min-height:44px"><b>${esc(i.name)}</b><div class="m">${esc(i.code)}${i.unit?' · '+esc(i.unit):''} · 눌러서 담기</div></button>`).join('');
+    R.querySelectorAll('[data-cadd]').forEach(b=>b.onclick=()=>{const i=cRes.find(x=>x.code===b.dataset.cadd);const ex=cart.find(c=>c.code===i.code);if(ex)ex.qty=(+ex.qty||0)+1;else cart.push({code:i.code,name:i.name,unit:i.unit,qty:1});saveCart();cRes=[];cQ='';drawB();toast(i.name+'을 담았어요')})};
+  drawRes();const cq=$('cq');cq.oninput=()=>{cQ=cq.value;clearTimeout(cT);cT=setTimeout(async()=>{const q=cQ.trim();if(q.length<2){cRes=[];drawRes();return}try{cRes=await rpc('gw_portal_items',{p_token:T,p_q:q});drawRes()}catch(e){toast('찾지 못했어요: '+e.message)}},300)};
+  box.querySelectorAll('[data-oq]').forEach(e=>e.oninput=()=>{cart[+e.dataset.oq].qty=e.value.trim();saveCart()});
+  box.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.ox,1);saveCart();drawB()});
+  box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const r=SUG.rows.find(x=>x.item===b.dataset.sg);const ex=cart.find(c=>c.code===r.item);if(ex)ex.qty=r.suggest;else cart.push({code:r.item,name:r.name,unit:r.unit,qty:r.suggest});saveCart();drawB();toast(r.name+' '+r.suggest+'개를 담았어요')});
+  const os=$('osend');if(os)os.onclick=async()=>{const bad=cart.find(c=>!/^\d+$/.test(String(c.qty))||+c.qty<1);if(bad){toast(bad.name+': 수량을 1 이상 숫자로 적어 주세요');return}os.disabled=true;ordBusy=true;
+    try{await rpc('gw_portal_order_save',{p_token:T,p_who:who(),p_rows:cart.map(c=>({item:c.code,qty:+c.qty})),p_note:$('onote').value});cart=[];saveCart();await loadB();drawB();toast('본사에 발주했어요');$('ordSec').scrollIntoView({block:'start'})}catch(e){os.disabled=false;toast('발주하지 못했어요: '+e.message)}ordBusy=false};
+  box.querySelectorAll('[data-oa]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('gw_portal_order_step',{p_token:T,p_id:+b.dataset.oa,p_step:'도착',p_who:who()});await load();await loadB();render();toast('도착으로 기록했어요. 우리 매장 재고에 들어갔어요')}catch(e){b.disabled=false;toast('기록하지 못했어요: '+e.message)}});
+  box.querySelectorAll('[data-oc]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('gw_portal_order_step',{p_token:T,p_id:+b.dataset.oc,p_step:'취소',p_who:who()});await loadB();drawB();toast('발주를 취소했어요')}catch(e){b.disabled=false;toast('취소하지 못했어요: '+e.message)}});
+  box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('gw_pickup_step',{p_id:+b.dataset.pk,p_status:b.dataset.v,p_token:T});await loadB();drawB();toast(b.dataset.v==='취소'?'예약을 취소했어요. 손님께 따로 연락해 주세요':b.dataset.v+'으로 바꿨어요')}catch(e){b.disabled=false;toast('바꾸지 못했어요: '+e.message)}});
+  const pf=$('pf');pf.onchange=async()=>{const f=pf.files[0];if(!f)return;const P=$('pprev');P.innerHTML='<div class="skeleton" style="height:60px;margin:var(--s-3) 0"></div>';
+    ordBusy=true;try{posP=await posParse(f);posP.file=f.name;if(posP.date)$('pd').value=posP.date;drawPrev()}
+    catch(e){ordBusy=false;posP=null;$('pprev').innerHTML=`<div class="callout warn" style="margin-top:var(--s-3)"><div><b>파일을 읽지 못했어요</b> ${esc(e.message)}</div></div>`}};
+  if(posP)drawPrev();
+}
+// 판매 파일 미리보기: 화면이 다시 그려져도 남는다
+function drawPrev(){const P=$('pprev');if(!P||!posP)return;const who=()=>($('who')&&$('who').value.trim())||ls.get('who','');if(posP.date&&$('pd'))$('pd').value=posP.date;
+  P.innerHTML=`<div class="callout info" style="margin-top:var(--s-3)"><div>${esc(posP.file)} · ${posP.rows.length}개 상품 · 판매 ${posP.total}개를 찾았어요${posP.skip?` (합계·0개 줄 ${posP.skip}개 뺌)`:''}</div></div><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="pgo">재고에서 ${posP.total}개 빼기</button><button type="button" class="btn ghost" id="pno">다른 파일 고르기</button></div>`;
+  $('pno').onclick=()=>{posP=null;ordBusy=false;P.innerHTML=''};
+  $('pgo').onclick=async()=>{const b=$('pgo');b.disabled=true;ordBusy=true;try{const r=await rpc('gw_portal_pos_apply',{p_token:T,p_who:who(),p_file:posP.file,p_date:$('pd').value||null,p_rows:posP.rows});posP=null;ordBusy=false;await load();render();
+    toast(r.unmatched.length?`${r.matched}줄을 뺐어요. 못 찾은 상품 ${r.unmatched.length}개는 본사에 알려 주세요`:`${r.matched}줄 모두 재고에서 뺐어요`)}catch(e){b.disabled=false;toast('빼지 못했어요: '+e.message)}}}
+const _renderA=render;render=function(){_renderA();drawB()};
+const _loadA=load;load=async function(){await Promise.all([_loadA(),loadB()])};
+
 (async()=>{
   if(!T){$('nm').textContent='창구 주소가 필요해요';$('app').innerHTML='<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-think.png" alt=""><b>주소가 잘리지 않았는지 확인해 주세요</b>본사에서 받은 창구 주소를 그대로 열어야 해요.</div></section>';return}
   try{await load();render()}catch(e){$('nm').textContent='창구를 열지 못했어요';$('app').innerHTML=`<section class="sec"><div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>${esc(e.message)}</b>인터넷 연결을 확인한 뒤 다시 열어 주세요.<br><br><button type="button" class="btn s secondary" onclick="location.reload()">다시 열기</button></div></section>`;return}
-  setInterval(async()=>{if(document.hidden||editPf||phoBusy||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{await load();render()}catch{}},20000);
+  setInterval(async()=>{if(document.hidden||editPf||phoBusy||ordBusy||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{await load();render()}catch{}},20000);
 })();
 </script>
 </body></html>
