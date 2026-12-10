@@ -173,7 +173,12 @@ const dday=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(todayS()+'T00:00:00
 const ddTxt=(n,w='마감')=>n==null?'':n<0?`${w} ${-n}일 지남`:n===0?`오늘 ${w}`:`${w} ${n}일 전`;
 const ddCls=n=>n==null?'muted':n<0?'danger':n<=2?'warn':'muted';
 const tm=t=>{const d=new Date(t);return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-async function sbAll(path){const out=[];for(let off=0;;off+=1000){const r=await fetch(SB+'/rest/v1/'+path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off,{headers:H});if(!r.ok)throw Error('서버 응답 '+r.status);const j=await r.json();out.push(...j);if(j.length<1000)return out}}
+async function sbAll(path){const u=o=>SB+'/rest/v1/'+path+(path.includes('?')?'&':'?')+'limit=1000&offset='+o;const bad=async r=>{throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,140))};
+  const r0=await fetch(u(0),{headers:{...H,Prefer:'count=exact'}});if(!r0.ok)await bad(r0);const j0=await r0.json();const tot=+((r0.headers.get('content-range')||'').split('/')[1]);
+  if(j0.length<1000)return j0;if(!(tot>1000)){const out=[...j0];for(let off=1000;;off+=1000){const r=await fetch(u(off),{headers:H});if(!r.ok)await bad(r);const j=await r.json();out.push(...j);if(j.length<1000)return out}}
+  const offs=[];for(let o=1000;o<tot;o+=1000)offs.push(o);const parts=new Array(offs.length);let i=0;
+  const w=async()=>{while(i<offs.length){const k=i++;const r=await fetch(u(offs[k]),{headers:H});if(!r.ok)await bad(r);parts[k]=await r.json()}};
+  await Promise.all(Array.from({length:Math.min(6,offs.length)},w));return j0.concat(...parts)}
 async function rpc(fn,body={}){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gw_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch{}}};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}

@@ -125,7 +125,12 @@ const nkeyS=s=>String(s??'').replace(/\(폐점\)|고래맥주창고|&|\s|\(|\)/g
 const pkey=s=>String(s??'').toLowerCase().replace(/\s+/g,'');
 const toN=v=>v==null||v===''?0:typeof v==='number'?v:Number(String(v).replace(/,/g,''));
 const todayS=()=>new Date().toLocaleDateString('sv');
-async function sbAll(path){const out=[];for(let off=0;;off+=1000){const r=await fetch(SB+'/rest/v1/'+path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off,{headers:H});if(!r.ok)throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,140));const j=await r.json();out.push(...j);if(j.length<1000)return out}}
+async function sbAll(path){const u=o=>SB+'/rest/v1/'+path+(path.includes('?')?'&':'?')+'limit=1000&offset='+o;const bad=async r=>{throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,140))};
+  const r0=await fetch(u(0),{headers:{...H,Prefer:'count=exact'}});if(!r0.ok)await bad(r0);const j0=await r0.json();const tot=+((r0.headers.get('content-range')||'').split('/')[1]);
+  if(j0.length<1000)return j0;if(!(tot>1000)){const out=[...j0];for(let off=1000;;off+=1000){const r=await fetch(u(off),{headers:H});if(!r.ok)await bad(r);const j=await r.json();out.push(...j);if(j.length<1000)return out}}
+  const offs=[];for(let o=1000;o<tot;o+=1000)offs.push(o);const parts=new Array(offs.length);let i=0;
+  const w=async()=>{while(i<offs.length){const k=i++;const r=await fetch(u(offs[k]),{headers:H});if(!r.ok)await bad(r);parts[k]=await r.json()}};
+  await Promise.all(Array.from({length:Math.min(6,offs.length)},w));return j0.concat(...parts)}
 async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
 
 let SM=[],REG={},HOUR=[],GEN=[],MART={},INB=[],PROD={},MONTHS=[];
