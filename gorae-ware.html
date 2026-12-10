@@ -803,7 +803,14 @@ async function stores(){
 }
 
 // ── 기존 화면 ──
-function frame(src,t){setCrumb(t);view(`<iframe class="frame" src="${BASE+src}" title="${esc(t)}"></iframe><p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 0">크게 보려면 <a href="${BASE+src}" target="_blank" rel="noopener">새 창으로 열기</a></p>`)}
+function frame(src,t){setCrumb(t);view(`<iframe class="frame" id="fr" src="${src}" title="${esc(t)}" scrolling="no"></iframe><p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 0">크게 보려면 <a href="${BASE+src}" target="_blank" rel="noopener">새 창으로 열기</a></p>`);
+  const f=$('fr'),MAP={'hq-product-sales.html':'sales','hq-settlement.html':'settle','hq-insight.html':'insight'};
+  f.onload=()=>{try{const d=f.contentDocument;if(!d)return;
+    // 화면 안의 다른 본사 화면 링크는 고래웨어 메뉴로 연다(따로 창이 뜨거나 화면 안에서 길을 잃지 않게)
+    d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const href=a.getAttribute('href')||'';const k=MAP[href.split(/[?#]/)[0].replace(/^.*\//,'')];if(k&&!/#sync/.test(href)){e.preventDefault();go(k)}},true);
+    // 높이를 내용에 맞춰 안쪽 스크롤을 없앤다
+    let last=0;const fit=()=>{const h=Math.min(20000,Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0));if(h>300&&Math.abs(h-last)>4){last=h;f.style.height=h+'px'}};
+    fit();new ResizeObserver(fit).observe(d.documentElement);setTimeout(fit,600);setTimeout(fit,2000)}catch(e){}}}
 function library(){
   setCrumb('자료실');
   const L=[['본사','제품별 판매 분석판','hq-product-sales.html'],['본사','월 정산 관제','hq-settlement.html'],['본사','매출 인사이트','hq-insight.html'],['본사','12월 행사 발주 현황','hq.html'],['본사','화요 신제품 사전 발주 현황','hwayo-hq.html'],['본사','신규 가맹점 오픈 지원','opening-support-hq.html'],['본사','2026년 10월 정산','settlement-2026-10-hq.html'],['점주','12월 행사 발주','index.html'],['점주','화요 신제품 사전 발주','hwayo.html'],['점주','북극곰의 눈물 수량 취합','polar-quantity.html'],['점주','써딸보 수량 취합','talbot-quantity.html'],['점주','신규 가맹점 오픈 지원','opening-support.html'],['점주','2026년 10월 정산','settlement-2026-10-store.html']];

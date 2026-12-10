@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="icon" type="image/png" href="ds/brand/gw-face-64.png">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>고래 본사 제품별 판매 분석</title>
@@ -82,7 +82,7 @@ th{font-weight:600;color:var(--mute);white-space:nowrap}td.r,th.r{text-align:rig
     <div>
       <h2 id="chartTitle">월별 실매출과 판매수량</h2>
       <div class="fig" id="fig"><svg id="svg" role="img" aria-label="월별 실매출 막대와 판매수량 선 그래프"></svg></div>
-      <div class="legend"><span style="--c:var(--navy)">실매출(원)</span><span style="--c:var(--amber)">판매수량</span><span style="--c:var(--hat)">미수집 · 일부만 확보(빈 점)</span></div>
+      <div class="legend"><span style="--c:var(--navy)">실매출(원)</span><span style="--c:var(--amber)">판매수량(개)</span><span style="--c:var(--hat)">미수집 · 일부만 확보(빈 점)</span></div>
       <p class="note" id="chartNote"></p>
     </div>
     <div>
@@ -336,22 +336,29 @@ function draw(){
   const s=$('svg'),se=window.__series||[];const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const pl=W<520?8:54,pr=W<520?8:46,pt=8,pb=34,iw=W-pl-pr;const n=se.length||1;const bw=iw/n;
   // 위: 판매수량 띠(별도 축) · 아래: 실매출 막대 — 서로 겹치지 않게 분리
-  const qh=Math.round((H-pt-pb)*0.26),gap=26,qt=pt+14,qb=qt+qh,bt=qb+gap,ih=H-pb-bt;
-  const mxN=Math.max(1,...se.map(x=>x.n||0)),mxQ=Math.max(1,...se.map(x=>x.q||0));
-  let h=`<text x="${pl}" y="${pt+6}" font-size="11" fill="var(--amb2)" font-weight="600">판매수량</text><text x="${pl}" y="${bt-8}" font-size="11" fill="var(--mute)" font-weight="600">실매출</text>`;
-  h+=`<line x1="${pl}" x2="${W-pr}" y1="${qb}" y2="${qb}" stroke="var(--line)"/>`;
-  if(W>=520)h+=`<text x="${W-pr+6}" y="${qt+4}" font-size="11" fill="var(--amb2)">${fmt(mxQ)}</text><text x="${W-pr+6}" y="${qb+4}" font-size="11" fill="var(--amb2)">0</text>`;
+  const qh=Math.round((H-pt-pb)*0.26),gap=26,qt=pt+26,qb=qt+qh,bt=qb+gap,ih=H-pb-bt;
+  const mxN=Math.max(1,...se.map(x=>x.n||0));
+  // 판매수량 눈금: 다 모인 달만으로 범위를 잡는다(0부터 그리면 7만~7.7만이 한 줄로 붙어 변화가 안 보임). 일부 달은 선에서 뺀다.
+  const fullQ=se.filter(x=>x.n!=null&&x.c&&x.c.st==='full').map(x=>x.q||0);
+  let qLo=fullQ.length?Math.min(...fullQ):0,qHi=fullQ.length?Math.max(...fullQ):1;const pad=Math.max((qHi-qLo)*0.25,qHi*0.03,1);qLo=Math.max(0,qLo-pad);qHi=qHi+pad;
+  const qy=v=>qb-Math.max(0,Math.min(1,(v-qLo)/(qHi-qLo)))*qh,qtx=v=>v>=1e4?(v/1e4).toFixed(1).replace(/\.0$/,'')+'만개':fmt(v)+'개';
+  let h=`<text x="${pl}" y="${pt+6}" font-size="11" fill="var(--amb2)" font-weight="600">판매수량 (개 · 반품 반영) — 다 모인 달끼리 비교</text><text x="${pl}" y="${bt-8}" font-size="11" fill="var(--mute)" font-weight="600">실매출</text>`;
+  h+=`<line x1="${pl}" x2="${W-pr}" y1="${qb}" y2="${qb}" stroke="var(--line)"/><line x1="${pl}" x2="${W-pr}" y1="${qt}" y2="${qt}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+  if(W>=520&&fullQ.length)h+=`<text x="${W-pr+6}" y="${qt+4}" font-size="11" fill="var(--amb2)">${qtx(Math.round(qHi))}</text><text x="${W-pr+6}" y="${qb+4}" font-size="11" fill="var(--amb2)">${qtx(Math.round(qLo))}</text>`;
   for(let i=0;i<=4;i++){const y=bt+ih*i/4;h+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;if(W>=520)h+=`<text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${eok(mxN*(1-i/4))}</text>`}
   h+=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--soft)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--hat)" stroke-width="3"/></pattern></defs>`;
   const pts=[],top=bt+16,bih=ih-16; // 막대 위 금액 글자 자리 확보
   se.forEach((x,i)=>{const cx=pl+bw*i+bw/2,w=Math.min(46,bw*.62);
     if(x.n==null){h+=`<rect x="${cx-w/2}" y="${bt}" width="${w}" height="${ih}" fill="url(#hat)" rx="3"/><text x="${cx}" y="${bt+ih/2}" text-anchor="middle" font-size="11" fill="var(--mute)" transform="rotate(-90 ${cx} ${bt+ih/2})">미수집</text>`}
     else{const bh=Math.max(0,x.n)/mxN*bih;h+=`<rect x="${cx-w/2}" y="${bt+ih-bh}" width="${w}" height="${bh}" rx="3" fill="${x.c.st==='full'?'var(--navy)':'url(#hat)'}" ${x.c.st==='full'?'':'stroke="var(--navy)"'}><title>${esc(x.m)} 실매출 ${fmt(x.n)}원 · 수량 ${fmt(x.q)} · ${esc(x.c.label)}</title></rect>`;
-      if(bw>40)h+=`<text x="${cx}" y="${bt+ih-bh-5}" text-anchor="middle" font-size="11" fill="var(--ink)" class="num">${eok(x.n)}</text>`;pts.push([cx,qb-(x.q/mxQ)*qh,x.c.st==='full',x.q])}
+      if(bw>40)h+=`<text x="${cx}" y="${bt+ih-bh-5}" text-anchor="middle" font-size="11" fill="var(--ink)" class="num">${eok(x.n)}</text>`;pts.push([cx,x.c.st==='full'?qy(x.q):qb,x.c.st==='full',x.q,x.c.label])}
     if(W>=520||n<=7||i%2===0)h+=`<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(W<520?x.m.slice(5)+'월':x.m.slice(2).replace('-','.'))}</text>`});
   let seg=[];const segs=[];for(const q of pts){if(q[2])seg.push(q);else{if(seg.length)segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);
   for(const g of segs)if(g.length>1)h+=`<polyline points="${g.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="var(--amber)" stroke-width="2.5"/>`;
-  h+=pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${q[2]?'var(--amber)':'var(--bg)'}" stroke="var(--amber)" stroke-width="2"><title>판매수량 ${fmt(q[3])}</title></circle>`).join('');
+  h+=pts.map((q,i)=>{const prev=i&&pts[i-1][2]&&q[2]?pts[i-1][3]:null,ch=prev?((q[3]/prev-1)*100):null;
+    const lab=q[2]?`<text x="${q[0]}" y="${q[1]-9}" text-anchor="middle" font-size="11" fill="var(--amb2)" font-weight="700" class="num">${qtx(q[3])}${ch!=null&&bw>70?` <tspan fill="var(--mute)" font-weight="500">${ch>0?'+':''}${ch.toFixed(1)}%</tspan>`:''}</text>`
+      :`<text x="${q[0]}" y="${q[1]-9}" text-anchor="middle" font-size="11" fill="var(--mute)">일부 ${qtx(q[3])}</text>`;
+    return lab+`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${q[2]?'var(--amber)':'var(--bg)'}" stroke="var(--amber)" stroke-width="2"><title>${q[2]?'판매수량 ':'일부만 모인 달 · 판매수량 '}${fmt(q[3])}개${q[2]?'':' · '+esc(q[4]||'')+' · 다른 달과 비교하지 마세요'}</title></circle>`}).join('');
   s.innerHTML=h;
 }
 const ro=new ResizeObserver(draw);ro.observe($('fig'));
