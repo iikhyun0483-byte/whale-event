@@ -103,6 +103,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 .frame{width:100%;height:calc(100vh - 60px - 72px);border:1px solid var(--line-default);border-radius:var(--r-lg);background:var(--bg-surface)}
 .guide li{margin:0 0 var(--s-3)}.guide b{font-weight:700}
 [hidden]{display:none!important}
+.textbtn{font:600 14px/1 var(--font);color:var(--text-secondary);text-decoration:none;background:none;border:0;padding:12px 0;min-height:var(--touch);display:inline-flex;align-items:center}.textbtn:hover{color:var(--text-primary)}
 @media (max-width:1100px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.loop a:nth-child(3){border-left:0}.loop a:nth-child(n+3){border-top:1px solid var(--line-default)}.loop a:nth-child(3)::before{display:none}.cols{grid-template-columns:1fr}.f{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
  .side{display:none}.search{width:auto;flex:1}.bar .crumb{max-width:42vw}
@@ -156,7 +157,8 @@ let D={camps:[],notices:[],tasks:[],log:[],sm:[],months:[],rules:0,bill:[],store
 let route={p:'home',x:null},live=false;
 async function loadAll(){
   const [camps,notices,tasks,gl,hl,sm,ru,bl,dec,ov,ch,ms]=await Promise.all([rpc('gw_campaign_list'),sbAll('gw_notices?select=*&status=eq.게시&order=pinned.desc,created_at.desc'),sbAll('gw_tasks?select=*&status=neq.숨김&order=due.nullslast,created_at'),sbAll('gw_log?select=at,who,action,detail&order=at.desc&limit=40'),sbAll('hqr_log?select=at,action,detail&order=at.desc&limit=20'),sbAll('hqr_store_month?select=src,month,code,name,net,through&order=month'),sbAll('hqr_rules?select=src,code'),sbAll('hqr_billing?select=month,name,amount,paid_amt,status'),rpc('event_get',{p_slug:'dec-2026'}),rpc('gw_overview'),sbAll('gw_channels?select=*&order=sort'),sbAll('gw_messages?select=*&order=id.desc&limit=400')]);
-  D={camps,notices,tasks,log:[...gl,...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.reverse()};
+  const TEST=x=>/\(시험\)|\[시험\]|gw-\d{6}-\d+|^시험 /.test([x.who,x.detail,x.title,x.body].join(' '));
+  D={camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||[],ov,chans:ch,msgs:ms.filter(x=>!TEST(x)).reverse()};
 }
 const MENU=[['업무 흐름',[['home','오늘'],['catalog','상품·재고'],['collect','발주·취합'],['sales','매출'],['settle','정산']]],['소통',[['chat','메신저'],['notices','공지'],['tasks','할 일']]],['가맹점·자료',[['stores','가맹점'],['insight','매출 인사이트'],['library','자료실'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
@@ -217,7 +219,7 @@ function home(){
    <h2 class="h">공지 <a class="textbtn" href="#/notices">전체</a></h2>
    <div class="rows">${D.notices.slice(0,4).map(n=>`<a class="row" href="#/notices"><div class="body"><b>${n.pinned?'[고정] ':''}${esc(n.title)}</b><span>${esc(n.author||'')} · ${tm(n.created_at)}</span></div></a>`).join('')||'<div class="empty-s">공지가 없어요.</div>'}</div>
    <h2 class="h">최근 기록</h2>
-   <div class="rows">${D.log.slice(0,8).map(l=>`<div class="row"><div class="body"><b style="font-weight:500">${esc(l.action)}</b><span>${esc(l.who||'')} · ${esc(String(l.detail||'').slice(0,50))}</span></div><span class="end">${tm(l.at)}</span></div>`).join('')}</div>
+   <div class="rows">${D.log.slice(0,8).map(l=>`<div class="row"><div class="body"><b style="font-weight:500">${esc(l.action==='할 일 할 일'?'할 일 추가':l.action)}</b><span>${esc(l.who||'')} · ${esc(String(l.detail||'').replace(/\d{5,}/g,n=>eok(+n)+'원').replace(/KIWOOM/g,'키움').replace(/OKPOS/g,'오케이포스').slice(0,60))}</span></div><span class="end">${tm(l.at)}</span></div>`).join('')}</div>
   </div></div>`);
 }
 
