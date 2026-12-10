@@ -1,0 +1,73 @@
+/* ================================================================
+   고래 DS v1 — 디자인 토큰 (모든 화면은 아래 변수만 쓴다)
+   1단계 원시값(primitive) → 2단계 역할값(semantic) → 3단계 부품
+   ================================================================ */
+:root{
+  /* --- 원시값: 네이비(브랜드) 10단계 --- */
+  --navy-50:#F2F5F9;--navy-100:#E3E9F1;--navy-200:#C7D2E1;--navy-300:#9DAEC6;--navy-400:#6F86A6;
+  --navy-500:#4C6588;--navy-600:#364D6E;--navy-700:#263A57;--navy-800:#1C2C46;--navy-900:#16233D;
+  /* --- 원시값: 앰버(맥주) 10단계 --- */
+  --amber-50:#FFF8EB;--amber-100:#FDEBC8;--amber-200:#FAD592;--amber-300:#F5BD5E;--amber-400:#EFAE47;
+  --amber-500:#E9A23B;--amber-600:#CC8424;--amber-700:#A2651A;--amber-800:#7A4B14;--amber-900:#523210;
+  /* --- 원시값: 회색 11단계 --- */
+  --gray-0:#FFFFFF;--gray-50:#F8F9FB;--gray-100:#F2F4F7;--gray-200:#E6E9EE;--gray-300:#D2D7DF;--gray-400:#A9B1BD;
+  --gray-500:#8A93A1;--gray-600:#667085;--gray-700:#4A5363;--gray-800:#2E3642;--gray-900:#191F28;
+
+  /* --- 역할값: 라이트 (text-tertiary는 대비 3.1:1 → 아이콘·placeholder 전용, 글자 금지) --- */
+  --bg-page:var(--gray-100);--bg-surface:var(--gray-0);--bg-subtle:var(--gray-50);--bg-sunken:var(--gray-200);
+  --bg-inverse:var(--navy-900);--bg-overlay:rgba(14,22,38,.55);
+  --text-primary:var(--navy-900);--text-secondary:var(--gray-600);--text-tertiary:var(--gray-500);
+  --text-disabled:var(--gray-400);--text-inverse:#FFFFFF;--text-inverse-sub:#B9C3D3;--text-link:var(--amber-800);
+  --line-default:var(--gray-200);--line-subtle:var(--gray-100);--line-strong:var(--gray-300);
+  --action-primary:var(--amber-500);--action-primary-hover:var(--amber-400);--action-primary-press:var(--amber-600);--on-primary:var(--navy-900);
+  --action-secondary:var(--gray-200);--on-secondary:var(--navy-900);
+  --action-strong:var(--navy-900);--on-strong:#FFFFFF;
+  /* QR 코드: 다크 모드에서도 밝은 바탕·어두운 칸(뒤집힌 QR 은 못 읽는 스캐너가 있다). 다크 블록에서 바꾸지 않는다 */
+  --qr-fg:var(--navy-900);--qr-bg:var(--gray-0);
+  --focus-ring:var(--amber-500);
+  --success-bg:#E7F5EE;--success-fg:#1F7A4F;--warning-bg:#FFF4DB;--warning-fg:#8A5A00;
+  --danger-bg:#FDECEC;--danger-fg:#C2322B;--info-bg:var(--navy-50);--info-fg:var(--navy-700);
+
+  /* --- 타입 8단계: 크기/굵기/줄간격/자간 --- */
+  --t-display:800 34px/1.2 var(--font);--ls-display:-.025em;
+  --t-title1:800 26px/1.3 var(--font);--ls-title1:-.02em;
+  --t-title2:700 22px/1.35 var(--font);--ls-title2:-.015em;
+  --t-title3:700 18px/1.4 var(--font);--ls-title3:-.01em;
+  --t-body1:500 17px/1.5 var(--font);--ls-body1:-.01em;
+  --t-body2:500 15px/1.5 var(--font);--ls-body2:-.005em;
+  --t-body3:500 13px/1.45 var(--font);--ls-body3:0;
+  --t-caption:600 11px/1.3 var(--font);--ls-caption:0;
+  --font:var(--font-pretendard),-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
+
+  /* --- 간격 4px 단위 --- */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-10:40px;--s-14:56px;
+  --gutter:20px;
+
+  /* --- 모서리 5단계 --- */
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-full:9999px;
+
+  /* --- 그림자 4단계 --- */
+  --sh-sm:0 1px 2px rgba(16,24,40,.05);
+  --sh-md:0 4px 12px rgba(16,24,40,.07);
+  --sh-lg:0 12px 28px rgba(16,24,40,.12);
+
+  /* --- 움직임 3단계 + 곡선 2종 --- */
+  --d-fast:100ms;--d-base:250ms;--d-slow:400ms;
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-inout:cubic-bezier(.65,0,.35,1);
+
+  /* --- 크기 규칙 --- */
+  --touch:44px;--btn-l:56px;--btn-m:48px;--btn-s:36px;--icon:22px;--icon-stroke:1.75;
+  color-scheme:light;
+}
+
+/* --- 역할값: 다크 (원시값은 그대로, 역할만 바꾼다) --- */
+:root[data-theme="dark"]{
+  --bg-page:#0E1626;--bg-surface:#172238;--bg-subtle:#1C2942;--bg-sunken:#24324E;--bg-inverse:#22314F;
+  --text-primary:#EEF2F7;--text-secondary:#A9B4C6;--text-tertiary:#7F8BA0;--text-disabled:#5A6780;--text-link:var(--amber-300);
+  --line-default:#26344F;--line-subtle:#1E2B44;--line-strong:#33446A;
+  --action-secondary:#25334F;--on-secondary:#EEF2F7;--action-strong:#EEF2F7;--on-strong:var(--navy-900);
+  --success-bg:#143327;--success-fg:#6FD3A1;--warning-bg:#3A2B0E;--warning-fg:#F5BD5E;
+  --danger-bg:#3A1717;--danger-fg:#FF8F87;--info-bg:#1C2942;--info-fg:#9DAEC6;
+  --sh-sm:none;--sh-md:0 4px 12px rgba(0,0,0,.35);--sh-lg:0 12px 28px rgba(0,0,0,.45);
+  color-scheme:dark;
+}

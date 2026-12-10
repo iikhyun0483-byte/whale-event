@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>고래맥주창고 수량 취합 | 점주용</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="고래맥주창고"><meta property="og:title" content="고래맥주창고 수량 취합 | 점주용"><meta property="og:description" content="도자기잔 세트·케이스·병 단품 수량과 의견을 보내 주세요. 12월 11일 밤 11시 마감."><meta name="description" content="도자기잔 세트·케이스·병 단품 수량과 의견을 보내 주세요. 12월 11일 밤 11시 마감."><meta property="og:title" content="고래맥주창고 12월 행사 발주(점주용)"><meta property="og:description" content="매장 고르고 수량만 넣으면 본사로 바로 전달돼요.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F2F4F7;color:#16233D;word-break:keep-all;font-feature-settings:"tnum";padding-bottom:140px}
+.head{background:#16233D;color:#fff;padding:24px 20px 20px}.head h1{font-size:22px;font-weight:800}.head p{color:#C9D2E0;font-size:15px;margin-top:6px;line-height:1.5}
+.sec{background:#fff;margin:10px 0;padding:18px 20px}.sec h2{font-size:18px;font-weight:800;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:700;color:#4A5568;margin:12px 0 6px}
+select,input.f{width:100%;height:48px;border:1px solid #C8CFDA;border-radius:12px;padding:0 14px;font-size:17px;background:#F8F9FB;color:#16233D}
+.note{font-size:13px;color:#5A6474;margin-top:4px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #EDF0F4}
+.row:first-of-type{border-top:0}.info{flex:1;min-width:0}.info b{display:block;font-size:15px;font-weight:700}.info span{display:block;font-size:13px;color:#5A6474;margin-top:3px}
+.on .info b{color:#B26A00}
+.st{display:flex;align-items:center;gap:4px}.st button{width:44px;height:44px;border:0;border-radius:12px;background:#E9EDF3;font-size:22px;color:#16233D}
+.st input{width:56px;height:44px;text-align:center;border:1px solid #C8CFDA;border-radius:12px;font-size:17px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E3E7ED;padding:12px 20px calc(16px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+.sum{flex:1}.sum b{display:block;font-size:18px;font-weight:800}.sum span{font-size:13px;color:#5A6474}
+.btn{height:52px;padding:0 20px;border:0;border-radius:12px;background:#E9A23B;color:#16233D;font-size:16px;font-weight:800}
+.btn2{height:48px;width:100%;border:0;border-radius:12px;background:#E9EDF3;color:#16233D;font-size:16px;font-weight:700;margin-top:12px}
+.msg{margin:0 20px 8px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5}
+.warn{background:#FFF1E0;color:#7A3E00}.ok{background:#E5F5EC;color:#14532D}.info2{background:#E8F0FB;color:#1E3A6B}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid #EDF0F4;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid #E9A23B;outline-offset:2px}
+.ord{border-top:1px solid #EDF0F4;padding:14px 0}.ord:first-of-type{border-top:0;padding-top:0}.oh b{display:block;font-size:16px;font-weight:800}.oh span{display:block;font-size:13px;color:#5A6474;margin:2px 0 6px}.tot td{font-weight:800;border-bottom:0}.who{display:block;font-size:12px;color:#5A6474;margin-top:2px}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.miss span{font-size:13px;padding:6px 10px;border-radius:8px;background:#F2F4F7}em.warn{font-style:normal;font-weight:700;color:#B4541A}
+.opinion{box-sizing:border-box;width:100%;min-height:96px;resize:vertical;padding:12px;border:1px solid #aeb9c8;border-radius:10px;font:inherit;background:#fff;color:#16233d}.opinion:focus{outline:2px solid #315c91;outline-offset:2px}.order-opinion{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4f8;border-radius:8px;padding:10px 12px;margin:8px 0}.order-opinion b{display:block}
+</style></head><body>
+<div id="app"><div class="head"><h1>불러오는 중</h1></div></div>
+<script>
+const URL_='https://jvzegpgnuolevutfgirt.supabase.co/rest/v1/rpc/',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const q=new URLSearchParams(location.search),SLUG=(q.get('e')||'').replace(/[^a-z0-9-]/g,''),FORCE_HQ=false,HQ=(location.hash.match(/hq=([A-Za-z0-9_-]+)/)||[])[1];
+const rpc=(fn,body)=>fetch(URL_+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const QUANTITY_INTAKE=true;
+const OPINIONS=true;
+let E=null,qty={},state='idle',err='',note='',opinion='';
+async function boot(){
+  try{E=await rpc('event_get',{p_slug:SLUG})}catch(e){E=null}
+  if(!E){$('#app').innerHTML='<div class="head"><h1>열 수 없어요</h1><p>인터넷 연결을 확인하고 다시 열어 주세요.</p></div>';return}
+  if(E&&E.title)document.title=E.title+' | 고래맥주창고';
+  (HQ||FORCE_HQ)?hq():draw();
+}
+function total(){let q_=0,a=0,l=0;for(const it of E.items){const n=qty[it.id]||0;if(n>0){q_+=n;a+=n*it.price;l++}}return{q:q_,a,l}}
+function draw(){
+  const t=total(),dl=E.deadline?` · ${+E.deadline.slice(5,7)}.${+E.deadline.slice(8,10)}까지 보내 주세요`:'';
+  if(state==='done'){
+    const store=curStore();
+    $('#app').innerHTML=`<div class="head"><h1>수량을 보냈어요</h1><p>${esc(store)} · ${t.l}개 품목 · ${t.q}병 · ${won(t.a)}</p></div>
+    <div class="sec"><div class="msg ok" style="margin:0 0 12px">본사에 바로 전달됐어요. 수량을 바꾸려면 아래 버튼을 누르고 다시 보내면 마지막 수량으로 바뀌어요.</div>
+    <table><tr><th>품목</th><th>수량</th><th>금액</th></tr>${E.items.filter(i=>qty[i.id]>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${qty[i.id]}병</td><td>${won(qty[i.id]*i.price)}</td></tr>`).join('')}</table>
+    ${opinion?`<p class="order-opinion"><b>남긴 의견</b>${esc(opinion)}</p>`:''}<button class="btn2" onclick="state='idle';draw()">수량 고치기</button></div>`;return}
+  $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)}</h1><p>행사 기간 ${esc(E.period)}${dl}</p></div>
+  ${E.open?'':'<div class="sec"><div class="msg warn" style="margin:0">발주 접수가 끝났어요. 본사에 문의해 주세요.</div></div>'}
+  <div class="sec"><label for="st">매장</label><select id="st" onchange="pick(this.value)"><option value="">매장을 골라 주세요</option>${E.stores.map(s=>`<option value="${esc(s)}">${esc(s.replace(/^고래맥주창고\s*/,''))}</option>`).join('')}<option value="__o">목록에 없는 매장(직접 적기)</option></select>
+  <input class="f" id="so" placeholder="예: 고래맥주창고 ○○점" maxlength="40" style="display:none;margin-top:8px" aria-label="매장 이름">
+  <label for="nm">점주님 이름</label><input class="f" id="nm" maxlength="20" autocomplete="name">
+  <label for="tl">전화번호 뒤 4자리(선택)</label><input class="f" id="tl" maxlength="4" inputmode="numeric">
+  <div id="nt"></div></div>
+  <div class="sec"><h2>행사 품목 ${E.items.length}개</h2><p class="note">수량은 병(낱개) 기준이에요. 단가는 VAT 포함이에요.</p>
+  ${E.items.map(i=>`<div class="row" id="r${i.id}"><div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml':''}${i.pack?' · 박스 '+i.pack+'병':''} · ${won(i.price)}</span><span>광고선전비 ${won(i.ad)}</span></div>
+  <div class="st"><button aria-label="${esc(i.name)} 1병 빼기" onclick="add('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 수량" inputmode="numeric" id="q${i.id}" placeholder="0" oninput="setq('${i.id}',this.value)"><button aria-label="${esc(i.name)} 1병 더하기" onclick="add('${i.id}',1)">+</button></div></div>`).join('')}</div>
+  ${OPINIONS?`<div class="sec"><label for="ownerOpinion">점주님 의견 (선택)</label>
+  <textarea class="opinion" id="ownerOpinion" maxlength="500" aria-describedby="opinionHint" placeholder="행사 상품이나 발주에 대한 의견을 남겨 주세요." oninput="opinion=this.value">${esc(opinion)}</textarea>
+  <p class="note" id="opinionHint">${QUANTITY_INTAKE?'비워도 수량을 보낼 수 있어요.':'비워도 발주할 수 있어요.'} 최대 500자이며 본사만 확인합니다. 전화번호나 계좌번호는 적지 말아 주세요.</p></div>`:''}
+  <div class="bar" id="bar"></div>`;
+  refresh();
+}
+function curStore(){const v=$('#st')?.value;return v==='__o'?($('#so').value||'').trim():(v||lastStore)}
+let lastStore='';
+async function pick(v){opinion='';const field=$('#ownerOpinion');if(field)field.value='';$('#so').style.display=v==='__o'?'block':'none';$('#nt').innerHTML='';if(!v||v==='__o')return;lastStore=v;
+  try{const l=await rpc('event_last',{p_slug:SLUG,p_store:v});if(l&&Object.keys(l).length){qty=l;for(const it of E.items){const el=$('#q'+it.id);if(el)el.value=qty[it.id]||''}refresh();$('#nt').innerHTML='<div class="msg info2" style="margin:12px 0 0">이 매장이 전에 보낸 수량을 불러왔어요. 고쳐서 다시 보내면 새 수량으로 바뀌어요.</div>'}}catch(e){}}
+function setq(id,v){const n=Math.max(0,Math.min(999,parseInt(String(v).replace(/[^0-9]/g,''))||0));qty[id]=n;refresh(false,id)}
+function add(id,d){qty[id]=Math.max(0,Math.min(999,(qty[id]||0)+d));$('#q'+id).value=qty[id]||'';refresh()}
+function refresh(){const t=total();for(const it of E.items){const r=$('#r'+it.id);if(r)r.classList.toggle('on',(qty[it.id]||0)>0)}
+  $('#bar').innerHTML=`${err?`<div class="msg warn" style="position:absolute;bottom:100%;left:0;right:0;margin:0 20px 8px" role="alert">${esc(err)}</div>`:''}<div class="sum"><b>${won(t.a)}</b><span>${t.l}개 품목 · ${t.q}병</span></div><button class="btn" onclick="send()" ${state==='sending'||!E.open?'disabled':''}>${state==='sending'?'보내는 중':QUANTITY_INTAKE?'본사에 수량 보내기':'본사에 발주 보내기'}</button>`}
+async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl').value.trim(),t=total();
+  err=store.length<2?($('#st').value==='__o'?'매장 이름을 적어 주세요.':'매장을 먼저 골라 주세요.'):!nm?'점주님 이름을 적어 주세요.':tl&&!/^[0-9]{4}$/.test(tl)?'전화번호 뒤 4자리는 숫자 4개로 적어 주세요.':t.q===0?'발주할 품목의 수량을 1병 이상 넣어 주세요.':'';
+  if(err)return refresh();state='sending';refresh();
+  try{const fresh=SLUG==='dec-2026'?await rpc('event_get',{p_slug:SLUG}):null;
+    if(fresh&&fresh.items.some(item=>E.items.find(old=>old.id===item.id)?.price!==item.price)){
+      E=fresh;state='idle';err='행사 단가가 바뀌었어요. 아래 금액을 다시 확인한 뒤 보내 주세요.';
+      draw();$('#st').value=store;
+      if(!$('#st').value){$('#st').value='__o';$('#so').style.display='block';$('#so').value=store;}
+      $('#nm').value=nm;$('#tl').value=tl;
+      const of=$('#ownerOpinion');if(of)of.value=opinion;
+      for(const item of E.items){const f=$('#q'+item.id);if(f)f.value=qty[item.id]||'';}
+      return refresh();
+    }
+    const r=await rpc(SLUG.startsWith('gw-')?'gw_event_submit':(OPINIONS?'event_submit_with_opinion':'event_submit'),{p_slug:SLUG,p_store:store,p_name:nm,p_tail:tl,p_lines:qty,...(OPINIONS?{p_opinion:opinion.trim()||null}:{})});
+    if(r==='ok'){lastStore=store;state='done';err='';return draw()}
+    err=r==='opinion_too_long'?'점주님 의견은 최대 500자까지 적을 수 있어요.':r==='closed'?'발주 접수가 끝났어요. 본사에 문의해 주세요.':r==='busy'?'지금 보내는 매장이 많아요. 1분 뒤 다시 눌러 주세요. 입력한 수량은 그대로 있어요.':'보내지 못했어요. 입력을 확인하고 다시 눌러 주세요.'}
+  catch(e){err='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 입력한 수량은 그대로 있어요.'}
+  state='idle';refresh()}
+async function hq(){let d;try{d=await rpc(OPINIONS?'event_hq_with_opinions':'event_hq',{p_slug:SLUG,p_token:HQ})}catch(e){}
+  if(!d||!d.ok){$('#app').innerHTML='<div class="head"><h1>볼 수 없어요</h1><p>본사용 링크를 다시 확인해 주세요.</p></div>';return}
+  const O=d.orders;
+  const recorded=(o,i)=>(o.lines[i.id]||0)*(o.saved_unit_prices?.[i.id]??i.price);
+  const by=E.items.map(i=>{const n=O.reduce((s,o)=>s+(o.lines[i.id]||0),0);return{...i,n,amount:O.reduce((s,o)=>s+recorded(o,i),0),st:O.filter(o=>(o.lines[i.id]||0)>0).length}});
+  const tq=O.reduce((s,o)=>s+o.qty,0),ta=O.reduce((s,o)=>s+Number(o.amt),0),tad=by.reduce((s,i)=>s+i.n*i.ad,0);
+  const sentSet=new Set(O.map(o=>o.store.trim())),miss=(E.stores||[]).filter(m=>!sentSet.has(m.trim())),sentN=(E.stores||[]).length-miss.length,dlEnd=E.deadline?new Date(E.deadline+'T23:59:59+09:00'):null;
+  const fmt=x=>{const t=new Date(x);return `${t.getMonth()+1}.${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`};
+  $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)} 현황</h1><p>${O.length}개 매장 · ${tq}병 · ${won(ta)} · 광고선전비 ${won(tad)}</p></div>
+  <div class="sec"><a class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://jvzegpgnuolevutfgirt.supabase.co/functions/v1/event-export?e=${encodeURIComponent(SLUG)}&k=${encodeURIComponent(HQ)}">엑셀로 받기</a><button class="btn2" id="rf" onclick="reloadHq(this)">새로고침</button><p class="note" style="margin-top:8px">${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}:${String(new Date().getSeconds()).padStart(2,'0')}에 불러왔어요. 같은 매장이 다시 보내면 마지막 수량만 셉니다.</p></div>
+  <div class="sec"><h2>매장별 주문 내용</h2>${O.length?O.map(o=>{const L=E.items.filter(i=>(o.lines[i.id]||0)>0);const late=dlEnd&&new Date(o.at)>dlEnd;return `<div class="ord"><div class="oh"><b>${esc(o.store)}</b><span>${esc(o.name)}${o.tail?' '+esc(o.tail):''} · ${fmt(o.at)}${(o.sends||1)>1?` · <em class="warn">${o.sends}번 보냄(처음 ${fmt(o.first_at)})</em>`:''}${late?' · <em class="warn">마감 뒤</em>':''}</span></div>${o.opinion?`<p class="order-opinion"><b>점주님 의견</b>${esc(o.opinion)}</p>`:''}<table>${L.map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${o.lines[i.id]}병</td><td>${won(recorded(o,i))}</td></tr>`).join('')}<tr class="tot"><td>합계</td><td>${o.qty}병</td><td>${won(o.amt)}</td></tr></table></div>`}).join(''):'<p class="note">아직 보낸 매장이 없어요. 점주님께 발주 링크를 보내 주세요.</p>'}</div>
+  <div class="sec"><h2>안 보낸 매장 ${miss.length}곳</h2>${miss.length?`<p class="note">전체 ${E.stores.length}곳 중 ${sentN}곳이 보냈어요.</p><p class="miss">${miss.map(m=>`<span>${esc(m.replace(/^고래맥주창고\s*/,''))}</span>`).join('')}</p>`:'<p class="note">목록의 매장이 모두 보냈어요.</p>'}</div>
+  <div class="sec"><h2>품목별</h2>${by.some(i=>i.n>0)?`<div class="scroll"><table><tr><th>품목 · 주문한 매장</th><th>수량</th><th>금액</th></tr>${by.filter(i=>i.n>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml<span class="who">${O.filter(o=>(o.lines[i.id]||0)>0).map(o=>esc(o.store.replace(/^고래맥주창고\s*/,''))+' '+o.lines[i.id]).join(' · ')}</span></td><td>${i.n}</td><td>${won(i.amount)}</td></tr>`).join('')}</table></div>`:''}<p class="note">주문이 없는 품목 ${by.filter(i=>i.n===0).length}개는 숨겼어요. 엑셀에는 모든 품목이 매장별 칸으로 나와요.</p></div>`;
+  window.__hq={by,O}}
+async function reloadHq(b){b.disabled=true;b.textContent='불러오는 중…';await hq()}
+function csv(){const {by,O}=window.__hq;const c=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const head=['제품명','용량(ml)','본입수','단가(VAT 포함)','광고 선전비','발주수량 합계','금액 합계','광고선전비 합계',...O.map(o=>o.store)];
+  const rows=by.map(i=>[i.name,i.ml,i.pack,i.price,i.ad,i.n,i.amount,i.n*i.ad,...O.map(o=>o.lines[i.id]||0)]);
+  const who=['보낸 분','','','','','','','',...O.map(o=>o.name+(o.tail?' '+o.tail:''))];
+  const blob=new Blob(['﻿'+[head,...rows,who].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${E.title}_발주현황.csv`;a.click()}
+boot();
+</script></body></html>
