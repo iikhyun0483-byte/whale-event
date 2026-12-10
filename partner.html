@@ -50,8 +50,8 @@ async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'P
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 const ls={get(k,d){try{return localStorage.getItem('gwp_'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('gwp_'+k,v)}catch{}}};
 const campLink=c=>c.slug.startsWith('gw-')||['polar-tears-2026','talbot-2026'].includes(c.slug)?BASE+'collect.html?e='+c.slug:c.slug==='hwayo-preorder'?BASE+'hwayo.html':BASE+'index.html?e='+c.slug;
-const PF_STORE=[['owner','점주 이름'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','본사에 남길 말']];
-const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','본사에 남길 말']];
+const PF_STORE=[['owner','점주 이름'],['biz_no','사업자등록번호'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','본사에 남길 말']];
+const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_no','사업자등록번호'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','본사에 남길 말']];
 function parseTable(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());const sep=lines.some(l=>l.includes('\t'))?'\t':',';return lines.map(l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,'')).slice(0,30))}
 let payItem='로열티',payDraft={},editPf=false,docType='단가표',docDraft='';
 let S=null,kind=ls.get('kind','문의'),draft='';

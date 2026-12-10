@@ -233,8 +233,11 @@ const view=html=>{$('view').innerHTML=html;tapify()};
 
 // ── 오늘: 고래의 한 바퀴 + 지금 챙길 일 ──
 function monthSum(m){return D.sm.filter(s=>s.month===m).reduce((a,s)=>a+ +s.net,0)}
+let HOLI=null;async function holiLoad(){if(HOLI)return HOLI;const y=new Date().getFullYear();try{const[a,b]=await Promise.all([pdata({op:'holiday',year:y}),pdata({op:'holiday',year:y+1}).catch(()=>[])]);HOLI=[...a,...b].filter(h=>h.off)}catch(e){HOLI=[]}return HOLI}
+function holiLine(){const t=todayS(),n=(HOLI||[]).filter(h=>h.d>=t).slice(0,3);if(!n.length)return'';const dd2=d=>Math.round((new Date(d)-new Date(t))/864e5);
+  return`<p style="margin:var(--s-1) 0 0;color:var(--text-secondary)">다가오는 쉬는 날 · ${n.map(h=>`${h.d.slice(5).replace('-','.')} ${esc(h.name)}${dd2(h.d)?` (${dd2(h.d)}일 뒤)`:' (오늘)'}`).join(' · ')} <small>공휴일 정보 한국천문연구원</small></p>`}
 function home(){
-  setCrumb('오늘');
+  setCrumb('오늘');if(!HOLI)holiLoad().then(()=>{if(route.p==='home'&&HOLI.length)home()});
   const now=new Date(),cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur),last=ms[ms.length-1],prev=ms[ms.length-2];
   const ln=monthSum(last),pn=monthSum(prev),cn=monthSum(cur),th=(D.sm.find(s=>s.month===cur&&s.through)||{}).through;
   const chg=pn?(ln/pn-1)*100:null,open=D.camps.filter(c=>c.open),soon=open.filter(c=>{const d=dday(c.deadline);return d!=null&&d<=2});
@@ -262,7 +265,7 @@ function home(){
   const stc=st=>D.tasks.filter(t=>isOpen(t)&&t.stage===st).length,stTxt=st=>stc(st)?` · <span class="status muted">할 일 ${stc(st)}</span>`:'';
   const lastResp=D.camps.reduce((a,c)=>c.last&&c.last>a?c.last:a,'');
   const msgs=D.msgs.slice(-6).reverse();
-  view(`<div class="head"><div><h1>${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</h1><p>본사와 가맹점이 매달 도는 한 바퀴를 한 화면에서 봅니다. 숫자는 POS·발주 자료가 들어오는 대로 바뀝니다.</p></div><span class="live ${live?'on':''}"><i></i>${live?'실시간 반영 중':'연결 중'}</span></div>
+  view(`<div class="head"><div><h1>${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</h1><p>본사와 가맹점이 매달 도는 한 바퀴를 한 화면에서 봅니다. 숫자는 POS·발주 자료가 들어오는 대로 바뀝니다.</p>${holiLine()}</div><span class="live ${live?'on':''}"><i></i>${live?'실시간 반영 중':'연결 중'}</span></div>
   <div class="loop">
    <a href="#/stock"><span class="st">상품·재고</span><b>${fmt(D.cat.items)}개 상품</b><p>${D.inv.locs_with?`재고 기록 ${fmt(D.inv.locs_with)}/${fmt((D.inv.stores||0)+1)}곳 · 고래코드 ${fmt(D.inv.items)}개`:'<span class="status warn">재고 실사 전 · 고래코드 '+fmt(D.inv.items||0)+'개</span>'}${stTxt('상품·재고')}</p><p class="src">자료: ${esc((D.cat.by_source||[]).map(x=>x.s.replace(' 공개 자료','')+' '+fmt(x.n)).join(' · '))} · 시험용 ${fmt(D.cat.fake)}개 제외</p></a>
    <a href="#/collect"><span class="st">발주·취합</span><b>${open.length}건 진행 중</b><p>${soon.length?`<span class="status warn">${soon.length}건 마감 임박</span> · `:''}24시간 응답 ${fmt(O.event_orders_24h)}건${stTxt('발주·취합')}</p><p class="src">자료: 점주가 보낸 응답 · ${lastResp?tm(lastResp)+' 최근':'—'}</p></a>
@@ -1035,6 +1038,9 @@ function partnerThread(id){
   <div class="compose"><textarea class="field" id="pr" maxlength="3000" placeholder="${esc(p.name)}에 답장 (거래처 창구에 바로 보여요)"></textarea><div class="acts" style="flex-direction:column;align-items:stretch"><button type="button" class="btn primary" id="ps">답장 보내기</button><button type="button" class="btn s secondary" id="pc">요청 완료</button></div></div></div></div>`);
   const box=$('pm');box.scrollTop=box.scrollHeight;
   $('inv').onclick=()=>copy(inviteText(p));
+  {const ib=document.querySelector('#view .panel .acts');if(ib){const bb=document.createElement('button');bb.type='button';bb.className='btn s secondary';bb.textContent='사업자 상태 확인';ib.appendChild(bb);
+    bb.onclick=async()=>{const no=String(pv.biz_no||'').replace(/\D/g,'');if(no.length!==10){toast('사업자등록번호 10자리가 없어요. "정보 고치기"로 먼저 적어 주세요 (자료 수집 필요)');return}bb.disabled=true;
+      try{const j=await pdata({op:'biz',b_no:[no]}),x=(j.data||[])[0];toast(x?`국세청: ${x.st}${x.tax?' · '+x.tax:''}${x.end?' · 폐업일 '+x.end:''}`:'국세청 응답이 비어 있어요')}catch(e){toast('국세청 조회를 못 했어요: '+e.message)}bb.disabled=false}}}
   document.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>docXl(M.find(m=>m.id==b.dataset.dx)));
   bindPay(()=>partnerThread(id));
   $('pfEd').onclick=async()=>{const r=await formModal(p.kind==='가맹점'?'매장 정보':'거래처 정보',pfFields(p.kind,pv),'저장','계약서나 확인한 내용으로 넣어 주세요. 점주 창구에도 같은 내용이 보여요.');if(!r)return;if(!await needMe())return;try{await rpc('gw_partner_profile_save',{p_partner:id,p_profile:r,p_who:ME});await refresh();if(route.p==='partners')partnerThread(id);toast('저장했어요')}catch(e){toast('저장하지 못했어요: '+e.message)}};
@@ -1044,8 +1050,8 @@ function partnerThread(id){
 }
 
 // ── 자료 채우기: 인수인계 없이 비어 있는 회사 자료 ──
-const PF_STORE=[['owner','점주 이름'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','메모']];
-const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','메모']];
+const PF_STORE=[['owner','점주 이름'],['biz_no','사업자등록번호'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','메모']];
+const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_no','사업자등록번호'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','메모']];
 const pfFields=(kind,v={})=>(kind==='가맹점'?PF_STORE:PF_SUP).map(([k,l,t,o])=>`<label${k==='memo'||k==='address'?' style="grid-column:1/-1"':''}>${l}${t==='sel'?`<select name="${k}" class="field"><option value="">선택</option>${o.map(x=>`<option${v[k]===x?' selected':''}>${x}</option>`).join('')}</select>`:`<input name="${k}" class="field" maxlength="200" ${t==='date'?'type="date"':t==='tel'?'type="tel" inputmode="tel"':''} value="${esc(v[k]||'')}">`}</label>`).join('');
 function storeLists(){
   const P=D.px.partners||[],st=P.filter(p=>p.kind==='가맹점'),cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur).slice(-3);
@@ -1875,7 +1881,7 @@ let STL=null;async function stl(){if(!STL)STL=await rpc('gw_geo_list');return ST
 const stOpt=(sel,all)=>(all?`<option value="">매장 고르기</option>`:'')+(STL||[]).map(s=>`<option value="${s.id}"${String(s.id)===String(sel)?' selected':''}>${esc(s.name)}</option>`).join('');
 Object.assign(PLANNED,{
   pay_online:{t:'픽업 예약 온라인 결제·성인 인증',where:['픽업 예약','#/pickups'],why:'주류는 온라인 결제 전에 성인 인증이 필요하고, 인증·결제 업체 계약이 아직 없어요. 지금은 예약만 받고 매장에서 신분증을 확인한 뒤 결제해요.',need:'본인인증(PASS 등)·결제대행(PG) 계약'},
-  kakao_map:{t:'기상청 날씨 연결',where:['매장 지도·날씨','#/map'],why:'지도·주소 찾기·주변 상권은 카카오(무료)로 연결됐어요. 날씨는 기상청 키가 없어서 노르웨이 기상청(MET Norway, 키 없음) 예보를 써요.',need:'기상청 공공데이터포털 단기예보 키 (무료 신청)'},
+  kakao_map:{t:'10일 날씨 (기상청 중기예보)',where:['매장 지도·날씨','#/map'],why:'3일 날씨는 기상청 단기예보로 연결됐어요. 4~10일 예보(중기예보)는 12.11에 활용신청해서 인증키가 적용되기를 기다리는 중이에요.',need:'공공데이터포털 중기예보 인증키 적용 (신청 후 보통 1~2시간)'},
   kakao_msg:{t:'카카오톡 자동 알림(알림톡)',where:['공지','#/notices'],why:'점주에게 자동으로 카톡을 보내려면 유료 알림톡과 발송 대행사 계약이 필요해요. 지금은 "카카오톡으로 보내기"로 본사 직원이 단톡방을 골라 보내요.',need:'카카오 비즈니스 채널 + 알림톡 대행사 계약 (건당 과금)'},
   kakao_ch:{t:'카카오톡 채널 추가 버튼',where:['손님 매장 찾기','find.html'],why:'고래맥주창고 카카오톡 채널 ID가 고래웨어에 없어요.',need:'카카오톡 채널 관리자센터의 채널 ID (예: _xxxxx)'},
   pos_feed:{t:'POS 판매 자동 받기',where:['POS 판매 파일','#/posup'],why:'POS 업체와 자동 연동이 없어서, 매장이나 본사가 판매 파일을 올려야 재고에서 빠져요.',need:'키움포스·오케이포스 연동(API) 계약'}
@@ -1962,7 +1968,7 @@ async function counts(){setCrumb('실사 일치율');bLoad(240);let x;try{x=awai
 let LEAF=null;function leaflet(){if(LEAF)return LEAF;LEAF=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
   const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>res(window.L);s.onerror=()=>{LEAF=null;rej(Error('지도 도구를 불러오지 못했어요'))};document.head.appendChild(s)});return LEAF}
 const METS=c=>{c=String(c||'');return /thunder/.test(c)?'뇌우':/sleet/.test(c)?'진눈깨비':/snow/.test(c)?'눈':/rain/.test(c)?'비':/fog/.test(c)?'안개':/partlycloudy/.test(c)?'구름 조금':/cloudy/.test(c)?'흐림':/fair/.test(c)?'대체로 맑음':/clearsky/.test(c)?'맑음':''};
-function wTip(d){if(!d)return'';const t=[];if(d.mm>=1)t.push('비 예보: 포장·배달 안내를 미리 올려요');if(d.mx>=28)t.push('더운 날: 시원한 맥주를 앞 칸에 진열해요');if(d.mn<=0)t.push('추운 날: 따뜻한 안주를 앞에 내요');return t.join(' · ')}
+function wTip(d){if(!d)return'';const t=[];if(d.mm>=1||d.pop>=60)t.push('비 예보: 포장·배달 안내를 미리 올려요');if(d.mx>=28)t.push('더운 날: 시원한 맥주를 앞 칸에 진열해요');if(d.mn<=0)t.push('추운 날: 따뜻한 안주를 앞에 내요');return t.join(' · ')}
 // 날씨: 노르웨이 기상청(MET Norway, 키 없음·상업 이용 가능). 매장마다 1번, 1시간 동안 브라우저에 보관
 async function met(lat,lng){const k='met_'+lat.toFixed(2)+'_'+lng.toFixed(2);try{const c=JSON.parse(sessionStorage.getItem(k)||'null');if(c&&Date.now()-c.at<36e5)return c.d}catch{}
   const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(3)}&lon=${lng.toFixed(3)}`);if(!r.ok)throw Error(r.status===429?'날씨 서버가 잠시 바빠요':'날씨 서버 '+r.status);
@@ -1970,7 +1976,13 @@ async function met(lat,lng){const k='met_'+lat.toFixed(2)+'_'+lng.toFixed(2);try
     const a=t.data.instant.details.air_temperature;D.mx=Math.max(D.mx,a);D.mn=Math.min(D.mn,a);const n1=t.data.next_1_hours,n6=t.data.next_6_hours;
     if(n1)D.mm+=n1.details.precipitation_amount||0;else if(n6&&h%6===0)D.mm+=n6.details.precipitation_amount||0;const sy=(n1||n6||{}).summary;if(sy&&Math.abs(h-13)<D.sh){D.sh=Math.abs(h-13);D.sym=sy.symbol_code}}
   const d=Object.values(day).sort((a,b)=>a.t.localeCompare(b.t)).slice(0,3).map(x=>({t:x.t,c:x.sym,mx:Math.round(x.mx),mn:Math.round(x.mn),mm:Math.round(x.mm*10)/10}));try{sessionStorage.setItem(k,JSON.stringify({at:Date.now(),d}))}catch{}return d}
-async function weather(list){const o={},q=list.slice();let err=null;await Promise.all(Array.from({length:4},async()=>{while(q.length){const s=q.shift();try{o[s.id]=await met(s.lat,s.lng)}catch(e){err=e}}}));if(!Object.keys(o).length&&err)throw err;return o}
+// ── 공공데이터포털 (무료): 서버 함수 gw-public-data가 인증키를 갖고 부른다 ──
+async function pdata(body){const r=await fetch(SB+'/functions/v1/gw-public-data',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:'응답을 읽지 못했어요'}));if(!r.ok||(j&&j.error))throw Error((j&&j.error)||('공공데이터 오류 '+r.status));return j}
+const KSKY=d=>d.pty===1||d.pty===4?'비':d.pty===2?'비·눈':d.pty===3?'눈':d.sky===1?'맑음':d.sky===3?'구름 많음':d.sky===4?'흐림':'';
+async function weatherKma(list){const j=await pdata({op:'kma',stores:list.map(s=>({id:s.id,lat:s.lat,lng:s.lng}))});const o={};
+  for(const s of list){const d=j.days[s.id];if(Array.isArray(d))o[s.id]=d.map(x=>({t:x.t,c:'',kma:KSKY(x),mx:x.mx,mn:x.mn,mm:x.mm,pop:x.pop}))}if(!Object.keys(o).length)throw Error('기상청 예보가 비어 있어요');o._src='기상청 단기예보';return o}
+async function weather(list){try{return await weatherKma(list)}catch(e){console.warn('기상청 대신 노르웨이 기상청',e.message)}const r0=await weatherMet(list);r0._src='노르웨이 기상청(MET Norway)';return r0}
+async function weatherMet(list){const o={},q=list.slice();let err=null;await Promise.all(Array.from({length:4},async()=>{while(q.length){const s=q.shift();try{o[s.id]=await met(s.lat,s.lng)}catch(e){err=e}}}));if(!Object.keys(o).length&&err)throw err;return o}
 async function mapPage(){setCrumb('매장 지도·날씨');bLoad(420);STL=null;let L;try{L=await stl()}catch(e){if(route.p==='map')bErr('매장 목록을 불러오지 못했어요',e,mapPage);return}if(route.p!=='map')return;
   const has=L.filter(s=>s.lat!=null&&s.lng!=null),pub=L.filter(s=>s.public&&s.addr);
   view(`<div class="head"><div><h1>매장 지도·날씨</h1><p>매장 주소와 좌표를 적으면 지도에 보이고, 매장별 3일 날씨와 진열·홍보 추천이 나와요. 손님 매장 찾기 페이지에 보일지도 여기서 정해요.</p></div><a class="btn secondary" href="find.html" target="_blank" rel="noopener">손님 페이지 열기</a></div>
@@ -1987,7 +1999,7 @@ async function mapPage(){setCrumb('매장 지도·날씨');bLoad(420);STL=null;l
       const col=getComputedStyle(document.documentElement).getPropertyValue('--action-primary').trim();const b=[];
       has.forEach(s=>{Lf.circleMarker([s.lat,s.lng],{radius:8,color:col,fillColor:col,fillOpacity:.85,weight:2}).addTo(mp).bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.addr||'')}`);b.push([s.lat,s.lng])});
       b.length===1?mp.setView(b[0],14):mp.fitBounds(b,{padding:[24,24]})}catch(e){const g=$('gmap');if(g)g.outerHTML=`<div class="callout warn" style="margin-bottom:var(--s-4)"><div>${esc(e.message)}. 새로고침 후 다시 열어 주세요.</div></div>`}
-    try{const W=await weather(has);for(const s of has){const c=$('w'+s.id);if(!c)continue;const w=W[s.id];c.innerHTML=w?w.map(d=>`${METS(d.c)} ${d.mn}~${d.mx}°${d.mm?` <small>비 ${d.mm}mm</small>`:''}`).join('<br>')+(wTip(w[0])?`<br><small class="status warn">${esc(wTip(w[0]))}</small>`:''):'<small>날씨 없음</small>'}}
+    try{const W=await weather(has);{const sc=$('mapSrc');if(sc)sc.textContent=sc.textContent.replace(/날씨 .*$/,'날씨 '+W._src)}for(const s of has){const c=$('w'+s.id);if(!c)continue;const w=W[s.id];c.innerHTML=w?w.map(d=>`${d.kma??METS(d.c)} ${d.mn}~${d.mx}°${d.pop!=null?` <small>비 올 확률 ${d.pop}%</small>`:d.mm?` <small>비 ${d.mm}mm</small>`:''}`).join('<br>')+(wTip(w[0])?`<br><small class="status warn">${esc(wTip(w[0]))}</small>`:''):'<small>날씨 없음</small>'}}
     catch(e){has.forEach(s=>{const c=$('w'+s.id);if(c)c.innerHTML=`<small>날씨를 받지 못했어요 (${esc(e.message)})</small>`})}}}
 async function geocode(addr){try{return{...await kGeocode(addr),src:'카카오'}}catch(e){}return{...await geocodeOsm(addr),src:'오픈스트리트맵'}}
 async function geocodeOsm(addr){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(addr),{referrerPolicy:'strict-origin-when-cross-origin'});if(!r.ok)throw Error('좌표 서버 '+r.status);const j=await r.json();if(!j.length)throw Error('이 주소로 좌표를 찾지 못했어요. 도로명 주소로 적거나 좌표를 직접 적어 주세요');return{lat:+(+j[0].lat).toFixed(6),lng:+(+j[0].lon).toFixed(6),label:j[0].display_name}}
@@ -2003,8 +2015,11 @@ function openGeo(id){const s=(STL||[]).find(x=>String(x.id)===String(id));if(!s)
   const q=x=>dr.querySelector(x);
   q('#gPost').onclick=async()=>{try{const a=await postcode();if(a){q('#gA').value=a;q('#gFind').click()}}catch(e){toast('주소 찾기를 열지 못했어요: '+e.message)}};
   if(q('#gNearGo'))q('#gNearGo').onclick=async()=>{const B=q('#gNear');B.innerHTML='<div class="skeleton" style="height:80px;border-radius:var(--r-md)"></div>';
+    const pub=Promise.all([pdata({op:'sangga',lat:s.lat,lng:s.lng,radius:500}).catch(e=>({error:e.message})),pdata({op:'festival',lat:s.lat,lng:s.lng,km:10}).catch(e=>({error:e.message}))]);
+    pub.then(([sg,fe])=>{const X=document.createElement('div');X.innerHTML=`<h4 class="h">상권 (소상공인시장진흥공단 상가정보 · 반경 500m)</h4>${sg.error?`<div class="callout warn"><div>상가정보를 받지 못했어요: ${esc(sg.error)}</div></div>`:kv([['전체 점포',fmt(sg.total)+'곳'],['주점·호프',fmt(sg.pub)+'곳'],['편의점·슈퍼·주류 소매',fmt(sg.shop)+'곳'],['많은 업종',sg.top.slice(0,5).map(([k,v])=>`${k} ${fmt(v)}`).join(' · ')]])}
+      <h4 class="h">근처 축제·행사 (한국관광공사 · 10km 안 · 45일 안 시작)</h4>${fe.error?`<div class="callout warn"><div>축제 정보를 받지 못했어요: ${esc(fe.error)}</div></div>`:fe.items.length?`<div class="rows">${fe.items.map(x=>`<div class="row"><div class="body"><b style="white-space:normal">${esc(x.title)}</b><span>${dd(x.s.replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3'))} ~ ${dd(x.e.replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3'))} · ${x.km}km · ${esc(x.addr||'')}</span></div></div>`).join('')}</div>`:'<p style="color:var(--text-secondary)">10km 안에 곧 열리는 축제·행사가 없어요.</p>'}`;const B2=q('#gNear');if(B2)B2.appendChild(X)});
     try{const n=await kNearby(s.lat,s.lng);B.innerHTML=`${kv([['편의점 (500m)',fmt(n.cs.n)+'곳'],['대형마트 (1km)',fmt(n.mt.n)+'곳'],['주류·와인 판매점 (1km)',fmt(n.liquor.n)+'곳']])}${n.liquor.top.length?`<div class="rows" style="margin-top:var(--s-2)">${n.liquor.top.map(x=>`<a class="row" href="${esc(x.place_url)}" target="_blank" rel="noopener"><div class="body"><b>${esc(x.place_name)}</b><span>${fmt(+x.distance)}m · ${esc(x.category_name.split(' > ').slice(-1)[0])}</span></div></a>`).join('')}</div>`:''}`}
-    catch(e){B.innerHTML=`<div class="callout warn"><div>주변 상권을 찾지 못했어요: ${esc(e.message)}</div></div>`}};
+    catch(e){B.innerHTML=`<div class="callout warn"><div>카카오 주변 장소를 찾지 못했어요: ${esc(e.message)}</div></div>`}};
   q('#gFind').onclick=async()=>{const a=q('#gA').value.trim();if(!a){toast('주소를 먼저 적어 주세요');q('#gA').focus();return}q('#gMsg').textContent='찾는 중…';try{const g=await geocode(a);q('#gLa').value=g.lat;q('#gLo').value=g.lng;q('#gMsg').textContent=`찾았어요 (${g.src}): `+g.label.slice(0,60)+' · 맞는지 확인해 주세요'}catch(e){q('#gMsg').textContent=e.message}};
   q('#gSave').onclick=async()=>{if(!await needMe())return;const la=q('#gLa').value.trim(),lo=q('#gLo').value.trim();if((la||lo)&&!(/^\d+(\.\d+)?$/.test(la)&&/^\d+(\.\d+)?$/.test(lo))){toast('위도·경도를 숫자로 적어 주세요');return}
     if(q('#gPub').checked&&!q('#gA').value.trim()){toast('손님 페이지에 보이려면 주소가 필요해요');return}
