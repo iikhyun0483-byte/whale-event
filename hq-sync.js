@@ -198,7 +198,8 @@
       const G = g.document.form1;
       for (const m of (jobs.months || MONTHS)) {
         G.date1_1.value = m + '-01'; G.date1_2.value = m === cur ? today : m + '-' + pad(lastDay(m)); G.S_METHOD.value = 'search'; G.SHEETSEQ.value = '1';
-        const j = await okposQuery(g);
+        let j = {};
+        for (let t = 0; t < 3; t++) { if (t) await sl(1200); j = await okposQuery(g); if ((j.Data || []).length) break; }
         out.gender.push({ month: m, rows: (j.Data || []).filter(x => x.COM_CD_NM).map(x => [x.COM_CD_NM, +x.FD_GST_CNT || 0, +x.DCM_SALE_AMT || 0]) });
       }
       fr.remove();

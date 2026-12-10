@@ -49,7 +49,7 @@ th{font-weight:600;color:var(--mute);white-space:nowrap}td.r,th.r{text-align:rig
 <header class="top band"><div class="wrap">
   <div class="topgrid">
     <div>
-      <small class="mute">WHALE BEER FACTORY · 본사 내부 전용</small>
+      <small class="mute">WHALE BEER FACTORY · 본사 내부 전용 · <a href="hq-settlement.html">월 정산 관제</a> · <a href="hq-insight.html">매출 인사이트</a></small>
       <h1>주종·제품별 월간 판매</h1>
       <p class="mute" style="margin:8px 0 0">위스키·양주 · 와인 · 맥주 · 한국술 · 중국술 · 일본술 — 키움포스·오케이포스 상품별 원본 기준</p>
     </div>
@@ -147,6 +147,7 @@ th{font-weight:600;color:var(--mute);white-space:nowrap}td.r,th.r{text-align:rig
       <p style="margin:0 0 8px"><b>처음 한 번만:</b> 아래 버튼을 브라우저 <b>즐겨찾기 막대</b>로 끌어다 놓으세요 (PC 크롬·엣지, 즐겨찾기 막대가 안 보이면 Ctrl+Shift+B).</p>
       <p style="margin:0 0 10px"><a class="bm" id="bmLink" href="#">🐋 고래 POS 가져오기</a></p>
       <p style="margin:0" class="note"><b>쓸 때마다:</b> 키움포스 또는 오케이포스에 본사 계정으로 로그인한 화면에서 즐겨찾기의 <b>🐋 고래 POS 가져오기</b>를 누르세요. 전 매장의 지난달·이번 달(오늘까지) 상품별 매출을 받아 합계를 검증한 뒤 이 분석판에 바로 반영합니다. 두 POS에서 한 번씩 누르면 됩니다. 비밀번호는 읽지도 저장하지도 않습니다.</p>
+      <p class="note" style="margin:10px 0 0"><b>과거 자료 한 번에:</b> 시작 월 <input type="month" id="hFrom" value="2025-01" style="min-height:34px;padding:2px 6px"> 을 고른 뒤 <a class="bm" id="bmHist" href="#" style="padding:6px 12px">🐋 과거 전체 가져오기</a> 를 즐겨찾기 막대로 끌어다 놓고 POS에서 한 번 누르세요. 그 달부터 지난달까지 전부 받습니다(달마다 몇 초).</p>
       <p class="note" id="syncMsg" style="margin:8px 0 0"></p>
     </div>
     <h2>원본 파일로 가져오기</h2>
@@ -497,7 +498,7 @@ async function saveOvr(k,g){await sbRpc('hqs_set_override',{k,g:g||''})}
 const POS_ORIGINS=['https://asp.kiwoompaypos.co.kr','https://okasp.okpos.co.kr'];
 const APP_BASE='https://iikhyun0483-byte.github.io/whale-event/';
 const BOOKMARKLET=`javascript:(()=>{window.__wsw=window.open('${APP_BASE}hq-product-sales.html#sync','whale_hq');const s=document.createElement('script');s.src='${APP_BASE}hq-sync.js?v='+Date.now();document.body.appendChild(s)})()`;
-let SYNC_BUSY=false;
+let SYNC_BUSY=false,CHANGED=false;
 function okposLoad(it){
   const out=[],seen=new Set();
   for(const x of it.rows){const code=String(x.c??'').trim();if(!code)continue;if(seen.has(code))throw Error('같은 상품코드가 두 번 나옵니다: '+code);seen.add(code);out.push([code,norm(x.n),x.l||'',x.m||'',toN(x.q),toN(x.a),null,null])}
@@ -516,10 +517,12 @@ async function syncImport(p){
       const sum=L.rows.reduce((s,r)=>s+r[5],0);
       const desc=`${SRC[L.src]} ${L.month}${L.through?' ('+L.through+'까지)':''} · 상품 ${fmt(L.rows.length)}개 · 실매출 ${fmt(sum)}원`;
       li.textContent=desc+' · 서버 저장 중…';
-      let r=await saveImport(L);if(r.status==='exists')r=await saveImport(L,true);
+      const pay=rep=>sbRpc('hqs_import_load',{payload:{src:L.src,month:L.month,scope:L.scope,through:L.through||'',via:L.via,origin:'POS 가져오기',file_total:L.fileTotal,zero_rows:L.zeroRows||0,rows:L.rows},replace_existing:rep});
+      let r=await pay(false);if(r.status==='exists')r=await pay(true);CHANGED=true;
       const t=desc+(r.status==='same'?' — 변동 없음':r.status==='replaced'?' — 최신 자료로 갱신':' — 새로 반영');
       li.textContent=t;lines.push(t);
     }catch(e){const t=`${SRC[p.src]} ${it.month} — 반영 안 함: ${e.message}`;li.innerHTML=`<span class="bad">${esc(t)}</span>`;lines.push(t)}}
+  if(CHANGED){msg.textContent='화면 새로 고치는 중…';await loadAll();CHANGED=false}
   msg.textContent=`${SRC[p.src]} 가져오기 끝 · ${new Date().toLocaleString('ko-KR')}`;
   return lines;
 }
@@ -565,6 +568,7 @@ $('ptab').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');i
 document.addEventListener('click',e=>{if(e.target.id==='more'){S.limit+=100;renderTable(months().filter(m=>m>=S.from&&m<=S.to));return}const b=e.target.closest('.mom li button');if(b){S.sel=b.dataset.k;renderDetail();$('detail').scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('change',async e=>{const s=e.target.closest('select[data-ovr]');if(!s)return;const k=s.dataset.ovr,v=s.value;const prev=OVR[k];if(v)OVR[k]=v;else delete OVR[k];rebuild();render();try{await saveOvr(k,v);$('ovrNote').textContent='저장됨: '+k+' → '+(v||'자동')}catch(err){if(prev)OVR[k]=prev;else delete OVR[k];rebuild();render();$('ovrNote').textContent='저장 실패(되돌림): '+err.message}});
 on('file','change',e=>{handleFiles([...e.target.files]);e.target.value=''});
+{const hb=$('bmHist'),hf=$('hFrom');const setH=()=>{hb.href=BOOKMARKLET.replace('javascript:(()=>{','javascript:(()=>{window.__wsFrom=\''+(hf.value||'2025-01')+'\';')};setH();hf.onchange=setH;hb.addEventListener('click',e=>{e.preventDefault();$('syncMsg').textContent='이 버튼은 즐겨찾기 막대로 끌어다 놓은 뒤, POS 화면에서 누르는 버튼입니다.'})}
 {const b=$('bmLink');b.href=BOOKMARKLET;b.addEventListener('click',e=>{e.preventDefault();$('syncMsg').textContent='이 버튼은 여기서 누르는 게 아니라 즐겨찾기 막대로 끌어다 놓은 뒤, POS 화면에서 누르는 버튼입니다.'})}
 const dz=$('drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files])});
 
