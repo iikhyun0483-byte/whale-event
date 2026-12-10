@@ -392,12 +392,13 @@ const BOOKMARKLET=`javascript:(()=>{window.__wsMode='settle';window.__wsw=window
 let SYNC_BUSY=false;
 function jobs(){
   const c=curM(),p=prevMonth(c),t=todayS();
+  const fm=(location.hash.match(/from=(20\d\d-\d\d)/)||[])[1];const range=[];if(fm&&fm<p){for(let m=fm;m<=c;m=(d=>{d.setMonth(d.getMonth()+1);return d.toLocaleDateString('sv').slice(0,7)})(new Date(m+'-01T00:00:00')))range.push(m)}
   const cutoff=new Date(Date.now()-120*864e5).toLocaleDateString('sv');
   const evs=EVENTS.filter(e=>!e.hidden&&e.d_to>=cutoff&&e.d_from<=t).map(e=>{const st=evSrcsNeeded(e);
     // 진행 중인 달은 매장 목록이 아직 없을 수 있어 지난달 매장을 같이 넣는다
     if(e.d_to>=c+'-01')for(const s of SM)if(s.month===p&&s.net>0)st[s.src].add(s.code);
     return{id:e.id,name:e.name,d_from:e.d_from,d_to:e.d_to,stores:{KIWOOM:[...st.KIWOOM],OKPOS:[...st.OKPOS]}}});
-  return{months:[p,c],events:evs};
+  return{months:range.length?range:[p,c],events:evs};
 }
 function sheetRows(buf){const wb=XLSX.read(buf,{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null,blankrows:false})}
 function parseKiwoomStores(buf){

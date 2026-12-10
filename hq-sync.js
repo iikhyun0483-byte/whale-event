@@ -45,11 +45,19 @@
     await send(payload);
   } catch (e) { log('중단: ' + e.message, true); done(); }
 
+  function openPanel(page) { // 팝업이 막히면 POS 화면 안에 작은 창으로 연다
+    let fr = document.getElementById('__wsApp');
+    if (fr) fr.remove();
+    fr = document.createElement('iframe'); fr.id = '__wsApp';
+    fr.style.cssText = 'position:fixed;right:16px;top:16px;width:min(560px,92vw);height:min(460px,70vh);z-index:2147483646;border:2px solid #16233D;border-radius:10px;background:#fff';
+    fr.src = page; document.body.appendChild(fr);
+    return fr.contentWindow;
+  }
   // ── 정산 모드: 매장별 월 매출 + 행사 대상 매장별 상품 실적 ──
   async function connect(page) {
     let win = window.__wsw;
     if (!win || win.closed) win = window.open(page, 'whale_settle');
-    if (!win) throw Error('팝업이 막혔습니다. 주소창 오른쪽에서 팝업 허용 후 다시 눌러 주세요');
+    if (!win) win = openPanel(page);
     log('정산판과 연결 중…');
     const jobs = await new Promise((res, rej) => {
       const t = setTimeout(() => rej(Error('정산판이 응답하지 않습니다')), 60000);
@@ -317,7 +325,7 @@
   async function send(payload) {
     let win = window.__wsw;
     if (!win || win.closed) win = window.open(PAGE, 'whale_hq');
-    if (!win) throw Error('팝업이 막혔습니다. 주소창 오른쪽에서 팝업 허용 후 다시 눌러 주세요');
+    if (!win) win = openPanel(PAGE);
     log('분석판으로 보내는 중…');
     const ready = new Promise((res, rej) => {
       const t = setTimeout(() => rej(Error('분석판이 응답하지 않습니다')), 60000);
