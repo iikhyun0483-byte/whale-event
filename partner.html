@@ -51,7 +51,7 @@ const campLink=c=>c.slug.startsWith('gw-')||['polar-tears-2026','talbot-2026'].i
 const PF_STORE=[['owner','점주 이름'],['phone','연락처','tel'],['address','매장 주소'],['open_date','오픈일','date'],['contract_start','계약 시작일','date'],['contract_end','계약 끝나는 날','date'],['royalty_type','로열티 방식','sel',['월 정액','매출의 %','없음','모름']],['royalty_value','로열티 금액·비율'],['pos','POS','sel',['키움','오케이','기타']],['memo','본사에 남길 말']];
 const PF_SUP=[['manager','담당자'],['phone','연락처','tel'],['biz_items','취급 품목'],['terms','결제·공급 조건'],['memo','본사에 남길 말']];
 function parseTable(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());const sep=lines.some(l=>l.includes('\t'))?'\t':',';return lines.map(l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,'')).slice(0,30))}
-let editPf=false,docType='단가표',docDraft='';
+let payItem='로열티',payDraft={},editPf=false,docType='단가표',docDraft='';
 let S=null,kind=ls.get('kind','문의'),draft='';
 async function load(){S=await rpc('gw_portal',{p_token:T})}
 function render(){
@@ -65,13 +65,20 @@ function render(){
   <section class="sec" id="pfSec"><h2>${P.kind==='가맹점'?'우리 매장 정보':'우리 회사 정보'} <small>${filled.length?`${filled.length}/${F.length}칸 · ${tm(P.profile_at)} 저장`:'<span class="status warn">비어 있어요</span>'}</small></h2>
    ${showForm?`${filled.length?'':`<p style="margin:0 0 var(--s-2);color:var(--text-secondary)">본사에 ${P.kind==='가맹점'?'매장':'거래처'} 정보가 없어요. 아는 칸만 한 번 채워 주세요. 나중에 고칠 수 있어요.</p>`}${F.map(([k,l,t,o])=>`<label>${l}${t==='sel'?`<select class="field" data-pf="${k}"><option value="">선택</option>${o.map(x=>`<option${pv[k]===x?' selected':''}>${x}</option>`).join('')}</select>`:`<input class="field" data-pf="${k}" maxlength="200" ${t==='date'?'type="date"':t==='tel'?'type="tel" inputmode="tel"':''} value="${esc(pv[k]||'')}">`}</label>`).join('')}<div class="acts" style="margin-top:var(--s-4)"><button type="button" class="btn strong" id="pfSave" style="flex:1">정보 저장</button>${filled.length?'<button type="button" class="btn ghost" id="pfCancel">취소</button>':''}</div>`
    :`<div>${filled.map(f=>`<div class="item" style="padding:var(--s-2) 0"><div class="m">${f[1]}</div><b style="font-size:15px">${esc(pv[f[0]])}</b></div>`).join('')}</div><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="pfEdit">정보 고치기</button></div>`}</section>
+  ${P.kind==='가맹점'?`<section class="sec" id="paySec"><h2>본사에 송금 신고</h2><p style="margin:0;color:var(--text-secondary)">본사 계좌로 돈을 보냈으면 알려 주세요. 본사가 통장에서 확인하면 아래 주고받은 내용에 "입금 확인"으로 바뀌어요.</p>
+   <div class="segmented" role="radiogroup" aria-label="무엇에 대한 돈" style="margin-top:var(--s-3)">${['로열티','광고선전비','행사 상품 대금','기타'].map(k=>`<button type="button" role="radio" aria-checked="${k===payItem}" aria-selected="${k===payItem}" data-pi="${k}">${k}</button>`).join('')}</div>
+   <label>보낸 금액 (원)<input class="field" id="pa" inputmode="numeric" placeholder="예: 330000" value="${esc(payDraft.amount||'')}"></label>
+   <label>보낸 날짜<input class="field" id="pd" type="date" value="${esc(payDraft.sent_on||new Date().toLocaleDateString('sv'))}"></label>
+   <label>입금자 이름 (통장에 찍힌 이름)<input class="field" id="pp" maxlength="40" value="${esc(payDraft.payer||'')}"></label>
+   <label>메모 (선택)<input class="field" id="pm" maxlength="300" placeholder="예: 11월 로열티" value="${esc(payDraft.memo||'')}"></label>
+   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="paySend" style="width:100%">송금 신고하기</button></div></section>`:''}
   ${P.kind!=='가맹점'?`<section class="sec"><h2>단가표·입고 자료 보내기</h2><p style="margin:0;color:var(--text-secondary)">엑셀에서 표를 제목 줄까지 복사해 아래에 붙여 넣으면 본사가 엑셀로 그대로 받아요.</p>
    <div class="segmented" role="radiogroup" aria-label="자료 종류" style="margin-top:var(--s-3)">${['단가표','입고 예정','재고','기타'].map(k=>`<button type="button" role="radio" aria-checked="${k===docType}" aria-selected="${k===docType}" data-dk="${k}">${k}</button>`).join('')}</div>
    <label>표 붙여 넣기<textarea class="field" id="dt" rows="5" placeholder="상품명	용량	단가	입고일 …"></textarea></label><div class="cnt" id="dp">붙여 넣으면 줄 수가 보여요</div>
    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn strong" id="dsend" style="width:100%">본사에 ${docType} 보내기</button></div></section>`:''}
   ${S.camps.length?`<section class="sec"><h2>받는 중인 발주·수량 취합</h2>${S.camps.map(c=>`<div class="item"><b>${esc(c.title)}</b><div class="m">${c.deadline?esc(c.deadline.slice(5).replace('-','.'))+'까지':'마감일 없음'}</div><div class="acts"><a class="btn s secondary" href="${esc(campLink(c))}">수량 입력하러 가기</a></div></div>`).join('')}</section>`:''}
   <section class="sec"><h2>본사와 주고받은 내용</h2>
-   <div class="msgs" id="ms">${S.msgs.map(m=>`<div class="msg ${m.dir==='in'?'me':''}"><div class="who">${m.dir==='in'?'':esc(m.who)+' · '}${esc(m.kind)} · ${tm(m.at)}${m.dir==='in'?` · ${m.status==='완료'?'처리 끝':m.status==='처리 중'?'본사 확인함':'본사 확인 전'}`:''}</div><div class="bub">${esc(m.body)}</div></div>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-welcome.png" alt=""><b>아직 주고받은 내용이 없어요</b>궁금한 점, 요청, 자료를 아래에 적어 보내면 본사 담당자가 바로 봐요.</div>'}</div>
+   <div class="msgs" id="ms">${S.msgs.map(m=>`<div class="msg ${m.dir==='in'?'me':''}"><div class="who">${m.dir==='in'?'':esc(m.who)+' · '}${esc(m.kind)} · ${tm(m.at)}${m.dir==='in'?` · ${m.kind==='송금 신고'?`<b class="status ${m.status==='입금 확인'?'ok':m.status==='입금 안 보임'?'danger':'warn'}">${esc(m.status)}</b>`:m.status==='완료'?'처리 끝':m.status==='처리 중'?'본사 확인함':'본사 확인 전'}`:''}</div><div class="bub">${esc(m.body)}</div></div>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-welcome.png" alt=""><b>아직 주고받은 내용이 없어요</b>궁금한 점, 요청, 자료를 아래에 적어 보내면 본사 담당자가 바로 봐요.</div>'}</div>
   </section>
   <section class="sec" aria-label="본사에 보내기"><h2>본사에 보내기</h2>
    <div class="segmented" role="radiogroup" aria-label="종류">${['문의','요청','자료'].map(k=>`<button type="button" role="radio" aria-checked="${k===kind}" aria-selected="${k===kind}" data-k="${k}">${k}</button>`).join('')}</div>
@@ -79,6 +86,10 @@ function render(){
    <label>내용<textarea class="field" id="mb" rows="4" maxlength="3000" placeholder="${kind==='자료'?'예: 이번 주 입고 예정 목록을 붙여 넣어 주세요':kind==='요청'?'예: ○○ 상품 2박스 추가 공급 요청드려요':'예: 이번 행사 기간이 언제까지인가요?'}"></textarea></label><div class="cnt"><span id="cn">0</span>/3000</div>
    <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary l" id="send" style="width:100%">본사에 ${kind} 보내기</button></div>
   </section>`;
+  const pa=$('pa');if(pa){const keep=()=>{payDraft={amount:$('pa').value,sent_on:$('pd').value,payer:$('pp').value,memo:$('pm').value}};['pa','pd','pp','pm'].forEach(i=>$(i).oninput=keep);
+   document.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{keep();payItem=b.dataset.pi;render()});
+   $('paySend').onclick=async()=>{keep();const amt=payDraft.amount.replace(/[^0-9]/g,'');if(!amt){toast('보낸 금액을 적어 주세요');$('pa').focus();return}if(!payDraft.sent_on){toast('보낸 날짜를 골라 주세요');return}
+     $('paySend').disabled=true;try{await rpc('gw_portal_payment',{p_token:T,p_who:payDraft.payer||'',p:{item:payItem,amount:amt,sent_on:payDraft.sent_on,payer:payDraft.payer,memo:payDraft.memo}});payDraft={};await load();render();toast('송금 신고를 보냈어요. 본사가 확인하면 알려 드려요')}catch(e){$('paySend').disabled=false;toast('보내지 못했어요: '+e.message)}}}
   const dta=$('dt');if(dta){dta.value=docDraft;const pv2=()=>{const r=parseTable(dta.value);$('dp').textContent=r.length?`${Math.max(r.length-1,0)}줄 · 칸 ${r[0].length}개${r.length<2?' (제목 줄과 내용을 함께 붙여 넣어 주세요)':''}`:'붙여 넣으면 줄 수가 보여요'};dta.oninput=pv2;pv2();
    document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{docType=b.dataset.dk;render()});
    $('dsend').onclick=async()=>{const r=parseTable(dta.value);if(r.length<2){toast('제목 줄과 내용을 함께 붙여 넣어 주세요');dta.focus();return}$('dsend').disabled=true;try{await rpc('gw_portal_doc',{p_token:T,p_who:$('who')?$('who').value.trim():'',p_doc_type:docType,p_rows:r,p_note:''});docDraft='';dta.value='';await load();render();toast(`본사에 ${docType}를 보냈어요`)}catch(e){$('dsend').disabled=false;toast('보내지 못했어요: '+e.message)}}}
