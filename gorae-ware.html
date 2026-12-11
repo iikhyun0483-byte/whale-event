@@ -252,7 +252,7 @@ const eok=n=>{n=+n||0;const a=Math.abs(n);return a>=1e8?(n/1e8).toFixed(2)+'억'
 const todayS=()=>new Date().toLocaleDateString('sv');
 const nkey=s=>String(s??'').replace(/\(폐점\)|고래맥주창고|&|\s|\(|\)/g,'').toLowerCase();
 // 매장 명단 이름(예: 대구현풍점)과 POS 매출 이름(예: 현풍점)이 다를 때 같은 매장으로 묶는다
-function storeAlias(){const sn={};for(const s of D.sm)sn[nkey(s.name)]=s.name;const rk=new Set(D.stores.map(nkey)),sk=Object.keys(sn).filter(k=>!rk.has(k)),A={},used={};for(const n of D.stores){const k=nkey(n);if(sn[k])continue;const c=sk.filter(s=>s.length>=3&&k.length>=3&&(s.endsWith(k)||k.endsWith(s))),r=k.replace(/역점$/,'점');const m=c.length===1?c[0]:(sk.includes(r)?r:null);if(m){A[k]=m;used[m]=(used[m]||0)+1}}for(const k in A)if(used[A[k]]>1)delete A[k];return{A,sn}}
+function storeAlias(){const sn={},last={};for(const s of D.sm){const k=nkey(s.name);sn[k]=s.name;if(!(last[k]>=s.month))last[k]=s.month}const lm=D.months[D.months.length-1]||'',rk=new Set(D.stores.map(nkey)),sk=Object.keys(sn).filter(k=>!rk.has(k)),A={},used={};const old=k=>{if(!sn[k])return true;const[y,m]=lm.split('-').map(Number),d=new Date(y,m-4,1);return last[k]<d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};for(const n of D.stores){const k=nkey(n);if(!old(k))continue;const c=sk.filter(s=>s.length>=3&&k.length>=3&&(s.endsWith(k)||k.endsWith(s))),r=k.replace(/역점$/,'점');const m=c.length===1?c[0]:(sk.includes(r)?r:null);if(m){A[k]=m;used[m]=(used[m]||0)+1}}for(const k in A)if(used[A[k]]>1)delete A[k];return{A,sn}}
 const dday=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(todayS()+'T00:00:00'))/864e5):null;
 const ddTxt=(n,w='마감')=>n==null?'':n<0?`${w} ${-n}일 지남`:n===0?`오늘 ${w}`:`${w} ${n}일 전`;
 const ddCls=n=>n==null?'muted':n<0?'danger':n<=2?'warn':'muted';
