@@ -58,7 +58,7 @@
   /* --- 크기 규칙 --- */
   --touch:44px;--btn-l:56px;--btn-m:48px;--btn-s:36px;--icon:22px;--icon-stroke:1.75;
   color-scheme:light;
-}
+;--md-h1:#257de0;--md-h2:#f47230;--md-h3:#00b894;--md-h4:#f2a600;--md-h5:#ee7fac;--md-h6:#008a17;--md-h7:#6a4ce2;--md-h8:#ec4647;--md-center-bg:var(--amber-400);--md-center-fg:var(--navy-900);--md-core-bg:var(--amber-200);--md-core-fg:var(--navy-900);--md-goal-pct:45%;--md-goal-base:var(--gray-0);--md-goal-fg:var(--navy-900);--md-tint-pct:16%;--md-done-pct:30%;--md-frame:var(--navy-700)}
 
 /* --- 역할값: 다크 (원시값은 그대로, 역할만 바꾼다) --- */
 :root[data-theme="dark"]{
@@ -70,4 +70,4 @@
   --danger-bg:#3A1717;--danger-fg:#FF8F87;--info-bg:#1C2942;--info-fg:#9DAEC6;
   --sh-sm:none;--sh-md:0 4px 12px rgba(0,0,0,.35);--sh-lg:0 12px 28px rgba(0,0,0,.45);
   color-scheme:dark;
-}
+;--md-h1:#338ced;--md-h2:#e76624;--md-h3:#00a888;--md-h4:#d28e05;--md-h5:#e24d8b;--md-h6:#0aac23;--md-h7:#9887ef;--md-h8:#eb6263;--md-center-bg:var(--amber-500);--md-center-fg:var(--navy-900);--md-core-bg:var(--amber-800);--md-core-fg:var(--amber-50);--md-goal-pct:70%;--md-goal-base:var(--navy-900);--md-goal-fg:var(--gray-0);--md-tint-pct:22%;--md-done-pct:40%;--md-frame:var(--navy-300)}
