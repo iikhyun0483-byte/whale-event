@@ -122,7 +122,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 /* 하단 탭(휴대폰) */
 .tabbar{display:none}
 .toastx{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);border-radius:var(--r-md);padding:12px 18px;font:600 15px/1.3 var(--font);box-shadow:var(--sh-lg);z-index:100;opacity:0;pointer-events:none;transition:opacity var(--d-base)}.toastx.on{opacity:1;pointer-events:auto}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s-3)}.pgrid.sm{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s-2)}.ptile{display:flex;flex-direction:column;gap:var(--s-1);font:var(--t-body3);color:var(--text-secondary);cursor:pointer;background:none;border:0;padding:0;text-align:left;min-width:0;word-break:keep-all}.ptile>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptile.pick[aria-pressed=true] .photo{outline:3px solid var(--action-primary);outline-offset:2px}.prgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:var(--s-6);align-items:start}.prgrid>div:last-child{position:sticky;top:var(--s-4)}@media(max-width:860px){.prgrid{grid-template-columns:1fr}.prgrid>div:last-child{position:static}.pgrid{grid-template-columns:repeat(3,1fr);gap:var(--s-2)}.pgrid.sm{grid-template-columns:repeat(3,1fr)}}.toastx{display:flex;align-items:center;gap:var(--s-3)}#toastAct{background:transparent;color:inherit;font:700 15px/1 var(--font);text-decoration:underline;min-height:44px;min-width:44px;padding:0 var(--s-2);border:0}
-.modal{position:fixed;inset:0;background:var(--bg-overlay);display:grid;place-items:center;z-index:90;padding:var(--s-5)}.modal>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:min(420px,100%);box-shadow:var(--sh-lg)}
+.modal{position:fixed;inset:0;background:var(--bg-overlay);display:grid;place-items:center;z-index:90;padding:var(--s-5)}.modal>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:min(420px,100%);box-shadow:var(--sh-lg)}.modal>div{max-height:calc(100dvh - var(--s-8));overflow:auto}
 .modal h3{margin:0 0 var(--s-2);font:var(--t-title3)}.modal p{margin:0 0 var(--s-4);color:var(--text-secondary)}
 .frame{width:100%;height:calc(100vh - 60px - 72px);border:1px solid var(--line-default);border-radius:var(--r-lg);background:var(--bg-surface)}
 .guide li{margin:0 0 var(--s-3)}.guide b{font-weight:700}
@@ -140,6 +140,35 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 }
 @media (max-width:600px){.loop{grid-template-columns:1fr}.loop a+a{border-left:0;border-top:1px solid var(--line-default)}.loop a+a::before{display:none}.f{grid-template-columns:1fr}.f .w2{grid-column:auto}.facts{gap:var(--s-6)}.wrap{padding-top:var(--s-5)}.search input{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 고래웨어 OS: 독 · 고래 · 제어 센터 · 브리핑 · 흐름 그래프 */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--s-4);display:flex;gap:var(--s-1);align-items:center;padding:var(--s-1);background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-xl);box-shadow:var(--sh-md);z-index:60;max-width:calc(100% - 280px)}
+.dock a,.dock button{min-height:44px;padding:0 var(--s-3);border-radius:var(--r-lg);display:flex;align-items:center;gap:var(--s-2);font:var(--t-body3);font-weight:600;color:var(--text-secondary);text-decoration:none;white-space:nowrap;background:none;border:0;cursor:pointer}
+.dock a:hover,.dock button:hover{background:var(--bg-subtle);color:var(--text-primary)}.dock a[aria-current="page"]{background:var(--bg-sunken);color:var(--text-primary)}
+.dock .gorae-b{border:1px solid var(--line-default);color:var(--text-primary)}.dock .gorae-b img{width:28px;height:28px;border-radius:var(--r-sm)}
+.wrap{padding-bottom:calc(var(--s-10,96px) + var(--s-6))}
+@media (max-width:900px){.dock{display:none}}
+.tabbar .tb-gorae{flex:1;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px/1 var(--font);color:var(--text-primary);background:none;border:0}.tabbar .tb-gorae img{width:26px;height:26px;border-radius:var(--r-sm)}.tabbar .tb-t{display:block}
+.gorae-sheet{position:fixed;right:var(--s-5);bottom:88px;width:min(420px,calc(100% - var(--s-6)));height:min(620px,calc(100vh - 140px));display:flex;flex-direction:column;background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-xl);box-shadow:var(--sh-lg);z-index:85}
+@media (max-width:900px){.gorae-sheet{left:0;right:0;bottom:0;width:100%;height:min(82vh,700px);border-radius:var(--r-xl) var(--r-xl) 0 0}}
+.go-head{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line-subtle)}.go-head img{width:44px;height:44px;border-radius:var(--r-md)}.go-head>div{flex:1}.go-head b{display:block;font:var(--t-title3)}.go-head small{color:var(--text-secondary);font:var(--t-body3)}
+.go-msgs{flex:1;overflow:auto;padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
+.go-msg{display:flex;gap:var(--s-2);align-items:flex-start}.go-msg img{width:32px;height:32px;border-radius:var(--r-sm);flex:none}.go-msg .bub{background:var(--bg-subtle);border-radius:var(--r-lg);padding:var(--s-2) var(--s-3);white-space:pre-wrap;word-break:keep-all;font:var(--t-body2);max-width:86%}
+.go-msg.me{justify-content:flex-end}.go-msg.me .bub{background:var(--bg-inverse);color:var(--text-inverse)}
+.go-chips{display:flex;gap:var(--s-2);overflow-x:auto;padding:var(--s-2) var(--s-4)}.go-chips .chip{white-space:nowrap}
+.go-in{display:flex;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-top:1px solid var(--line-subtle)}.go-in .field{flex:1;min-width:0}
+.gorae-brief{display:flex;gap:var(--s-4);align-items:center;flex-wrap:wrap;background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-4) var(--s-5);margin:0 0 var(--s-5)}
+.gorae-brief>img{width:56px;height:56px;border-radius:var(--r-md);flex:none}.gb-t{flex:1;min-width:240px}.gb-t b{font:var(--t-title3)}.gb-t p{margin:var(--s-1) 0 0;color:var(--text-primary);word-break:keep-all}.gb-s{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s-1)}.gb-s small{font:var(--t-body3);color:var(--text-secondary)}.gb-a{display:flex;gap:var(--s-2)}
+.spark rect{fill:var(--line-strong)}.spark rect.last{fill:var(--action-primary)}
+.cc-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-4);padding:var(--s-3) 0;border-top:1px solid var(--line-subtle)}.cc-row b{display:block}.cc-row small{display:block;color:var(--text-secondary);font:var(--t-body3);margin-top:2px}
+.cc-pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-1) var(--s-3);max-height:240px;overflow:auto}.cc-pins label{display:flex;gap:var(--s-2);align-items:center;min-height:40px}.cc-pins input{width:20px;height:20px}
+:root[data-big="1"] body{zoom:1.15}
+@media (min-width:901px){.gorae-sheet{top:0;right:0;bottom:0;height:100vh;width:400px;border-radius:0;border-width:0 0 0 1px;box-shadow:none}body.go-open .main{margin-right:400px}body.go-open .drawer{right:400px}body.go-open .noti-cards{right:416px}body.go-open .dock{left:calc(50% - 200px)}}
+.go-hb{display:flex;align-items:center;gap:var(--s-1);width:auto!important;padding:0 var(--s-2);font:var(--t-body3);font-weight:600}.go-hb img{width:28px;height:28px;border-radius:var(--r-sm)}
+.go-hi{text-align:center;padding:var(--s-2) var(--s-2) var(--s-4);border-bottom:1px solid var(--line-subtle);margin-bottom:var(--s-2)}.go-hi img{width:120px;height:120px;border-radius:var(--r-xl)}.go-hi b{display:block;font:var(--t-title3);margin-top:var(--s-2)}.go-hi p{margin:var(--s-1) 0 0;color:var(--text-secondary);font:var(--t-body3);word-break:keep-all}
+.go-msg.mood img{width:56px;height:56px;border-radius:var(--r-md)}.go-src{display:block;margin-top:var(--s-1);color:var(--text-secondary);font:var(--t-body3)}
+.go-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--danger-fg)}.dock .gorae-b{position:relative}
+@media (prefers-reduced-motion:reduce){.gorae-sheet,.dock{transition:none}}
 </style>
 </head>
 <body>
@@ -839,7 +868,7 @@ function chat(){
   drawMsgs();{const cur=document.querySelector('.chans [aria-current="true"]');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'})}
   document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go('chat',b.dataset.ch));
   $('newch').onclick=async()=>{const n=await ask('새 대화방','예: 오픈 준비, 물류팀','');if(!n)return;if(!await needMe())return;try{const r=await rpc('gw_add_channel',{p_name:n,p_who:ME});await refresh();go('chat',r.id)}catch(e){toast('만들지 못했어요: '+e.message)}};
-  const send=async()=>{const t=$('mt').value.trim();if(!t)return;if(!await needMe())return;$('ms').disabled=true;try{await rpc('gw_post_message',{p_channel:chatCh,p_who:ME,p_body:t});$('mt').value='';const ch0=chatCh;setTimeout(async()=>{if(!D.msgs.some(m=>m.body===t&&m.who===ME&&m.channel===ch0)){await refresh();if(route.p==='chat')drawMsgs()}},live?1500:0)}catch(e){toast('보내지 못했어요: '+e.message)}$('ms').disabled=false;$('mt').focus()};
+  const send=async()=>{const t=$('mt').value.trim();if(!t)return;if(!await needMe())return;$('ms').disabled=true;try{await rpc('gw_post_message',{p_channel:chatCh,p_who:ME,p_body:t});$('mt').value='';if(/@고래/.test(t))goraeInChat(chatCh,t.replace(/@고래/g,'').trim());const ch0=chatCh;setTimeout(async()=>{if(!D.msgs.some(m=>m.body===t&&m.who===ME&&m.channel===ch0)){await refresh();if(route.p==='chat')drawMsgs()}},live?1500:0)}catch(e){toast('보내지 못했어요: '+e.message)}$('ms').disabled=false;$('mt').focus()};
   $('ms').onclick=send;$('mt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 }
 async function msgToTask(m){
@@ -1524,8 +1553,8 @@ async function stores(){
   const L=ms[ms.length-1];
   view(`<div class="head"><div><h1>가맹점</h1><p>영업 중인 매장의 최근 3개월 매출과 진행 중인 취합 응답 여부예요.</p></div><input class="field" id="sq" placeholder="매장 찾기" style="max-width:260px"></div>
   <div class="rows mob-only" id="sbm">${rows.map(([k,x])=>{const r=RESP&&RESP[k]||[],miss=open.filter(c=>!r.includes(c.slug));return`<div class="row" data-open="store" data-n="${esc(x.name)}"><div class="body"><b>${esc(x.name.replace('고래맥주창고 ',''))}</b><span>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'POS 없음'} · ${L?L.slice(5)+'월 ':''}${x.m[L]?eok(x.m[L])+'원':'매출 없음'}</span></div>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span>`:'<span class="status ok">모두 응답</span>'):''}</div>`}).join('')}</div>
-  <div class="tbl desk-only"><table><thead><tr><th>가맹점</th><th>POS</th>${ms.map(m=>`<th class="r">${m.slice(2).replace('-','.')}</th>`).join('')}<th class="r">이번 달</th><th>취합 응답</th></tr></thead><tbody id="sb">
-  ${rows.map(([k,x])=>{const r=RESP&&RESP[k]||[],miss=open.filter(c=>!r.includes(c.slug));return`<tr data-open="store" data-n="${esc(x.name)}"><td><b>${esc(x.name.replace('고래맥주창고 ',''))}</b></td><td><small>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'—'}</small></td>${ms.map(m=>`<td class="r">${x.m[m]?fmt(x.m[m]):'<small>—</small>'}</td>`).join('')}<td class="r">${x.m[cur]?fmt(x.m[cur]):'<small>—</small>'}</td><td>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span> <small>${esc(miss.map(c=>c.title).join(', '))}</small>`:'<span class="status ok">모두 응답</span>'):'<small>확인 중</small>'}</td></tr>`}).join('')}</tbody></table></div>`);
+  <div class="tbl desk-only"><table><thead><tr><th>가맹점</th><th>POS</th><th>12개월 흐름</th>${ms.map(m=>`<th class="r">${m.slice(2).replace('-','.')}</th>`).join('')}<th class="r">이번 달</th><th>취합 응답</th></tr></thead><tbody id="sb">
+  ${rows.map(([k,x])=>{const r=RESP&&RESP[k]||[],miss=open.filter(c=>!r.includes(c.slug));return`<tr data-open="store" data-n="${esc(x.name)}"><td><b>${esc(x.name.replace('고래맥주창고 ',''))}</b></td><td><small>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'—'}</small></td><td>${typeof spark==='function'?spark(salesSeries(x.name,12)):''}</td>${ms.map(m=>`<td class="r">${x.m[m]?fmt(x.m[m]):'<small>—</small>'}</td>`).join('')}<td class="r">${x.m[cur]?fmt(x.m[cur]):'<small>—</small>'}</td><td>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span> <small>${esc(miss.map(c=>c.title).join(', '))}</small>`:'<span class="status ok">모두 응답</span>'):'<small>확인 중</small>'}</td></tr>`}).join('')}</tbody></table></div>`);
   $('sq').oninput=e=>{const q=e.target.value.trim();document.querySelectorAll('#sb tr,#sbm .row').forEach(tr=>tr.hidden=!!q&&!tr.dataset.n.includes(q))};
   if(!RESP){const R={};await Promise.all(open.map(async c=>{try{const h=await rpc('event_hq_with_opinions',{p_slug:c.slug,p_token:c.token});for(const o of (h&&h.orders)||[])if(!/^테스트/.test(o.name||''))(R[nkey(o.store)]??=[]).push(c.slug)}catch{}}));RESP=R;if(route.p==='stores')stores()}
 }
@@ -2091,5 +2120,141 @@ async function buzz(){setCrumb('온라인 언급');await stl().catch(()=>{});
   go()}
 Object.assign(OPEN,{ord:ds=>openOrder(ds.k),geo:ds=>openGeo(ds.k),lead:ds=>openLead(ds.k)});
 
+// ── 고래웨어 OS: 고래(AI 비서) · 독 · 제어 센터 · 스포트라이트 명령 · 브리핑 · 흐름 그래프 ──
+// 캐릭터는 고래웨어 로고 고래(ds/brand/gw-face-96.png)와 기존 마스코트 이미지를 그대로 쓴다
+const OS=Object.assign({big:false,unit:'원',quiet:false,qFrom:'20:00',qTo:'08:00',voice:false,pins:['home','tasks','chat','orders','stock']},store.get('os',{}));
+const osSave=()=>store.set('os',OS);
+const osApply=()=>{document.documentElement.dataset.big=OS.big?'1':'';drawDock()};
+const won=n=>{n=+n||0;if(OS.unit==='억')return(Math.round(n/1e7)/10).toLocaleString('ko-KR')+'억';if(OS.unit==='만원')return Math.round(n/1e4).toLocaleString('ko-KR')+'만원';return Math.round(n).toLocaleString('ko-KR')+'원'};
+const wonShort=n=>{n=+n||0;return n>=1e8?(Math.round(n/1e7)/10)+'억':n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':Math.round(n).toLocaleString('ko-KR')};
+const inQuiet=()=>{if(!OS.quiet)return false;const n=new Date(),m=n.getHours()*60+n.getMinutes(),tm2=s=>{const[a,b]=String(s).split(':');return(+a)*60+(+b||0)},f=tm2(OS.qFrom),t=tm2(OS.qTo);return f<=t?(m>=f&&m<t):(m>=f||m<t)};
+// 알림 쉬는 시간: 카드는 띄우지 않고 종 숫자만 올린다
+{const _nc=notiCard;notiCard=function(n){if(inQuiet())return;return _nc(n)}}
+// 월별 매출 (D.sm) — 전체 또는 한 매장
+const monthsBack=k=>{const out=[];const d=new Date();d.setDate(1);for(let i=k;i>=1;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return out};
+function salesSeries(name,k=12){const ms=monthsBack(k),key=name?nkey(name):null,m={};for(const s of D.sm){if(key&&nkey(s.name)!==key)continue;m[s.month]=(m[s.month]||0)+ +s.net}return ms.map(x=>({m:x,v:m[x]||0}))}
+function spark(series,w=96,h=24){const vs=series.map(x=>x.v),mx=Math.max(...vs,1),bw=w/series.length;
+  return`<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${series.length}개월 매출 흐름 · 가장 높은 달 ${esc(series[vs.indexOf(Math.max(...vs))]?.m||'')}">${series.map((x,i)=>`<rect x="${(i*bw+1).toFixed(1)}" y="${(h-Math.max(1,x.v/mx*(h-2))).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${Math.max(1,x.v/mx*(h-2)).toFixed(1)}" rx="1" class="${i===series.length-1?'last':''}"/>`).join('')}</svg>`}
+// ── 독 (화면 아래 내 메뉴) ──
+function drawDock(){let d=$('dock');if(!d){d=document.createElement('nav');d.id='dock';d.className='dock';d.setAttribute('aria-label','내 메뉴');document.body.appendChild(d)}
+  const pins=OS.pins.filter(k=>TITLE[k]).slice(0,7);
+  d.innerHTML=pins.map(k=>`<a href="#/${k}"${route.p===k?' aria-current="page"':''}>${esc(TITLE[k])}</a>`).join('')+`<button type="button" id="ccBtn" aria-label="제어 센터 열기">설정</button><button type="button" class="gorae-b" id="goraeBtn" aria-label="고래에게 묻기"><img src="ds/gorae/face.webp" alt=""><span>고래</span>${goLate()?`<i class="go-dot" title="늦은 할 일 ${goLate()}건"></i>`:''}</button>`;
+  $('ccBtn').onclick=openCC;$('goraeBtn').onclick=()=>openGorae()}
+{const _dn=drawNav;drawNav=function(){_dn();drawDock();
+  // 휴대폰 아래 탭: 내 메뉴 앞 4개 + 고래
+  const tb=$('tabbar');if(tb){const p4=OS.pins.filter(k=>TITLE[k]).slice(0,3);tb.innerHTML=p4.map(k=>`<a href="#/${k}"${route.p===k?' aria-current="page"':''}><span class="tb-t">${esc(TITLE[k])}</span></a>`).join('')+`<a href="#/more"${route.p==='more'?' aria-current="page"':''}><span class="tb-t">전체</span></a><button type="button" class="tb-gorae" id="goraeTab" aria-label="고래에게 묻기"><img src="ds/gorae/face.webp" alt=""><span class="tb-t">고래</span></button>`;$('goraeTab').onclick=()=>openGorae()}}}
+// ── 제어 센터 ──
+function openCC(){const back=document.activeElement;const m=document.createElement('div');m.className='modal';
+  const all=MENU.flatMap(g=>g[1]);
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="제어 센터" style="width:min(560px,100%)"><h3>제어 센터</h3><p style="margin:0 0 var(--s-3);color:var(--text-secondary)">이 기기에만 저장돼요. 다른 사람 화면은 바뀌지 않아요.</p>
+   <div class="cc-row"><div><b>글자 크게</b><small>화면 전체 글자와 버튼을 크게 봐요</small></div><button type="button" class="switch" role="switch" aria-checked="${OS.big}" id="ccBig" aria-label="글자 크게"></button></div>
+   <div class="cc-row"><div><b>금액 단위</b><small>고래 브리핑·답변의 금액 표시</small></div><div class="segmented" role="radiogroup" aria-label="금액 단위">${['원','만원','억'].map(u=>`<button type="button" role="radio" aria-checked="${OS.unit===u}" data-unit="${u}">${u}</button>`).join('')}</div></div>
+   <div class="cc-row"><div><b>알림 쉬는 시간</b><small>이 시간에는 알림 카드를 띄우지 않고 종 숫자만 올려요</small></div><button type="button" class="switch" role="switch" aria-checked="${OS.quiet}" id="ccQuiet" aria-label="알림 쉬는 시간"></button></div>
+   <div class="cc-row" id="ccQt"${OS.quiet?'':' hidden'}><div><b>쉬는 시간</b></div><div style="display:flex;gap:var(--s-2);align-items:center"><input class="field" type="time" id="ccFrom" value="${OS.qFrom}" style="width:120px"> ~ <input class="field" type="time" id="ccTo" value="${OS.qTo}" style="width:120px"></div></div>
+   <div class="cc-row"><div><b>고래 목소리</b><small>고래의 답을 소리로 읽어 줘요</small></div><button type="button" class="switch" role="switch" aria-checked="${OS.voice}" id="ccVoice" aria-label="고래 목소리"></button></div>
+   <h4 class="h">내 메뉴 <small style="font:var(--t-body3);color:var(--text-secondary)">아래 독과 휴대폰 아래 탭에 보여요 · 최대 7개</small></h4>
+   <div class="cc-pins">${all.map(([k,t])=>`<label><input type="checkbox" data-pin="${k}"${OS.pins.includes(k)?' checked':''}> ${esc(t)}</label>`).join('')}</div>
+   <div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn primary" id="ccOk">닫기</button></div></div>`;
+  document.body.appendChild(m);const done=()=>{m.remove();osApply();drawNav();back&&back.focus&&back.focus()};m.onclick=e=>{if(e.target===m)done()};m.onkeydown=e=>{if(e.key==='Escape')done()};
+  const sw=(id,key,after)=>{const b=m.querySelector(id);b.onclick=()=>{OS[key]=!OS[key];b.setAttribute('aria-checked',OS[key]);osSave();after&&after()}};
+  sw('#ccBig','big',osApply);sw('#ccQuiet','quiet',()=>{m.querySelector('#ccQt').hidden=!OS.quiet});sw('#ccVoice','voice',()=>{if(OS.voice)say('고래 목소리를 켰어요')});
+  m.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{OS.unit=b.dataset.unit;osSave();m.querySelectorAll('[data-unit]').forEach(x=>x.setAttribute('aria-checked',x===b))});
+  m.querySelector('#ccFrom').onchange=e=>{OS.qFrom=e.target.value;osSave()};m.querySelector('#ccTo').onchange=e=>{OS.qTo=e.target.value;osSave()};
+  m.querySelectorAll('[data-pin]').forEach(c=>c.onchange=()=>{const k=c.dataset.pin;if(c.checked){if(OS.pins.length>=7){c.checked=false;toast('내 메뉴는 7개까지예요');return}OS.pins.push(k)}else OS.pins=OS.pins.filter(x=>x!==k);osSave();drawDock()});
+  m.querySelector('#ccOk').onclick=done;m.querySelector('#ccBig').focus()}
+// ── 음성 ──
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function say(t){if(!OS.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[·•]/g,',').slice(0,400));u.lang='ko-KR';u.rate=1.05;const v=speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+// ── 고래 (AI 비서) ──
+let GO=null,GOAI=null,GOH=[];
+async function goraeAI(q){const r=await fetch(SB+'/functions/v1/gw-gorae',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({q,who:ME,history:GOH.slice(-6)})});const j=await r.json().catch(()=>({error:'응답을 읽지 못했어요'}));if(!r.ok&&!j.nokey)throw Error(j.error||('고래 서버 '+r.status));return j}
+function briefing(){const t=todayS(),open=D.tasks.filter(isOpen),mine=open.filter(x=>x.owner===ME),late=open.filter(x=>x.due&&x.due<t),camps=D.camps.filter(c=>c.open);
+  const s=salesSeries(null,13),L=s[s.length-1],P=s[s.length-2],chg=P&&P.v?Math.round((L.v/P.v-1)*100):null,h=(HOLI||[]).find(x=>x.d>=t);
+  const lines=[`할 일 ${open.length}건이 열려 있어요${mine.length?`, 그중 ${ME}님 담당은 ${mine.length}건`:''}${late.length?`. 기한 지난 일 ${late.length}건이 있어요`:''}.`,
+    camps.length?`받는 중인 발주·취합 ${camps.length}건이에요.`:'받는 중인 발주·취합은 없어요.',
+    L&&L.v?`지난달(${L.m.slice(5)}월) 전 매장 실매출은 ${won(L.v)}${chg!=null?`, 그 전달보다 ${Math.abs(chg)}% ${chg>=0?'많아요':'적어요'}`:''}.`:'',
+    h?`다음 쉬는 날은 ${h.d.slice(5).replace('-','월 ')}일 ${h.name}이에요.`:''].filter(Boolean);
+  return lines.join(' ')}
+function findStore(q){const names=[...new Set(D.sm.map(s=>s.name))].filter(n=>!/폐점/.test(n));const qq=q.replace(/\s/g,'');
+  return names.map(n=>({n,k:n.replace('고래맥주창고','').replace(/\s/g,'')})).filter(x=>x.k.length>=2&&qq.includes(x.k.replace(/점$/,''))).sort((a,b)=>b.k.length-a.k.length)[0]?.n||null}
+async function goraeLocal(q){const t=todayS(),Q=q.replace(/\s/g,'');
+  if(/브리핑|요약|오늘어때|오늘뭐|아침/.test(Q))return{a:briefing(),src:['할 일','취합','POS 매출','공휴일']};
+  const menu=Object.entries(TITLE).find(([k,v])=>Q.includes(v.replace(/\s/g,''))&&/열어|보여|가자|이동|띄워/.test(Q));if(menu){go(menu[0]);return{a:`${menu[1]} 화면을 열었어요.`}}
+  if(/할일|업무|할거/.test(Q)&&!/추가|등록|만들/.test(Q)){const open=D.tasks.filter(isOpen),late=open.filter(x=>x.due&&x.due<t),mine=open.filter(x=>x.owner===ME);const L=(late.length?late:mine.length?mine:open).slice(0,5);
+    return{a:`열린 할 일 ${open.length}건${late.length?`, 기한 지난 일 ${late.length}건`:''}이에요.${L.length?' '+(late.length?'늦은 일':'먼저 볼 일')+': '+L.map(x=>`${x.title.slice(0,30)}(${x.owner||'담당 미정'}${x.due?' · '+x.due.slice(5).replace('-','.'):''})`).join(', '):''}`,go:'tasks',src:['할 일']}}
+  if(/할일|업무/.test(Q)&&/추가|등록|만들/.test(Q)){const title=q.replace(/할\s*일(로|을|에)?|업무(로|를)?|추가해?\s*(줘)?|등록해?\s*(줘)?|만들어?\s*(줘)?/g,'').replace(/["'“”]/g,'').trim();if(title.length<2)return{a:'무슨 할 일을 등록할까요? 예: "할 일 추가 쇼카드 업체 연락"'};
+    return{a:`"${title}"을 할 일로 등록할까요? 담당은 ${ME||'나'}, 기한은 비워 둬요.`,act:{kind:'task',title}}}
+  if(/발주/.test(Q)&&!/취합/.test(Q)){try{const o=await rpc('gw_orders_list',{p_status:null}),c=o.counts||{};return{a:`점주 발주: 새 주문 ${c['주문']||0}건, 확인 ${c['확인']||0}건, 출고 ${c['출고']||0}건(도착 확인 대기)이에요.`,go:'orders',src:['점주 발주']}}catch(e){return{a:'발주를 불러오지 못했어요: '+e.message}}}
+  if(/취합/.test(Q)){const c=D.camps.filter(x=>x.open);return{a:c.length?`받는 중인 취합 ${c.length}건: `+c.slice(0,5).map(x=>`${x.title}${x.deadline?' (마감 '+x.deadline.slice(5).replace('-','.')+')':''}`).join(', '):'받는 중인 취합이 없어요.',go:'collect',src:['발주·취합']}}
+  // 수입사별 판매 (수입사별 상품 화면과 같은 자료)
+  if(/수입사|공급사|제조사/.test(Q)||(SUP&&SUP.PR.some(p=>p.sup&&Q.includes(String(p.sup).replace(/\s/g,''))))||/OB|하이트|롯데|하이네켄|디아지오|페르노/i.test(q)){
+    try{if(!SUP)await supLoad();const{L,PR}=SUP,by={};for(const p of PR){const k=p.sup||'수입사 미지정',g=by[k]??={k,n:0,q:0,v:0};g.n++;g.q+=mv(p,L,'q');g.v+=mv(p,L,'v')}
+      const hit=Object.values(by).filter(g=>g.k!=='수입사 미지정'&&Q.toLowerCase().includes(g.k.replace(/\s|주식회사|\(주\)/g,'').toLowerCase().slice(0,4))).sort((a,b)=>b.q-a.q)[0];const lm=String(L).slice(5);
+      if(hit)return{a:`${hit.k}: 팔린 상품 ${fmt(hit.n)}개, ${lm}월 판매 ${fmt(hit.q)}개 · 실매출 ${won(hit.v)}이에요.`,go:'sup',src:['수입사별 상품 (POS 판매 + 고래몰 공급사)'],mood:'cube'};
+      const top=Object.values(by).filter(g=>g.k!=='수입사 미지정').sort((a,b)=>b.q-a.q).slice(0,5);return{a:`${lm}월 판매 수량이 많은 수입사: `+top.map((g,i)=>`${i+1}. ${g.k} ${fmt(g.q)}개`).join(', '),go:'sup',src:['수입사별 상품 (POS 판매 + 고래몰 공급사)'],mood:'cube'}}
+    catch(e){return{a:'수입사별 판매를 불러오지 못했어요: '+e.message,mood:'wow'}}}
+  if(/매출|실매출|팔렸|판매액/.test(Q)){const st=findStore(q),s=salesSeries(st,13),L=s[s.length-1],P=s[s.length-2],chg=P&&P.v?Math.round((L.v/P.v-1)*100):null;const cur=todayS().slice(0,7),cn=D.sm.filter(x=>x.month===cur&&(!st||nkey(x.name)===nkey(st))).reduce((a,x)=>a+ +x.net,0);
+    if(!L.v&&!cn)return{a:`${st||'전 매장'} 매출 자료가 아직 없어요.`};return{a:`${st?st.replace('고래맥주창고 ',''):'전 매장'} 지난달(${L.m.slice(5)}월) 실매출 ${won(L.v)}${chg!=null?`, 그 전달보다 ${Math.abs(chg)}% ${chg>=0?'많아요':'적어요'}`:''}. 이번 달은 지금까지 ${won(cn)}이에요.`,spark:s,go:st?'stores':'sales',src:['POS 매출']}}
+  if(/공휴일|쉬는날|휴일|빨간날/.test(Q)){await holiLoad();const n=(HOLI||[]).filter(h=>h.d>=t).slice(0,4);return{a:n.length?'다가오는 쉬는 날: '+n.map(h=>`${h.d.slice(5).replace('-','.')} ${h.name}`).join(', '):'공휴일 정보를 받지 못했어요.',src:['한국천문연구원 공휴일']}}
+  if(/공지/.test(Q)&&!/써|작성|보내/.test(Q)){const n=D.notices.slice(0,3);return{a:n.length?'최근 공지: '+n.map(x=>x.title).join(', '):'게시 중인 공지가 없어요.',go:'notices',src:['공지']}}
+  if(/날씨|비와|비오|더워|추워/.test(Q)){const st=findStore(q);await stl().catch(()=>{});const has=(STL||[]).filter(s=>s.lat!=null&&(!st||nkey(s.name)===nkey(st)));
+    if(!has.length)return{a:'매장 좌표가 아직 없어서 날씨를 볼 수 없어요. 매장 지도·날씨에서 주소를 넣으면 바로 보여요 (자료 수집 필요).',go:'map'};
+    try{const W=await weather(has.slice(0,5));return{a:has.slice(0,5).map(s=>{const d=(W[s.id]||[])[0];return d?`${s.name.replace('고래맥주창고 ','')}: ${d.kma??''} ${d.mn}~${d.mx}°${d.pop!=null?', 비 올 확률 '+d.pop+'%':''}`:''}).filter(Boolean).join(' · ')+` (${W._src})`,src:[W._src]}}catch(e){return{a:'날씨를 받지 못했어요: '+e.message}}}
+  if(/언급|후기|블로그|카페/.test(Q)){try{const j=await daum('고래맥주창고','blog',1);return{a:`블로그에 "고래맥주창고"가 나온 글이 약 ${fmt(j.total)}건이에요. 최근 글: ${untag(j.docs[0]?.title||'')}`,go:'buzz',src:['Daum 블로그 검색']}}catch(e){return{a:'검색하지 못했어요: '+e.message}}}
+  return null}
+function openGorae(q0){if(GO&&document.body.contains(GO)){GO.querySelector('#goQ').focus();if(q0)goAsk(q0);return}
+  const back=document.activeElement;GO=document.createElement('div');GO.className='gorae-sheet';GO.setAttribute('role','dialog');GO.setAttribute('aria-label','고래 AI 비서');
+  GO.innerHTML=`<div class="go-head"><img src="ds/gorae/face.webp" alt=""><div><b>고래</b><small id="goSt">고래웨어 AI 비서 · 고래웨어 자료로 답해요</small></div><button type="button" class="icon-b" id="goX" aria-label="고래 닫기"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+   <div class="go-msgs" id="goM" aria-live="polite"></div>
+   <div class="go-chips" id="goC"></div>
+   <form class="go-in" id="goF"><input class="field" id="goQ" maxlength="300" placeholder="고래에게 물어보세요. 예: 구리점 매출" autocomplete="off"><button type="button" class="btn secondary" id="goMic" aria-label="말로 묻기"${SR?'':' hidden'}>말하기</button><button type="submit" class="btn primary">묻기</button></form>`;
+  document.body.appendChild(GO);
+  const close=()=>{GO.remove();GO=null;document.body.classList.remove('go-open');OS.goOpen=false;osSave();try{speechSynthesis.cancel()}catch{}back&&back.focus&&back.focus()};GO.querySelector('#goX').onclick=close;GO.onkeydown=e=>{if(e.key==='Escape')close()};
+  GO.querySelector('#goF').onsubmit=e=>{e.preventDefault();const v=GO.querySelector('#goQ').value.trim();if(!v){GO.querySelector('#goQ').focus();return}GO.querySelector('#goQ').value='';goAsk(v)};
+  goChips();
+  const mic=GO.querySelector('#goMic');if(SR)mic.onclick=()=>{const r=new SR();r.lang='ko-KR';r.interimResults=false;mic.textContent='듣는 중';mic.setAttribute('aria-pressed','true');
+    r.onresult=e=>{const t=e.results[0][0].transcript;goAsk(t)};r.onerror=e=>toast(e.error==='not-allowed'?'마이크 권한이 꺼져 있어요. 브라우저 주소창의 자물쇠에서 마이크를 허용해 주세요':'잘 듣지 못했어요. 다시 말해 주세요');r.onend=()=>{mic.textContent='말하기';mic.removeAttribute('aria-pressed')};try{r.start()}catch{}};
+  const M=GO.querySelector('#goM'),old=store.get('gochat',[]);
+  M.innerHTML=`<div class="go-hi"><img src="ds/gorae/hello.webp" alt=""><b>안녕하세요, 고래예요</b><p>${ME?esc(ME)+'님, ':''}고래웨어 자료(할 일·발주·매출·공지·상품)를 직접 찾아보고 답해요. 할 일 등록 같은 일은 확인을 받고 해요.</p></div>`;
+  for(const m of old)goMsg(m.w,m.t,null,m.mood,true);
+  document.body.classList.add('go-open');OS.goOpen=true;osSave();GO.querySelector('#goQ').focus();if(q0)goAsk(q0)}
+// 화면별 추천 질문 (지금 보는 화면에 맞춰 바뀐다)
+// 메신저에서 "@고래 …" → 같은 대화방에 고래가 답한다
+async function goraeInChat(ch,q){if(!q)q='오늘 브리핑';let a='';try{const r=await goraeLocal(q);if(r){a=r.a;if(r.act)a+='\n(실행은 고래 창에서 확인을 받아요)'}else{const j=await goraeAI(q);a=j.nokey?'AI 연결 전이라 이 질문에는 답하지 못해요.':(j.answer||'답을 만들지 못했어요')}}catch(e){a='답하지 못했어요: '+e.message}
+  try{await rpc('gw_post_message',{p_channel:ch,p_who:'고래',p_body:a.slice(0,1500)})}catch(e){toast('고래가 답을 올리지 못했어요: '+e.message)}}
+function goChips(){const C=GO&&GO.querySelector('#goC');if(!C)return;const by={stores:['매출이 줄어든 매장','이번 달 매출 상위 매장'],sales:['지난달 매출 요약','이번 달 매출'],orders:['발주 대기','새 주문 요약'],tasks:['늦은 할 일','내 할 일'],sup:['11월 판매 많은 수입사'],stock:['재고 조사 상태'],map:['매장 날씨'],chat:['오늘 브리핑'],notices:['최근 공지'],buzz:['온라인 언급']};
+  const list=[...(by[route.p]||[]),'오늘 브리핑','늦은 할 일','발주 대기','이번 달 매출','다가오는 쉬는 날'].filter((x,i,a)=>a.indexOf(x)===i).slice(0,6);
+  C.innerHTML=list.map(c=>`<button type="button" class="chip" data-gq="${c}">${c}</button>`).join('');C.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>goAsk(b.dataset.gq))}
+window.addEventListener('hashchange',()=>setTimeout(goChips,50));
+function goLate(){const t=todayS();return(D.tasks||[]).filter(x=>isOpen(x)&&x.due&&x.due<t).length}
+// 고래 표정: 기본(얼굴) · 생각(think) · 확인(ok) · 놀람/문제(wow) · 숫자(cube) · 축하(yay)
+const GOIMG={face:'face',think:'think',ok:'ok',wow:'wow',cube:'cube',yay:'yay',data:'data'};
+function goMsg(who,text,extra,mood,restore){const M=GO&&GO.querySelector('#goM');if(!M)return null;const d=document.createElement('div');d.className='go-msg '+who+(mood&&mood!=='face'?' mood':'');
+  d.innerHTML=(who==='gorae'?`<img src="ds/gorae/${GOIMG[mood]||'face'}.webp" alt="">`:'')+`<div class="bub"></div>`;d.querySelector('.bub').textContent=text;if(extra)d.querySelector('.bub').insertAdjacentHTML('beforeend',extra);M.appendChild(d);M.scrollTop=M.scrollHeight;
+  if(!restore&&text!=='생각하는 중…'){const h=store.get('gochat',[]);h.push({w:who,t:text,mood});store.set('gochat',h.slice(-24))}return d}
+async function goAsk(q){goMsg('me',q);GOH.push({role:'user',content:q});const wait=goMsg('gorae','생각하는 중…',null,'think');let r=null;
+  try{r=await goraeLocal(q)}catch(e){r={a:'처리하지 못했어요: '+e.message}}
+  if(!r){try{const j=await goraeAI(q);if(j.nokey)r={a:'이 질문은 AI 연결이 필요해요. 지금은 할 일·발주·취합·매출·날씨·쉬는 날·공지·온라인 언급과 "○○ 열어", "할 일 추가 …"를 알아들어요. (개발 중 · AI 키 필요)',mood:'wow'};else r={a:j.answer||'답을 만들지 못했어요',act:j.action||null,src:(j.used||[]).map(x=>({get_tasks:'할 일',get_sales:'POS 매출',get_orders:'점주 발주',get_notices:'공지',search_items:'상품 목록'})[x]).filter(Boolean),ai:true}}catch(e){r={a:/429|quota|RESOURCE/i.test(e.message)?'지금 질문이 많아서 고래가 잠깐 쉬어야 해요. 1분 뒤에 다시 물어봐 주세요.':'고래 서버에 연결하지 못했어요: '+e.message,mood:'wow'}}}
+  if(r&&!r.mood)r.mood=r.spark?'cube':r.act?'face':'face';
+  wait.remove();const srcs=[...new Set(r.src||[])];const extra=(srcs.length?`<small class="go-src">근거: ${srcs.join(' · ')}${r.ai?' · AI 정리':''}</small>`:r.ai?'<small class="go-src">AI 정리 · 숫자는 고래웨어 자료 기준</small>':'')+(r.spark?`<div style="margin-top:var(--s-2)">${spark(r.spark,180,36)}</div>`:'')+(r.go?`<div class="acts" style="margin-top:var(--s-2)"><a class="btn s secondary" href="#/${r.go}">${esc(TITLE[r.go]||'열기')} 열기</a></div>`:'')+(r.act?`<div class="acts" style="margin-top:var(--s-2)"><button type="button" class="btn s primary" data-goact="1">네, 해 주세요</button><button type="button" class="btn s ghost" data-gono="1">아니요</button></div>`:'');
+  const d=goMsg('gorae',r.a,extra,r.mood);GOH.push({role:'assistant',content:r.a});say(r.a);
+  if(r.act&&d){d.querySelector('[data-gono]').onclick=()=>{d.querySelector('.acts:last-child').remove();goMsg('gorae','알겠어요. 하지 않았어요.')};
+    d.querySelector('[data-goact]').onclick=async()=>{if(!await needMe())return;const a=r.act;d.querySelector('.acts:last-child').remove();
+      try{if(a.kind==='task'){await rpc('gw_save_task',{p:{title:a.title,owner:a.owner||ME,due:a.due||null,status:'할 일',requester:ME,src:'고래 비서',who:ME}});goMsg('gorae',`할 일로 등록했어요: ${a.title}`,null,'ok');if(typeof loadAll==='function'){await loadAll();render()}}
+        else goMsg('gorae','이 일은 아직 고래가 직접 할 수 없어요 (개발 중).')}catch(e){goMsg('gorae','하지 못했어요: '+e.message,null,'wow')}}}}
+// 스포트라이트: 검색창에서 고래에게 묻기 · 바로 실행
+{const _si=searchIdx;searchIdx=function(q){const out=_si(q);const raw=($('q')&&$('q').value||'').trim();if(raw.length>=2)out.unshift(['고래에게 묻기: '+raw,'AI 비서 고래','#gorae:'+raw]);
+  const cmd=[['할 일 추가','바로 실행','#gorae:할 일 추가 '],['오늘 브리핑','고래','#gorae:오늘 브리핑'],['제어 센터','글자 크게 · 내 메뉴 · 알림 쉬는 시간','#cc:']];for(const c of cmd)if(c[0].replace(/\s/g,'').includes(q.toLowerCase().replace(/\s/g,'')))out.push(c);return out.slice(0,15)}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#gorae:"],a[href^="#cc:"]');if(!a)return;e.preventDefault();const h=decodeURIComponent(a.getAttribute('href'));$('q').value='';$('qres').hidden=true;if(h.startsWith('#cc:'))openCC();else openGorae(h.slice(7).trim()||undefined)},true);
+// 키보드: Ctrl+J 고래
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='j'){e.preventDefault();openGorae()}});
+// 오늘 화면: 고래 브리핑 줄
+{const _h=home;home=function(){_h();const v=$('view');if(!v||route.p!=='home'||v.querySelector('.gorae-brief'))return;const head=v.querySelector('.head');if(!head)return;const b=document.createElement('section');b.className='gorae-brief';
+  const s=salesSeries(null,12);const late=goLate(),openN=D.tasks.filter(isOpen).length;b.innerHTML=`<img src="ds/gorae/${late?'think':openN?'board':'yay'}.webp" alt=""><div class="gb-t"><b>고래의 오늘 브리핑</b><p></p></div><div class="gb-s" aria-hidden="true">${D.sm.length?spark(s,132,32)+'<small>최근 12개월 실매출</small>':''}</div><div class="gb-a"><button type="button" class="btn s secondary" id="gbSay">들려줘</button><button type="button" class="btn s ghost" id="gbAsk">고래에게 묻기</button></div>`;
+  b.querySelector('p').textContent=briefing();head.after(b);b.querySelector('#gbSay').onclick=()=>{const o=OS.voice;OS.voice=true;say(briefing());OS.voice=o};b.querySelector('#gbAsk').onclick=()=>openGorae()}}
+
+osApply();
+{const bell=$('bell');if(bell&&!$('goHead')){const b=document.createElement('button');b.type='button';b.className='icon-b go-hb';b.id='goHead';b.setAttribute('aria-label','고래 열기');b.innerHTML='<img src="ds/gorae/face.webp" alt=""><span>고래</span>';bell.before(b);b.onclick=()=>{if(GO)GO.querySelector('#goX').click();else openGorae()}}}
+if(OS.goOpen&&innerWidth>900)setTimeout(()=>openGorae(),800);
 </script>
 </body></html>
