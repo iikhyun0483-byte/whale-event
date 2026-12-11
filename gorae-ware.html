@@ -217,7 +217,7 @@ let ME=store.get('me','');
 let D={camps:[],notices:[],tasks:[],log:[],sm:[],months:[],rules:0,bill:[],stores:[],ov:{},chans:[],msgs:[],members:[],routines:[],today:[],px:{partners:[],msgs:[],bulletins:[]},salesAt:null};
 const STAGES=['상품·재고','발주·취합','매출','정산','가맹점','기타'];
 let route={p:'home',x:null},live=false,LOADFAIL=0;
-function TEST(x){if(store.get('showtest',false))return false;const v=[x.who,x.detail,x.title,x.body,x.action,x.name,x.question].map(a=>String(a??''));return /\(시험\)|\[시험\]|gw-\d{6}-\d+|@시험 /.test(v.join(' '))||v.some(a=>/^시험 /.test(a))}
+function TEST(x){if(store.get('showtest',false))return false;const v=[x.who,x.detail,x.title,x.body,x.action,x.name,x.question].map(a=>String(a??''));return /\(시험\)|\[시험\]|gw-\d{6}-\d+|@시험 |시험 매장 \d/.test(v.join(' '))||v.some(a=>/^시험 /.test(a))}
 let FULL_AT=0;
 // 30초마다는 바뀌는 것만 가볍게 받는다 (전체는 처음과 10분마다)
 async function loadLive(){const d0=new Date();d0.setHours(0,0,0,0);const lastId=(D.msgs||[]).reduce((a,m)=>Math.max(a,m.id),0);
@@ -1609,7 +1609,7 @@ function closeDrawer(silent){if(!DR)return;const {sc,d,back}=DR;DR=null;sc.remov
 window.addEventListener('popstate',()=>{if(DR)closeDrawer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DR&&!document.querySelector('.modal')&&!DR.d.contains(e.target)){e.preventDefault();history.back()}});
 const kv=rows=>`<dl class="kv">${rows.filter(r=>r[1]!=null&&r[1]!=='').map(r=>`<dt>${esc(r[0])}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join('')}</dl>`;
-const logHref=l=>{const a=String(l.action||'')+' '+String(l.detail||'');return /메시지|메신저|대화방/.test(a)?'#/chat':/요청/.test(a)?'#/req':/할 일|반복/.test(a)?'#/tasks':/취합|발주|응답/.test(a)?'#/collect':/공지|회신|이벤트/.test(a)?'#/notices':/의견|후기|질문|별점/.test(a)?'#/fb':/창구|거래처|송금|단가/.test(a)?'#/partners':/정산|청구|로열티/.test(a)?'#/settle':/매출/.test(a)?'#/sales':/수입사/.test(a)?'#/sup':/자료/.test(a)?'#/data':/직원|이름/.test(a)?'#/team':'#/home'};
+const logHref=l=>{const a=String(l.action||'')+' '+String(l.detail||'');return /가맹 문의/.test(a)?'#/leads':/픽업/.test(a)?'#/pickups':/발주 (접수|확인|출고|도착|취소)|점주 발주/.test(a)?'#/orders':/POS 판매/.test(a)?'#/posup':/실사/.test(a)?'#/counts':/재고/.test(a)?'#/stock':/매장 위치|지도/.test(a)?'#/map':/홍보/.test(a)?'#/promofx':/메시지|메신저|대화방/.test(a)?'#/chat':/요청/.test(a)?'#/req':/할 일|반복/.test(a)?'#/tasks':/취합|발주|응답/.test(a)?'#/collect':/공지|회신|이벤트/.test(a)?'#/notices':/의견|후기|질문|별점/.test(a)?'#/fb':/창구|거래처|송금|단가/.test(a)?'#/partners':/정산|청구|로열티/.test(a)?'#/settle':/매출/.test(a)?'#/sales':/수입사/.test(a)?'#/sup':/자료/.test(a)?'#/data':/직원|이름/.test(a)?'#/team':'#/home'};
 function tapify(){const v=$('view');if(!v)return;
   v.querySelectorAll('[data-href],[data-open],[data-tap]').forEach(el=>{if(el.dataset.href===''){el.removeAttribute('data-href');return}el.tabIndex=0;el.classList.add('tap');if(el.tagName!=='TR')el.setAttribute('role','button')});
   v.querySelectorAll('[data-go]').forEach(el=>{el.dataset.href='#/sup/'+encodeURIComponent(el.dataset.go);el.style.cursor='';el.tabIndex=0;el.classList.add('tap')});
@@ -2164,7 +2164,14 @@ function openCC(){const back=document.activeElement;const m=document.createEleme
   m.querySelector('#ccOk').onclick=done;m.querySelector('#ccBig').focus()}
 // ── 음성 ──
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function say(t){if(!OS.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[·•]/g,',').slice(0,400));u.lang='ko-KR';u.rate=1.05;const v=speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+// 고래 목소리: 귀여운 남자 아기. 브라우저 한국어 목소리 중 남자 목소리를 먼저 고르고, 음높이를 높이고 조금 천천히 말한다.
+let SPK=false;
+function goVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^ko/i.test(v.lang));return vs.find(v=>/injoon|hyunsu|minjun|male|남/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>/google/i.test(v.name))||vs[0]||null}
+function sayUI(){const b=document.getElementById('gbSay');if(b)b.textContent=SPK?'멈추기':'들려줘';const s=document.getElementById('goStop');if(s)s.hidden=!SPK}
+function shush(){try{speechSynthesis.cancel()}catch{}SPK=false;sayUI()}
+function say(t,force){if((!OS.voice&&!force)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[·•]/g,',').replace(/\s*\([^)]*\)/g,'').slice(0,400));u.lang='ko-KR';const v=goVoice();if(v)u.voice=v;u.pitch=1.9;u.rate=0.95;
+  u.onend=u.onerror=()=>{SPK=false;sayUI()};SPK=true;sayUI();speechSynthesis.speak(u)}catch{SPK=false;sayUI()}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>goVoice();
 // ── 고래 (AI 비서) ──
 let GO=null,GOAI=null,GOH=[];
 async function goraeAI(q){const r=await fetch(SB+'/functions/v1/gw-gorae',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({q,who:ME,history:GOH.slice(-6)})});const j=await r.json().catch(()=>({error:'응답을 읽지 못했어요'}));if(!r.ok&&!j.nokey)throw Error(j.error||('고래 서버 '+r.status));return j}
@@ -2195,6 +2202,8 @@ async function goraeLocal(q){const t=todayS(),Q=q.replace(/\s/g,'');
     catch(e){return{a:'수입사별 판매를 불러오지 못했어요: '+e.message,mood:'wow'}}}
   if(/매출|실매출|팔렸|판매액/.test(Q)){const st=findStore(q),s=salesSeries(st,13),L=s[s.length-1],P=s[s.length-2],chg=P&&P.v?Math.round((L.v/P.v-1)*100):null;const cur=todayS().slice(0,7),cn=D.sm.filter(x=>x.month===cur&&(!st||nkey(x.name)===nkey(st))).reduce((a,x)=>a+ +x.net,0);
     if(!L.v&&!cn)return{a:`${st||'전 매장'} 매출 자료가 아직 없어요.`};return{a:`${st?st.replace('고래맥주창고 ',''):'전 매장'} 지난달(${L.m.slice(5)}월) 실매출 ${won(L.v)}${chg!=null?`, 그 전달보다 ${Math.abs(chg)}% ${chg>=0?'많아요':'적어요'}`:''}. 이번 달은 지금까지 ${won(cn)}이에요.`,spark:s,go:st?'stores':'sales',src:['POS 매출']}}
+  if(/가맹점|매장|지점/.test(Q)&&/몇|수|개수|갯수|얼마나|총/.test(Q)&&!/매출|팔|판매|발주|재고/.test(Q)){try{const L=await stl(),geo=L.filter(s=>s.lat!=null).length,pk=L.filter(s=>s.pickup).length;
+    return{a:`영업 중인 가맹점은 ${L.length}곳이에요.${geo<L.length?` 이 중 지도 좌표가 있는 곳은 ${geo}곳이에요.`:''}${pk?` 픽업 받는 곳은 ${pk}곳이에요.`:''}`,go:'map',src:['거래처 (가맹점, 영업 중)'],mood:'cube'}}catch(e){return{a:'가맹점 명단을 불러오지 못했어요: '+e.message,mood:'wow'}}}
   if(/공휴일|쉬는날|휴일|빨간날/.test(Q)){await holiLoad();const n=(HOLI||[]).filter(h=>h.d>=t).slice(0,4);return{a:n.length?'다가오는 쉬는 날: '+n.map(h=>`${h.d.slice(5).replace('-','.')} ${h.name}`).join(', '):'공휴일 정보를 받지 못했어요.',src:['한국천문연구원 공휴일']}}
   if(/공지/.test(Q)&&!/써|작성|보내/.test(Q)){const n=D.notices.slice(0,3);return{a:n.length?'최근 공지: '+n.map(x=>x.title).join(', '):'게시 중인 공지가 없어요.',go:'notices',src:['공지']}}
   if(/날씨|비와|비오|더워|추워/.test(Q)){const st=findStore(q);await stl().catch(()=>{});const has=(STL||[]).filter(s=>s.lat!=null&&(!st||nkey(s.name)===nkey(st)));
@@ -2204,18 +2213,18 @@ async function goraeLocal(q){const t=todayS(),Q=q.replace(/\s/g,'');
   return null}
 function openGorae(q0){if(GO&&document.body.contains(GO)){GO.querySelector('#goQ').focus();if(q0)goAsk(q0);return}
   const back=document.activeElement;GO=document.createElement('div');GO.className='gorae-sheet';GO.setAttribute('role','dialog');GO.setAttribute('aria-label','고래 AI 비서');
-  GO.innerHTML=`<div class="go-head"><img src="ds/gorae/face.webp" alt=""><div><b>고래</b><small id="goSt">고래웨어 AI 비서 · 고래웨어 자료로 답해요</small></div><button type="button" class="icon-b" id="goX" aria-label="고래 닫기"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  GO.innerHTML=`<div class="go-head"><img src="ds/gorae/face.webp" alt=""><div><b>고래</b><small id="goSt">고래웨어 AI 비서 · 고래웨어 자료로 답해요</small></div><button type="button" class="btn s secondary" id="goStop" hidden>말 멈추기</button><button type="button" class="icon-b" id="goX" aria-label="고래 닫기"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
    <div class="go-msgs" id="goM" aria-live="polite"></div>
    <div class="go-chips" id="goC"></div>
    <form class="go-in" id="goF"><input class="field" id="goQ" maxlength="300" placeholder="고래에게 물어보세요. 예: 구리점 매출" autocomplete="off"><button type="button" class="btn secondary" id="goMic" aria-label="말로 묻기"${SR?'':' hidden'}>말하기</button><button type="submit" class="btn primary">묻기</button></form>`;
   document.body.appendChild(GO);
-  const close=()=>{GO.remove();GO=null;document.body.classList.remove('go-open');OS.goOpen=false;osSave();try{speechSynthesis.cancel()}catch{}back&&back.focus&&back.focus()};GO.querySelector('#goX').onclick=close;GO.onkeydown=e=>{if(e.key==='Escape')close()};
+  const close=()=>{GO.remove();GO=null;document.body.classList.remove('go-open');OS.goOpen=false;osSave();shush();back&&back.focus&&back.focus()};GO.querySelector('#goX').onclick=close;GO.querySelector('#goStop').onclick=shush;sayUI();GO.onkeydown=e=>{if(e.key==='Escape')close()};
   GO.querySelector('#goF').onsubmit=e=>{e.preventDefault();const v=GO.querySelector('#goQ').value.trim();if(!v){GO.querySelector('#goQ').focus();return}GO.querySelector('#goQ').value='';goAsk(v)};
   goChips();
   const mic=GO.querySelector('#goMic');if(SR)mic.onclick=()=>{const r=new SR();r.lang='ko-KR';r.interimResults=false;mic.textContent='듣는 중';mic.setAttribute('aria-pressed','true');
     r.onresult=e=>{const t=e.results[0][0].transcript;goAsk(t)};r.onerror=e=>toast(e.error==='not-allowed'?'마이크 권한이 꺼져 있어요. 브라우저 주소창의 자물쇠에서 마이크를 허용해 주세요':'잘 듣지 못했어요. 다시 말해 주세요');r.onend=()=>{mic.textContent='말하기';mic.removeAttribute('aria-pressed')};try{r.start()}catch{}};
   const M=GO.querySelector('#goM'),old=store.get('gochat',[]);
-  M.innerHTML=`<div class="go-hi"><img src="ds/gorae/hello.webp" alt=""><b>안녕하세요, 고래예요</b><p>${ME?esc(ME)+'님, ':''}고래웨어 자료(할 일·발주·매출·공지·상품)를 직접 찾아보고 답해요. 할 일 등록 같은 일은 확인을 받고 해요.</p></div>`;
+  M.innerHTML=`<div class="go-hi"><img src="ds/gorae/hello.webp" alt=""><b>안녕하세요, 고래예요</b><p>${ME?esc(ME)+'님, ':''}고래웨어 전체 자료(가맹점·매출·정산·발주·취합·재고·공지·게시판·메신저·업무 기록 등)를 직접 찾아보고 답해요. 할 일 등록 같은 일은 확인을 받고 해요.</p></div>`;
   for(const m of old)goMsg(m.w,m.t,null,m.mood,true);
   document.body.classList.add('go-open');OS.goOpen=true;osSave();GO.querySelector('#goQ').focus();if(q0)goAsk(q0)}
 // 화면별 추천 질문 (지금 보는 화면에 맞춰 바뀐다)
@@ -2234,7 +2243,7 @@ function goMsg(who,text,extra,mood,restore){const M=GO&&GO.querySelector('#goM')
   if(!restore&&text!=='생각하는 중…'){const h=store.get('gochat',[]);h.push({w:who,t:text,mood});store.set('gochat',h.slice(-24))}return d}
 async function goAsk(q){goMsg('me',q);GOH.push({role:'user',content:q});const wait=goMsg('gorae','생각하는 중…',null,'think');let r=null;
   try{r=await goraeLocal(q)}catch(e){r={a:'처리하지 못했어요: '+e.message}}
-  if(!r){try{const j=await goraeAI(q);if(j.nokey)r={a:'이 질문은 AI 연결이 필요해요. 지금은 할 일·발주·취합·매출·날씨·쉬는 날·공지·온라인 언급과 "○○ 열어", "할 일 추가 …"를 알아들어요. (개발 중 · AI 키 필요)',mood:'wow'};else r={a:j.answer||'답을 만들지 못했어요',act:j.action||null,src:(j.used||[]).map(x=>({get_tasks:'할 일',get_sales:'POS 매출',get_orders:'점주 발주',get_notices:'공지',search_items:'상품 목록'})[x]).filter(Boolean),ai:true}}catch(e){r={a:/429|quota|RESOURCE/i.test(e.message)?'지금 질문이 많아서 고래가 잠깐 쉬어야 해요. 1분 뒤에 다시 물어봐 주세요.':'고래 서버에 연결하지 못했어요: '+e.message,mood:'wow'}}}
+  if(!r){try{const j=await goraeAI(q);if(j.nokey)r={a:'이 질문은 AI 연결이 필요해요. 지금은 할 일·발주·취합·매출·날씨·쉬는 날·공지·온라인 언급과 "○○ 열어", "할 일 추가 …"를 알아들어요. (개발 중 · AI 키 필요)',mood:'wow'};else r={a:j.answer||'답을 만들지 못했어요',act:j.action||null,src:(j.used||[]).map(x=>({get_tasks:'할 일',get_sales:'POS 매출',get_orders:'점주 발주',get_stores:'가맹점',get_billing:'정산',get_collects:'발주·취합',get_stock:'재고',list_data:'고래웨어 자료',describe_data:'고래웨어 자료',query_data:'고래웨어 자료',summarize_data:'고래웨어 자료',get_notices:'공지',search_items:'상품 목록'})[x]).filter(Boolean),ai:true}}catch(e){r={a:/429|quota|RESOURCE/i.test(e.message)?'지금 질문이 많아서 고래가 잠깐 쉬어야 해요. 1분 뒤에 다시 물어봐 주세요.':'고래 서버에 연결하지 못했어요: '+e.message,mood:'wow'}}}
   if(r&&!r.mood)r.mood=r.spark?'cube':r.act?'face':'face';
   wait.remove();const srcs=[...new Set(r.src||[])];const extra=(srcs.length?`<small class="go-src">근거: ${srcs.join(' · ')}${r.ai?' · AI 정리':''}</small>`:r.ai?'<small class="go-src">AI 정리 · 숫자는 고래웨어 자료 기준</small>':'')+(r.spark?`<div style="margin-top:var(--s-2)">${spark(r.spark,180,36)}</div>`:'')+(r.go?`<div class="acts" style="margin-top:var(--s-2)"><a class="btn s secondary" href="#/${r.go}">${esc(TITLE[r.go]||'열기')} 열기</a></div>`:'')+(r.act?`<div class="acts" style="margin-top:var(--s-2)"><button type="button" class="btn s primary" data-goact="1">네, 해 주세요</button><button type="button" class="btn s ghost" data-gono="1">아니요</button></div>`:'');
   const d=goMsg('gorae',r.a,extra,r.mood);GOH.push({role:'assistant',content:r.a});say(r.a);
@@ -2251,7 +2260,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 // 오늘 화면: 고래 브리핑 줄
 {const _h=home;home=function(){_h();const v=$('view');if(!v||route.p!=='home'||v.querySelector('.gorae-brief'))return;const head=v.querySelector('.head');if(!head)return;const b=document.createElement('section');b.className='gorae-brief';
   const s=salesSeries(null,12);const late=goLate(),openN=D.tasks.filter(isOpen).length;b.innerHTML=`<img src="ds/gorae/${late?'think':openN?'board':'yay'}.webp" alt=""><div class="gb-t"><b>고래의 오늘 브리핑</b><p></p></div><div class="gb-s" aria-hidden="true">${D.sm.length?spark(s,132,32)+'<small>최근 12개월 실매출</small>':''}</div><div class="gb-a"><button type="button" class="btn s secondary" id="gbSay">들려줘</button><button type="button" class="btn s ghost" id="gbAsk">고래에게 묻기</button></div>`;
-  b.querySelector('p').textContent=briefing();head.after(b);b.querySelector('#gbSay').onclick=()=>{const o=OS.voice;OS.voice=true;say(briefing());OS.voice=o};b.querySelector('#gbAsk').onclick=()=>openGorae()}}
+  b.querySelector('p').textContent=briefing();head.after(b);b.querySelector('#gbSay').onclick=()=>{if(SPK)shush();else say(briefing(),true)};b.querySelector('#gbAsk').onclick=()=>openGorae()}}
 
 osApply();
 {const bell=$('bell');if(bell&&!$('goHead')){const b=document.createElement('button');b.type='button';b.className='icon-b go-hb';b.id='goHead';b.setAttribute('aria-label','고래 열기');b.innerHTML='<img src="ds/gorae/face.webp" alt=""><span>고래</span>';bell.before(b);b.onclick=()=>{if(GO)GO.querySelector('#goX').click();else openGorae()}}}
