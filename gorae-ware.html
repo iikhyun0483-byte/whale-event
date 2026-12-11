@@ -222,12 +222,17 @@ textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textare
 .smap-list .row{min-height:var(--touch)}.smap-list .row[aria-current=true]{background:var(--bg-subtle);box-shadow:inset var(--s-1) 0 0 var(--action-primary)}.smap-list:empty{display:none}.smap-more{justify-content:center;color:var(--text-link);font:var(--t-body2);font-weight:600;background:none;border:0;cursor:pointer}
 .smap-lb-b{display:flex;justify-content:center;align-items:flex-start;min-width:var(--touch);min-height:var(--touch);padding:0;border:0;background:none;cursor:pointer}.smap-me{background:var(--action-primary);color:var(--on-primary);border-color:var(--action-primary)}
 @media (min-width:1000px){.smap-wrap{grid-template-columns:minmax(0,1fr) minmax(0,calc(var(--s-14) * 6))}.smap-side{max-height:var(--smap-h)}.smap-list{overflow:auto;flex:1}}
+.gw-login{position:fixed;inset:0;z-index:1000;background:var(--bg-page);display:flex;align-items:center;justify-content:center;padding:var(--s-4)}
+.gw-login-box{width:100%;max-width:360px;background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-xl);box-shadow:var(--sh-md);padding:var(--s-8) var(--s-6);display:flex;flex-direction:column;gap:var(--s-2)}
+.gw-login-box img{border-radius:var(--r-lg);align-self:center}.gw-login-box h1{font:var(--t-title1);margin:var(--s-2) 0 0;text-align:center;color:var(--text-primary)}
+.gw-login-box p{font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-3);text-align:center}.gw-login-box label{font:var(--t-body3);font-weight:600;color:var(--text-primary);margin-top:var(--s-2)}
+.gw-login-box .gw-login-err{color:var(--danger-fg);min-height:1.4em;margin:var(--s-1) 0;text-align:left}.gw-login-box small{font:var(--t-caption);color:var(--text-tertiary);text-align:center;margin-top:var(--s-2)}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside class="side" aria-label="메뉴"><a class="org" href="#/home" style="text-decoration:none;height:auto;padding:var(--s-2) var(--s-2) var(--s-4)"><img src="ds/brand/gw-face-96.png" alt=""><div><b>고래웨어</b><small>고래맥주창고 본사 AI 자동화 업무통합시스템</small></div></a><nav id="side"></nav>
-<div class="me">작성자 <b id="meName">-</b> · <button type="button" class="textbtn" id="meBtn" style="font:inherit;text-decoration:underline">바꾸기</button><br><span class="live" id="live"><i></i>연결 중</span><br><button type="button" class="textbtn" id="fbBtn" style="min-height:var(--touch);padding:var(--s-1) 0">고래웨어 의견 보내기</button></div></aside>
+<div class="me">작성자 <b id="meName">-</b> · <button type="button" class="textbtn" id="meBtn" style="font:inherit;text-decoration:underline">바꾸기</button><br><span class="live" id="live"><i></i>연결 중</span><br><button type="button" class="textbtn" id="fbBtn" style="min-height:var(--touch);padding:var(--s-1) 0">고래웨어 의견 보내기</button><br><button type="button" class="textbtn" id="gwOut" onclick="gwLogout()" style="min-height:var(--touch);padding:var(--s-1) 0">로그아웃</button></div></aside>
 <div class="main">
 <header class="bar"><button type="button" class="icon-b" id="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><a class="icon-b" href="#/home" aria-label="오늘로"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></a>
 <div class="crumb" id="crumb">오늘</div>
@@ -245,6 +250,30 @@ textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textare
 <script>
 'use strict';
 const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE',H={apikey:KEY,Authorization:'Bearer '+KEY};
+// ── 로그인: 창(탭)을 열어 둔 동안만 기억. 닫았다 다시 열면 다시 로그인 ──
+const GW_SESS='gw_sess';
+const gwSess=()=>{try{return JSON.parse(sessionStorage.getItem(GW_SESS)||'null')}catch(e){return null}};
+const gwSessSet=x=>{try{x?sessionStorage.setItem(GW_SESS,JSON.stringify(x)):sessionStorage.removeItem(GW_SESS)}catch(e){}};
+Object.defineProperty(H,'Authorization',{get(){const x=gwSess();return'Bearer '+(x&&x.access_token||KEY)},enumerable:true,configurable:true});
+let gwReadyRes;const GW_READY=new Promise(r=>gwReadyRes=r);
+/* 로그인 전에는 본사 서버에 아무 요청도 보내지 않는다. 로그인이 끝나면 로그인 정보를 붙여 보낸다 */
+{const f0=window.fetch;window.fetch=async(u,o)=>{if(/\/(rest|functions)\/v1\//.test(String(u))&&!gwSess()){await GW_READY;if(o&&o.headers&&!(o.headers instanceof Headers)&&String(o.headers.Authorization||'').endsWith(KEY))o={...o,headers:{...o.headers,Authorization:H.Authorization}}}return f0(u,o)}}
+async function gwToken(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||j.error||('로그인 오류 '+r.status));
+  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||''};gwSessSet(x);gwRefreshLater();return x}
+let GW_RT=null;function gwRefreshLater(){clearTimeout(GW_RT);const x=gwSess();if(!x)return;const ms=Math.max(30e3,x.expires_at-Date.now()-120e3);GW_RT=setTimeout(async()=>{const y=gwSess();if(!y)return;try{await gwToken({refresh_token:y.refresh_token},'refresh_token');if(window.GW_RTCLI)GW_RTCLI.realtime.setAuth(gwSess().access_token)}catch(e){gwSessSet(null);location.reload()}},ms)}
+async function gwAuth(){let x=gwSess();if(x&&x.expires_at-Date.now()>60e3){gwRefreshLater();gwReadyRes();return x}
+  if(x&&x.refresh_token){try{const y=await gwToken({refresh_token:x.refresh_token},'refresh_token');gwReadyRes();return y}catch(e){gwSessSet(null)}}
+  return new Promise(done=>{const m=document.createElement('div');m.className='gw-login';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','gwlT');
+    m.innerHTML=`<form class="gw-login-box" novalidate><img src="ds/brand/gw-face-96.png" alt="" width="64" height="64"><h1 id="gwlT">고래웨어</h1><p>고래맥주창고 본사 업무통합시스템이에요. 들어가려면 로그인해 주세요.</p>
+      <label for="gwlId">아이디</label><input class="field" id="gwlId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="gwlPw">비밀번호</label><input class="field" id="gwlPw" name="password" type="password" autocomplete="current-password" required>
+      <p class="gw-login-err" id="gwlErr" role="alert"></p><button type="submit" class="btn primary block l" id="gwlGo">로그인</button>
+      <small>창을 닫으면 다시 로그인해야 해요.</small></form>`;
+    document.body.appendChild(m);const f=m.querySelector('form'),err=m.querySelector('#gwlErr'),go=m.querySelector('#gwlGo');setTimeout(()=>m.querySelector('#gwlId').focus(),50);
+    f.onsubmit=async e=>{e.preventDefault();err.textContent='';let id=f.username.value.trim(),pw=f.password.value;if(!id||!pw){err.textContent='아이디와 비밀번호를 넣어 주세요.';return}if(!id.includes('@'))id+='@goraeware.kr';
+      go.disabled=true;go.textContent='확인 중…';try{const y=await gwToken({email:id,password:pw},'password');f.password.value='';m.remove();gwReadyRes();done(y)}catch(e2){err.textContent=/invalid/i.test(e2.message)?'아이디 또는 비밀번호가 맞지 않아요.':'로그인하지 못했어요: '+e2.message;go.disabled=false;go.textContent='로그인';f.password.select()}}})}
+function gwLogout(){const x=gwSess();gwSessSet(null);if(x)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+x.access_token}}).catch(()=>{});location.reload()}
+
 const BASE='https://iikhyun0483-byte.github.io/whale-event/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2034,7 +2063,7 @@ async function refresh(){KPI=null;NST=null;if(route.p!=='sup')SUP=null;const kee
 let rt=null;
 function startRealtime(){
   if(!window.supabase)return;
-  const cli=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});notiRealtime(cli);
+  const cli=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});{const x=gwSess();if(x)cli.realtime.setAuth(x.access_token)}window.GW_RTCLI=cli;notiRealtime(cli);
   rt=cli.channel('gw').on('postgres_changes',{event:'INSERT',schema:'public',table:'gw_messages'},p=>{if(TEST(p.new))return;D.msgs.push(p.new);if(route.p==='chat'&&p.new.channel===chatCh)drawMsgs();else{drawNav();if(route.p==='home')home();if(p.new.who!==ME)toast(`${p.new.who}: ${p.new.body.slice(0,40)}`)}})
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_stock_moves'},()=>skLive())
    .on('postgres_changes',{event:'*',schema:'public',table:'gw_blocks'},()=>blkLoad(true))
@@ -2061,6 +2090,7 @@ setInterval(()=>{if(!document.hidden)soft()},30000);
   tag=e}catch(_){}};chk();setInterval(chk,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 (async()=>{
+  await gwAuth();
   $('meName').textContent=ME||'아직 없음';route=parse();
   $('view').innerHTML='<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>';
   swReady();try{await loadAll();await notiLoad();notiBadge();render();startRealtime();if(store.get('snapday','')!==todayS()&&!store.get('showtest',false)){rpc('gw_kpi_snapshot',{p:{data_pct:dataTotal(),areas:Object.fromEntries(dataAreas().map(a=>[a.k,a.pct]))}}).then(()=>store.set('snapday',todayS())).catch(()=>{})}if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){console.error('시작 실패',e);$('view').innerHTML=`<div class="empty-s" style="margin-top:var(--s-10)"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>본사 서버에 연결하지 못했어요</b>인터넷 연결을 확인한 뒤 다시 열어 주세요. 입력한 내용은 서버에 이미 저장돼 있어요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button>${/fetch|network|load/i.test(e.message)?'':`<br><br><small>${esc(e.message)}</small>`}</div>`}
