@@ -216,7 +216,8 @@ textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textare
 .smap-find{display:flex;gap:var(--s-2);margin-bottom:var(--s-3)}.smap-find .field{flex:1;min-width:0;min-height:var(--touch)}.smap-find .btn{flex:none;min-height:var(--touch)}
 .smap-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);margin:var(--s-3) 0 var(--s-4)}.smap-wrap .smap{margin:0;scroll-margin-top:calc(var(--s-14) + var(--s-4))}
 .smap-side{min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}.smap-cnt{font:var(--t-body3);color:var(--text-secondary);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}.smap-cnt .btn{min-height:var(--touch)}
-.smap-list .row{min-height:var(--touch)}.smap-list .row[aria-current=true]{background:var(--bg-subtle);box-shadow:inset var(--s-1) 0 0 var(--action-primary)}.smap-list:empty{display:none}
+.smap-list .row{min-height:var(--touch)}.smap-list .row[aria-current=true]{background:var(--bg-subtle);box-shadow:inset var(--s-1) 0 0 var(--action-primary)}.smap-list:empty{display:none}.smap-more{justify-content:center;color:var(--text-link);font:var(--t-body2);font-weight:600;background:none;border:0;cursor:pointer}
+.smap-lb-b{display:flex;justify-content:center;align-items:flex-start;min-width:var(--touch);min-height:var(--touch);padding:0;border:0;background:none;cursor:pointer}.smap-me{background:var(--action-primary);color:var(--on-primary);border-color:var(--action-primary)}
 @media (min-width:1000px){.smap-wrap{grid-template-columns:minmax(0,1fr) minmax(0,calc(var(--s-14) * 6))}.smap-side{max-height:var(--smap-h)}.smap-list{overflow:auto;flex:1}}
 </style>
 </head>
@@ -2242,10 +2243,12 @@ async function storeMap(host,L,o={}){const box=typeof host==='string'?$(host):ho
   try{const k=await kakaoMap();if(!el.isConnected)return'';const mp=new k.maps.Map(el,{center:new k.maps.LatLng(36.3,127.8),level:12}),iw=new k.maps.InfoWindow({removable:true}),M={},LB=[];
     mp.addControl(new k.maps.ZoomControl(),k.maps.ControlPosition.RIGHT);let shown=has;
     let popId=null;const pop=s=>{popId=s.id;iw.setContent(popHtml(s));iw.open(mp,M[s.id].m);mark(s,true);if(!(WXC&&WXC.W))wxLoad().then(()=>{if(popId===s.id&&iw.getMap())iw.setContent(popHtml(s))}).catch(()=>{})};k.maps.event.addListener(iw,'close',()=>{popId=null;mark(null)});
-    for(const s of has){const pt=new k.maps.LatLng(s.lat,s.lng),m=new k.maps.Marker({map:mp,position:pt,title:s.name}),lb=new k.maps.CustomOverlay({position:pt,xAnchor:.5,yAnchor:0,zIndex:1,content:`<div class="smap-lb">${esc(SNM(s.name))}</div>`});M[s.id]={m,pt,lb};k.maps.event.addListener(m,'click',()=>pop(s))}
+    for(const s of has){const pt=new k.maps.LatLng(s.lat,s.lng),m=new k.maps.Marker({map:mp,position:pt,title:s.name}),lbe=document.createElement('button');lbe.type='button';lbe.className='smap-lb-b';lbe.setAttribute('aria-label',SNM(s.name)+' 정보 보기');lbe.innerHTML=`<span class="smap-lb">${esc(SNM(s.name))}</span>`;lbe.onclick=()=>pop(s);
+      const lb=new k.maps.CustomOverlay({position:pt,xAnchor:.5,yAnchor:0,zIndex:1,clickable:true,content:lbe});M[s.id]={m,pt,lb};k.maps.event.addListener(m,'click',()=>pop(s))}
+    let meO=null;const meShow=()=>{if(meO){meO.setMap(null);meO=null}if(me)meO=new k.maps.CustomOverlay({map:mp,position:new k.maps.LatLng(me.lat,me.lng),xAnchor:.5,yAnchor:.5,zIndex:2,content:`<span class="smap-lb smap-me">${esc(me.label||'내 위치')}</span>`})};
     const lab=()=>{const on=mp.getLevel()<=9,ids=new Set(shown.map(s=>s.id));has.forEach(s=>M[s.id].lb.setMap(on&&ids.has(s.id)?mp:null))};k.maps.event.addListener(mp,'zoom_changed',lab);
     {let w0=el.clientWidth;new ResizeObserver(()=>{if(!el.isConnected||Math.abs(el.clientWidth-w0)<8)return;w0=el.clientWidth;mp.relayout();fit(shown)}).observe(el)}
-    show=list=>{shown=list;const ids=new Set(list.map(s=>s.id));has.forEach(s=>M[s.id].m.setMap(ids.has(s.id)?mp:null));lab()};
+    show=list=>{shown=list;meShow();const ids=new Set(list.map(s=>s.id));has.forEach(s=>M[s.id].m.setMap(ids.has(s.id)?mp:null));lab()};
     fit=list=>{iw.close();popId=null;if(!list.length)return;if(list.length===1){mp.setLevel(5);mp.setCenter(M[list[0].id].pt)}else{const bd=new k.maps.LatLngBounds();list.forEach(s=>bd.extend(M[s.id].pt));if(me)bd.extend(new k.maps.LatLng(me.lat,me.lng));mp.setBounds(bd,40,40,40,40)}lab()};
     focus=s=>{mp.setLevel(4);mp.setCenter(M[s.id].pt);lab();pop(s)};eng='kakao'}
   catch(e){try{const Lf=await leaflet();if(!el.isConnected)return'';const mp=Lf.map(el,{scrollWheelZoom:false}),M={};Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(mp);
@@ -2254,10 +2257,11 @@ async function storeMap(host,L,o={}){const box=typeof host==='string'?$(host):ho
       show=list=>{const ids=new Set(list.map(s=>s.id));has.forEach(s=>ids.has(s.id)?M[s.id].addTo(mp):M[s.id].remove())};
       fit=list=>{if(!list.length)return;const pts=list.map(s=>[s.lat,s.lng]);if(me)pts.push([me.lat,me.lng]);pts.length===1?mp.setView(pts[0],14):mp.fitBounds(pts,{padding:[28,28]})};focus=s=>{mp.setView([s.lat,s.lng],15);M[s.id].openPopup();mark(s)};eng='osm'}
     catch(e2){el.outerHTML=`<div class="callout warn" style="margin:var(--s-3) 0 var(--s-4)"><div>지도를 불러오지 못했어요: ${esc(e2.message||e.message)}. 새로고침해 주세요.</div></div>`}}
-  const rows=list=>{lst.innerHTML=list.map(s=>`<div class="row tap" role="listitem" tabindex="0" data-sid="${esc(String(s.id))}" aria-current="${sel===s.id}"><div class="body"><b>${esc(SNM(s.name))}</b><span>${esc(s.addr||'')}</span></div>${me?`<span class="end">${kmT(km(s))}</span>`:''}</div>`).join('');
+  let more=false;const rows=list=>{const N=20,cut=!more&&list.length>N+5;lst.innerHTML=(cut?list.slice(0,N):list).map(s=>`<div class="row tap" role="listitem" tabindex="0" data-sid="${esc(String(s.id))}" aria-current="${sel===s.id}"><div class="body"><b>${esc(SNM(s.name))}</b><span>${esc(s.addr||'')}</span></div>${me?`<span class="end">${kmT(km(s))}</span>`:''}</div>`).join('')+(cut?`<button type="button" class="row smap-more">나머지 ${list.length-N}곳 더 보기</button>`:'');
+    {const mb=lst.querySelector('.smap-more');if(mb)mb.onclick=()=>{more=true;rows(list)}}
     lst.querySelectorAll('[data-sid]').forEach(r=>{const s=has.find(x=>String(x.id)===r.dataset.sid);const f=()=>{focus(s);mark(s);const t=el.getBoundingClientRect();if(t.top<0||t.bottom>innerHeight)el.scrollIntoView({behavior:'smooth',block:'start'})};
       r.onclick=f;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})};
-  const draw=(refit=true)=>{const list=vis();show(list);if(refit)fit(me?list.slice(0,5):list);rows(list);
+  const draw=(refit=true)=>{more=false;const list=vis();show(list);if(refit)fit(me?list.slice(0,5):list);rows(list);
     const where=cur==='전국'?'전국':RLB(cur);cnt.innerHTML=list.length?`${q?`'${esc(inp.value.trim())}' 검색 · `:''}${esc(where)} ${list.length}곳${me?(me.label?` · '${esc(me.label)}'에서 가까운 순`:' · 내 위치에서 가까운 순'):''} · 목록을 누르면 지도에서 그 매장을 보여 줘요`:`${esc(where)}에서 '${esc(inp.value.trim())}' 매장을 찾지 못했어요.${cur!=='전국'?' <button type="button" class="btn s ghost smap-all">전국에서 찾기</button>':''}`;
     const all=cnt.querySelector('.smap-all');if(all)all.onclick=()=>box.querySelector('[data-rg="전국"]').click()};
   box.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{cur=b.dataset.rg;store.set(o.key||'smr',cur);box.querySelectorAll('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
