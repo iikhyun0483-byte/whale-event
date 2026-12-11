@@ -31,7 +31,7 @@ f.onload=async()=>{
     const sw=d.documentElement.scrollWidth,txt=v?v.innerText:'';
     const small=[...v.querySelectorAll('button,a.btn,select,input:not([type=hidden]),textarea,[role=button],.chip,.tab')].filter(b=>{const x=b.getBoundingClientRect();return x.width>0&&x.height>0&&(x.height<44||x.width<44)&&getComputedStyle(b).visibility!=='hidden'&&!(b.type==='checkbox'||b.type==='radio')}).map(b=>(b.innerText||b.value||b.placeholder||b.getAttribute('aria-label')||b.tagName).trim().slice(0,16)+'('+Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)+')');
     const wide=sw>W+1?[...v.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>W+1&&!e.closest('[style*=overflow],.scroll,.tbl-wrap,table')).slice(0,3).map(e=>e.tagName+'.'+(e.className||'').toString().slice(0,30)):[];
-    const words=(txt.match(/[^\n]*(못했어요|오류|실패|undefined|NaN|\bnull\b|Infinity|\[object)[^\n]*/g)||[]).slice(0,4).map(s=>s.slice(0,90));
+    const words=(txt.match(/[^\n]*(못했어요|오류(?!역?점)|실패|undefined|NaN|\bnull\b|Infinity|\[object)[^\n]*/g)||[]).slice(0,4).map(s=>s.slice(0,90));
     const toastT=(d.querySelector('#toast.on')||{}).textContent||'';
     const row={r,ok,sec:Math.round((Date.now()-t0)/100)/10,sw,wide,ev:EV.slice(0,4),small:small.length,smallEx:small.slice(0,5),words,toast:toastT.slice(0,90),title:d.title};
     res.push(row);
