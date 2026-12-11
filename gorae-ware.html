@@ -274,7 +274,7 @@ function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}<
 
 function render(){
   drawNav();drawUrgent();const p=route.p;
-  const V={ceo:()=>ceo(),orders:()=>orders(),posup:()=>posup(),counts:()=>counts(),map:()=>mapPage(),leads:()=>leads(),promofx:()=>promofx(),buzz:()=>buzz(),pickups:()=>pickups(),photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>keyPage('opening'),oct:()=>keyPage('oct'),home,data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={ceo:()=>ceo(),orders:()=>orders(),posup:()=>posup(),counts:()=>counts(),map:()=>mapPage(),leads:()=>leads(),promofx:()=>promofx(),buzz:()=>buzz(),pickups:()=>pickups(),photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>keyPage('opening'),oct:()=>octPage(),home,data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html;tapify()};
@@ -554,10 +554,10 @@ async function shipFromEvent(slug){if(!await needMe())return;let d;try{d=await r
   if(r!=='ok')return;try{const v=await rpc('gw_stock_from_event',{p_slug:slug,p_who:ME,p_dry:false});skReset();toast(`출고 ${fmt(v.lines)}줄(${fmt(v.qty)}개)을 기록했어요. 전국 재고에서 볼 수 있어요`)}catch(e){toast('기록하지 못했어요: '+e.message)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ship]');if(b)shipFromEvent(b.dataset.ship);const c=e.target.closest('[data-skc]');if(c){e.stopPropagation();openStockItem(c.dataset.skc)}});
 
-// ── 로열티 청구: 매장별 남은 돈 · 청구서 보내기 · 입금 기록 (본사 열쇠 필요) ──
+// ── 로열티 청구: 매장별 남은 돈 · 청구서 보내기 · 입금 기록 (12.11부터 열쇠 없이 열림) ──
 let BL=null,BLD='';const BLK=()=>store.get('kp_oct','');
-async function billing(){setCrumb('로열티 청구');const key=BLK();
-  if(!key){view(`<div class="head"><div><h1>로열티 청구</h1><p>매장마다 받을 돈(로열티·이월 미수)과 받은 돈(입금·광선비 공제)을 한 장부로 보고, 남은 돈을 거래처 창구로 청구해요.</p></div></div>
+async function billing(){setCrumb('로열티 청구');const key=BLK()||'open';
+  if(false){view(`<div class="head"><div><h1>로열티 청구</h1><p>매장마다 받을 돈(로열티·이월 미수)과 받은 돈(입금·광선비 공제)을 한 장부로 보고, 남은 돈을 거래처 창구로 청구해요.</p></div></div>
     <div class="card" style="padding:var(--s-6);max-width:640px"><b style="font:var(--t-title3)">본사 열쇠가 필요한 화면이에요</b><p style="color:var(--text-secondary)">매장별 돈 기록이라 10월 정산 명세 <b>본사용 링크</b>로만 열려요. 그 링크를 한 번 붙여 넣으면 이 기기에서는 다음부터 바로 열려요. 10월 정산 명세 화면에 이미 넣었다면 그대로 열려요.</p><input class="field" id="blK" placeholder="본사용 링크를 붙여 넣으세요" autocomplete="off" value="${esc(BLD)}"><p class="callout warn" id="blE" hidden style="margin-top:var(--s-3)"></p><div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn primary" id="blGo">열기</button></div></div>`);
     $('blK').oninput=e=>{BLD=e.target.value};$('blK').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('blGo').click()};
     $('blGo').onclick=async()=>{const v=$('blK').value.trim(),h=v.includes('#')?v.slice(v.indexOf('#')+1):v;const E=$('blE');if(h.length<20){E.textContent='링크 전체를 붙여 넣어 주세요. # 뒤의 긴 글자가 열쇠예요.';E.hidden=false;return}
@@ -2445,6 +2445,16 @@ function ceoAct(gi,j){if(!CEO)return;const g=CEO.G[gi],a=g.acts[j],st=a[1]?ceoSt
   d.querySelector('#aSave').onclick=async()=>{const t=d.querySelector('#aT').value.trim()||a[0],r=d.querySelector('#aR').value;const np={...CEO.plan,goals:CEO.plan.goals.map((x,k)=>k!==gi?x:{...x,acts:x.acts.map((y,m)=>m!==j?y:[t,t===y[0]&&r===y[2]?y[1]:(t===y[0]?y[1]:''),r])})};if(await ceoSave(np,'칸을 바꿨어요')){history.back();await ceo()}};
   d.querySelector('#aAdd').onclick=async()=>{if(!await needMe())return;try{await rpc('gw_save_task',{p:{title:`[${g.name}] ${a[0]}`,owner:d.querySelector('#aO').value.trim()||ME,due:d.querySelector('#aD').value||null,status:'할 일',requester:ME,src:'경영 현황',goal:`${g.k}:${j}`,who:ME}});toast('할 일로 등록했어요');history.back();await loadAll();await ceo()}catch(e){toast('등록하지 못했어요: '+e.message)}}}
 
+
+// ── 10월 정산 명세: 고래웨어로 옮긴 정산 자료로 열쇠 없이 보여 줌 (예전 본사용 링크 페이지 대신) ──
+async function octPage(){setCrumb('2026년 10월 정산 명세');bLoad(420);let R;try{R=await rpc('gw_billing_month',{p_month:'2026-10'})}catch(e){return bErr('10월 정산 명세를 불러오지 못했어요',e,octPage)}if(route.p!=='oct')return;
+  const S=k=>R.reduce((a,r)=>a+(+r[k]||0),0),q=(store.get('octq','')||'').trim();const L=R.filter(r=>!q||String(r.store).includes(q)).sort((a,b)=>(+b.tot||0)-(+a.tot||0));const n=v=>v==null||+v===0?'-':fmt(+v)+'원';
+  view(`<div class="head"><div><h1>2026년 10월 정산 명세</h1><p>매장별 10월 로열티·이월 미수·광선비 공제예요. 남은 돈을 청구하거나 입금을 적는 건 로열티 청구 화면에서 해요.</p></div><a class="btn secondary" href="#/billing">로열티 청구</a></div>
+   <div class="rows" style="margin-bottom:var(--s-4)"><div class="row"><div class="body"><b>매장</b></div><span class="end num">${R.length}곳</span></div><div class="row"><div class="body"><b>로열티</b></div><span class="end num">${fmt(S('roy'))}원</span></div><div class="row"><div class="body"><b>이월 미수</b></div><span class="end num"><span class="status ${S('carry')?'danger':'ok'}">${fmt(S('carry'))}원</span></span></div><div class="row"><div class="body"><b>광선비 공제</b></div><span class="end num">${fmt(S('ad'))}원</span></div><div class="row"><div class="body"><b>청구 합계</b></div><span class="end num"><b>${fmt(S('tot'))}원</b></span></div></div>
+   <input class="field" id="octQ" placeholder="매장 이름으로 찾기" value="${esc(q)}" style="max-width:360px;margin-bottom:var(--s-3)">
+   <div class="tbl"><table><thead><tr><th>매장</th><th class="num">로열티</th><th class="num">이월 미수</th><th class="num">광선비 공제</th><th class="num">청구 합계</th></tr></thead><tbody>${L.map(r=>`<tr data-href="#/billing"><td><b>${esc(String(r.store).replace('고래맥주창고 ',''))}</b></td><td class="num">${n(r.roy)}</td><td class="num">${+r.carry?`<span class="status danger">${n(r.carry)}</span>`:'-'}</td><td class="num">${n(r.ad)}</td><td class="num"><b>${n(r.tot)}</b></td></tr>`).join('')||'<tr><td colspan="5">찾는 매장이 없어요</td></tr>'}</tbody></table></div>
+   <p style="color:var(--text-secondary);font:var(--t-body3);margin-top:var(--s-3)">예전 "본사용 링크" 페이지의 지원금 기록 같은 세부 항목은 그 링크로만 열려요. 여기 금액은 그 명세에서 고래웨어로 옮긴 값이에요.</p>`);
+  tapify();$('octQ').oninput=e=>{store.set('octq',e.target.value);clearTimeout(window.__oq);window.__oq=setTimeout(()=>{octPage().then(()=>{const i=$('octQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}})},250)}}
 function goLate(){const t=todayS();return(D.tasks||[]).filter(x=>isOpen(x)&&x.due&&x.due<t).length}
 // 고래 표정: 기본(얼굴) · 생각(think) · 확인(ok) · 놀람/문제(wow) · 숫자(cube) · 축하(yay)
 const GOIMG={face:'face',think:'think',ok:'ok',wow:'wow',cube:'cube',yay:'yay',data:'data'};
