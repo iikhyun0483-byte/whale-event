@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="64x64" href="ds/brand/gw-face-64.png"><link rel="apple-touch-icon" href="ds/brand/gw-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16233D">
+<title>고래웨어 · 고래에게 맡기기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="ds/components.css">
+<style>
+/* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
+:root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tap{min-height:var(--touch);min-width:var(--touch);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);transition:background-color var(--d-fast) var(--ease-out),transform var(--d-fast) var(--ease-out)}
+.tap:active{transform:scale(.97)}
+.sub{color:var(--text-secondary)}.b3{font:var(--t-body3)}
+/* 첫 화면(로그인) */
+#landing{background:var(--bg-surface);min-height:100vh}
+.l-top{display:flex;align-items:center;gap:var(--s-2);max-width:1120px;margin:0 auto;padding:var(--s-3) var(--gutter)}
+.l-top img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover}.l-top b{font:800 20px/1 var(--font);letter-spacing:-.02em}
+.l-hero{background:var(--sky)}.l-hero>div{max-width:1120px;margin:0 auto;padding:var(--s-14) var(--gutter);display:flex;flex-wrap:wrap;gap:var(--s-10);align-items:center}
+.l-copy{flex:1 1 440px;min-width:0}.l-copy h1{font:800 44px/1.2 var(--font);letter-spacing:-.03em;margin:var(--s-3) 0}.l-copy p{font:var(--t-body1);color:var(--text-secondary);margin:0;max-width:30em}
+.l-say{display:flex;align-items:center;gap:var(--s-4);margin-top:var(--s-8)}.l-say img{width:144px;height:144px;border-radius:var(--r-xl);object-fit:cover}
+.l-say div{background:var(--bg-surface);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);box-shadow:var(--sh-md);font:var(--t-body1);max-width:280px}
+.l-form{flex:0 1 380px;min-width:280px;background:var(--bg-surface);border-radius:var(--r-xl);box-shadow:var(--sh-lg);padding:var(--s-8) var(--s-6);display:flex;flex-direction:column;gap:var(--s-2)}
+.l-form h2{font:var(--t-title2);margin:0 0 var(--s-2)}.l-form label{font:var(--t-body3);font-weight:600;margin-top:var(--s-2)}
+.l-form input{height:var(--btn-m);border:1px solid var(--line-strong);border-radius:var(--r-md);padding:0 var(--s-4);background:var(--bg-surface);font:var(--t-body1)}
+.l-err{color:var(--danger-fg);min-height:1.5em;font:var(--t-body3)}
+.l-steps{max-width:1120px;margin:0 auto;padding:var(--s-14) var(--gutter);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-4)}
+.l-steps h2{grid-column:1/-1;font:var(--t-title1);margin:0}.l-steps div{background:var(--bg-page);border-radius:var(--r-lg);padding:var(--s-6)}
+.l-steps b{display:block;font:var(--t-title3);margin:var(--s-1) 0}.l-steps small{font:var(--t-body3);color:var(--text-secondary);font-weight:600}
+/* 앱 3단 */
+#app{display:flex;min-height:100vh}
+.side{width:264px;flex:none;background:var(--bg-page);border-right:1px solid var(--line-default);padding:var(--s-3);display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:var(--s-2);height:48px}.brand img{width:32px;height:32px;border-radius:var(--r-full);object-fit:cover}.brand b{font:800 18px/1 var(--font);letter-spacing:-.02em}
+.side .grp{font:600 12px/1 var(--font);color:var(--text-secondary);padding:var(--s-4) var(--s-3) var(--s-2)}
+.nav{display:flex;align-items:center;gap:var(--s-2);min-height:var(--touch);padding:var(--s-1) var(--s-3);border-radius:var(--r-md);text-decoration:none;width:100%;text-align:left}
+.nav:hover{background:var(--bg-sunken)}.nav[aria-current="page"]{background:var(--info-bg);font-weight:700}
+.nav span.n{flex:1;min-width:0}.nav b{display:block;font:600 15px/1.3 var(--font)}.nav small{display:block;font:var(--t-body3);color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt{font:700 12px/1 var(--font);padding:3px 8px;border-radius:var(--r-full);background:var(--bg-sunken)}.cnt.hot{background:var(--danger-bg);color:var(--danger-fg)}
+.newbtn{border:1px solid var(--line-strong);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-2);font-weight:700;justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%}
+.me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
+.av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.av.me1{background:var(--action-strong);color:var(--on-strong)}
+main{flex:1;min-width:0;background:var(--bg-surface);display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:var(--s-3);min-height:60px;padding:var(--s-2) var(--s-6);border-bottom:1px solid var(--line-default);flex-wrap:wrap;position:sticky;top:0;background:var(--bg-surface);z-index:5}
+.top h1{font:var(--t-title3);margin:0;flex:1;min-width:0}
+.on{display:flex;align-items:center;gap:var(--s-1);font:600 13px/1 var(--font);color:var(--success-fg)}.dot{width:8px;height:8px;border-radius:var(--r-full);background:var(--success-fg)}
+@keyframes pulse{50%{opacity:.35}}.live{animation:pulse 2s var(--ease-inout) infinite}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
+#view{flex:1;padding:var(--s-8) var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-5)}
+.hello{display:flex;align-items:center;gap:var(--s-5);padding-top:var(--s-6)}.hello img{width:104px;height:104px;border-radius:var(--r-xl);object-fit:cover;flex:none}
+.hello h2{font:var(--t-display);letter-spacing:var(--ls-display);margin:0}.hello p{font:var(--t-body1);color:var(--text-secondary);margin:var(--s-2) 0 0}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-3)}
+.chipb{text-align:left;border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);min-height:64px;background:var(--bg-surface)}.chipb:hover{border-color:var(--text-primary)}
+.chipb small{display:block;font:600 13px/1.4 var(--font);color:var(--text-secondary)}
+.msg{display:flex;gap:var(--s-3);align-items:flex-start}.msg img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover;flex:none}
+.msg.meq{justify-content:flex-end}.msg.meq>div{background:var(--bg-page);border-radius:var(--r-xl);padding:var(--s-2) var(--s-4);max-width:80%}
+.msg .txt{white-space:pre-wrap}.card2{border:1px solid var(--line-strong);border-radius:var(--r-lg);overflow:hidden;margin-top:var(--s-3)}
+.card2 h3{margin:0;font:var(--t-title3);padding:var(--s-3) var(--s-4);background:var(--bg-subtle);border-bottom:1px solid var(--line-default)}
+.card2 .g{display:grid;grid-template-columns:96px 1fr;gap:var(--s-2) var(--s-4);padding:var(--s-3) var(--s-4);align-items:center}.card2 .g label{color:var(--text-secondary);font:var(--t-body3)}
+.inp{height:var(--touch);border:1px solid var(--line-strong);border-radius:var(--r-md);padding:0 var(--s-3);background:var(--bg-surface);width:100%;min-width:0}
+textarea.inp{height:auto;padding:var(--s-3)}
+.acts{display:flex;gap:var(--s-2);padding:0 var(--s-4) var(--s-4);flex-wrap:wrap}
+.h{display:flex;flex-direction:column;gap:var(--s-1)}.h h2{font:var(--t-title1);letter-spacing:var(--ls-title1);margin:0}.h p{margin:0;color:var(--text-secondary)}
+.lbl{font:600 13px/1 var(--font);color:var(--text-secondary);margin-bottom:var(--s-2)}
+.pill{display:inline-flex;align-items:center;gap:var(--s-2);border:1px solid var(--line-default);border-radius:var(--r-full);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);margin:0 var(--s-2) var(--s-2) 0}
+.row{display:flex;align-items:center;gap:var(--s-2);border-bottom:1px solid var(--line-subtle);padding:var(--s-1) 0;min-height:56px}.row:hover{background:var(--bg-subtle)}
+.row .bd{flex:1;min-width:0}.row .bd b{display:block;font:600 15px/1.4 var(--font)}.row .bd small{display:block;font:var(--t-body3);color:var(--text-secondary)}
+.row.done .bd b{text-decoration:line-through;color:var(--text-secondary)}
+.ck{width:var(--touch);height:var(--touch);flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-full)}
+.ck i{color:var(--text-inverse);width:22px;height:22px;border-radius:var(--r-full);border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;transition:background-color var(--d-base) var(--ease-out)}
+.ck[aria-pressed="true"] i{background:var(--success-fg);border-color:var(--success-fg)}.ck svg{opacity:0}.ck[aria-pressed="true"] svg{opacity:1}
+.st{font:700 13px/1 var(--font);white-space:nowrap}.st.danger{color:var(--danger-fg)}.st.warn{color:var(--warning-fg)}.st.ok{color:var(--success-fg)}
+.form{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}.form .grow{flex:1 1 220px}
+.empty2{padding:var(--s-8) 0;text-align:center;color:var(--text-secondary)}.empty2 img{width:88px;height:88px;border-radius:var(--r-xl);object-fit:cover;display:block;margin:0 auto var(--s-3)}
+.drop{border:2px dashed var(--line-strong);background:var(--sky);border-radius:var(--r-xl);padding:var(--s-6);display:flex;align-items:center;gap:var(--s-5);flex-wrap:wrap}
+.drop.over{border-color:var(--action-primary);background:var(--warning-bg)}.drop img{width:88px;height:88px;border-radius:var(--r-xl);object-fit:cover}.drop .t{flex:1 1 240px}.drop b{display:block;font:var(--t-title3)}
+.tabs{display:flex;gap:var(--s-1);border-bottom:1px solid var(--line-default);overflow-x:auto}.tabs button{min-height:var(--touch);padding:0 var(--s-3);font-weight:600;color:var(--text-secondary);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--text-primary);border-color:var(--text-primary)}
+.acc{border:1px solid var(--line-default);border-radius:var(--r-lg);overflow:hidden}.acc>div{border-bottom:1px solid var(--line-subtle)}.acc>div:last-child{border:0}
+.acc summary{min-height:56px;display:flex;align-items:center;gap:var(--s-3);padding:0 var(--s-4);font-weight:700;cursor:pointer;list-style:none}.acc summary::-webkit-details-marker{display:none}
+.acc .links{display:flex;flex-wrap:wrap;gap:var(--s-2);padding:0 var(--s-4) var(--s-4)}.acc .links a{border:1px solid var(--line-strong);border-radius:var(--r-md);min-height:var(--touch);padding:0 var(--s-3);display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+/* 만다라트 */
+.md{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
+.md .cell{border:1px solid var(--line-default);border-radius:var(--r-lg);min-height:104px;padding:var(--s-3);display:flex;flex-direction:column;gap:var(--s-1);text-align:left;background:var(--bg-surface)}
+.md .cell.c{background:var(--action-strong);color:var(--on-strong);border-color:var(--action-strong)}.md .cell.sel{border-color:var(--text-primary);box-shadow:var(--sh-md)}
+.md textarea{border:0;background:transparent;resize:none;width:100%;font:600 15px/1.4 var(--font);color:inherit;flex:1;padding:0}.md textarea::placeholder{color:var(--text-tertiary)}
+.md .cell.c textarea::placeholder{color:var(--text-inverse-sub)}
+.meter2{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--success-fg);transition:width var(--d-slow) var(--ease-out)}
+.act{display:flex;align-items:center;gap:var(--s-1);border-bottom:1px solid var(--line-subtle)}.act input[type=text]{flex:1;border:0;background:transparent;height:var(--touch);font-weight:600;min-width:0}
+.act.done input[type=text]{text-decoration:line-through;color:var(--text-secondary)}
+/* 오른쪽 */
+.right{width:312px;flex:none;border-left:1px solid var(--line-default);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-4);position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg-page)}
+.wx{background:var(--sky);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
+.wx .r1{display:flex;align-items:center;gap:var(--s-3)}.wx .big{font:800 22px/1.1 var(--font);letter-spacing:-.02em}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font:500 12px/22px var(--font)}.cal b{font:600 11px/18px var(--font);color:var(--text-secondary)}
+.cal span{width:22px;height:22px;margin:0 auto;border-radius:var(--r-full);position:relative}.cal .td{background:var(--action-strong);color:var(--on-strong);font-weight:700}
+.cal .due::after{content:"";position:absolute;left:50%;bottom:-3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--danger-fg)}
+.urg{display:block;text-align:left;border:1px solid var(--danger-fg);background:var(--danger-bg);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);width:100%}.urg small{display:block;color:var(--danger-fg);font-weight:700}
+.feed div{display:flex;gap:var(--s-2);padding:var(--s-1) 0;font:var(--t-body3)}.feed .av{width:24px;height:24px;font-size:11px}
+#composer{position:sticky;bottom:0;background:var(--bg-surface);padding:var(--s-3) var(--s-6) var(--s-4)}
+#composer form{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:var(--s-2);border:1px solid var(--line-strong);border-radius:28px;padding:6px;box-shadow:var(--sh-md);background:var(--bg-surface)}
+#composer .face{position:relative;width:40px;height:40px;flex:none}#composer .face img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover}#composer .face i{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--success-fg);border:2px solid var(--bg-surface)}
+#composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;height:var(--touch);font:var(--t-body1)}
+#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);flex:none}
+#composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:var(--t-body3);color:var(--text-secondary)}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;gap:var(--s-3);align-items:center;z-index:50;max-width:calc(100% - 40px)}
+#toast button{color:var(--amber-300);font-weight:700;min-height:var(--touch)}
+.dlg{position:fixed;inset:0;background:var(--bg-overlay);z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--s-4)}
+.dlg>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:100%;max-width:400px;display:flex;flex-direction:column;gap:var(--s-3);box-shadow:var(--sh-lg)}.dlg h2{font:var(--t-title2);margin:0}
+.only-m,.only-s{display:none}
+@media (max-width:1100px){.right{position:fixed;right:0;top:0;z-index:40;transform:translateX(100%);transition:transform var(--d-base) var(--ease-out);box-shadow:var(--sh-lg)}.right.open{transform:none}.only-m{display:inline-flex}}
+@media (max-width:760px){.only-s{display:inline-flex}.side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform var(--d-base) var(--ease-out);box-shadow:var(--sh-lg)}.side.open{transform:none}
+ .right{width:100%;height:auto;max-height:80vh;top:auto;bottom:0;border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(100%)}.top{padding:var(--s-2) var(--s-3)}#view{padding:var(--s-5) var(--gutter)}#composer{padding:var(--s-2) var(--s-3) var(--s-3)}
+ .l-copy h1{font-size:32px}.hello h2{font:var(--t-title1)}.hello img{width:72px;height:72px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
+#scrim{position:fixed;inset:0;background:var(--bg-overlay);z-index:30}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="landing" hidden>
+  <header class="l-top"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></header>
+  <section class="l-hero"><div>
+    <div class="l-copy">
+      <small class="sub" style="font-weight:700">고래맥주창고 본사 업무 프로그램</small>
+      <h1>말로 맡기면,<br>고래가 담당자에게 넘겨요</h1>
+      <p>발주, 행사, 상품, 정산을 한 줄로 맡기세요. 누가 하고 있는지, 어디까지 됐는지 모두가 같은 화면으로 봐요.</p>
+      <div class="l-say"><img src="ds/gorae/welcome.webp" alt="두 팔을 벌려 맞이하는 고래"><div>안녕하세요, 고래예요. 로그인하면 오늘 할 일부터 보여 드릴게요.</div></div>
+    </div>
+    <form class="l-form" id="lf" novalidate>
+      <h2>로그인</h2>
+      <label for="lid">아이디</label><input id="lid" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password">
+      <div class="l-err" id="lerr" role="alert"></div>
+      <button class="btn primary l" id="lbtn">로그인하고 오늘 할 일 보기</button>
+      <small class="sub b3">아이디는 사람마다 따로예요. 창을 닫으면 다시 로그인해요.</small>
+    </form>
+  </div></section>
+  <section class="l-steps">
+    <h2>쓰는 법은 세 단계예요</h2>
+    <div><small>1단계</small><b>말하거나 붙여 넣기</b><span class="sub">거래처 카톡을 그대로 붙여 넣어도 돼요.</span></div>
+    <div><small>2단계</small><b>확인 카드 보고 누르기</b><span class="sub">누르기 전에는 아무것도 처리되지 않아요.</span></div>
+    <div><small>3단계</small><b>모두에게 바로 보여요</b><span class="sub">담당자 할 일에 들어가고, 끝나면 지워져요.</span></div>
+  </section>
+</div>
+
+<div id="app" hidden>
+  <nav class="side" id="side" aria-label="업무 메뉴"></nav>
+  <main>
+    <div class="top">
+      <button class="tap only-s" data-act="menu" aria-label="메뉴 열기" id="mbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 id="title">고래</h1>
+      <span class="on" id="online" aria-live="polite"></span>
+      <span class="sub b3 clock" id="clock"></span>
+      <button class="btn secondary s" data-act="go" data-to="#/help">도움 요청</button>
+      <button class="btn secondary s only-m" data-act="panel">진행</button>
+    </div>
+    <div id="view"><div class="wrap"><div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div></div></div>
+    <div id="composer">
+      <form id="ask"><span class="face"><img src="ds/gorae/face.webp" alt="고래 대기 중"><i class="live"></i></span>
+        <label class="sr" for="q">고래에게 맡기기</label><input id="q" maxlength="500" autocomplete="off" placeholder="고래에게 맡기기">
+        <button type="button" class="tap" data-act="go" data-to="#/files" aria-label="파일 올리기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5L10.5 19"/></svg></button>
+        <button class="go tap" aria-label="보내기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </form>
+      <p>확인 카드에서 누르기 전에는 아무것도 처리되지 않아요</p>
+    </div>
+  </main>
+  <aside class="right" id="right" aria-label="진행 상황"></aside>
+</div>
+<div id="scrim" hidden data-act="closeAll"></div>
+<div id="toast" role="status" hidden></div>
+<div id="dlg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('gw_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch{}}};
+// ── 로그인: 지금 고래웨어와 같은 자리(gw_sess)를 쓴다. 창을 닫으면 다시 로그인 ──
+const sess=()=>{try{return JSON.parse(sessionStorage.getItem('gw_sess')||'null')}catch{return null}};
+const sessSet=x=>{try{x?sessionStorage.setItem('gw_sess',JSON.stringify(x)):sessionStorage.removeItem('gw_sess')}catch{}};
+let RT=null,CLI=null;
+async function token(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||('로그인 오류 '+r.status));
+  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||''};sessSet(x);refreshLater();return x}
+function refreshLater(){clearTimeout(RT);const x=sess();if(!x)return;RT=setTimeout(async()=>{const y=sess();if(!y)return;try{await token({refresh_token:y.refresh_token},'refresh_token');if(CLI)CLI.realtime.setAuth(sess().access_token)}catch{sessSet(null);location.reload()}},Math.max(30e3,x.expires_at-Date.now()-120e3))}
+const HD=()=>({apikey:KEY,Authorization:'Bearer '+sess().access_token});
+async function rest(path){const r=await fetch(SB+'/rest/v1/'+path,{headers:HD()});if(!r.ok)throw Error('서버 응답 '+r.status);return r.json()}
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});const j=await r.json().catch(()=>null);if(!r.ok){const e=Error((j&&(j.message||j.error))||('서버 응답 '+r.status));e.status=r.status;e.code=j&&j.code;throw e}return j}
+
+// ── 자료(모두 서버에서 읽는다) ──
+const TEST=x=>!store.get('showtest',false)&&/\(시험\)|\[시험\]|gw-\d{6}-\d+|@시험 |시험 매장 \d/.test([x.who,x.detail,x.title,x.body,x.action,x.name,x.owner,x.author].map(a=>String(a??'')).join(' '));
+let ME='',WHO_SERVER=false,PLAN_OK=true;
+let D={tasks:[],members:[],log:[],notices:[],chans:[],msgs:[],docs:[],blocks:[],partners:[],plans:[],menu:null};
+let CHAT=[],BUSY=false,ONLINE=[],WX=null,UI={ch:'',doneOpen:false,q:'',addC:false,planWho:'',area:-1};
+// 업무 8가지: 화면 구조. stage(지금 고래웨어의 업무 칸) 값을 그대로 읽고 쓴다
+const CATS=[{id:'order',name:'발주',desc:'매일 거래처에 보내는 발주서',old:['발주·취합']},{id:'event',name:'행사·광선비',desc:'행사 등록부터 취합, 거래처 전달, 정산 연결까지',old:[]},
+ {id:'product',name:'상품',desc:'품절, 가격·표시 변경, 단가·재고 문의',old:['상품·재고']},{id:'store',name:'가맹점관리',desc:'점주 문의, 출고 문제, 채권, 신규 가맹',old:['가맹점']},
+ {id:'money',name:'정산·입출금',desc:'로열티, 광선비, 입금 확인·송금·환불·세금계산서, 거래처 원장',old:['정산','매출']},{id:'dev',name:'개발요청',desc:'상세페이지, 영상, POP, 링크, 프로그램',old:[]},
+ {id:'notice',name:'공지',desc:'점주·직원 공지와 보낸 기록',old:[]},{id:'urgent',name:'긴급',desc:'맨 위에 고정되고 담당자에게 알림이 가요',old:[]}];
+const isUrgent=t=>/^\[긴급\]/.test(t.title||'');
+const catOf=t=>{const c=CATS.find(c=>c.name===t.stage||c.old.includes(t.stage));return c?c.id:'etc'};
+const isOpen=t=>t.status==='할 일'||t.status==='진행 중';
+const inCat=(t,id)=>id==='urgent'?isUrgent(t):catOf(t)===id;
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const md=d=>d?(+d.slice(5,7))+'.'+d.slice(8,10):'';
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const when=t=>{const d=new Date(t);return new Date().toDateString()===d.toDateString()?hm(t):(d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+hm(t)};
+const roleOf=n=>(D.members.find(m=>m.name===n)||{}).role||'';
+const full=n=>(roleOf(n)?roleOf(n)+' ':'')+n;
+const guessCat=s=>/긴급/.test(s)?'urgent':/취합|행사|광선비/.test(s)?'event':/발주|출고|배송/.test(s)?'order':/품절|단가|가격|재고|상품/.test(s)?'product':/점주|매장|가맹|채권/.test(s)?'store':/입금|송금|환불|세금계산서|정산|로열티|원장/.test(s)?'money':/공지/.test(s)?'notice':/영상|상세페이지|POP|링크|프로그램|디자인|개발/i.test(s)?'dev':'dev';
+const E=encodeURIComponent;
+const LOADERS={
+  tasks:async()=>{D.tasks=(await rest('gw_tasks?select=id,title,owner,due,status,memo,stage,requester,created_by,updated_at&status=in.('+['할 일','진행 중','완료'].map(E).join(',')+')&order=id.desc&limit=500')).filter(x=>!TEST(x))},
+  members:async()=>{D.members=(await rest('gw_members?select=name,role,sort&active=is.true&order=sort')).filter(x=>!TEST(x))},
+  log:async()=>{D.log=(await rest('gw_log?select=id,at,who,action,detail&order=id.desc&limit=40')).filter(x=>!TEST(x)).slice(0,12)},
+  notices:async()=>{D.notices=(await rest('gw_notices?select=id,title,body,author,kind,pinned,status,created_at&order=created_at.desc&limit=30')).filter(x=>!TEST(x)&&x.status!=='숨김')},
+  chans:async()=>{D.chans=(await rest('gw_channels?select=id,name,sort&order=sort')).filter(c=>!/^\[시험\]/.test(c.name));if(!UI.ch&&D.chans[0])UI.ch=D.chans[0].id},
+  msgs:async()=>{D.msgs=(await rest('gw_messages?select=id,channel,who,body,created_at&order=id.desc&limit=200')).filter(x=>!TEST(x)).reverse()},
+  docs:async()=>{D.docs=(await rest('gw_docs?select=id,title,kind,file_path,file_name,size,area,who,created_at&order=created_at.desc&limit=100')).filter(x=>!TEST(x))},
+  blocks:async()=>{const r=await rpc('gw_blocks_list',{p_all:false});D.blocks=((r&&r.rows)||[]).filter(x=>!TEST(x))},
+  partners:async()=>{D.partners=(await rest('gw_partners?select=id,kind,name,contact,memo&active=is.true&contact=neq.&order=kind,name&limit=500')).filter(x=>x.contact&&!TEST(x))},
+  plans:async()=>{try{D.plans=await rest('gw_plans?select=who,plan,updated_at');PLAN_OK=true}catch(e){PLAN_OK=false;D.plans=[]}}
+};
+async function load(keys){await Promise.allSettled((keys||Object.keys(LOADERS)).map(k=>LOADERS[k]()))}
+
+// ── 누구인지: 서버가 아이디와 이름을 묶어 준다. 그 기능이 아직 없으면 이 기기에 적어 둔 이름을 쓴다 ──
+async function whoAmI(){try{const r=await rpc('gw_whoami');WHO_SERVER=true;ME=(r&&r.member)||''}catch(e){WHO_SERVER=false;ME=store.get('me','')}
+  if(ME&&!D.members.some(m=>m.name===ME))ME=WHO_SERVER?ME:'';
+  if(!ME)await pickMe()}
+function pickMe(){return new Promise(done=>{$('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pmT"><div><h2 id="pmT">누구세요?</h2><p class="sub" style="margin:0">${WHO_SERVER?'이 아이디를 쓰는 분을 한 번만 골라 주세요. 다음부터는 묻지 않아요.':'이 기기에서 쓸 이름을 골라 주세요.'}</p>
+  ${D.members.map(m=>`<button class="btn secondary" data-pm="${esc(m.name)}">${esc(full(m.name))}</button>`).join('')}
+  <details><summary class="tap" style="justify-content:flex-start">명단에 없어요</summary><div class="form" style="margin-top:var(--s-2)"><input class="inp grow" id="pmN" maxlength="20" placeholder="이름"><input class="inp grow" id="pmR" maxlength="30" placeholder="직급 (예: 부장)"><button class="btn strong s" id="pmAdd">넣기</button></div></details><div class="l-err" id="pmE" role="alert"></div></div></div>`;
+  const set=async n=>{try{if(WHO_SERVER)await rpc('gw_whoami_set',{p_name:n});else store.set('me',n);ME=n;$('dlg').innerHTML='';done()}catch(e){$('pmE').textContent='정하지 못했어요. '+e.message}};
+  $('dlg').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>set(b.dataset.pm));
+  $('pmAdd').onclick=async()=>{const n=$('pmN').value.trim();if(!n){$('pmE').textContent='이름을 적어 주세요.';return}try{await rpc('gw_save_member',{p:{name:n,role:$('pmR').value.trim(),who:n}});await LOADERS.members();await set(n)}catch(e){$('pmE').textContent='넣지 못했어요. '+e.message}};
+  const f=$('dlg').querySelector('button');f&&f.focus()})}
+
+// ── 화면 ──
+let route={p:'home',x:''};
+const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m?{p:m[1],x:decodeURIComponent(m[2]||'')}:{p:'home',x:''}};
+const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const av=(n,me)=>`<span class="av${me?' me1':''}" title="${esc(full(n))}">${esc((n||'?').slice(0,1))}</span>`;
+function drawSide(){const here=location.hash||'#/home';
+  const row=(to,name,sub,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}><span class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
+  const cats=CATS.map(c=>{const open=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id));const own=[...new Set(open.map(t=>t.owner).filter(Boolean))];
+    const hot=open.some(t=>isUrgent(t)||(t.due&&t.due<=today()));return row('#/c/'+c.id,c.name,own.length?own.map(full).join(' · '):'',open.length,hot)}).join('');
+  const etc=D.tasks.filter(t=>isOpen(t)&&catOf(t)==='etc'&&!isUrgent(t)).length;
+  const help=D.blocks.filter(b=>b.step<3).length;
+  $('side').innerHTML=`<div class="brand"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></div>
+  <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>고래에게 새로 맡기기</a>
+  <div class="grp">업무</div>${cats}${etc?row('#/c/etc','나누지 않은 일','',etc):''}
+  <div class="grp">함께 쓰는 곳</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}${row('#/all','전체 기능')}
+  <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b style="font:600 14px/1.3 var(--font)">${esc(full(ME))}</b><small class="sub b3">로그아웃 · 이름 바꾸기</small></span></button>`}
+function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
+  return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
+  <div class="bd"><b>${esc(t.title)}</b><small>${t.owner?esc(full(t.owner)):'담당 없음'}${t.requester&&t.requester!==t.owner?' · 요청 '+esc(t.requester):''}${t.due?' · '+md(t.due)+'까지':''}</small></div>
+  <span class="st ${done?'ok':late?'danger':td?'warn':''}">${done?'끝':late?'기한 지남':td?'오늘 마감':esc(t.status)}</span></div>`}
+const ownerOpts=sel=>D.members.map(m=>`<option${m.name===sel?' selected':''}>${esc(m.name)}</option>`).join('');
+const VIEW={
+home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
+  const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 맡기면 고래가 담당자에게 넘겨요.</p></div></div>`;
+  const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','받는 중인 취합 알려줘'],['맡기기','할 일로 넣어줘: ']];
+  if(!CHAT.length)return head+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`;
+  return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${esc(m.text)}</div></div>`:
+   `<div class="msg in"><img src="ds/gorae/${m.wait?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래</b><div class="txt">${esc(m.text)}</div>${m.action?card(m,i):''}</div></div>`).join('')},
+cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
+  const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
+  const own=[...new Set(open.map(t=>t.owner).filter(Boolean))];
+  let h=`<div class="h"><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div>
+  <div><div class="lbl">지금 이 일을 맡은 사람</div>${own.length?own.map(n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> ${open.filter(t=>t.owner===n).length}개</span>`).join(''):'<span class="sub">아직 없어요.</span>'}</div>`;
+  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(ME)}</select><input class="inp" type="date" name="due" aria-label="기한" style="width:auto"><button class="btn primary">할 일 넣기</button></form>`;
+  if(id==='notice')h+=VIEW.notices();
+  h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
+  if(done.length)h+=`<div><button class="tap sub" data-act="doneOpen" aria-expanded="${UI.doneOpen}" style="justify-content:flex-start">끝난 일 ${done.length}개 ${UI.doneOpen?'접기':'보기'}</button>${UI.doneOpen?done.slice(0,30).map(taskRow).join(''):''}</div>`;
+  return h},
+notices(){return `<div><div class="lbl">올린 공지</div><form class="form" data-form="notice" style="margin-bottom:var(--s-3)"><input class="inp grow" name="title" maxlength="110" placeholder="공지 제목" aria-label="공지 제목"><input class="inp grow" name="body" maxlength="2000" placeholder="내용" aria-label="공지 내용"><button class="btn secondary">공지 올리기</button></form>
+  ${D.notices.length?D.notices.slice(0,10).map(n=>`<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(n.title)}</b><small>${esc(n.author||'')} · ${when(n.created_at)}${n.body?' · '+esc(n.body.slice(0,60)):''}</small></div>${n.kind&&n.kind!=='공지'?`<span class="st warn">${esc(n.kind)}</span>`:''}</div>`).join(''):'<div class="sub">올린 공지가 없어요.</div>'}</div>`},
+board(){const ms=D.msgs.filter(m=>m.channel===UI.ch).slice(-60).reverse();
+  return `<div class="h"><h2>게시판</h2><p>모두가 함께 보는 글. 올리면 바로 보여요.</p></div>
+  <div class="tabs" role="tablist">${D.chans.map(c=>`<button role="tab" aria-selected="${c.id===UI.ch}" data-act="ch" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+  <form class="form" data-form="post"><label class="sr" for="pB">새 글</label><input class="inp grow" id="pB" name="body" maxlength="2000" placeholder="모두에게 알릴 글"><button class="btn primary">글 올리기</button></form>
+  <div>${ms.length?ms.map(m=>`<div class="row in"><span style="padding-left:var(--s-2)">${av(m.who,m.who===ME)}</span><div class="bd"><b style="white-space:pre-wrap">${esc(m.body)}</b><small>${esc(full(m.who))} · ${when(m.created_at)}</small></div></div>`).join(''):'<div class="empty2">아직 글이 없어요. 첫 글을 올려 보세요.</div>'}</div>`},
+files(){const q=UI.q.trim(),L=D.docs.filter(d=>!q||(d.title+' '+(d.file_name||'')+' '+(d.area||'')+' '+(d.who||'')).includes(q));
+  return `<div class="h"><h2>자료보관함</h2><p>사진·파일·엑셀을 한곳에. 올리면 모두에게 바로 보여요.</p></div>
+  <div class="drop" id="drop" tabindex="0"><img src="ds/gorae/board.webp" alt="자료판을 든 고래"><div class="t"><b id="dropT">파일을 여기로 끌어다 놓으세요</b><span class="sub">PC는 끌어다 놓거나 Ctrl+V로 붙여 넣기. 휴대폰은 "파일 고르기"로 사진·파일을 바로 올려요.</span></div>
+  <label class="btn strong" style="cursor:pointer">파일 고르기<input type="file" id="fpick" multiple class="sr"></label></div>
+  <label class="sr" for="fq">자료 찾기</label><input class="inp" id="fq" data-in="q" value="${esc(UI.q)}" placeholder="제목·올린 사람으로 찾기">
+  <div id="flist">${VIEW.filelist(L)}</div>`},
+filelist(L){return L.length?L.map(d=>{const url=d.file_path?SB+'/storage/v1/object/public/gw-docs/'+d.file_path.split('/').map(E).join('/'):'';
+  return `<div class="row in"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(d.title)}</b><small>${esc(d.kind||'')}${d.area?' · '+esc(d.area):''}${d.size?' · '+Math.max(1,Math.round(d.size/1024))+'KB':''} · ${esc(d.who||'')} · ${when(d.created_at)}</small></div>${url?`<a class="btn secondary s" href="${url}" target="_blank" rel="noopener">열기</a>`:`<a class="btn secondary s" href="gorae-ware.html#/kb/${d.id}">보기</a>`}</div>`}).join(''):`<div class="empty2">${UI.q?'찾는 자료가 없어요. 다른 말로 찾아 보세요.':'아직 올린 자료가 없어요.'}</div>`},
+contacts(){const q=UI.q.trim(),L=D.partners.filter(p=>!q||(p.kind+p.name+p.contact+(p.memo||'')).includes(q)),em=L.filter(p=>/^\[비상\]/.test(p.memo||'')),rest2=L.filter(p=>!em.includes(p));
+  const row=p=>`<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(p.name)}</b><small>${esc(p.kind)}${p.memo?' · '+esc(p.memo.replace(/^\[비상\]\s*/,'').slice(0,60)):''}</small></div><b>${esc(p.contact)}</b><button class="btn secondary s" data-act="copy" data-v="${esc(p.contact)}">복사</button></div>`;
+  return `<div class="h"><h2>연락처</h2><p>비상 연락처와 업무 연락처. 카톡을 뒤지지 않아도 돼요.</p></div>
+  <label class="sr" for="cq">연락처 찾기</label><input class="inp" id="cq" data-in="q" value="${esc(UI.q)}" placeholder="이름·회사·업무로 찾기">
+  <div id="clist">${em.length?`<div class="lbl" style="color:var(--danger-fg)">비상</div>${em.map(row).join('')}`:''}${rest2.length?`<div class="lbl" style="margin-top:var(--s-4)">업무</div>${rest2.map(row).join('')}`:''}${!L.length?`<div class="empty2">${q?'찾는 연락처가 없어요.':'아직 넣은 연락처가 없어요. 아래에서 넣어 주세요.'}</div>`:''}</div>
+  <div><button class="tap sub" data-act="addC" aria-expanded="${UI.addC}" style="justify-content:flex-start">연락처 넣기 ${UI.addC?'접기':''}</button>
+  ${UI.addC?`<form class="form" data-form="contact"><select class="inp" name="kind" aria-label="종류" style="width:auto"><option>유통사</option><option>수입사</option><option>기타</option></select><input class="inp grow" name="name" maxlength="60" placeholder="이름·회사" aria-label="이름"><input class="inp grow" name="contact" maxlength="60" placeholder="전화번호나 메일" aria-label="연락처"><input class="inp grow" name="memo" maxlength="200" placeholder="무슨 일로 연락하나요" aria-label="메모"><label class="tap" style="gap:var(--s-2)"><input type="checkbox" name="em"> 비상</label><button class="btn primary">넣기</button></form>`:''}</div>`},
+help(){const L=D.blocks;
+  return `<div class="hello" style="padding:0"><img src="ds/gorae/think.webp" alt="생각하는 고래" style="width:88px;height:88px"><div class="h"><h2>도움 요청</h2><p>일이 안 풀릴 때 적어 주세요. 모두에게 보이고, 풀릴 때까지 남아 있어요.</p></div></div>
+  <form class="form" data-form="help"><label class="sr" for="hT">무엇이 안 풀리나요</label><input class="inp grow" id="hT" name="title" maxlength="190" placeholder="무엇이 안 풀리나요"><button class="btn primary">도움 요청 보내기</button></form>
+  <div><div class="lbl">도움 요청함</div>${L.length?L.map(b=>`<div class="row in"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(b.title)}</b><small>${esc(full(b.who))} · ${when(b.created_at)}${b.owner&&b.owner!==b.who?' · 맡은 사람 '+esc(b.owner):''}</small></div><span class="st ${b.step>=3?'ok':'warn'}">${b.step>=3?'풀렸어요':b.step===2?'푸는 중':'기다리는 중'}</span><a class="btn secondary s" href="gorae-ware.html#/blocks/${b.id}">${b.step>=3?'보기':'풀기'}</a></div>`).join(''):'<div class="empty2"><img src="ds/gorae/ok.webp" alt="">지금 안 풀리는 일이 없어요.</div>'}</div>`},
+plan(){if(!PLAN_OK)return `<div class="h"><h2>만다라트</h2><p>내 목표와 할 일을 한 장에 적고, 동료 것도 볼 수 있어요.</p></div><div class="callout">저장할 자리가 아직 서버에 없어요. 서버 추가를 승인하면 바로 열려요.</div>`;
+  const who=UI.planWho||ME,mine=who===ME,row=D.plans.find(p=>p.who===who),P=planOf(row&&row.plan),a=UI.area;
+  const pr=i=>{const x=P.areas[i].acts.filter(z=>z.t.trim());return [x.filter(z=>z.d).length,x.length]};
+  const cell=i=>{const [d,n]=pr(i);return `<div class="cell${a===i?' sel':''}"><textarea ${mine?'':'readonly'} data-pl="a${i}" maxlength="40" rows="2" placeholder="${mine?'맡은 일 '+(i+1):''}" aria-label="맡은 일 ${i+1}">${esc(P.areas[i].name)}</textarea><div class="meter2"><i style="width:${n?Math.round(d/n*100):0}%"></i></div><button class="tap b3 sub" data-act="area" data-i="${i}" style="justify-content:flex-start;min-height:32px" aria-expanded="${a===i}">${n?`${d}/${n} 끝`:'할 일 적기'} ›</button></div>`};
+  const order=[0,1,2,3,'c',4,5,6,7];
+  let h=`<div class="h"><h2>만다라트</h2><p>가운데에 목표, 둘레에 맡은 일 8가지. 적으면 바로 저장되고 모두에게 보여요.</p></div>
+  <div class="tabs" role="tablist">${D.members.map(m=>`<button role="tab" aria-selected="${m.name===who}" data-act="pwho" data-n="${esc(m.name)}">${esc(m.name)}${m.name===ME?' (나)':''}</button>`).join('')}</div>
+  <div class="md">${order.map(o=>o==='c'?`<div class="cell c"><small class="b3" style="opacity:.8">${esc(full(who))}의 목표</small><textarea ${mine?'':'readonly'} data-pl="center" maxlength="60" rows="2" placeholder="${mine?'이번 달 목표':''}" aria-label="목표">${esc(P.center)}</textarea></div>`:cell(o)).join('')}</div>`;
+  if(a>=0){const A=P.areas[a];h+=`<div class="in"><div class="lbl">${esc(A.name||'맡은 일 '+(a+1))} · 할 일 8칸 · 끝나면 동그라미</div>${A.acts.map((x,j)=>`<div class="act${x.d?' done':''}"><button class="ck" ${mine?'':'disabled'} data-act="pdone" data-j="${j}" aria-pressed="${!!x.d}" aria-label="끝내기"><i>${ICON_CHECK}</i></button><input type="text" ${mine?'':'readonly'} data-pl="t${j}" maxlength="80" value="${esc(x.t)}" placeholder="${mine?'할 일 '+(j+1):''}" aria-label="할 일 ${j+1}"></div>`).join('')}</div>`}
+  if(!mine&&!row)h+=`<div class="sub">${esc(who)}님은 아직 적지 않았어요.</div>`;
+  return h+`<div class="sub b3" id="psave" aria-live="polite">${row?'마지막 저장 '+when(row.updated_at):''}</div>`},
+all(){if(!D.menu)return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 그대로. 누르면 그 화면이 열려요.</p></div><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div>`;
+  if(D.menu==='fail')return `<div class="h"><h2>전체 기능</h2></div><div class="callout">기능 목록을 읽지 못했어요. <a href="gorae-ware.html">지금 고래웨어 열기</a></div>`;
+  return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 ${D.menu.reduce((a,g)=>a+g[1].length,0)}개 그대로. 묶음을 누르면 펼쳐져요.</p></div><div class="acc">${D.menu.map(g=>`<div><details><summary><span style="flex:1">${esc(g[0])}</span><span class="sub b3">${g[1].length}개</span></summary><div class="links">${g[1].map(m=>`<a href="gorae-ware.html#/${esc(m[0])}">${esc(m[1])}</a>`).join('')}</div></details></div>`).join('')}</div>`}
+};
+function card(m,i){const a=m.action;if(a.done)return `<div class="card2 in"><div style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4)"><img src="ds/gorae/yay.webp" alt="기뻐하는 고래" style="width:56px;height:56px;border-radius:var(--r-lg)"><div style="flex:1"><b style="color:var(--success-fg)">${esc(full(a.owner))}님 할 일에 넣었어요</b><div class="sub b3">${esc(a.title)}</div></div><a class="btn secondary s" href="#/c/${a.cat}">보러 가기</a></div></div>`;
+  if(a.cancel)return '';
+  return `<form class="card2" data-form="confirm" data-i="${i}"><h3>할 일로 넣을까요?</h3><div class="g"><label for="cf1${i}">업무</label><select class="inp" id="cf1${i}" name="cat">${CATS.map(c=>`<option value="${c.id}"${c.id===a.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="cf2${i}">할 일</label><input class="inp" id="cf2${i}" name="title" maxlength="190" value="${esc(a.title)}"><label for="cf3${i}">담당</label><select class="inp" id="cf3${i}" name="owner">${ownerOpts(D.members.some(x=>x.name===a.owner)?a.owner:ME)}</select>
+  <label for="cf4${i}">기한</label><input class="inp" id="cf4${i}" type="date" name="due" value="${esc(a.due||'')}"></div><div class="acts"><button class="btn primary">할 일에 넣기</button><button type="button" class="btn secondary" data-act="cfno" data-i="${i}">그만두기</button></div></form>`}
+const planOf=p=>{p=p||{};return{center:p.center||'',areas:Array.from({length:8},(_,i)=>{const a=(p.areas||[])[i]||{};return{name:a.name||'',acts:Array.from({length:8},(_,j)=>{const x=(a.acts||[])[j]||{};return{t:x.t||'',d:!!x.d}})}})}};
+const TITLES={home:'고래',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'전체 기능',plan:'만다라트'};
+function draw(keep){route=parse();const p=route.p;let h;
+  if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'?VIEW[p]:VIEW.home)();$('title').textContent=TITLES[p]||'고래'}
+  const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
+  if(f&&(f.dataset.pl||f.form))return drawSide(),drawRight(); // 적는 중이면 가운데는 다시 그리지 않는다(입력 보존)
+  $('view').innerHTML=`<div class="wrap">${h}</div>`;drawSide();drawRight();
+  $('q').placeholder=p==='c'&&route.x!=='etc'?$('title').textContent+' 일을 고래에게 맡기기':'고래에게 맡기기 (예: 내 할 일 알려줘)';
+  if(p==='files')bindDrop();if(p==='all'&&!D.menu)loadMenu();if(p==='home'&&CHAT.length)window.scrollTo(0,document.body.scrollHeight)}
+function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dues=new Set(D.tasks.filter(t=>isOpen(t)&&t.due&&t.due.slice(0,7)===today().slice(0,7)).map(t=>+t.due.slice(8)));
+  let cal='일월화수목금토'.split('').map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat(first);for(let d=1;d<=last;d++)cal+=`<span class="${d===now.getDate()?'td':''}${dues.has(d)?' due':''}">${d}</span>`;
+  const mine=D.tasks.filter(t=>t.owner===ME),open=mine.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),doneT=mine.filter(t=>t.status==='완료'&&(t.updated_at||'').slice(0,10)===today()).length,tot=open.length+doneT;
+  const urg=D.tasks.filter(t=>isOpen(t)&&isUrgent(t));
+  $('right').innerHTML=`<button class="tap only-m" data-act="panel" aria-label="진행 상황 닫기" style="align-self:flex-end">×</button>
+  <div class="wx"><div class="r1">${wxIcon()}<div style="flex:1"><div class="big">${WX&&WX.t!=null?`${WX.t}° ${esc(WX.k)}`:'날씨'}</div><div class="sub b3">${WX&&WX.t!=null?`지금 있는 곳 · 최고 ${WX.mx}° 최저 ${WX.mn}°`:WX&&WX.err?esc(WX.err):'불러오는 중'}</div>${WX&&WX.ask?'<button class="btn secondary s" data-act="wx" style="margin-top:var(--s-1)">위치 허용하고 날씨 보기</button>':''}</div>
+  <div style="text-align:right"><div class="big">${hm(now)}</div><div class="sub b3">${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]})</div></div></div>
+  <div><b class="b3">${y}년 ${m+1}월</b><div class="cal" aria-hidden="true">${cal}</div><div class="sub" style="font:var(--t-caption);margin-top:var(--s-2)">빨간 점은 할 일 기한</div></div></div>
+  ${urg.map(t=>`<a class="urg" href="#/c/urgent" style="text-decoration:none"><small>긴급</small><b>${esc(t.title.replace(/^\[긴급\]\s*/,''))}</b><div class="sub b3">${esc(t.owner?full(t.owner):'담당 없음')}</div></a>`).join('')}
+  <div><div style="display:flex;align-items:baseline"><span class="lbl" style="flex:1">${esc(ME)}님 할 일</span><b class="b3" style="color:var(--success-fg)">${tot?`오늘 ${doneT} / ${tot} 끝`:''}</b></div><div class="meter2"><i style="width:${tot?Math.round(doneT/tot*100):0}%"></i></div>
+  ${open.length?open.slice(0,8).map(taskRow).join('')+(open.length>8?`<div class="sub b3" style="padding:var(--s-2)">외 ${open.length-8}개</div>`:''):'<div class="sub" style="padding:var(--s-3) 0">남은 내 할 일이 없어요.</div>'}</div>
+  <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span class="dot live"></span>실시간 · 모두에게 같이 보여요</div><div class="feed">${D.log.length?D.log.slice(0,8).map(l=>`<div class="in">${av(l.who)}<span><b>${esc(l.who||'')}</b> ${esc(l.action)}${l.detail?': '+esc(String(l.detail).slice(0,50)):''} <span class="sub">· ${when(l.at)}</span></span></div>`).join(''):'<div class="sub">아직 기록이 없어요.</div>'}</div></div>`;
+  $('clock').textContent=`${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]}) ${hm(now)}`;
+  $('online').innerHTML=ONLINE.length?`${ONLINE.slice(0,4).map(n=>av(n,n===ME)).join('')}<span class="dot live"></span><b>${ONLINE.length}명 접속 중</b>`:''}
+// ── 날씨: 지금 고래웨어와 같은 곳(노르웨이 기상청 공개 자료)에서 이 기기 위치로 받는다 ──
+const WXK=c=>/thunder/.test(c)?'천둥':/snow/.test(c)?'눈':/sleet/.test(c)?'비·눈':/rain|drizzle/.test(c)?'비':/fog/.test(c)?'안개':/cloudy/.test(c)&&!/partly/.test(c)?'흐림':/partly|fair/.test(c)?'구름 조금':'맑음';
+function wxIcon(){const k=WX&&WX.k||'',sun='<circle cx="20" cy="20" r="8" fill="var(--amber-300)"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M9.4 30.6l2.8-2.8M27.8 12.2l2.8-2.8" stroke="var(--amber-600)" stroke-width="2.5" stroke-linecap="round"/>',cloud='<path d="M16 40h21a7 7 0 0 0 .6-14A10 10 0 0 0 18 28a6 6 0 0 0-2 12z" fill="var(--bg-surface)" stroke="var(--navy-300)" stroke-width="2"/>',drop=c=>`<path d="M20 43v3M27 43v3M34 43v3" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<svg width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-label="${esc(k||'날씨')}">${/맑음|구름 조금/.test(k)||!k?sun:''}${k&&k!=='맑음'?cloud:''}${/비/.test(k)?drop('var(--navy-500)'):''}${/눈/.test(k)?drop('var(--navy-200)'):''}</svg>`}
+async function weather(askNow){const pos=store.get('wxpos',null);
+  const fetchWx=async(la,lo)=>{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${la.toFixed(2)}&lon=${lo.toFixed(2)}`);if(!r.ok)throw Error('날씨 '+r.status);const ts=(await r.json()).properties.timeseries,n=ts[0].data,d0=today(),day=ts.filter(x=>new Date(new Date(x.time).getTime()+9*36e5).toISOString().slice(0,10)===d0).map(x=>x.data.instant.details.air_temperature);
+    const c=(n.next_1_hours||n.next_6_hours||{summary:{}}).summary.symbol_code||'';WX={t:Math.round(n.instant.details.air_temperature),k:WXK(c),mx:Math.round(Math.max(...day)),mn:Math.round(Math.min(...day))};drawRight()};
+  try{if(pos)return await fetchWx(pos[0],pos[1]);
+    if(!askNow){WX={ask:true,err:'위치를 허용하면 지금 있는 곳 날씨가 보여요'};return drawRight()}
+    navigator.geolocation.getCurrentPosition(p=>{store.set('wxpos',[p.coords.latitude,p.coords.longitude]);weather()},()=>{WX={ask:true,err:'위치를 받지 못했어요. 브라우저에서 위치를 허용해 주세요'};drawRight()},{timeout:10000})
+  }catch(e){WX={err:'날씨를 받지 못했어요. 잠시 뒤 다시 받아요'};drawRight()}}
+async function loadMenu(){try{const t=await (await fetch('gorae-ware.html',{cache:'no-cache'})).text(),m=t.match(/const MENU=(\[\[[\s\S]*?\]\]\]\]);/);D.menu=m?new Function('return '+m[1])():'fail'}catch{D.menu='fail'}if(parse().p==='all')draw()}
+
+// ── 동작 ──
+let TT=null;function toast(t,undo){clearTimeout(TT);const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button id="tundo">되돌리기</button>':''}`;e.hidden=false;if(undo)$('tundo').onclick=()=>{e.hidden=true;undo()};TT=setTimeout(()=>e.hidden=true,undo?5000:2500)}
+async function saveTask(p){const r=await rpc('gw_save_task',{p:{...p,who:ME}});await load(['tasks','log']);return r}
+async function toggle(id,quiet){const t=D.tasks.find(x=>x.id==id);if(!t)return;const to=t.status==='완료'?'할 일':'완료';t.status=to;t.updated_at=new Date().toISOString();draw();
+  try{await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:to,who:ME}});if(!quiet)toast(to==='완료'?'끝냈어요':'다시 열었어요',()=>toggle(id,true));load(['tasks','log']).then(()=>draw(true))}
+  catch(e){toast('바꾸지 못했어요. '+e.message+' 다시 눌러 주세요');await load(['tasks']);draw()}}
+async function askGorae(q){if(BUSY)return;BUSY=true;CHAT.push({role:'user',text:q});const w={role:'gorae',text:'찾는 중이에요…',wait:true};CHAT.push(w);if(parse().p!=='home')location.hash='#/home';else draw();
+  try{const hist=CHAT.filter(m=>!m.wait).slice(-7).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
+    const r=await fetch(SB+'/functions/v1/gw-gorae',{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify({q,who:ME,history:hist})}),j=await r.json().catch(()=>({error:'응답을 읽지 못했어요'}));
+    if(j.nokey)w.text='AI 연결이 아직 없어요. 왼쪽 업무에서 할 일을 직접 넣을 수 있어요.';else if(!r.ok)throw Error(j.error||'고래 서버 '+r.status);else{w.text=j.answer||'답을 만들지 못했어요. 다른 말로 물어봐 주세요.';if(j.action&&j.action.kind==='task')w.action={title:j.action.title,owner:j.action.owner||ME,due:j.action.due||'',cat:guessCat(j.action.title+' '+q)}}
+  }catch(e){w.text=/429|quota/i.test(e.message)?'지금 질문이 많아요. 1분 뒤에 다시 물어봐 주세요.':'고래가 답하지 못했어요. '+e.message+' 왼쪽 업무에서 직접 넣을 수 있어요.'}
+  w.wait=false;BUSY=false;draw()}
+const FORMS={
+ async task(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(c=>c.id===f.dataset.cat);if(!v.title.trim()){toast('할 일을 한 줄 적어 주세요');f.elements.title.focus();return}
+  const urgent=c.id==='urgent';await saveTask({title:(urgent&&!/^\[긴급\]/.test(v.title)?'[긴급] ':'')+v.title.trim(),owner:v.owner,due:v.due||(urgent?today():''),stage:urgent?'':c.name});f.reset();toast(full(v.owner)+'님 할 일에 넣었어요')},
+ async confirm(f){const v=Object.fromEntries(new FormData(f)),m=CHAT[+f.dataset.i];if(!v.title.trim()){toast('할 일을 적어 주세요');return}const c=CATS.find(c=>c.id===v.cat),urgent=c.id==='urgent';
+  await saveTask({title:(urgent&&!/^\[긴급\]/.test(v.title)?'[긴급] ':'')+v.title.trim(),owner:v.owner,due:v.due,stage:urgent?'':c.name,src:'고래'});m.action={...m.action,...v,done:true}},
+ async notice(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('공지 제목을 적어 주세요');return}await rpc('gw_save_notice',{p:{title:v.title.trim(),body:v.body,author:ME,who:ME}});await load(['notices','log']);toast('공지를 올렸어요')},
+ async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
+ async help(f){const t=f.elements.title.value.trim();if(!t){toast('무엇이 안 풀리는지 한 줄 적어 주세요');f.elements.title.focus();return}await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요')},
+ async contact(f){const v=Object.fromEntries(new FormData(f));if(!v.name.trim()||!v.contact.trim()){toast('이름과 연락처를 적어 주세요');return}await rpc('gw_partner_save',{p:{kind:v.kind,name:v.name.trim(),contact:v.contact.trim(),memo:(v.em?'[비상] ':'')+(v.memo||''),who:ME}});UI.addC=false;await load(['partners','log']);toast('연락처를 넣었어요')}
+};
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='ask'){e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').value='';return askGorae(q)}
+  const k=f.dataset&&f.dataset.form;if(!k)return;e.preventDefault();const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
+  try{await FORMS[k](f)}catch(err){toast('하지 못했어요. '+err.message+' 다시 눌러 주세요')}if(b)b.disabled=false;draw()});
+const ACTS={
+ go:b=>{location.hash=b.dataset.to},tog:b=>toggle(b.dataset.id),doneOpen:()=>{UI.doneOpen=!UI.doneOpen;draw()},ch:b=>{UI.ch=b.dataset.id;draw()},addC:()=>{UI.addC=!UI.addC;draw()},
+ tip:b=>{const q=b.dataset.q;if(q.endsWith(': ')){$('q').value=q;$('q').focus()}else askGorae(q)},newchat:()=>{CHAT=[];draw()},cfno:b=>{CHAT[+b.dataset.i].action.cancel=true;draw()},
+ copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='복사했어요'}catch{toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요')}},
+ wx:()=>weather(true),menu:()=>{const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
+ closeAll:()=>{$('side').classList.remove('open');$('right').classList.remove('open');$('scrim').hidden=true},
+ pwho:b=>{UI.planWho=b.dataset.n;UI.area=-1;draw()},area:b=>{UI.area=UI.area===+b.dataset.i?-1:+b.dataset.i;draw()},
+ pdone:b=>{const P=myPlan();const x=P.areas[UI.area].acts[+b.dataset.j];if(!x.t.trim()){toast('할 일을 먼저 적어 주세요');return}x.d=!x.d;setMyPlan(P);draw();planSave(true)},
+ mem:()=>{$('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mmT"><div><h2 id="mmT">${esc(full(ME))}</h2><button class="btn secondary" id="mm1">이름 바꾸기</button><button class="btn danger" id="mm2">로그아웃</button><button class="btn ghost" id="mm3">닫기</button></div></div>`;
+  $('mm1').onclick=async()=>{ME='';await pickMe();presence();draw()};$('mm2').onclick=()=>{sessSet(null);location.hash='';location.reload()};$('mm3').onclick=()=>$('dlg').innerHTML='';$('mm3').focus()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a!=='go'&&b.tagName!=='A')e.preventDefault();ACTS[a]&&ACTS[a](b);if(b.closest('.side')&&a!=='menu'&&a!=='mem')ACTS.closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ACTS.closeAll();if($('dlg').querySelector('#mm3'))$('dlg').innerHTML=''}});
+// 찾기 칸: 목록만 다시 그린다(커서 유지)
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.in==='q'){UI.q=t.value;if(parse().p==='files'){const q=UI.q.trim();$('flist').innerHTML=VIEW.filelist(D.docs.filter(d=>!q||(d.title+' '+(d.file_name||'')+' '+(d.area||'')+' '+(d.who||'')).includes(q)))}else{const v=t.value,p=t.selectionStart;draw();const n=$('cq');if(n){n.focus();n.setSelectionRange(p,p)}}}
+  if(t.dataset.pl){const P=myPlan(),k=t.dataset.pl;if(k==='center')P.center=t.value;else if(k[0]==='a')P.areas[+k.slice(1)].name=t.value;else{const x=P.areas[UI.area].acts[+k.slice(1)];x.t=t.value;if(!x.t.trim())x.d=false}setMyPlan(P);planSave()}});
+// ── 만다라트: 적으면 0.7초 뒤 자동 저장, 다른 사람 화면에는 실시간으로 ──
+const myPlan=()=>planOf((D.plans.find(p=>p.who===ME)||{}).plan);
+const setMyPlan=P=>{const r=D.plans.find(p=>p.who===ME);if(r)r.plan=P;else D.plans.push({who:ME,plan:P,updated_at:new Date().toISOString()})};
+let PT=null,PSAVING=0;function planSave(now){clearTimeout(PT);const s=$('psave');if(s)s.textContent='저장하는 중…';PT=setTimeout(async()=>{PSAVING=Date.now();try{await rpc('gw_plan_save',{p_plan:myPlan()});const s=$('psave');if(s)s.textContent='저장했어요 · '+hm(Date.now())}catch(e){const s=$('psave');if(s)s.textContent='저장하지 못했어요. '+e.message}},now?0:700)}
+// ── 자료 올리기: 끌어다 놓기 · 붙여 넣기 · 파일 고르기 ──
+async function upload(files){files=[...files].filter(f=>f&&f.size);if(!files.length)return;const big=files.find(f=>f.size>50*1024*1024);if(big){toast(big.name+': 50MB까지 올릴 수 있어요');return}
+  const T=$('dropT');let ok=0;for(const f of files){if(T)T.textContent=`올리는 중 ${ok+1} / ${files.length}`;const name=f.name||('붙여 넣은 파일'+(f.type&&f.type.includes('/')?'.'+f.type.split('/')[1]:'')),ext=((name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=`${today()}/${Date.now()}-${Math.random().toString(36).slice(2,8)}${ext}`;
+    try{const r=await fetch(SB+'/storage/v1/object/gw-docs/'+path,{method:'POST',headers:{...HD(),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});if(!r.ok)throw Error('서버 응답 '+r.status);
+      await rpc('gw_doc_add',{p:{title:name,kind:'파일',body:'',file_path:path,file_name:name,mime:f.type,size:f.size,who:ME}});ok++}catch(e){toast(name+': 올리지 못했어요. '+e.message)}}
+  await load(['docs','log']);draw();if(ok)toast(`파일 ${ok}개를 올렸어요`)}
+function bindDrop(){const d=$('drop');if(!d)return;d.ondragover=e=>{e.preventDefault();d.classList.add('over');$('dropT').textContent='여기에 놓으세요'};d.ondragleave=()=>{d.classList.remove('over');$('dropT').textContent='파일을 여기로 끌어다 놓으세요'};
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');upload(e.dataTransfer.files)};$('fpick').onchange=e=>{upload(e.target.files);e.target.value=''}}
+document.addEventListener('paste',e=>{if(parse().p!=='files')return;const f=e.clipboardData&&e.clipboardData.files;if(f&&f.length){e.preventDefault();upload(f)}});
+// ── 실시간: 표가 바뀌면 그 자료만 다시 읽어 모두의 화면을 바꾼다 ──
+let PRES=null;function presence(){if(!CLI)return;if(PRES)CLI.removeChannel(PRES);PRES=CLI.channel('gwn-online',{config:{presence:{key:ME}}});PRES.on('presence',{event:'sync'},()=>{ONLINE=Object.keys(PRES.presenceState()).filter(n=>!/시험/.test(n));drawRight()}).subscribe(s=>{if(s==='SUBSCRIBED')PRES.track({at:Date.now()})})}
+function realtime(){if(!window.supabase)return;CLI=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});CLI.realtime.setAuth(sess().access_token);
+  const MAP={gw_tasks:'tasks',gw_log:'log',gw_notices:'notices',gw_messages:'msgs',gw_docs:'docs',gw_blocks:'blocks',gw_members:'members',gw_plans:'plans',gw_partners:'partners'},pend=new Set();let t=null;
+  const ch=CLI.channel('gwn');Object.keys(MAP).forEach(tb=>ch.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>{if(tb==='gw_plans'&&Date.now()-PSAVING<1500&&document.activeElement&&document.activeElement.dataset.pl)return;pend.add(MAP[tb]);clearTimeout(t);t=setTimeout(async()=>{const k=[...pend];pend.clear();await load(k);draw(true)},350)}));ch.subscribe();presence()}
+
+// ── 시작 ──
+async function start(){$('landing').hidden=true;$('app').hidden=false;refreshLater();
+  try{await load();if(!D.members.length&&!D.tasks.length)throw Error('본사 서버가 답하지 않아요')}catch(e){$('view').innerHTML=`<div class="wrap"><div class="empty2"><img src="ds/gorae/think.webp" alt="">자료를 불러오지 못했어요. ${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">다시 불러오기</button></div></div>`;return}
+  await whoAmI();draw();realtime();weather();setInterval(drawRight,30000);
+  setInterval(()=>{if(document.visibilityState==='visible')load(['tasks','log']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
+window.addEventListener('hashchange',()=>{UI.q='';UI.doneOpen=false;ACTS.closeAll();draw();window.scrollTo(0,0)});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const id=$('lid').value.trim(),pw=$('lpw').value,er=$('lerr'),b=$('lbtn');er.textContent='';
+  if(!id){er.textContent='아이디를 적어 주세요.';$('lid').focus();return}if(!pw){er.textContent='비밀번호를 적어 주세요.';$('lpw').focus();return}
+  b.disabled=true;b.textContent='확인하는 중';try{await token({email:id.includes('@')?id:id+'@goraeware.kr',password:pw},'password');$('lpw').value='';await start()}
+  catch(err){er.textContent=/invalid|credentials/i.test(err.message)?'아이디 또는 비밀번호가 맞지 않아요.':'로그인하지 못했어요. '+err.message}b.disabled=false;b.textContent='로그인하고 오늘 할 일 보기'});
+(async()=>{let x=sess();if(x&&x.expires_at-Date.now()<60e3&&x.refresh_token){try{x=await token({refresh_token:x.refresh_token},'refresh_token')}catch{sessSet(null);x=null}}
+  if(x&&x.access_token)start();else{$('landing').hidden=false;$('lid').focus()}})();
+</script>
+</body>
+</html>
