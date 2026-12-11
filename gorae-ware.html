@@ -2016,10 +2016,13 @@ async function mapPage(){setCrumb('매장 지도·날씨');bLoad(420);STL=null;l
   const has=L.filter(s=>s.lat!=null&&s.lng!=null),pub=L.filter(s=>s.public&&s.addr);
   view(`<div class="head"><div><h1>매장 지도·날씨</h1><p>매장 주소와 좌표를 적으면 지도에 보이고, 매장별 3일 날씨와 진열·홍보 추천이 나와요. 손님 매장 찾기 페이지에 보일지도 여기서 정해요.</p></div><a class="btn secondary" href="find.html" target="_blank" rel="noopener">손님 페이지 열기</a></div>
    ${planned('kakao_map')}
-   ${has.length<L.length?needData('매장 위치',`가맹점 ${fmt(L.length)}곳 중 ${fmt(has.length)}곳만 좌표가 있어요. 좌표가 없는 매장은 지도와 날씨에 안 나와요.`,'필요한 것: 매장 주소. 아래 표에서 매장을 눌러 주소를 적고 "주소로 좌표 찾기"를 눌러요.'):''}
+   ${has.length<L.length?needData('매장 위치',`가맹점 ${fmt(L.length)}곳 중 ${fmt(has.length)}곳만 좌표가 있어요. 좌표가 없는 매장은 지도와 날씨에 안 나와요.`,'필요한 것: 매장 주소. "카카오에서 위치 자동 찾기"를 누르면 카카오맵에 등록된 매장은 저절로 채워요. 카카오맵에 없는 매장은 표에서 눌러 주소를 적어요.')+'<div class="acts" style="margin:calc(var(--s-2) * -1) 0 var(--s-4)"><button type="button" class="btn s secondary" id="geoAuto">카카오에서 위치 자동 찾기</button><span id="geoMsg" style="color:var(--text-secondary);font:var(--t-body3)"></span></div>':''}
    ${has.length?'<div id="gmap" style="height:420px;border-radius:var(--r-lg);border:1px solid var(--line-default);margin-bottom:var(--s-4)" role="region" aria-label="매장 지도"></div>':''}
    <div class="tbl"><table><thead><tr><th>매장</th><th>주소</th><th>날씨 (오늘·내일·모레)</th><th>손님 페이지</th></tr></thead><tbody>${L.map(s=>`<tr data-open="geo" data-k="${s.id}"><td><b>${esc(s.name)}</b></td><td>${s.addr?esc(s.addr):'<span class="status warn">주소 필요</span>'}${s.addr&&s.lat==null?'<br><small class="status warn">좌표 필요</small>':''}</td><td id="w${s.id}">${s.lat!=null?'<small>불러오는 중</small>':'<small>좌표가 있어야 나와요</small>'}</td><td>${s.public&&s.addr?`보임${s.pickup?' · 픽업 예약':''}`:'<span class="status muted">안 보임</span>'}</td></tr>`).join('')}</tbody></table></div>
    <p id="mapSrc" style="color:var(--text-secondary);font:var(--t-body3);margin-top:var(--s-3)">지도 © OpenStreetMap 기여자 · 날씨 노르웨이 기상청(MET Norway)</p>`);
+  {const ga=$('geoAuto');if(ga)ga.onclick=async()=>{ga.disabled=true;ga.textContent='찾는 중…';const m=$('geoMsg');try{const r=await fetch(SB+'/functions/v1/gw-geo-fill',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({who:ME||''})});const j=await r.json();if(!r.ok||j.error)throw Error(j.error||('서버 '+r.status));
+      toast(j.found?`${j.found}곳 위치를 채웠어요`:'새로 찾은 매장이 없어요');STL=null;WXC=null;await mapPage();const m2=$('geoMsg');if(m2&&j.missing.length)m2.textContent=`카카오맵에 없는 매장 ${j.missing.length}곳: `+j.missing.map(x=>x.name.replace('고래맥주창고 ','')).join(', ')+' → 표에서 눌러 주소를 적어 주세요'}
+    catch(e){ga.disabled=false;ga.textContent='카카오에서 위치 자동 찾기';if(m)m.textContent='찾지 못했어요: '+e.message+' · 다시 눌러 주세요'}}}
   if(has.length){let kok=false;try{const k=await kakaoMap();const el=$('gmap');if(!el)return;const mp=new k.maps.Map(el,{center:new k.maps.LatLng(has[0].lat,has[0].lng),level:has.length>1?12:4});
       const cl=new k.maps.MarkerClusterer({map:mp,averageCenter:true,minLevel:9}),bd=new k.maps.LatLngBounds(),iw=new k.maps.InfoWindow({removable:true});
       cl.addMarkers(has.map(s=>{const pt=new k.maps.LatLng(s.lat,s.lng);bd.extend(pt);const m=new k.maps.Marker({position:pt,title:s.name});k.maps.event.addListener(m,'click',()=>{iw.setContent(`<div style="padding:var(--s-2) var(--s-3);font:var(--t-body3);color:var(--text-primary);min-width:160px"><b>${esc(s.name)}</b><br>${esc(s.addr||'')}</div>`);iw.open(mp,m)});return m}));
@@ -2206,6 +2209,9 @@ async function goraeLocal(q){const t=todayS(),Q=q.replace(/\s/g,'');
     return{a:`영업 중인 가맹점은 ${L.length}곳이에요.${geo<L.length?` 이 중 지도 좌표가 있는 곳은 ${geo}곳이에요.`:''}${pk?` 픽업 받는 곳은 ${pk}곳이에요.`:''}`,go:'map',src:['거래처 (가맹점, 영업 중)'],mood:'cube'}}catch(e){return{a:'가맹점 명단을 불러오지 못했어요: '+e.message,mood:'wow'}}}
   if(/공휴일|쉬는날|휴일|빨간날/.test(Q)){await holiLoad();const n=(HOLI||[]).filter(h=>h.d>=t).slice(0,4);return{a:n.length?'다가오는 쉬는 날: '+n.map(h=>`${h.d.slice(5).replace('-','.')} ${h.name}`).join(', '):'공휴일 정보를 받지 못했어요.',src:['한국천문연구원 공휴일']}}
   if(/공지/.test(Q)&&!/써|작성|보내/.test(Q)){const n=D.notices.slice(0,3);return{a:n.length?'최근 공지: '+n.map(x=>x.title).join(', '):'게시 중인 공지가 없어요.',go:'notices',src:['공지']}}
+  if(/날씨|비와|비오|더워|추워|우산/.test(Q)&&!findStore(q)){try{const X=await wxLoad();if(!X.W)return{a:'매장 위치가 아직 없어서 날씨를 볼 수 없어요. 매장 지도에서 "카카오에서 위치 자동 찾기"를 누르면 돼요.',go:'map',mood:'wow'};
+      const wet=X.has.filter(s=>{const w=X.W[s.id]?.[0];return w&&((w.pop||0)>=60||/비|눈/.test(w.kma||''))}).map(s=>s.name.replace('고래맥주창고 ',''));const by={};for(const s of X.has){const w=X.W[s.id]?.[0];if(!w)continue;const k=REG(s.addr),g=by[k]??={k,n:0,mn:99,mx:-99};g.n++;g.mn=Math.min(g.mn,w.mn);g.mx=Math.max(g.mx,w.mx)}
+      const G=Object.values(by).sort((a,b)=>b.n-a.n).slice(0,3);return{a:(wet.length?`오늘 비·눈 예보 매장은 ${wet.length}곳이에요: ${wet.slice(0,5).join(', ')}${wet.length>5?' 외':''}. `:'오늘 비·눈 예보가 있는 매장은 없어요. ')+G.map(g=>`${g.k} ${g.mn}~${g.mx}°`).join(', ')+'예요.',go:'map',src:[X.W._src,'매장 위치 '+X.has.length+'곳'],mood:wet.length?'think':'yay'}}catch(e){return{a:'날씨를 받지 못했어요: '+e.message,mood:'wow'}}}
   if(/날씨|비와|비오|더워|추워/.test(Q)){const st=findStore(q);await stl().catch(()=>{});const has=(STL||[]).filter(s=>s.lat!=null&&(!st||nkey(s.name)===nkey(st)));
     if(!has.length)return{a:'매장 좌표가 아직 없어서 날씨를 볼 수 없어요. 매장 지도·날씨에서 주소를 넣으면 바로 보여요 (자료 수집 필요).',go:'map'};
     try{const W=await weather(has.slice(0,5));return{a:has.slice(0,5).map(s=>{const d=(W[s.id]||[])[0];return d?`${s.name.replace('고래맥주창고 ','')}: ${d.kma??''} ${d.mn}~${d.mx}°${d.pop!=null?', 비 올 확률 '+d.pop+'%':''}`:''}).filter(Boolean).join(' · ')+` (${W._src})`,src:[W._src]}}catch(e){return{a:'날씨를 받지 못했어요: '+e.message}}}
@@ -2235,6 +2241,25 @@ function goChips(){const C=GO&&GO.querySelector('#goC');if(!C)return;const by={s
   const list=[...(by[route.p]||[]),'오늘 브리핑','늦은 할 일','발주 대기','이번 달 매출','다가오는 쉬는 날'].filter((x,i,a)=>a.indexOf(x)===i).slice(0,6);
   C.innerHTML=list.map(c=>`<button type="button" class="chip" data-gq="${c}">${c}</button>`).join('');C.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>goAsk(b.dataset.gq))}
 window.addEventListener('hashchange',()=>setTimeout(goChips,50));
+// 오늘 화면 날씨: 매장 좌표로 기상청 단기예보를 받아 지역별로 묶는다 (3시간 캐시는 서버, 화면 안 캐시 30분)
+let WXC=null;
+const REG=a=>{const w=String(a||'').trim().split(/\s+/)[0]||'';return /광주/.test(w)?'광주':w.replace(/특별자치도|특별자치시|특별시|광역시|도$/,'').replace(/^(충청|전라|경상)(남|북)$/,(m,x,y)=>({충청:'충',전라:'전',경상:'경'})[x]+y)||'기타'};
+async function wxLoad(){if(WXC&&Date.now()-WXC.at<30*60e3)return WXC;STL=null;const L=await stl(),has=L.filter(s=>s.lat!=null&&s.lng!=null);if(!has.length){WXC={at:Date.now(),L,has,W:null};return WXC}
+  const W=await weather(has);WXC={at:Date.now(),L,has,W};return WXC}
+async function wxHome(){const v=$('view');if(!v||route.p!=='home'||v.querySelector('#wxHome'))return;const anchor=v.querySelector('.gorae-brief')||v.querySelector('.head');if(!anchor)return;
+  const sec=document.createElement('section');sec.id='wxHome';sec.className='wx-home';sec.innerHTML='<h2 class="h">오늘 날씨 <a class="textbtn" href="#/map">매장별 보기</a></h2><div class="rows"><div class="row"><div class="body"><span class="skeleton" style="display:block;height:var(--s-5);width:60%"></span></div></div></div>';anchor.after(sec);
+  let X;try{X=await wxLoad()}catch(e){const r=sec.querySelector('.rows');if(r)r.innerHTML=`<div class="row"><div class="body"><b>날씨를 받지 못했어요</b><span>${esc(e.message)} · 잠시 뒤 다시 열어 주세요</span></div></div>`;return}
+  const R0=sec.querySelector('.rows');if(!R0)return;
+  if(!X.W){R0.innerHTML=`<div class="row" data-href="#/map"><div class="body"><b>매장 위치가 아직 없어요</b><span>매장 지도에서 "카카오에서 위치 자동 찾기"를 누르면 매장별 날씨가 여기 나와요.</span></div></div>`;tapify&&tapify();return}
+  const by={};for(const s of X.has){const w=X.W[s.id];if(!w||!w[0])continue;const k=REG(s.addr),g=by[k]??={k,n:0,mn:[],mx:[],pop:0,sky:{},tom:[],wet:[]};g.n++;g.mn.push(w[0].mn);g.mx.push(w[0].mx);g.pop=Math.max(g.pop,w[0].pop||0);g.sky[w[0].kma||'']=(g.sky[w[0].kma||'']||0)+1;if(w[1])g.tom.push(w[1]);if((w[0].pop||0)>=60||/비|눈/.test(w[0].kma||''))g.wet.push(s.name.replace('고래맥주창고 ',''))}
+  const G=Object.values(by).sort((a,b)=>b.n-a.n),wet=G.reduce((a,g)=>a+g.wet.length,0),mid=a=>a.length?Math.round(a.reduce((x,y)=>x+(+y||0),0)/a.length):null,top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+  const tw=g=>{if(!g.tom.length)return'';const t0=top(g.tom.reduce((o,d)=>(o[d.kma||'']=(o[d.kma||'']||0)+1,o),{}));return`내일 ${t0} ${mid(g.tom.map(d=>d.mn))}~${mid(g.tom.map(d=>d.mx))}°`};
+  R0.innerHTML=`<div class="row" data-href="#/map"><div class="body"><b>${wet?`비·눈 예보 매장 ${wet}곳`:'오늘 비·눈 예보 매장 없음'}</b><span>${wet?G.filter(g=>g.wet.length).map(g=>`${g.k} ${g.wet.slice(0,4).join('·')}${g.wet.length>4?` 외 ${g.wet.length-4}곳`:''}`).join(' / ')+' · 우산 비닐·미끄럼 매트를 챙겨요':`좌표가 있는 ${X.has.length}곳 기준`}</span></div><span class="status ${wet?'warn':'ok'}">${wet?'비 대비':'비 소식 없음'}</span></div>`+
+   G.slice(0,8).map(g=>`<div class="row" data-href="#/map"><div class="body"><b>${esc(g.k)} <small style="font-weight:500;color:var(--text-secondary)">· 매장 ${g.n}곳</small></b><span>${esc(top(g.sky))} ${Math.min(...g.mn.map(Number))}~${Math.max(...g.mx.map(Number))}° · 비 올 확률 ${g.pop}%${tw(g)?' · '+tw(g):''}</span></div></div>`).join('')+
+   (X.has.length<X.L.length?`<div class="row" data-href="#/map"><div class="body"><span>위치가 없는 매장 ${X.L.length-X.has.length}곳은 빠져 있어요. 매장 지도에서 주소를 넣으면 들어가요.</span></div></div>`:'')+
+   `<p style="color:var(--text-secondary);font:var(--t-caption);margin-top:var(--s-2)">${esc(X.W._src||'')} · 매장 위치 카카오 장소 검색</p>`;
+  if(typeof tapify==='function')tapify()}
+{const _h2=home;home=function(){_h2();wxHome()}}
 function goLate(){const t=todayS();return(D.tasks||[]).filter(x=>isOpen(x)&&x.due&&x.due<t).length}
 // 고래 표정: 기본(얼굴) · 생각(think) · 확인(ok) · 놀람/문제(wow) · 숫자(cube) · 축하(yay)
 const GOIMG={face:'face',think:'think',ok:'ok',wow:'wow',cube:'cube',yay:'yay',data:'data'};
