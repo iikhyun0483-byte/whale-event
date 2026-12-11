@@ -74,6 +74,7 @@ tr.sel td{background:#edf5fd}
 'use strict';
 const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
 const H={apikey:KEY,Authorization:'Bearer '+KEY};
+Object.defineProperty(H,'Authorization',{get(){let x=null;try{x=JSON.parse(sessionStorage.getItem('gw_sess')||'null')}catch(e){}return'Bearer '+(x&&x.access_token||KEY)},enumerable:true,configurable:true});/* 고래웨어 로그인 정보 같이 보내기 */
 const APP_BASE='https://iikhyun0483-byte.github.io/whale-event/';
 const POS_ORIGINS=['https://asp.kiwoompaypos.co.kr','https://okasp.okpos.co.kr'];
 const SRC={KIWOOM:'키움포스',OKPOS:'오케이포스'};

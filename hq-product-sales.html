@@ -263,6 +263,7 @@ const nkey=n=>norm(n).toLowerCase().replace(/[\s·.,()\[\]-]/g,'');
 
 const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
 const H={apikey:KEY,Authorization:'Bearer '+KEY};
+Object.defineProperty(H,'Authorization',{get(){let x=null;try{x=JSON.parse(sessionStorage.getItem('gw_sess')||'null')}catch(e){}return'Bearer '+(x&&x.access_token||KEY)},enumerable:true,configurable:true});/* 고래웨어 로그인 정보 같이 보내기 */
 async function sbGet(path){const r=await fetch(SB+'/rest/v1/'+path,{headers:H});if(!r.ok)throw Error('서버 응답 '+r.status+': '+(await r.text()).slice(0,120));return r.json()}
 async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
 let BASE={loads:[],storeTotals:[]},IMP={},OVR={},db=null,dl=null,REC=[],LOADS={},LOG=[],ONLINE=false;
