@@ -135,7 +135,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
  .tabbar a{flex:1;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font:600 11px/1 var(--font);color:var(--text-secondary);position:relative}
  .tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75}.tabbar a[aria-current="page"]{color:var(--text-primary)}
  .tabbar a .n{position:absolute;top:6px;left:calc(50% + 6px);background:var(--action-primary);color:var(--on-primary);border-radius:var(--r-full);font:700 10px/16px var(--font);padding:0 5px}
- .kan{grid-template-columns:1fr}.chat{grid-template-columns:1fr;height:calc(100vh - 60px - 58px - 40px)}.chans{display:flex;gap:var(--s-1);border-right:0;border-bottom:1px solid var(--line-default);overflow-x:auto;padding:var(--s-2)}.chans button{width:auto;flex:none}
+ .kan{grid-template-columns:1fr}.chat{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 60px - 58px - 40px)}.chans{display:flex;gap:var(--s-1);border-right:0;border-bottom:1px solid var(--line-default);overflow-x:auto;padding:var(--s-2)}.chans button{width:auto;flex:none}
  .frame{height:calc(100vh - 60px - 58px - 60px)}.msg{max-width:88%}
 }
 @media (max-width:600px){.loop{grid-template-columns:1fr}.loop a+a{border-left:0;border-top:1px solid var(--line-default)}.loop a+a::before{display:none}.f{grid-template-columns:1fr}.f .w2{grid-column:auto}.facts{gap:var(--s-6)}.wrap{padding-top:var(--s-5)}.search input{font-size:16px}}
@@ -2002,7 +2002,7 @@ const confirmBox=(t,p,ok)=>modal(`<h3>${esc(t)}</h3><p>${esc(p)}</p><div class="
 async function askMe(){const list=D.members.map(m=>m.name);const r=await formModal(ME?'작성자 바꾸기':'고래웨어에 오신 걸 환영해요',`<div style="grid-column:1/-1;text-align:center"><img src="ds/brand/m-welcome.png" alt="" width="112" height="112" style="display:block;margin:0 auto;border-radius:var(--r-xl)"></div>${list.length?`<label style="grid-column:1/-1">명단에서 고르기<select name="pick" class="field"><option value="">명단에 없어요 (새로 추가)</option>${list.map(n=>`<option${n===ME?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}<label>이름<input name="name" class="field" maxlength="20" placeholder="예: 김익현"></label><label>역할 (선택)<input name="role" class="field" maxlength="30" placeholder="예: 이사, 물류, 정산"></label>`,'저장','이름을 알려 주시면 글쓴이와 담당자로 표시돼요. 이 기기에서는 다시 묻지 않아요.');
   if(!r)return ME;let n=r.pick||r.name;if(!n){toast('이름을 고르거나 적어 주세요');return ME}n=n.slice(0,20);
   if(!r.pick){try{await rpc('gw_save_member',{p:{name:n,role:r.role,who:n}});await refresh()}catch(e){toast('명단에 넣지 못했어요: '+e.message)}}
-  ME=n;store.set('me',ME);$('meName').textContent=ME;await notiLoad();notiBadge();render();return ME}
+  ME=n;store.set('me',ME);$('meName').textContent=ME;await notiLoad();notiBadge();if(route.p==='chat')drawNav();else render();return ME}
 async function needMe(){if(ME)return true;await askMe();return !!ME}
 $('meBtn').onclick=askMe;
 $('bell').onclick=e=>{e.stopPropagation();notiPanel()};document.addEventListener('click',e=>{const p=$('notiPanel');if(p&&!p.hidden&&!e.target.closest('#notiPanel,#bell'))p.hidden=true});
