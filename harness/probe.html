@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>고래웨어 화면 점검기</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:8px}iframe{border:1px solid;display:block;margin:8px 0}table{border-collapse:collapse}td,th{border:1px solid;padding:2px 6px;vertical-align:top}.bad{font-weight:700}</style>
+</head><body>
+<!-- 시험 도구: 메뉴의 모든 화면을 정해진 폭의 틀 안에서 차례로 열고, 화면 오류·가로 넘침·작은 버튼·오류 문구를 모은다. 기록을 바꾸지 않는다. 사용: probe.html?w=390 또는 ?w=1440, &r=home,ceo 로 일부만 -->
+<p id="st">준비 중</p>
+<iframe id="f" title="점검 화면"></iframe>
+<table id="t"><thead><tr><th>화면</th><th>결과</th><th>초</th><th>가로</th><th>오류</th><th>작은 버튼</th><th>문구</th></tr></thead><tbody></tbody></table>
+<pre id="out"></pre>
+<script>
+const Q=new URLSearchParams(location.search),W=+Q.get('w')||390,H=W<600?844:900,only=(Q.get('r')||'').split(',').filter(Boolean);
+const f=document.getElementById('f');f.width=W;f.height=H;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),st=t=>document.getElementById('st').textContent=t;
+const until=async(fn,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(fn())return true}catch(e){}await sleep(250)}return false};
+const res=[];let EV=[];
+f.onload=async()=>{
+  const w=f.contentWindow;
+  w.addEventListener('error',e=>EV.push('오류: '+(e.message||'')+' '+(e.filename||'').split('/').pop()+':'+(e.lineno||'')));
+  w.addEventListener('unhandledrejection',e=>EV.push('약속 실패: '+String(e.reason&&e.reason.message||e.reason).slice(0,160)));
+  const ce=w.console.error.bind(w.console);w.console.error=(...a)=>{EV.push('콘솔: '+a.map(String).join(' ').slice(0,160));ce(...a)};
+  st('불러오는 중');
+  if(!await until(()=>w.D&&w.D.members&&w.D.members.length>0,90000)){st('고래웨어를 불러오지 못했어요');return}
+  const routes=w.MENU.flatMap(g=>g[1].map(x=>x[0])).concat(['more','sup/고래몰','collect/dec-2026','collect/new','partners/공지','partners/송금','req/보낸','stock']).filter(r=>!only.length||only.includes(r));
+  for(const r of routes){
+    EV=[];st('여는 중: '+r);const t0=Date.now();
+    w.location.hash='#/'+r;
+    const ok=await until(()=>{const v=w.document.getElementById('view');return v&&v.innerText.trim().length>20&&!v.querySelector('.skeleton')},25000);
+    await sleep(1500);
+    const d=w.document,v=d.getElementById('view');
+    const sw=d.documentElement.scrollWidth,txt=v?v.innerText:'';
+    const small=[...v.querySelectorAll('button,a.btn,select,input:not([type=hidden]),textarea,[role=button],.chip,.tab')].filter(b=>{const x=b.getBoundingClientRect();return x.width>0&&x.height>0&&(x.height<44||x.width<44)&&getComputedStyle(b).visibility!=='hidden'&&!(b.type==='checkbox'||b.type==='radio')}).map(b=>(b.innerText||b.value||b.placeholder||b.getAttribute('aria-label')||b.tagName).trim().slice(0,16)+'('+Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)+')');
+    const wide=sw>W+1?[...v.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>W+1&&!e.closest('[style*=overflow],.scroll,.tbl-wrap,table')).slice(0,3).map(e=>e.tagName+'.'+(e.className||'').toString().slice(0,30)):[];
+    const words=(txt.match(/[^\n]*(못했어요|오류|실패|undefined|NaN|\bnull\b|Infinity|\[object)[^\n]*/g)||[]).slice(0,4).map(s=>s.slice(0,90));
+    const toastT=(d.querySelector('#toast.on')||{}).textContent||'';
+    const row={r,ok,sec:Math.round((Date.now()-t0)/100)/10,sw,wide,ev:EV.slice(0,4),small:small.length,smallEx:small.slice(0,5),words,toast:toastT.slice(0,90),title:d.title};
+    res.push(row);
+    const tr=document.createElement('tr');const bad=!ok||sw>W+1||EV.length||words.length;if(bad)tr.className='bad';
+    tr.innerHTML=`<td>${r}</td><td>${ok?'열림':'안 열림'}</td><td>${row.sec}</td><td>${sw>W+1?sw+' 넘침 '+wide.join(' '):'정상'}</td><td>${EV.join(' / ')}</td><td>${small.length} ${small.slice(0,5).join(', ')}</td><td>${words.join(' / ')} ${toastT?'[알림] '+toastT:''}</td>`;
+    document.querySelector('#t tbody').append(tr);
+  }
+  const badN=res.filter(x=>!x.ok||x.sw>W+1||x.ev.length||x.words.length).length;
+  st(`끝: 폭 ${W} · ${res.length}개 화면 · 문제 ${badN}개`);
+  document.getElementById('out').textContent=JSON.stringify(res);
+};
+f.src='../gorae-ware.html#/home';
+</script>
+</body></html>
