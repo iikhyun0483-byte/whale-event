@@ -304,7 +304,7 @@ let HOLI=null;async function holiLoad(){if(HOLI)return HOLI;const y=new Date().g
 function holiLine(){const t=todayS(),n=(HOLI||[]).filter(h=>h.d>=t).slice(0,3);if(!n.length)return'';const dd2=d=>Math.round((new Date(d)-new Date(t))/864e5);
   return`<p style="margin:var(--s-1) 0 0;color:var(--text-secondary)">다가오는 쉬는 날 · ${n.map(h=>`${h.d.slice(5).replace('-','.')} ${esc(h.name)}${dd2(h.d)?` (${dd2(h.d)}일 뒤)`:' (오늘)'}`).join(' · ')} <small>공휴일 정보 한국천문연구원</small></p>`}
 function home(){
-  setCrumb('오늘');if(!HOLI)holiLoad().then(()=>{if(route.p==='home'&&HOLI.length)home()});
+  setCrumb('오늘');setTimeout(pushNudge,0);if(!HOLI)holiLoad().then(()=>{if(route.p==='home'&&HOLI.length)home()});
   const now=new Date(),cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur),last=ms[ms.length-1],prev=ms[ms.length-2];
   const ln=monthSum(last),pn=monthSum(prev),cn=monthSum(cur),th=(D.sm.find(s=>s.month===cur&&s.through)||{}).through;
   const chg=pn?(ln/pn-1)*100:null,open=D.camps.filter(c=>c.open),soon=open.filter(c=>{const d=dday(c.deadline);return d!=null&&d<=2});
@@ -1618,6 +1618,24 @@ async function pushOn(){
   try{const r=await swReady();const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
     await rpc('gw_push_subscribe',{p_who:ME,p_sub:sub.toJSON(),p_ua:navigator.userAgent});toast('휴대폰 알림을 켰어요. 시험 알림을 보내 볼게요');await rpc('gw_notif_test',{p_who:ME});await notiStatus();if(route.p==='notify')notify()}
   catch(e){toast('켜지 못했어요: '+e.message)}}
+// 휴대폰 알림이 꺼진 기기에는 오늘 화면 맨 위에 한 번 누르면 켜지는 안내를 보여요
+async function pushNudge(){
+  if(route.p!=='home'||document.getElementById('pushNudge'))return;
+  if(!('serviceWorker' in navigator)||!('Notification' in window))return;
+  if(Notification.permission==='denied'&&store.get('pushNudgeDenied',0)>Date.now())return;
+  if(store.get('pushNudgeLater',0)>Date.now())return;
+  if(await myEndpoint())return;
+  const v=document.getElementById('view');if(!v||route.p!=='home')return;
+  const ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const d=document.createElement('div');d.id='pushNudge';d.className='callout info';d.setAttribute('role','region');d.setAttribute('aria-label','휴대폰 알림');d.style.cssText='margin-bottom:var(--s-4);align-items:center;flex-wrap:wrap';
+  d.innerHTML=Notification.permission==='denied'
+   ?`<div style="flex:1;min-width:200px"><b>휴대폰 알림이 막혀 있어요</b><br>브라우저 설정 › 사이트 권한 › 알림에서 이 사이트를 허용하면 요청·답장을 폰으로 받아요.</div><button type="button" class="btn s ghost" id="pnLater">닫기</button>`
+   :ios&&!standalone?`<div style="flex:1;min-width:200px"><b>휴대폰 알림을 받으려면</b><br>Safari 아래 공유 버튼 › "홈 화면에 추가" 뒤, 홈 화면의 고래웨어 아이콘으로 열어 켜 주세요.</div><button type="button" class="btn s ghost" id="pnLater">나중에</button>`
+   :`<div style="flex:1;min-width:200px"><b>이 기기는 알림이 꺼져 있어요</b><br>켜 두면 요청·답장·공지가 오면 고래웨어를 닫아 둬도 바로 알려 드려요. 번호는 필요 없어요.</div><button type="button" class="btn primary" id="pnOn">휴대폰 알림 켜기</button><button type="button" class="btn ghost" id="pnLater">나중에</button>`;
+  v.prepend(d);
+  const on=document.getElementById('pnOn');if(on)on.onclick=async()=>{on.disabled=true;await pushOn();if(await myEndpoint())d.remove();else on.disabled=false};
+  document.getElementById('pnLater').onclick=()=>{store.set(Notification.permission==='denied'?'pushNudgeDenied':'pushNudgeLater',Date.now()+3*864e5);d.remove()};
+}
 async function pushOff(){const r=await swReady();try{const s=r&&await r.pushManager.getSubscription();if(s){await rpc('gw_push_unsubscribe',{p_endpoint:s.endpoint});await s.unsubscribe()}toast('이 기기 알림을 껐어요')}catch(e){toast('끄지 못했어요: '+e.message)}await notiStatus();if(route.p==='notify')notify()}
 async function notiStatus(){try{NST=await rpc('gw_notify_status',{p_who:ME||'',p_endpoint:await myEndpoint()||''})}catch{NST=null}return NST}
 // 카톡 공유: 카카오 키가 있으면 고래 그림 카드, 없으면 휴대폰 공유 창(카카오톡 선택), 그것도 없으면 복사
