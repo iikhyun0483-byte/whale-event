@@ -2214,6 +2214,8 @@ function findStore(q){const names=[...new Set(D.sm.map(s=>s.name))].filter(n=>!/
 async function goraeLocal(q){const t=todayS(),Q=q.replace(/\s/g,'');
   if(/브리핑|요약|오늘어때|오늘뭐|아침/.test(Q))return{a:briefing(),src:['할 일','취합','POS 매출','공휴일']};
   const menu=Object.entries(TITLE).find(([k,v])=>Q.includes(v.replace(/\s/g,''))&&/열어|보여|가자|이동|띄워/.test(Q));if(menu){go(menu[0]);return{a:`${menu[1]} 화면을 열었어요.`}}
+  if(/매장|지점|점포/.test(Q)&&/떨어진|줄어든|하락|감소|안된|빠진|늘어난|오른|상승|증가|잘된|성장/.test(Q)){try{const X=await ceoCalc(),up=/늘어난|오른|상승|증가|잘된|성장/.test(Q),n=Math.min(10,+((Q.match(/(\d+)\s*(곳|개|군데)/)||[])[1])||3),L=X.C.cmp.slice().sort((a,b)=>up?b.yoy-a.yoy:a.yoy-b.yoy).slice(0,n),mo=+X.C.pm.slice(5);
+    return{a:`${mo}월 작년 ${mo}월보다 ${up?'가장 많이 늘어난':'가장 많이 줄어든'} 매장 ${L.length}곳이에요: ${L.map(r=>`${r.name} ${r.yoy>0?'+':''}${Math.round(r.yoy*100)}% (${eok(r.v)}원)`).join(', ')}. 작년 같은 달 매출이 100만 원 넘는 ${X.C.cmp.length}곳끼리 비교했어요.`,go:'ceo',src:['POS 매출 (매장별 월 매출)'],mood:up?'yay':'think'}}catch(e){return{a:'매장별 비교를 계산하지 못했어요: '+e.message,mood:'wow'}}}
   if(/정상화|경영현황|목표달성|목표까지|비전|목표얼마/.test(Q)){try{const X=await ceoCalc(),P=n=>Math.round(n*100)+'%',w=X.G.filter(g=>g.w>0).slice().sort((a,b)=>a.p-b.p).slice(0,3);
     return{a:`${X.plan.vision}까지 결과 ${P(X.overall)}, 실행 ${X.done}/${X.G.length*8}칸이에요. ${X.diag[1]}. 가장 늦은 곳은 ${w.map(g=>`${g.name} ${P(g.p)}`).join(', ')}이에요. 먼저 할 일: ${w[0].hint||'목표 확인'}.`,go:'ceo',src:['경영 현황 (매출·정산·재고·할 일·가맹점 자료)'],mood:X.overall>=.8?'yay':'think'}}catch(e){return{a:'경영 현황을 계산하지 못했어요: '+e.message,mood:'wow'}}}
   if(/할일|업무|할거/.test(Q)&&!/추가|등록|만들/.test(Q)){const open=D.tasks.filter(isOpen),late=open.filter(x=>x.due&&x.due<t),mine=open.filter(x=>x.owner===ME);const L=(late.length?late:mine.length?mine:open).slice(0,5);
@@ -2294,7 +2296,7 @@ function wx10Table(X,max){const keys=Object.keys(X.T).sort((a,b)=>X.T[b].n-X.T[a
   return`<div class="tbl wx10"><table><thead><tr><th>지역</th>${ds.map(t=>`<th class="num">${DL(t)}</th>`).join('')}</tr></thead><tbody>${keys.map(k=>`<tr><td><b>${esc(RGN(k))}</b><br><small>매장 ${X.T[k].n}곳</small></td>${ds.map(t=>{const d=X.T[k].days.find(x=>x.t===t);if(!d)return'<td class="num"><small>예보 없음</small></td>';const wet=/비|눈/.test(d.sky)||(d.pop||0)>=60;return`<td class="num"><span class="${wet?'status warn':''}">${esc(d.sky||'-')}</span><br>${d.mn??'-'}~${d.mx??'-'}°${d.pop?`<br><small>${d.pop}%</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function wetDays(X){const r=[];for(const[k,v]of Object.entries(X.T))for(const d of v.days)if(/비|눈/.test(d.sky)||(d.pop||0)>=60)r.push({k,t:d.t,sky:d.sky});const by={};for(const x of r)(by[x.t]??={t:x.t,ks:[],sky:x.sky}).ks.push(RGN(x.k));return Object.values(by).sort((a,b)=>a.t.localeCompare(b.t))}
 async function wxHome(){const v=$('view');if(!v||route.p!=='home'||v.querySelector('#wxHome'))return;const anchor=v.querySelector('.gorae-brief')||v.querySelector('.head');if(!anchor)return;
-  const sec=document.createElement('div');sec.id='wxHome';sec.className='wx-line';sec.innerHTML='<b>오늘 날씨</b><span>불러오는 중…</span>';anchor.after(sec);
+  const sec=document.createElement('div');sec.id='wxHome';sec.className='wx-line';const wc=store.get('wxline',null);sec.innerHTML=wc&&wc.d===todayS()?wc.h:'<b>오늘 날씨</b><span>불러오는 중…</span>';anchor.after(sec);
   let X;try{X=await wxLoad()}catch(e){sec.innerHTML=`<b>오늘 날씨</b><span>받지 못했어요 · ${esc(e.message)}</span>`;return}
   if(!X.W){sec.innerHTML='<b>오늘 날씨</b><span>매장 위치가 없어요</span><a class="textbtn" href="#/map">매장 지도</a>';return}
   try{await wx10(X)}catch(e){}
@@ -2302,7 +2304,7 @@ async function wxHome(){const v=$('view');if(!v||route.p!=='home'||v.querySelect
   const wetToday=X.has.filter(s=>{const w=X.W[s.id]?.[0];return w&&((w.pop||0)>=60||/비|눈/.test(w.kma||''))}).length;
   const nx=wetDays(X).filter(x=>x.t>todayS().replace(/-/g,''))[0];
   const airs=Object.values(X.AIR||{}).filter(a=>a&&!a.error&&a.pm10!=null).map(a=>AIRG(a.pm10,a.pm25)),aw=airs.sort((a,b)=>b.g-a.g)[0];
-  sec.innerHTML=`<b>오늘 날씨</b>${d0?`<span>${esc(RGN(k0))} ${esc(d0.sky)} ${d0.mn}~${d0.mx}°</span>`:''}<span class="${wetToday?'status warn':''}">${wetToday?`오늘 비·눈 매장 ${wetToday}곳`:'오늘 비·눈 없음'}</span>${nx?`<span>다음 비·눈 ${DL(nx.t)} ${nx.ks.length}개 지역</span>`:''}${aw?`<span class="${aw.g>=3?'status danger':''}">미세먼지 ${aw.g>=3?aw.t+' 지역 있음':aw.t}</span>`:''}<a class="textbtn" href="#/map">10일 날씨 ›</a>`}
+  sec.innerHTML=`<b>오늘 날씨</b>${d0?`<span>${esc(RGN(k0))} ${esc(d0.sky)} ${d0.mn}~${d0.mx}°</span>`:''}<span class="${wetToday?'status warn':''}">${wetToday?`오늘 비·눈 매장 ${wetToday}곳`:'오늘 비·눈 없음'}</span>${nx?`<span>다음 비·눈 ${DL(nx.t)} ${nx.ks.length}개 지역</span>`:''}${aw?`<span class="${aw.g>=3?'status danger':''}">미세먼지 ${aw.g>=3?aw.t+' 지역 있음':aw.t}</span>`:''}<a class="textbtn" href="#/map">10일 날씨 ›</a>`;store.set('wxline',{d:todayS(),h:sec.innerHTML})}
 {const _h2=home;home=function(){_h2();wxHome()}}
 // ── 경영 현황: 비전(기업 정상화) → 하위 목표 8개 → 실행 64칸(만다라트). 지금 값은 고래웨어 자료로 바로 계산한다.
 // 목표 이름·목표 값·비중·실행 칸은 화면에서 고치고 gw_settings.ceo_plan에 저장한다. 자료가 없는 목표는 "자료 필요"로 두고 0%로 센다.
@@ -2495,7 +2497,7 @@ async function goAsk(q){goMsg('me',q);GOH.push({role:'user',content:q});const wa
       try{if(a.kind==='task'){await rpc('gw_save_task',{p:{title:a.title,owner:a.owner||ME,due:a.due||null,status:'할 일',requester:ME,src:'고래 비서',who:ME}});goMsg('gorae',`할 일로 등록했어요: ${a.title}`,null,'ok');if(typeof loadAll==='function'){await loadAll();render()}}
         else goMsg('gorae','이 일은 아직 고래가 직접 할 수 없어요 (개발 중).')}catch(e){goMsg('gorae','하지 못했어요: '+e.message,null,'wow')}}}}
 // 스포트라이트: 검색창에서 고래에게 묻기 · 바로 실행
-{const _si=searchIdx;searchIdx=function(q){const out=_si(q);const raw=($('q')&&$('q').value||'').trim();if(raw.length>=2)out.unshift(['고래에게 묻기: '+raw,'AI 비서 고래','#gorae:'+raw]);
+{const _si=searchIdx;searchIdx=function(q){const out=_si(q);const raw=($('q')&&$('q').value||'').trim();if(raw.length>=2){const g=['고래에게 묻기: '+raw,'AI 비서 고래','#gorae:'+raw],isQ=/[?？]|(야|요|줘|니|까|어|나|지)$/.test(raw)||raw.split(/\s+/).length>=3;if(isQ||!out.length)out.unshift(g);else out.push(g)}
   const cmd=[['할 일 추가','바로 실행','#gorae:할 일 추가 '],['오늘 브리핑','고래','#gorae:오늘 브리핑'],['제어 센터','글자 크게 · 내 메뉴 · 알림 쉬는 시간','#cc:']];for(const c of cmd)if(c[0].replace(/\s/g,'').includes(q.toLowerCase().replace(/\s/g,'')))out.push(c);return out.slice(0,15)}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#gorae:"],a[href^="#cc:"]');if(!a)return;e.preventDefault();const h=decodeURIComponent(a.getAttribute('href'));$('q').value='';$('qres').hidden=true;if(h.startsWith('#cc:'))openCC();else openGorae(h.slice(7).trim()||undefined)},true);
 // 키보드: Ctrl+J 고래
