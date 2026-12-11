@@ -1,0 +1,4 @@
+-- 적용됨(2026-12-12, 김익현 이사 승인): gw_cat_owners_save(jsonb), gw_campaign_stage_save(text,text)
+-- 둘 다 gw_settings에 저장(키 cat_owners, campaign_stage). 기존 함수 변경 없음. gw_settings를 실시간 공유 목록에 추가.
+-- 되돌리기: drop function gw_cat_owners_save(jsonb); drop function gw_campaign_stage_save(text,text);
+--           delete from gw_settings where key in ('cat_owners','campaign_stage'); alter publication supabase_realtime drop table gw_settings;

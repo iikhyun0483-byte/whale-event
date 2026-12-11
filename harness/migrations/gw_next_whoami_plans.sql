@@ -1,4 +1,4 @@
--- 고래웨어 새 화면(gorae-ware-next.html)용 서버 추가분. 아직 적용 전(승인 필요).
+-- 고래웨어 새 화면(gorae-ware-next.html)용 서버 추가분. 적용됨(2026-12-12, 김익현 이사 승인).
 -- 기존 표·함수는 바꾸지 않는다: 새 칸 1개, 새 표 1개, 새 함수 3개.
 -- 되돌리기: drop function gw_whoami(), gw_whoami_set(text), gw_plan_save(jsonb); drop table gw_plans; alter table gw_hq_logins drop column member;
 alter table public.gw_hq_logins add column if not exists member text;
