@@ -20,8 +20,8 @@ f.onload=async()=>{
   w.addEventListener('unhandledrejection',e=>EV.push('약속 실패: '+String(e.reason&&e.reason.message||e.reason).slice(0,160)));
   const ce=w.console.error.bind(w.console);w.console.error=(...a)=>{EV.push('콘솔: '+a.map(String).join(' ').slice(0,160));ce(...a)};
   st('불러오는 중');
-  if(!await until(()=>w.D&&w.D.members&&w.D.members.length>0,90000)){st('고래웨어를 불러오지 못했어요');return}
-  const routes=w.MENU.flatMap(g=>g[1].map(x=>x[0])).concat(['more','sup/고래몰','collect/dec-2026','collect/new','partners/공지','partners/송금','req/보낸','stock']).filter(r=>!only.length||only.includes(r));
+  if(!await until(()=>w.eval('typeof D==="object"&&D.members&&D.members.length>0'),90000)){st('고래웨어를 불러오지 못했어요');return}
+  const routes=w.eval('MENU').flatMap(g=>g[1].map(x=>x[0])).concat(['more','sup/고래몰','collect/dec-2026','collect/new','partners/공지','partners/송금','req/보낸','stock']).filter(r=>!only.length||only.includes(r));
   for(const r of routes){
     EV=[];st('여는 중: '+r);const t0=Date.now();
     w.location.hash='#/'+r;
