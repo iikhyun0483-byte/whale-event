@@ -1531,18 +1531,18 @@ async function aiPage(){
   const doing=T.filter(t=>t.status!=='완료'&&['처리 중','답함','승인됨'].includes(aiTag(t.memo)));
   const wait=T.filter(t=>t.status!=='완료'&&!aiTag(t.memo));
   const done=T.filter(t=>t.status==='완료').slice(0,15);
-  const nx=new Date();nx.setMinutes(13,0,0);if(nx<=new Date())nx.setHours(nx.getHours()+1);
-  const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const nx=(()=>{const n=new Date();for(let d=0;d<2;d++)for(const h of [9,14,19]){const t=new Date(n);t.setDate(n.getDate()+d);t.setHours(h,13,0,0);if(t>n)return t}return n})();
+  const hm=d=>(d.toDateString()===new Date().toDateString()?'':'내일 ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const memo1=m=>esc(String(m||'').split('\n')[0].replace(/^\[[^\]]+\]\s*/,'').slice(0,160));
   const row=(t,acts)=>`<div class="row" style="flex-wrap:wrap"><div class="body" style="min-width:220px"><b style="white-space:normal">${esc(t.title)}</b><span>${esc(t.requester||'')}${t.owner?' → '+esc(t.owner):''} · ${tm(t.updated_at)}</span>${t.memo?`<span style="white-space:normal;color:var(--text-primary)">${memo1(t.memo)}</span>`:''}</div>${acts||''}</div>`;
   const empty=t=>`<div class="row"><div class="body"><span>${t}</span></div></div>`;
-  view(`<div class="head"><div><h1>AI 개발 현황</h1><p>할 일이나 업무 요청에 올리면 AI가 매시간 확인해서 만들고, 실제 사이트에서 시험한 뒤 완료로 바꿔요. 요청한 분과 김익현 이사님께 완료 알림이 가요. 지우기·돈·외부 발송·공개처럼 되돌리기 어려운 일은 여기서 승인해야 진행해요.</p></div><a class="btn secondary" href="#/tasks">요청 올리기</a></div>
+  view(`<div class="head"><div><h1>AI 개발 현황</h1><p>할 일이나 업무 요청에 올리면 AI가 하루 3번(9시·14시·19시) 확인해서 만들고, 실제 사이트에서 시험한 뒤 완료로 바꿔요. 요청한 분과 김익현 이사님께 완료 알림이 가요. 지우기·돈·외부 발송·공개처럼 되돌리기 어려운 일은 여기서 승인해야 진행해요.</p></div><a class="btn secondary" href="#/tasks">요청 올리기</a></div>
   <div class="facts" style="margin-bottom:var(--s-2)"><div class="fact"><span>다음 확인</span><b>${hm(nx)}</b></div><div class="fact"><span>마지막 실행</span><b>${last?tm(last.started_at):'아직 없음'}</b>${last?`<small class="status ${last.status==='끝남'?'ok':last.status==='실행 중'?'warn':'danger'}">${esc(last.status)}</small>`:''}</div><div class="fact"><span>내 답이 필요한 요청</span><b class="${need.length?'status warn':''}">${need.length}건</b></div><div class="fact"><span>기다리는 요청</span><b>${wait.length+doing.length}건</b></div></div>
   <h2 class="h">내 답이 필요한 요청 <small>AI가 묻거나 승인을 기다려요</small></h2>
   <div class="rows">${need.map(t=>row(t,aiTag(t.memo)==='질문'?`<button type="button" class="btn primary" data-aians="${t.id}">답하기</button><button type="button" class="btn ghost" data-aihold="${t.id}">보류</button>`:`<button type="button" class="btn primary" data-aiok="${t.id}">승인</button><button type="button" class="btn ghost" data-aihold="${t.id}">보류</button>`)).join('')||empty('답할 요청이 없어요')}</div>
   <h2 class="h">AI가 처리하는 중 <small>만들고 시험하는 중이에요</small></h2>
   <div class="rows">${doing.map(t=>row(t,`<span class="status warn">${esc(aiTag(t.memo)==='처리 중'?'처리 중':'다음 확인 때 이어서')}</span>`)).join('')||empty('지금 처리 중인 요청이 없어요')}</div>
-  <h2 class="h">기다리는 요청 <small>다음 확인 때 AI가 읽어요 · 한 번에 3건까지</small></h2>
+  <h2 class="h">기다리는 요청 <small>다음 확인(9시·14시·19시) 때 AI가 읽어요 · 한 번에 3건까지</small></h2>
   <div class="rows">${wait.map(t=>row(t,`<span class="status muted">${esc(t.status)}</span>`)).join('')||empty('기다리는 요청이 없어요')}</div>
   <h2 class="h">최근 완료 <small>14일</small></h2>
   <div class="rows">${done.map(t=>`<a class="row" href="#/tasks/${t.id}"><div class="body"><b style="white-space:normal">${esc(t.title)}</b><span style="white-space:normal">${memo1(t.memo)}</span></div><span class="status ok">완료</span></a>`).join('')||empty('최근 완료한 요청이 없어요')}</div>
