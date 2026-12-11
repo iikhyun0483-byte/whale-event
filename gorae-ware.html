@@ -2569,7 +2569,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 const BSTEP=['','블로커','트러블슈팅','블로커 해제','회고·개선'],BSUB=['','막힌 걸 알리고 담당·마감을 정해요','기록을 보며 근본 원인을 찾아요','풀었으면 다음 사람을 불러요','왜 막혔는지 보고 재발을 막아요'];
 let BF={kind:'',area:''};
 async function blkLoad(rerender){try{D.blocks=await rpc('gw_blocks_list',{p_all:false})}catch(e){D.blocks=D.blocks||{rows:[],prevent:[],stat:{}}}blkBadge();if(rerender&&route.p==='blocks'&&!DR&&!document.querySelector('.modal'))blocks()}
-function netBand(){let n=$('netBand');if(!navigator.onLine){if(!n){n=document.createElement('div');n.id='netBand';n.className='net-band';n.setAttribute('role','status');n.textContent='인터넷이 끊겼어요. 다시 연결되면 화면을 새로 불러와요. 적던 글은 지우지 마세요';document.querySelector('.main').prepend(n)}const l=$('live');if(l)l.innerHTML='<i></i>연결 끊김'}else if(n){n.remove();if(typeof soft==='function')soft();toast('다시 연결됐어요')}}
+function netBand(){let n=$('netBand');if(!navigator.onLine){if(!n){n=document.createElement('div');n.id='netBand';n.className='net-band';n.setAttribute('role','status');n.textContent='인터넷이 끊겼어요. 다시 연결되면 화면을 새로 불러와요. 적던 글은 지우지 마세요';document.querySelector('.main').prepend(n)}const l=$('live');if(l){l.className='live';l.innerHTML='<i></i>연결 끊김'}}else if(n){n.remove();if(typeof setLive==='function')setLive();if(typeof soft==='function')soft();toast('다시 연결됐어요')}}
 addEventListener('offline',netBand);addEventListener('online',netBand);
 function blkBadge(){const n=$('blkN');if(!n)return;const o=((D.blocks||{}).rows||[]).filter(b=>b.step<3&&b.area===route.p).length;n.hidden=!o;n.textContent=o?' '+o:''}
 const blkAreas=()=>[['','전체 (어느 화면인지 모름)']].concat(MENU.flatMap(g=>g[1]));
