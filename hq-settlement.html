@@ -191,7 +191,7 @@ function render(){
     card('로열티 (부가세 별도)',S.roy==null?'보류':won(S.roy),S.roy==null?`확정 ${S.okRows.length}곳 ${won(S.royOk)}`:'전 매장 확정')+
     card('가맹점 청구 예정',S.charge==null?'보류':won(S.charge),S.charge==null?`확정분 ${won(S.chargeOk)}`:'로열티+부가세 − 광선비')+
     card('가맹점 지급 예정',S.payout==null?'보류':won(S.payout),`광선비 ${won(S.evPay)} · 선지급 필요 ${won(S.advance)}`);
-  if(page==='sms'&&SMSLOG.__m!==month){sbRpc('hqr_sms_list',{p_month:month}).then(x=>{SMSLOG=x||[];SMSLOG.__m=month;SMSLOG.__ok=true;if(page==='sms')render()}).catch(()=>{});SMSLOG=[];SMSLOG.__m=month}
+  if(page==='sms'&&SMSLOG.__m!==month){sbRpc('hqr_sms_list',{p_month:month,p_me:ME()}).then(x=>{SMSLOG=x||[];SMSLOG.__m=month;SMSLOG.__ok=true;if(page==='sms')render()}).catch(()=>{});SMSLOG=[];SMSLOG.__m=month}
   const f={overview,royalty,credits,cash,pay,proof,sms:smsPage}[page];$('content').innerHTML=f(S);bind(S);
 }
 // ── 점주 정산 문자 ──
@@ -239,7 +239,7 @@ function smsPage(S){
    </tbody></table></div></section>
   <dialog id="smsDlg" style="max-width:520px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;padding:18px"></dialog>`;
 }
-async function smsMark(r,M,kind,body){try{await sbRpc('hqr_sms_mark',{p:{month:M,src:r.src,code:r.code,name:r.name,mobile:r.mobile,amount:r.charge||(r.payout?-r.payout:''),kind,body,who:ME()}});SMSLOG=await sbRpc('hqr_sms_list',{p_month:M})||[];SMSLOG.__m=M;SMSLOG.__ok=true}catch(e){alertMsg('보낸 기록을 남기지 못했어요: '+e.message+' · 문자는 그대로 보내도 돼요')}}
+async function smsMark(r,M,kind,body){try{await sbRpc('hqr_sms_mark',{p:{month:M,src:r.src,code:r.code,name:r.name,mobile:r.mobile,amount:r.charge||(r.payout?-r.payout:''),kind,body,who:ME()}});SMSLOG=await sbRpc('hqr_sms_list',{p_month:M,p_me:ME()})||[];SMSLOG.__m=M;SMSLOG.__ok=true}catch(e){alertMsg('보낸 기록을 남기지 못했어요: '+e.message+' · 문자는 그대로 보내도 돼요')}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
 function bindSms(S){
   const rows=smsRows(S),byK=Object.fromEntries(rows.map(r=>[r.k,r]));

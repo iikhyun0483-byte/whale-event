@@ -273,7 +273,7 @@ async function loadAll(){
   if(fails>=12)throw Error('본사 서버 응답 없음');LOADFAIL=fails;
   D={blocks:D.blocks,camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||D.stores||[],ov,chans:ch?ch.filter(c=>!TEST({title:c.name})):D.chans,msgs:ms?ms.filter(x=>!TEST(x)).reverse():D.msgs,members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,inv:inv||D.inv||{},cat:cat||D.cat||{items:0,fake:0,by_source:[],moves:0,fake_moves:0},settings:settings?Object.fromEntries(settings.map(x=>[x.key,x.value])):(D.settings||{}),baseRows:D.baseRows,fb:fbk?fbk.filter(f=>!TEST({who:f.who,body:f.body})):(D.fb||[]),pulse:pulse?pulse.filter(p=>!TEST({who:p.who})):(D.pulse||[]),qna:qna?qna.filter(q=>!TEST({who:q.who,body:q.question})):(D.qna||[]),qans:qans||D.qans||[],nrep:nrep||D.nrep||[],salesAt:hl[0]&&hl[0].at};
 }
-const MENU=[['업무 흐름',[['home','오늘'],['ceo','경영 현황'],['data','자료 채우기'],['catalog','상품 목록'],['stock','전국 재고'],['orders','점주 발주'],['posup','POS 판매 파일'],['counts','실사 일치율'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['trend','인기 상품·행사 추천'],['settle','정산'],['billing','로열티 청구'],['adfund','광선비'],['showcard','쇼카드'],['promo','홍보엔진']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['history','요청 처리 기록'],['tasks','할 일'],['blocks','막힘 보드'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정'],['planned','개발 예정 기능']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['kb','고래 자료함'],['photos','고래 사진함'],['stores','가맹점'],['map','매장 지도·날씨'],['leads','가맹 문의'],['promofx','홍보 전후 비교'],['buzz','온라인 언급'],['pickups','픽업 예약'],['survey','점주 설문'],['opening','오픈 지원'],['oct','10월 정산 명세'],['insight','매출 인사이트'],['library','자료실'],['datamap','자료 지도'],['guide','처음 쓰는 분']]]];
+const MENU=[['업무 흐름',[['home','오늘'],['ceo','경영 현황'],['data','자료 채우기'],['catalog','상품 목록'],['stock','전국 재고'],['orders','점주 발주'],['posup','POS 판매 파일'],['counts','실사 일치율'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['trend','인기 상품·행사 추천'],['settle','정산'],['billing','로열티 청구'],['adfund','광선비'],['showcard','쇼카드'],['promo','홍보엔진']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['history','요청 처리 기록'],['tasks','할 일'],['ai','AI 개발 현황'],['blocks','막힘 보드'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정'],['planned','개발 예정 기능']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['kb','고래 자료함'],['photos','고래 사진함'],['stores','가맹점'],['map','매장 지도·날씨'],['leads','가맹 문의'],['promofx','홍보 전후 비교'],['buzz','온라인 언급'],['pickups','픽업 예약'],['survey','점주 설문'],['opening','오픈 지원'],['oct','10월 정산 명세'],['insight','매출 인사이트'],['library','자료실'],['datamap','자료 지도'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 function unread(ch){const last=store.get('read_'+ch,0);return D.msgs.filter(m=>m.channel===ch&&m.id>last&&m.who!==ME).length}
 function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(isOpen).length;const pr=(D.px.partners||[]).filter(p=>+p.open>0).length,rq=D.tasks.filter(t=>t.req_kind&&t.owner===ME&&t.req_status==='요청됨').length,fbn=(D.fb||[]).filter(f=>f.status==='접수').length+(D.qna||[]).filter(q=>!(D.qans||[]).some(a=>a.qna_id===q.id)).length;/* 답장·송금 확인이 남은 거래처 수 */return{chat:u,collect:op,tasks:td,partners:pr,req:rq,fb:fbn}}
@@ -292,7 +292,7 @@ function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}<
 
 function render(){
   drawNav();drawUrgent();if(typeof blkBadge==='function')blkBadge();const p=route.p;
-  const V={ceo:()=>ceo(),orders:()=>orders(),posup:()=>posup(),counts:()=>counts(),map:()=>mapPage(),leads:()=>leads(),promofx:()=>promofx(),buzz:()=>buzz(),pickups:()=>pickups(),photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>openingPage(),oct:()=>octPage(),home,blocks:()=>blocks(),data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,trend,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={ceo:()=>ceo(),orders:()=>orders(),posup:()=>posup(),counts:()=>counts(),map:()=>mapPage(),leads:()=>leads(),promofx:()=>promofx(),buzz:()=>buzz(),pickups:()=>pickups(),photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>openingPage(),oct:()=>octPage(),home,blocks:()=>blocks(),data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,trend,ai:()=>aiPage(),sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html;tapify()};
@@ -1517,6 +1517,44 @@ async function trend(){
   document.querySelectorAll('[data-tcopy]').forEach(e=>e.onclick=async ev=>{ev.preventDefault();const r=recos.find(z=>z.m==e.dataset.tcopy);
     const t=[`[고래맥주창고] ${r.y}년 ${r.m}월 행사 추천 · ${T_HOOK[r.m]}`,`추천 행사: ${r.use.map(u=>u.g).join(', ')}`,'행사 상품 후보:',...r.cands.map((c,i)=>`${i+1}. ${c.p.n}`),...(r.picks.length?['밖의 인기 상품: '+r.picks.map(k=>k.name).join(', ')]:[])].join('\n');
     try{await navigator.clipboard.writeText(t);toast('행사 안내를 복사했어요')}catch{toast('복사하지 못했어요. 내용을 길게 눌러 복사하세요')}});
+}
+// ── AI 개발 현황 (자동 하네스: 요청을 AI가 매시간 받아 처리) ──
+let AIB=null;
+const aiTag=m=>{const s=String(m||'');const t=(s.match(/^\[([^\]]+)\]/)||[])[1]||'';return/^AI 질문 답/.test(t)?'답함':/^AI 질문/.test(t)?'질문':/^AI 승인 필요/.test(t)?'승인':/^승인됨/.test(t)?'승인됨':/^보류/.test(t)?'보류':/^AI 처리 중/.test(t)?'처리 중':''};
+async function aiPage(){
+  setCrumb('AI 개발 현황');
+  if(!AIB)view('<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:var(--s-4)"></div><div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
+  try{AIB=await rpc('gw_ai_board',{p_me:ME||''})}catch(e){if(route.p!=='ai')return;view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>AI 개발 현황을 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 열어 주세요. (${esc(e.message)})<button type="button" class="btn secondary" id="aiRe">다시 불러오기</button></div>`);$('aiRe').onclick=aiPage;return}
+  if(route.p!=='ai')return;
+  const T=AIB.tasks||[],R=AIB.runs||[],last=R[0];
+  const need=T.filter(t=>t.status!=='완료'&&['질문','승인'].includes(aiTag(t.memo)));
+  const doing=T.filter(t=>t.status!=='완료'&&['처리 중','답함','승인됨'].includes(aiTag(t.memo)));
+  const wait=T.filter(t=>t.status!=='완료'&&!aiTag(t.memo));
+  const done=T.filter(t=>t.status==='완료').slice(0,15);
+  const nx=new Date();nx.setMinutes(13,0,0);if(nx<=new Date())nx.setHours(nx.getHours()+1);
+  const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const memo1=m=>esc(String(m||'').split('\n')[0].replace(/^\[[^\]]+\]\s*/,'').slice(0,160));
+  const row=(t,acts)=>`<div class="row" style="flex-wrap:wrap"><div class="body" style="min-width:220px"><b style="white-space:normal">${esc(t.title)}</b><span>${esc(t.requester||'')}${t.owner?' → '+esc(t.owner):''} · ${tm(t.updated_at)}</span>${t.memo?`<span style="white-space:normal;color:var(--text-primary)">${memo1(t.memo)}</span>`:''}</div>${acts||''}</div>`;
+  const empty=t=>`<div class="row"><div class="body"><span>${t}</span></div></div>`;
+  view(`<div class="head"><div><h1>AI 개발 현황</h1><p>할 일이나 업무 요청에 올리면 AI가 매시간 확인해서 만들고, 실제 사이트에서 시험한 뒤 완료로 바꿔요. 요청한 분과 김익현 이사님께 완료 알림이 가요. 지우기·돈·외부 발송·공개처럼 되돌리기 어려운 일은 여기서 승인해야 진행해요.</p></div><a class="btn secondary" href="#/tasks">요청 올리기</a></div>
+  <div class="facts" style="margin-bottom:var(--s-2)"><div class="fact"><span>다음 확인</span><b>${hm(nx)}</b></div><div class="fact"><span>마지막 실행</span><b>${last?tm(last.started_at):'아직 없음'}</b>${last?`<small class="status ${last.status==='끝남'?'ok':last.status==='실행 중'?'warn':'danger'}">${esc(last.status)}</small>`:''}</div><div class="fact"><span>내 답이 필요한 요청</span><b class="${need.length?'status warn':''}">${need.length}건</b></div><div class="fact"><span>기다리는 요청</span><b>${wait.length+doing.length}건</b></div></div>
+  <h2 class="h">내 답이 필요한 요청 <small>AI가 묻거나 승인을 기다려요</small></h2>
+  <div class="rows">${need.map(t=>row(t,aiTag(t.memo)==='질문'?`<button type="button" class="btn primary" data-aians="${t.id}">답하기</button><button type="button" class="btn ghost" data-aihold="${t.id}">보류</button>`:`<button type="button" class="btn primary" data-aiok="${t.id}">승인</button><button type="button" class="btn ghost" data-aihold="${t.id}">보류</button>`)).join('')||empty('답할 요청이 없어요')}</div>
+  <h2 class="h">AI가 처리하는 중 <small>만들고 시험하는 중이에요</small></h2>
+  <div class="rows">${doing.map(t=>row(t,`<span class="status warn">${esc(aiTag(t.memo)==='처리 중'?'처리 중':'다음 확인 때 이어서')}</span>`)).join('')||empty('지금 처리 중인 요청이 없어요')}</div>
+  <h2 class="h">기다리는 요청 <small>다음 확인 때 AI가 읽어요 · 한 번에 3건까지</small></h2>
+  <div class="rows">${wait.map(t=>row(t,`<span class="status muted">${esc(t.status)}</span>`)).join('')||empty('기다리는 요청이 없어요')}</div>
+  <h2 class="h">최근 완료 <small>14일</small></h2>
+  <div class="rows">${done.map(t=>`<a class="row" href="#/tasks/${t.id}"><div class="body"><b style="white-space:normal">${esc(t.title)}</b><span style="white-space:normal">${memo1(t.memo)}</span></div><span class="status ok">완료</span></a>`).join('')||empty('최근 완료한 요청이 없어요')}</div>
+  <h2 class="h">실행 기록</h2>
+  <div class="rows">${R.map(r=>`<div class="row"><div class="body"><b>${tm(r.started_at)} · ${esc(r.status)}</b><span style="white-space:normal">${esc(r.summary||'')}${r.tests?' · 시험 '+esc(r.tests):''}</span></div></div>`).join('')||empty('아직 실행 기록이 없어요. 첫 확인은 '+hm(nx)+'에 해요.')}</div>`);
+  const ask=async(id,kind)=>{if(!await needMe())return;const t=T.find(x=>x.id==id);let text='';
+    if(kind==='답'){const v=await formModal('AI 질문에 답하기',`<p style="grid-column:1/-1;margin:0;color:var(--text-secondary);white-space:pre-wrap">${memo1(t.memo)}</p><label style="grid-column:1/-1">답<textarea class="field" name="a" rows="4" maxlength="2000" placeholder="예: 2번으로 해 주세요"></textarea></label>`,'답 보내기');if(!v)return;text=v.a}
+    if(kind==='승인'&&!await confirmBox('이 일을 승인할까요?',memo1(t.memo),'승인'))return;
+    try{await rpc('gw_ai_reply',{p_id:+id,p_kind:kind,p_text:text,p_who:ME});AIB=null;await aiPage();toast(kind==='답'?'답을 보냈어요. 다음 확인 때 AI가 이어서 해요':kind==='승인'?'승인했어요. 다음 확인 때 AI가 진행해요':'보류했어요')}catch(e){toast('보내지 못했어요: '+e.message)}};
+  document.querySelectorAll('[data-aians]').forEach(b=>b.onclick=()=>ask(b.dataset.aians,'답'));
+  document.querySelectorAll('[data-aiok]').forEach(b=>b.onclick=()=>ask(b.dataset.aiok,'승인'));
+  document.querySelectorAll('[data-aihold]').forEach(b=>b.onclick=()=>ask(b.dataset.aihold,'보류'));
 }
 async function sup(){
   const x=route.x;setCrumb('수입사별 상품',x||'');
