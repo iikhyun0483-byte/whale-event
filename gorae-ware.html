@@ -174,7 +174,7 @@ td small{color:var(--text-secondary);font:var(--t-body3)}
 .kan.kan4{grid-template-columns:repeat(4,minmax(0,1fr))}.blk-col.c1{background:color-mix(in srgb,var(--md-h1) 22%,var(--bg-sunken))}.blk-col.c2{background:color-mix(in srgb,var(--md-h3) 22%,var(--bg-sunken))}.blk-col.c3{background:color-mix(in srgb,var(--md-h6) 22%,var(--bg-sunken))}.blk-col.c4{background:color-mix(in srgb,var(--md-h5) 22%,var(--bg-sunken))}.blk-card{cursor:pointer}.blk-card.late{box-shadow:inset 3px 0 0 var(--danger-fg),var(--sh-sm)}
 textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textarea.field{min-height:0}.toast-act{margin-left:var(--s-2)}
 @media (max-width:720px),(pointer:coarse){.btn.s,.chip,.segmented button,.textbtn{min-height:var(--touch)}.btn.s,.chip{height:auto}.segmented button{height:auto}select.field,input.field{min-height:var(--touch)}}
-@media (max-width:720px){.search input{height:var(--touch)}.search:focus-within{position:absolute;left:var(--s-2);right:var(--s-2);top:var(--s-2);width:auto;z-index:2}}
+@media (max-width:720px){.col{min-height:0}.search{min-width:calc(var(--touch) * 2)}.search input{height:var(--touch)}.search:focus-within{position:absolute;left:var(--s-2);right:var(--s-2);top:var(--s-2);width:auto;z-index:2}}
 @media (max-width:400px){.bar{gap:var(--s-1);padding:0 var(--s-2)}.blk-btn .blk-l{display:none}.blk-btn .blk-s2{display:inline}.go-hb{padding:0 var(--s-1)}.go-hb{font-size:0}.go-hb img{width:28px;height:28px}}@media (max-width:360px){.bar a.icon-b[href='#/home']{display:none}}
 .blk-s2{display:none}.net-band{position:sticky;top:0;z-index:25;background:var(--warning-bg);color:var(--warning-fg);font:var(--t-body3);font-weight:700;padding:var(--s-2) var(--s-4);text-align:center}
 @media (max-width:760px){.blk-stat{grid-template-columns:repeat(2,minmax(0,1fr))}.kan.kan4{grid-template-columns:1fr}.blk-btn{padding:0 var(--s-2)}}
@@ -251,6 +251,8 @@ const fmt=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ko-KR');
 const eok=n=>{n=+n||0;const a=Math.abs(n);return a>=1e8?(n/1e8).toFixed(2)+'억':a>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':fmt(n)};
 const todayS=()=>new Date().toLocaleDateString('sv');
 const nkey=s=>String(s??'').replace(/\(폐점\)|고래맥주창고|&|\s|\(|\)/g,'').toLowerCase();
+// 매장 명단 이름(예: 대구현풍점)과 POS 매출 이름(예: 현풍점)이 다를 때 같은 매장으로 묶는다
+function storeAlias(){const sn={};for(const s of D.sm)sn[nkey(s.name)]=s.name;const rk=new Set(D.stores.map(nkey)),sk=Object.keys(sn).filter(k=>!rk.has(k)),A={},used={};for(const n of D.stores){const k=nkey(n);if(sn[k])continue;const c=sk.filter(s=>s.length>=3&&k.length>=3&&(s.endsWith(k)||k.endsWith(s))),r=k.replace(/역점$/,'점');const m=c.length===1?c[0]:(sk.includes(r)?r:null);if(m){A[k]=m;used[m]=(used[m]||0)+1}}for(const k in A)if(used[A[k]]>1)delete A[k];return{A,sn}}
 const dday=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(todayS()+'T00:00:00'))/864e5):null;
 const ddTxt=(n,w='마감')=>n==null?'':n<0?`${w} ${-n}일 지남`:n===0?`오늘 ${w}`:`${w} ${n}일 전`;
 const ddCls=n=>n==null?'muted':n<0?'danger':n<=2?'warn':'muted';
@@ -1739,14 +1741,14 @@ async function stores(){
   setCrumb('가맹점');
   const cur=todayS().slice(0,7),ms=D.months.filter(m=>m<cur).slice(-3),open=D.camps.filter(c=>c.open);
   const by={};for(const s of D.sm)if(ms.includes(s.month)||s.month===cur){const k=nkey(s.name);const x=by[k]??={name:s.name,src:s.src,m:{}};x.m[s.month]=(x.m[s.month]||0)+ +s.net;if(!/폐점/.test(s.name))x.name=s.name}
-  for(const n of D.stores){by[nkey(n)]??={name:n,src:'',m:{}}}
+  {const{A}=storeAlias();for(const n of D.stores){const k0=nkey(n),k=A[k0]||k0;const x=by[k]??={name:n,src:'',m:{}};if(k!==k0){x.rk=k0;x.alt=n}}}
   const rows=Object.entries(by).filter(([,x])=>!/폐점/.test(x.name)).sort((a,b)=>(b[1].m[ms[ms.length-1]]||0)-(a[1].m[ms[ms.length-1]]||0));
   const L=ms[ms.length-1];
   view(`<div class="head"><div><h1>가맹점</h1><p>영업 중인 매장의 최근 3개월 매출과 진행 중인 취합 응답 여부예요.</p></div><div class="acts"><a class="btn secondary" href="#/storemap">가맹점 위치 지도</a><input class="field" id="sq" placeholder="매장 찾기" style="max-width:260px"></div></div>
-  <div class="rows mob-only" id="sbm">${rows.map(([k,x])=>{const r=RESP&&RESP[k]||[],miss=open.filter(c=>!r.includes(c.slug));return`<div class="row" data-open="store" data-n="${esc(x.name)}"><div class="body"><b>${esc(x.name.replace('고래맥주창고 ',''))}</b><span>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'POS 없음'} · ${L?L.slice(5)+'월 ':''}${x.m[L]?eok(x.m[L])+'원':'매출 없음'}</span></div>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span>`:'<span class="status ok">모두 응답</span>'):''}</div>`}).join('')}</div>
+  <div class="rows mob-only" id="sbm">${rows.map(([k,x])=>{const r=RESP?[...(RESP[k]||[]),...(x.rk&&RESP[x.rk]||[])]:[],miss=open.filter(c=>!r.includes(c.slug));return`<div class="row" data-open="store" data-n="${esc(x.name)}" data-q="${esc(x.name+' '+(x.alt||''))}"><div class="body"><b>${esc(x.name.replace('고래맥주창고 ',''))}</b><span>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'POS 없음'} · ${L?L.slice(5)+'월 ':''}${x.m[L]?eok(x.m[L])+'원':'매출 없음'}</span></div>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span>`:'<span class="status ok">모두 응답</span>'):''}</div>`}).join('')}</div>
   <div class="tbl desk-only"><table><thead><tr><th>가맹점</th><th>POS</th><th>12개월 흐름</th>${ms.map(m=>`<th class="r">${m.slice(2).replace('-','.')}</th>`).join('')}<th class="r">이번 달</th><th>취합 응답</th></tr></thead><tbody id="sb">
-  ${rows.map(([k,x])=>{const r=RESP&&RESP[k]||[],miss=open.filter(c=>!r.includes(c.slug));return`<tr data-open="store" data-n="${esc(x.name)}"><td><b>${esc(x.name.replace('고래맥주창고 ',''))}</b></td><td><small>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'—'}</small></td><td>${typeof spark==='function'?spark(salesSeries(x.name,12)):''}</td>${ms.map(m=>`<td class="r">${x.m[m]?fmt(x.m[m]):'<small>—</small>'}</td>`).join('')}<td class="r">${x.m[cur]?fmt(x.m[cur]):'<small>—</small>'}</td><td>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span> <small>${esc(miss.map(c=>c.title).join(', '))}</small>`:'<span class="status ok">모두 응답</span>'):'<small>확인 중</small>'}</td></tr>`}).join('')}</tbody></table></div>`);
-  $('sq').oninput=e=>{const q=e.target.value.trim();document.querySelectorAll('#sb tr,#sbm .row').forEach(tr=>tr.hidden=!!q&&!tr.dataset.n.includes(q))};
+  ${rows.map(([k,x])=>{const r=RESP?[...(RESP[k]||[]),...(x.rk&&RESP[x.rk]||[])]:[],miss=open.filter(c=>!r.includes(c.slug));return`<tr data-open="store" data-n="${esc(x.name)}" data-q="${esc(x.name+' '+(x.alt||''))}"><td><b>${esc(x.name.replace('고래맥주창고 ',''))}</b></td><td><small>${x.src==='KIWOOM'?'키움':x.src==='OKPOS'?'오케이':'—'}</small></td><td>${typeof spark==='function'?spark(salesSeries(x.name,12)):''}</td>${ms.map(m=>`<td class="r">${x.m[m]?fmt(x.m[m]):'<small>—</small>'}</td>`).join('')}<td class="r">${x.m[cur]?fmt(x.m[cur]):'<small>—</small>'}</td><td>${RESP?(miss.length?`<span class="status danger">미응답 ${miss.length}</span> <small>${esc(miss.map(c=>c.title).join(', '))}</small>`:'<span class="status ok">모두 응답</span>'):'<small>확인 중</small>'}</td></tr>`}).join('')}</tbody></table></div>`);
+  $('sq').oninput=e=>{const q=e.target.value.trim();document.querySelectorAll('#sb tr,#sbm .row').forEach(tr=>tr.hidden=!!q&&!(tr.dataset.q||tr.dataset.n).includes(q))};
   if(!RESP){const R={};await Promise.all(open.map(async c=>{try{const h=await rpc('event_hq_with_opinions',{p_slug:c.slug,p_token:c.token});for(const o of (h&&h.orders)||[])if(!/^테스트/.test(o.name||''))(R[nkey(o.store)]??=[]).push(c.slug)}catch{}}));RESP=R;if(route.p==='stores')stores()}
 }
 
@@ -2012,7 +2014,7 @@ $('fbBtn').onclick=()=>sendFeedback($('crumb').innerText.replace(/\s+/g,' '));
 function searchIdx(q){q=q.toLowerCase().replace(/\s/g,'');if(!q)return[];const out=[];const has=s=>String(s).toLowerCase().replace(/\s/g,'').includes(q);
   for(const [k,t] of Object.entries(TITLE))if(has(t))out.push([t,'메뉴','#/'+k]);
   for(const c of D.camps)if(has(c.title))out.push([c.title,c.open?'취합 · 받는 중':'취합 · 마감','#/collect/'+c.slug]);
-  {const seen=new Set();for(const n of [...D.stores,...D.sm.map(s=>s.name)]){if(seen.has(nkey(n)))continue;seen.add(nkey(n));if(has(n)&&!/폐점/.test(n)){out.push([n,'가맹점 매출','#/stores']);const pp=(D.px.partners||[]).find(p=>p.name===n);if(pp)out.push([n,'가맹점 창구','#/partners/'+pp.id])}}}
+  {const{A,sn}=storeAlias(),seen=new Set(),put=n=>{out.push([n,'가맹점 매출','#/stores']);const pp=(D.px.partners||[]).find(p=>p.name===n);if(pp)out.push([n,'가맹점 창구','#/partners/'+pp.id])};for(const n of D.stores){const k=nkey(n),m=A[k];if(seen.has(k))continue;seen.add(k);if(m)seen.add(m);if((has(n)||m&&has(sn[m]))&&!/폐점/.test(n))put(n)}for(const n of D.sm.map(s=>s.name)){if(seen.has(nkey(n)))continue;seen.add(nkey(n));if(has(n)&&!/폐점/.test(n))put(n)}}
   for(const t of D.tasks)if(has(t.title))out.push([t.title,'할 일 · '+t.status,'#/tasks']);
   for(const n of D.notices)if(has(n.title))out.push([n.title,'공지','#/notices']);
   for(const n of people())if(has(n))out.push([n,'직원 · 누가 무엇을','#/team']);
