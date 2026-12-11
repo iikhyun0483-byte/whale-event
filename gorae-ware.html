@@ -214,7 +214,7 @@ textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textare
 .smap-pop .acts{display:flex;gap:var(--s-3);flex-wrap:wrap}
 .smap-no{color:var(--text-secondary);font:var(--t-body3);margin:var(--s-2) 0 var(--s-4)}
 .smap-find{display:flex;gap:var(--s-2);margin-bottom:var(--s-3)}.smap-find .field{flex:1;min-width:0;min-height:var(--touch)}.smap-find .btn{flex:none;min-height:var(--touch)}
-.smap-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);margin:var(--s-3) 0 var(--s-4)}.smap-wrap .smap{margin:0}
+.smap-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);margin:var(--s-3) 0 var(--s-4)}.smap-wrap .smap{margin:0;scroll-margin-top:calc(var(--s-14) + var(--s-4))}
 .smap-side{min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}.smap-cnt{font:var(--t-body3);color:var(--text-secondary);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}.smap-cnt .btn{min-height:var(--touch)}
 .smap-list .row{min-height:var(--touch)}.smap-list .row[aria-current=true]{background:var(--bg-subtle);box-shadow:inset var(--s-1) 0 0 var(--action-primary)}.smap-list:empty{display:none}
 @media (min-width:1000px){.smap-wrap{grid-template-columns:minmax(0,1fr) minmax(0,calc(var(--s-14) * 6))}.smap-side{max-height:var(--smap-h)}.smap-list{overflow:auto;flex:1}}
@@ -2219,9 +2219,12 @@ async function mapPage(){setCrumb('매장 지도·날씨');bLoad(420);STL=null;l
 // 매장 지도 (가맹점 위치·매장 지도·날씨 공용): 묶음 숫자 대신 매장마다 핀을 꽂고, 지역 버튼을 누르면 그 지역 매장만 크게 보여요.
 const RLB=k=>k==='광주'?'광주·전남':k,SNM=n=>String(n||'').replace('고래맥주창고 ','');
 // 핀 정보 칸: 있는 값만 줄로 보여 줘요 (없는 값은 줄을 빼요).
-function popHtml(s){const lm=monthsBack(1)[0],k=nkey(s.name),sm=(D.sm||[]).filter(x=>x.month===lm&&nkey(x.name)===k),net=sm.reduce((a,x)=>a+ +x.net,0);
+// 매출 표의 매장 이름은 가맹점 이름과 조금씩 달라요 (예: '캘리포니아 & 고래맥주창고(천호점)', '오류점'↔'오류역점'): 같으면 그대로, 없으면 끝부분이 같은 이름을 써요.
+const smK=n=>nkey(n).replace(/역점$/,'점');
+function smRows(name,month){const k=smK(name),L=(D.sm||[]).filter(x=>x.month===month),eq=L.filter(x=>smK(x.name)===k);if(eq.length)return eq;return k.length<3?[]:L.filter(x=>{const j=smK(x.name);return j.length>=3&&(j.endsWith(k)||k.endsWith(j))})}
+function popHtml(s){const lm=monthsBack(1)[0],sm=smRows(s.name,lm),net=sm.reduce((a,x)=>a+ +x.net,0);
   const w=WXC&&WXC.W&&WXC.W[s.id]&&WXC.W[s.id][0],tel=String(s.phone||'').replace(/[^0-9+]/g,'');
-  return `<div class="smap-pop"><b>${esc(s.name)}</b>${s.addr?`<span>${esc(s.addr)}</span>`:''}${s.phone?`<span><span class="k">전화</span> <a href="tel:${esc(tel)}">${esc(s.phone)}</a></span>`:''}${s.hours?`<span><span class="k">영업시간</span> ${esc(s.hours)}</span>`:''}${sm.length?`<span><span class="k">${+lm.slice(5)}월 매출</span> ${eok(net)}원</span>`:''}${w?`<span><span class="k">오늘 날씨</span> ${esc(w.kma??METS(w.c))} ${w.mn}~${w.mx}°${w.pop!=null?` · 비 올 확률 ${w.pop}%`:''}</span>`:''}<span class="acts"><a href="https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}" target="_blank" rel="noopener">카카오맵 길찾기</a></span></div>`}
+  return `<div class="smap-pop"><b>${esc(s.name)}</b>${s.addr?`<span>${esc(s.addr)}</span>`:''}${s.phone?`<span><span class="k">전화</span> <a href="tel:${esc(tel)}">${esc(s.phone)}</a></span>`:''}${s.hours?`<span><span class="k">영업시간</span> ${esc(s.hours)}</span>`:''}${sm.length?`<span><span class="k">${+lm.slice(5)}월 매출</span> ${eok(net)}원</span>`:''}${w?`<span><span class="k">오늘 날씨</span> ${esc(w.kma||METS(w.c)||'')} ${w.mn}~${w.mx}°${w.pop!=null?` · 비 올 확률 ${w.pop}%`:''}</span>`:''}<span class="acts"><a href="https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}" target="_blank" rel="noopener">카카오맵 길찾기</a></span></div>`}
 async function storeMap(host,L,o={}){const box=typeof host==='string'?$(host):host;if(!box)return'';
   const has=L.filter(s=>s.lat!=null&&s.lng!=null),no=L.filter(s=>s.lat==null||s.lng==null),by={};for(const s of has)(by[REG(s.addr)]??=[]).push(s);
   const keys=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||a.localeCompare(b,'ko'));let cur=store.get(o.key||'smr','전국');if(cur!=='전국'&&!by[cur])cur='전국';
