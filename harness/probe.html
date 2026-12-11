@@ -7,7 +7,7 @@
 <p id="st">준비 중</p>
 <iframe id="f" title="점검 화면"></iframe>
 <table id="t"><thead><tr><th>화면</th><th>결과</th><th>초</th><th>가로</th><th>오류</th><th>작은 버튼</th><th>문구</th></tr></thead><tbody></tbody></table>
-<pre id="out"></pre>
+<pre id="sum"></pre><pre id="out" hidden></pre>
 <script>
 const Q=new URLSearchParams(location.search),W=+Q.get('w')||390,H=W<600?844:900,only=(Q.get('r')||'').split(',').filter(Boolean);
 const f=document.getElementById('f');f.width=W;f.height=H;
@@ -42,6 +42,8 @@ f.onload=async()=>{
   const badN=res.filter(x=>!x.ok||x.sw>W+1||x.ev.length||x.words.length).length;
   st(`끝: 폭 ${W} · ${res.length}개 화면 · 문제 ${badN}개`);
   document.getElementById('out').textContent=JSON.stringify(res);
+  const sum=res.map(r=>{const ev=r.ev.filter(e=>!/ResizeObserver/.test(e));const bits=[];if(!r.ok)bits.push('안 열림');if(r.wide.length||r.sw>W)bits.push('가로 넘침 '+r.sw);if(ev.length)bits.push('오류 '+ev.slice(0,2).join(' | '));if(r.small)bits.push('작은 버튼 '+r.small+': '+r.smallEx.slice(0,3).join(', '));return bits.length?r.r+' → '+bits.join(' / '):''}).filter(Boolean);
+  document.getElementById('sum').textContent=sum.join('\n')||'문제 없음';
 };
 f.src='../gorae-ware.html?v='+Date.now()+'#/home';
 </script>
