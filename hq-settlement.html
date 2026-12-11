@@ -56,7 +56,7 @@ tr.sel td{background:#edf5fd}
 <div class="shell">
 <aside class="rail"><div class="wordmark"><span class="mark" aria-hidden="true">W</span><div><strong>WHALE</strong><small>본사 월 정산 관제</small></div></div>
 <nav class="nav" aria-label="본사 메뉴">
-<button type="button" data-page="overview"><i>01</i>정산 홈</button><button type="button" data-page="royalty"><i>02</i>매장별 로열티</button><button type="button" data-page="credits"><i>03</i>행사·광선비</button><button type="button" data-page="cash"><i>04</i>상계·자금 일정</button><button type="button" data-page="pay"><i>05</i>카드·PG</button><button type="button" data-page="proof"><i>06</i>확인·보류</button>
+<button type="button" data-page="overview"><i>01</i>정산 홈</button><button type="button" data-page="royalty"><i>02</i>매장별 로열티</button><button type="button" data-page="credits"><i>03</i>행사·광선비</button><button type="button" data-page="cash"><i>04</i>상계·자금 일정</button><button type="button" data-page="pay"><i>05</i>카드·PG</button><button type="button" data-page="proof"><i>06</i>확인·보류</button><button type="button" data-page="sms"><i>07</i>점주 문자</button>
 </nav><div class="railfoot"><a href="hq-product-sales.html" style="color:#fff">→ 제품별 판매 분석판</a><br><br>키움포스·오케이포스 매장별 실제 매출 기준<br>실제 결제·송금은 실행하지 않음</div></aside>
 <main>
 <header class="top"><span id="crumb">고래맥주창고 / 본사 정산</span><span id="conn" class="chip hold">서버 연결 중…</span></header>
@@ -98,7 +98,7 @@ async function sbAll(path){const u=o=>SB+'/rest/v1/'+path+(path.includes('?')?'&
   await Promise.all(Array.from({length:Math.min(6,offs.length)},w));return j0.concat(...parts)}
 async function sbRpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch{}throw Error(m)}return t?JSON.parse(t):null}
 
-let SM=[],RULES={},EVENTS=[],UNITS=[],LOG=[],BILL=[],ONLINE=false;
+let SM=[],RULES={},EVENTS=[],UNITS=[],LOG=[],BILL=[],ONLINE=false,CONTACTS={},SMSLOG=[],SMS_FOOT='',smsOnlyReady=true,smsQ=null;
 let page='overview',month='',search='',filter='all',chosen='',showHidden=false,editEv=null,selRules=new Set();
 
 async function loadAll(){
@@ -109,6 +109,7 @@ async function loadAll(){
     sbAll('hqr_event_units?select=event_id,src,store_code,store_name,prod_code,prod_name,qty,net,batch,fetched_at&order=event_id,src,store_code,prod_code'),
     sbGet('hqr_log?select=at,action,detail&order=at.desc&limit=40'),sbAll('hqr_billing?select=*&order=month,src,code')]);
   BILL=bl;SM=sm;RULES=Object.fromEntries(ru.map(r=>[r.src+'|'+r.code,r]));EVENTS=ev;LOG=lg;
+  try{const [ct,ft]=await Promise.all([sbRpc('hqr_contacts_list',{}),sbRpc('hqr_sms_footer',{})]);CONTACTS=Object.fromEntries((ct||[]).map(c=>[c.src+'|'+c.code,c]));SMS_FOOT=ft||''}catch(e){console.warn('점주 연락처',e)}
   // 행사·POS별 가장 최근 묶음만 사용 (덮어쓰기 저장이라 이전 묶음의 남은 행을 제외)
   const latest={};for(const u of un){const k=u.event_id+'|'+u.src;if(!latest[k]||u.batch>latest[k])latest[k]=u.batch}
   UNITS=un.filter(u=>u.batch===latest[u.event_id+'|'+u.src]);
@@ -174,7 +175,7 @@ function settle(M){
 }
 
 // ── 화면 ──
-const titles={overview:['월 정산 한눈에','이번 달 청구·지급 예정액과 확인할 매장'],royalty:['매장별 로열티','매장마다 다른 산정 기준과 POS 매장별 실제 순매출'],credits:['행사·광고선전비','행사별 대상 상품·기간과 매장별 실제 판매 실적'],cash:['상계와 자금 일정','로열티 − 광선비 상계 후 청구·지급, 공급사 입금 전 선지급 위험'],pay:['고래카드·PG','2027년 2월 목표 · 지금은 청구 목록까지만'],proof:['확인·보류','실제 자료로 확인된 것과 아직 연결되지 않은 것']};
+const titles={overview:['월 정산 한눈에','이번 달 청구·지급 예정액과 확인할 매장'],royalty:['매장별 로열티','매장마다 다른 산정 기준과 POS 매장별 실제 순매출'],credits:['행사·광고선전비','행사별 대상 상품·기간과 매장별 실제 판매 실적'],cash:['상계와 자금 일정','로열티 − 광선비 상계 후 청구·지급, 공급사 입금 전 선지급 위험'],pay:['고래카드·PG','2027년 2월 목표 · 지금은 청구 목록까지만'],proof:['확인·보류','실제 자료로 확인된 것과 아직 연결되지 않은 것'],sms:['점주 정산 문자','매장별 로열티·광선비 정산 결과를 점주 휴대폰 문자로 보내기']};
 const card=(l,v,n)=>`<div class="card stat"><small>${l}</small><strong class="amount">${v}</strong><small>${n}</small></div>`;
 const line=(l,d)=>`<div class="proofline"><span>${l}</span><strong class="num">${d}</strong></div>`;
 function render(){
@@ -190,7 +191,78 @@ function render(){
     card('로열티 (부가세 별도)',S.roy==null?'보류':won(S.roy),S.roy==null?`확정 ${S.okRows.length}곳 ${won(S.royOk)}`:'전 매장 확정')+
     card('가맹점 청구 예정',S.charge==null?'보류':won(S.charge),S.charge==null?`확정분 ${won(S.chargeOk)}`:'로열티+부가세 − 광선비')+
     card('가맹점 지급 예정',S.payout==null?'보류':won(S.payout),`광선비 ${won(S.evPay)} · 선지급 필요 ${won(S.advance)}`);
-  const f={overview,royalty,credits,cash,pay,proof}[page];$('content').innerHTML=f(S);bind(S);
+  if(page==='sms'&&SMSLOG.__m!==month){sbRpc('hqr_sms_list',{p_month:month}).then(x=>{SMSLOG=x||[];SMSLOG.__m=month;SMSLOG.__ok=true;if(page==='sms')render()}).catch(()=>{});SMSLOG=[];SMSLOG.__m=month}
+  const f={overview,royalty,credits,cash,pay,proof,sms:smsPage}[page];$('content').innerHTML=f(S);bind(S);
+}
+// ── 점주 정산 문자 ──
+const ME=()=>{try{return JSON.parse(localStorage.getItem('gw_me')||'""')||'본사'}catch{return '본사'}};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const mLabel=M=>+M.slice(0,4)+'년 '+(+M.slice(5,7))+'월';
+const mdhm=t=>{const d=new Date(t);return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function smsBody(r,M){
+  const L=[`[고래맥주창고] ${String(r.name).replace(/^고래맥주창고\s*/,'')} 점주님, ${mLabel(M)} 정산 안내드려요.`];
+  if(r.through)L.push(`(${r.through.slice(5).replace('-','.')}까지 집계, 월말에 바뀔 수 있어요)`);
+  L.push(`POS 순매출 ${fmt(r.net||0)}원`);
+  if(r.roy==null)L.push('로열티: 기준 확정 전이에요');else L.push(`로열티 ${fmt(r.roy)}원 + 부가세 ${fmt(r.vat)}원`);
+  if(r.creditPending)L.push('광고선전비 공제: 행사 실적 확인 중이에요');else if(r.credit)L.push(`광고선전비 공제 ${fmt(r.credit)}원`+(r.evs.length?` (${r.evs.map(x=>x.e.name).join(', ')})`:''));else L.push('광고선전비 공제 없음');
+  if(r.diff!=null)L.push(r.charge?`→ 청구 금액 ${fmt(r.charge)}원`:r.payout?`→ 본사가 드릴 금액 ${fmt(r.payout)}원`:'→ 차액 없음');
+  if(SMS_FOOT.trim())L.push(SMS_FOOT.trim());
+  return L.join('\n');
+}
+const smsHref=(mob,body)=>'sms:'+mob.replace(/[^0-9]/g,'')+(IOS?'&':'?')+'body='+encodeURIComponent(body);
+function smsRows(S){
+  const sent={};for(const x of SMSLOG){const k=x.src+'|'+x.code;(sent[k]??=[]).push(x)}
+  return S.rows.map(r=>{const k=r.src+'|'+r.code,c=CONTACTS[k]||{};return{...r,k,owner:c.owner||'',mobile:c.mobile||'',sent:sent[k]||[],ready:r.status==='확정'&&!!c.mobile}});
+}
+function smsPage(S){
+  const rows=smsRows(S),q=norm(search).toLowerCase();
+  const nMob=rows.filter(r=>r.mobile).length,nOk=rows.filter(r=>r.status==='확정').length,nReady=rows.filter(r=>r.ready).length,nSent=rows.filter(r=>r.sent.length).length;
+  const shown=rows.filter(r=>!q||r.name.toLowerCase().includes(q))
+    .filter(r=>filter==='all'||(filter==='nomob'&&!r.mobile)||(filter==='ready'&&r.ready&&!r.sent.length)||(filter==='sent'&&r.sent.length));
+  const why=r=>!r.mobile?'휴대폰 번호를 넣어 주세요':r.roy==null?'로열티 기준 확정 전':r.creditPending?'행사 실적 확인 중':'';
+  return `<section class="card"><div class="between"><h2>보내기 전에 확인할 것 · ${esc(mLabel(S.M))}</h2>${chip(`보낼 준비 ${nReady}곳`,nReady?'ok':'hold')}</div><div class="mini">
+   ${line('점주 휴대폰 번호 입력',nMob+' / '+rows.length+'곳')}${line('정산 확정 (로열티 기준·행사 실적 있음)',nOk+' / '+rows.length+'곳')}${line('이번 달 문자 보낸 매장',nSent+'곳')}</div>
+   <p class="helper">휴대폰에서 <b>문자 보내기</b>를 누르면 문자 앱이 받는 사람과 내용을 채운 채로 열려요. 보내기만 누르면 돼요. PC에서는 <b>내용 복사</b>로 붙여 넣으세요. 확정 전 매장도 보낼 수 있지만, 금액이 바뀔 수 있다고 문구에 적혀요.</p></section>
+  <section class="card section"><h2>문자 끝에 붙일 말</h2><p class="helper">입금 계좌, 문의 번호처럼 모든 매장에 같은 내용을 넣으세요. 저장하면 모든 문자에 붙어요.</p>
+   <textarea id="smsFoot" class="ctrl" rows="3" maxlength="500" style="width:100%;margin-top:8px" placeholder="예) 입금 계좌: OO은행 000-0000-0000 (주)고래 · 문의 본사 정산 담당">${esc(SMS_FOOT)}</textarea>
+   <div class="actions" style="justify-content:flex-start;margin-top:8px"><button type="button" id="smsFootSave">끝말 저장</button><span id="smsFootMsg" class="sub" aria-live="polite"></span></div></section>
+  <section class="card section"><div class="between"><h2>매장별 문자</h2><button type="button" id="smsQueue" class="primary" ${SMSLOG.__ok&&rows.some(r=>r.mobile&&!r.sent.length)?'':'disabled'}>안 보낸 매장 차례로 보내기</button></div>
+   <div class="filters"><input id="query" class="ctrl" placeholder="매장 이름" value="${esc(search)}" aria-label="매장 이름 찾기"><select id="filter" class="ctrl" aria-label="보기"><option value="all">전체 ${rows.length}곳</option><option value="ready">보낼 준비 됨·안 보냄</option><option value="nomob">번호 없는 매장 ${rows.length-nMob}곳</option><option value="sent">보낸 매장 ${nSent}곳</option></select></div>
+   <p id="smsMsg" class="sub" aria-live="polite"></p>
+   <div class="scroll"><table><thead><tr><th>가맹점</th><th>점주 · 휴대폰</th><th>정산</th><th>문자 내용</th><th>보내기</th></tr></thead><tbody>
+   ${shown.map(r=>{const b=smsBody(r,S.M);return `<tr data-sk="${esc(r.k)}"><td><b>${esc(r.name)}</b><br><small>${SRC[r.src]} ${esc(r.code)}</small></td>
+    <td style="min-width:190px"><input class="ctrl so" placeholder="점주 이름" value="${esc(r.owner)}" maxlength="40" style="width:100%" aria-label="${esc(r.name)} 점주 이름"><input class="ctrl sm" inputmode="tel" placeholder="010-0000-0000" value="${esc(r.mobile)}" maxlength="13" style="width:100%;margin-top:4px" aria-label="${esc(r.name)} 휴대폰"><button type="button" class="sSave" style="margin-top:4px;width:100%">번호 저장</button></td>
+    <td class="r">${r.diff==null?'<span class="warn">'+esc(why(r)||r.status)+'</span>':r.charge?'청구 '+fmt(r.charge)+'원':r.payout?'<span class="good">지급 '+fmt(r.payout)+'원</span>':'차액 없음'}</td>
+    <td style="min-width:260px;white-space:pre-wrap;font-size:13px">${esc(b)}</td>
+    <td style="min-width:150px">${r.mobile?`<a class="bm sGo" href="${esc(smsHref(r.mobile,b))}" style="display:block;text-align:center;cursor:pointer">문자 보내기</a>`:'<small class="warn">번호를 넣으면 보낼 수 있어요</small>'}<button type="button" class="sCopy" style="margin-top:6px;width:100%">내용 복사</button>
+     ${r.sent.length?`<small class="good" style="display:block;margin-top:6px">${esc(mdhm(r.sent[0].at))} ${esc(r.sent[0].kind)}${r.sent.length>1?' · '+r.sent.length+'번':''}</small>`:`<small style="display:block;margin-top:6px">${SMSLOG.__ok?'아직 안 보냄':'보낸 기록 확인 중…'}</small>`}</td></tr>`}).join('')||'<tr><td colspan="5">이 조건에 맞는 매장이 없어요.</td></tr>'}
+   </tbody></table></div></section>
+  <dialog id="smsDlg" style="max-width:520px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;padding:18px"></dialog>`;
+}
+async function smsMark(r,M,kind,body){try{await sbRpc('hqr_sms_mark',{p:{month:M,src:r.src,code:r.code,name:r.name,mobile:r.mobile,amount:r.charge||(r.payout?-r.payout:''),kind,body,who:ME()}});SMSLOG=await sbRpc('hqr_sms_list',{p_month:M})||[];SMSLOG.__m=M;SMSLOG.__ok=true}catch(e){alertMsg('보낸 기록을 남기지 못했어요: '+e.message+' · 문자는 그대로 보내도 돼요')}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
+function bindSms(S){
+  const rows=smsRows(S),byK=Object.fromEntries(rows.map(r=>[r.k,r]));
+  $('smsFootSave').onclick=async()=>{const b=$('smsFootSave');b.disabled=true;try{SMS_FOOT=await sbRpc('hqr_sms_footer',{p_text:$('smsFoot').value})||'';render();$('smsFootMsg').textContent='저장했어요. 모든 문자에 붙어요.'}catch(e){$('smsFootMsg').textContent='저장하지 못했어요: '+e.message;b.disabled=false}};
+  document.querySelectorAll('tr[data-sk]').forEach(tr=>{const r=byK[tr.dataset.sk];
+    tr.querySelector('.sSave').onclick=async e=>{const b=e.target;b.disabled=true;try{const x=await sbRpc('hqr_set_contact',{p:{src:r.src,code:r.code,name:r.name,owner:tr.querySelector('.so').value,mobile:tr.querySelector('.sm').value,who:ME()}});CONTACTS=Object.fromEntries((await sbRpc('hqr_contacts_list',{})||[]).map(c=>[c.src+'|'+c.code,c]));render();$('smsMsg').textContent=`${r.name} ${x.mobile?'번호를 저장했어요':'번호를 지웠어요'}`}catch(err){$('smsMsg').textContent=r.name+': '+err.message;b.disabled=false}};
+    const go=tr.querySelector('.sGo');if(go)go.onclick=()=>{smsMark(r,S.M,'문자 앱 열기',smsBody(r,S.M)).then(()=>{if(page==='sms')render()})};
+    tr.querySelector('.sCopy').onclick=async()=>{const ok=await copyText(smsBody(r,S.M));$('smsMsg').textContent=ok?`${r.name} 문자 내용을 복사했어요`:'복사하지 못했어요. 내용을 길게 눌러 복사하세요';if(ok)smsMark(r,S.M,'내용 복사',smsBody(r,S.M)).then(()=>{if(page==='sms')render()})};
+  });
+  $('smsQueue').onclick=()=>{smsQ=rows.filter(r=>r.mobile&&!r.sent.length).map(r=>r.k);smsStep(S)};
+}
+function smsStep(S){
+  const d=$('smsDlg');if(!d)return;const rows=smsRows(S),byK=Object.fromEntries(rows.map(r=>[r.k,r]));
+  if(!smsQ||!smsQ.length){if(d.open)d.close();smsQ=null;render();$('smsMsg').textContent='차례로 보내기를 마쳤어요.';return}
+  const r=byK[smsQ[0]],b=smsBody(r,S.M);
+  d.innerHTML=`<div class="between"><h2>${esc(r.name)}</h2><small>남은 매장 ${smsQ.length}곳</small></div><p class="helper">${esc(r.owner||'점주')} · ${esc(r.mobile)}</p>
+   <pre style="white-space:pre-wrap;font:inherit;background:var(--bg);padding:12px;border-radius:10px;margin:10px 0">${esc(b)}</pre>
+   <div class="actions"><button type="button" id="qStop">그만하기</button><button type="button" id="qSkip">건너뛰기</button><a class="bm" id="qGo" href="${esc(smsHref(r.mobile,b))}" style="cursor:pointer">문자 보내기</a></div>`;
+  if(!d.open)d.showModal();
+  $('qStop').onclick=()=>{smsQ=null;d.close();render()};
+  $('qSkip').onclick=()=>{smsQ.shift();smsStep(S)};
+  $('qGo').onclick=()=>{smsQ.shift();smsMark(r,S.M,'문자 앱 열기',b);setTimeout(()=>smsStep(S),600)};
+  $('qGo').focus();
 }
 function syncBox(){
   return `<section class="card section"><div class="between"><h2>POS 최신 자료 가져오기</h2>${chip('PC 크롬·엣지','review')}</div>
@@ -338,6 +410,7 @@ function bind(S){
   if(f){f.value=filter;f.onchange=e=>{filter=e.target.value;render()}}
   document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.shop?'':b.dataset.shop;render()});
   const bm=$('bmLink');if(bm){bm.href=BOOKMARKLET;bm.onclick=e=>{e.preventDefault();$('syncList').innerHTML='<li>이 버튼은 즐겨찾기 막대로 끌어다 놓은 뒤, POS 화면에서 누르는 버튼입니다.</li>'}}
+  if(page==='sms')bindSms(S);
   if(page==='royalty'){
     document.querySelectorAll('[data-rk]').forEach(c=>c.onchange=()=>{c.checked?selRules.add(c.dataset.rk):selRules.delete(c.dataset.rk);$('rCnt').textContent=selRules.size});
     $('rAll').onclick=()=>{document.querySelectorAll('[data-rk]').forEach(c=>{c.checked=true;selRules.add(c.dataset.rk)});$('rCnt').textContent=selRules.size};

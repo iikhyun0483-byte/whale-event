@@ -178,6 +178,7 @@ textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textare
 @media (max-width:760px){.blk-stat{grid-template-columns:repeat(2,minmax(0,1fr))}.kan.kan4{grid-template-columns:1fr}.blk-btn{padding:0 var(--s-2)}}
 .md-legend{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);font:var(--t-body3);color:var(--text-secondary)}.md-legend span{display:inline-flex;align-items:center;gap:var(--s-1)}.md-legend i{width:var(--s-3);height:var(--s-3);border-radius:var(--s-1);border:1px solid var(--line-default)}.lg-c{background:var(--md-center-bg)}.lg-k{background:var(--md-goal-bg)}.lg-a,.lg-d{background:var(--bg-surface)}.lg-w{box-shadow:inset 0 0 0 2px var(--action-strong)}.md-c.md-week{box-shadow:inset 0 0 0 2px var(--action-strong)}.md-q{display:block;font:var(--t-caption);color:var(--warning-fg);margin-top:var(--s-1)}.md-q:empty{display:none}.vt-due{font:var(--t-body3);color:var(--text-secondary);margin:var(--s-1) 0 0}.md-ops{margin-bottom:var(--s-4)}.print-only{display:none}
 /* 화살표 칸: 화살표 쪽에 자리를 비워 글자와 겹치지 않게 */.md-c.ar3{padding-left:var(--s-5)}.md-c.ar5{padding-right:var(--s-5)}.md-c.ar0,.md-c.ar1,.md-c.ar2{padding-top:var(--s-4)}.md-c.ar6,.md-c.ar7,.md-c.ar8{padding-bottom:var(--s-4)}@media (max-width:760px){.md-c.ar3,.md-c.ar5{padding-left:1px;padding-right:1px;padding-bottom:var(--s-3)}.md-c.ar0,.md-c.ar1,.md-c.ar2{padding-top:var(--s-3)}.md-c.ar6,.md-c.ar7,.md-c.ar8{padding-bottom:var(--s-3)}.md-dir.d3{left:var(--s-1);top:auto;bottom:1px;transform:none}.md-dir.d5{right:var(--s-1);top:auto;bottom:1px;transform:none}}
+.seg-touch button{min-height:var(--touch)}
 @media print{@page{size:A4 landscape;margin:8mm}body *{visibility:hidden}.print-md,.print-md *{visibility:visible}.print-md{position:absolute;left:0;top:0;width:100%;overflow:visible!important}.print-only{display:block;font:var(--t-body2);font-weight:700;margin:0 0 4px}.mandal{min-width:0!important}.md-c{min-height:0!important;padding:3px 2px!important;break-inside:avoid}.md-c span{font-size:9pt!important}.md-c small,.md-dir{display:none!important}}
 .md-note{font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 var(--s-4)}.md-zoom .mandal-z{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line-default);border:1px solid var(--line-default);border-radius:var(--r-md);overflow:hidden}
 .chart-box{background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-4)}.chart{width:100%;height:auto;display:block}
@@ -272,7 +273,7 @@ async function loadAll(){
   if(fails>=12)throw Error('본사 서버 응답 없음');LOADFAIL=fails;
   D={blocks:D.blocks,camps,notices:notices.filter(x=>!TEST(x)),tasks:tasks.filter(x=>!TEST(x)),log:[...gl.filter(x=>!TEST(x)),...hl.map(l=>({...l,who:'매출·정산'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30),sm,months:[...new Set(sm.map(s=>s.month))].sort(),rules:ru.length,bill:bl,stores:(dec&&dec.stores)||D.stores||[],ov,chans:ch?ch.filter(c=>!TEST({title:c.name})):D.chans,msgs:ms?ms.filter(x=>!TEST(x)).reverse():D.msgs,members:members.filter(x=>!TEST({who:x.name})),routines,today:today.filter(x=>!TEST(x)),px:px||D.px,inv:inv||D.inv||{},cat:cat||D.cat||{items:0,fake:0,by_source:[],moves:0,fake_moves:0},settings:settings?Object.fromEntries(settings.map(x=>[x.key,x.value])):(D.settings||{}),baseRows:D.baseRows,fb:fbk?fbk.filter(f=>!TEST({who:f.who,body:f.body})):(D.fb||[]),pulse:pulse?pulse.filter(p=>!TEST({who:p.who})):(D.pulse||[]),qna:qna?qna.filter(q=>!TEST({who:q.who,body:q.question})):(D.qna||[]),qans:qans||D.qans||[],nrep:nrep||D.nrep||[],salesAt:hl[0]&&hl[0].at};
 }
-const MENU=[['업무 흐름',[['home','오늘'],['ceo','경영 현황'],['data','자료 채우기'],['catalog','상품 목록'],['stock','전국 재고'],['orders','점주 발주'],['posup','POS 판매 파일'],['counts','실사 일치율'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['settle','정산'],['billing','로열티 청구'],['adfund','광선비'],['showcard','쇼카드'],['promo','홍보엔진']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['history','요청 처리 기록'],['tasks','할 일'],['blocks','막힘 보드'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정'],['planned','개발 예정 기능']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['kb','고래 자료함'],['photos','고래 사진함'],['stores','가맹점'],['map','매장 지도·날씨'],['leads','가맹 문의'],['promofx','홍보 전후 비교'],['buzz','온라인 언급'],['pickups','픽업 예약'],['survey','점주 설문'],['opening','오픈 지원'],['oct','10월 정산 명세'],['insight','매출 인사이트'],['library','자료실'],['datamap','자료 지도'],['guide','처음 쓰는 분']]]];
+const MENU=[['업무 흐름',[['home','오늘'],['ceo','경영 현황'],['data','자료 채우기'],['catalog','상품 목록'],['stock','전국 재고'],['orders','점주 발주'],['posup','POS 판매 파일'],['counts','실사 일치율'],['sup','수입사별 상품'],['collect','발주·취합'],['sales','매출'],['trend','인기 상품·행사 추천'],['settle','정산'],['billing','로열티 청구'],['adfund','광선비'],['showcard','쇼카드'],['promo','홍보엔진']]],['본사 안',[['team','누가 무엇을'],['req','업무 요청'],['history','요청 처리 기록'],['tasks','할 일'],['blocks','막힘 보드'],['chat','메신저'],['notices','공지'],['kpi','성과'],['fb','고래웨어 의견'],['notify','알림 설정'],['planned','개발 예정 기능']]],['바깥 소통',[['partners','거래처 창구']]],['가맹점·자료',[['kb','고래 자료함'],['photos','고래 사진함'],['stores','가맹점'],['map','매장 지도·날씨'],['leads','가맹 문의'],['promofx','홍보 전후 비교'],['buzz','온라인 언급'],['pickups','픽업 예약'],['survey','점주 설문'],['opening','오픈 지원'],['oct','10월 정산 명세'],['insight','매출 인사이트'],['library','자료실'],['datamap','자료 지도'],['guide','처음 쓰는 분']]]];
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 function unread(ch){const last=store.get('read_'+ch,0);return D.msgs.filter(m=>m.channel===ch&&m.id>last&&m.who!==ME).length}
 function badges(){const u=D.chans.reduce((a,c)=>a+unread(c.id),0),op=D.camps.filter(c=>c.open).length,td=D.tasks.filter(isOpen).length;const pr=(D.px.partners||[]).filter(p=>+p.open>0).length,rq=D.tasks.filter(t=>t.req_kind&&t.owner===ME&&t.req_status==='요청됨').length,fbn=(D.fb||[]).filter(f=>f.status==='접수').length+(D.qna||[]).filter(q=>!(D.qans||[]).some(a=>a.qna_id===q.id)).length;/* 답장·송금 확인이 남은 거래처 수 */return{chat:u,collect:op,tasks:td,partners:pr,req:rq,fb:fbn}}
@@ -291,7 +292,7 @@ function setCrumb(t,sub){$('crumb').innerHTML=esc(t)+(sub?` <span>/ ${esc(sub)}<
 
 function render(){
   drawNav();drawUrgent();if(typeof blkBadge==='function')blkBadge();const p=route.p;
-  const V={ceo:()=>ceo(),orders:()=>orders(),posup:()=>posup(),counts:()=>counts(),map:()=>mapPage(),leads:()=>leads(),promofx:()=>promofx(),buzz:()=>buzz(),pickups:()=>pickups(),photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>openingPage(),oct:()=>octPage(),home,blocks:()=>blocks(),data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
+  const V={ceo:()=>ceo(),orders:()=>orders(),posup:()=>posup(),counts:()=>counts(),map:()=>mapPage(),leads:()=>leads(),promofx:()=>promofx(),buzz:()=>buzz(),pickups:()=>pickups(),photos,showcard,promo,stock,billing,adfund,planned:plannedPage,kb,survey,datamap,opening:()=>openingPage(),oct:()=>octPage(),home,blocks:()=>blocks(),data,team,partners,kpi,req,history:reqHistory,fb,sup,notify,catalog,collect,trend,sales:()=>frame('hq-product-sales.html','매출',planned('pos_auto')),settle:()=>frame('hq-settlement.html','정산'),insight:()=>frame('hq-insight.html','매출 인사이트'),chat,notices,tasks,stores,library,guide,more};
   (V[p]||home)();
 }
 const view=html=>{$('view').innerHTML=html;tapify()};
@@ -1440,6 +1441,76 @@ async function supAssign(items,after){
   try{await rpc('gw_supplier_assign',{p_items:items.map(p=>({key:p.k,name:p.name})),p_supplier:s,p_who:ME});
     if(r.partner&&!(D.px.partners||[]).some(p=>p.name===s))await rpc('gw_partner_save',{p:{kind:'수입사',name:s,who:ME}}).catch(()=>{});
     SUP=null;await refresh();toast(`${items.length}개 상품을 ${s}로 지정했어요`);after&&after()}catch(e){toast('지정하지 못했어요: '+e.message)}}
+// ── 인기 상품·행사 추천 (요청 301·360) ──
+let TREND=null;
+const T_GRPS=['맥주','와인','위스키·양주','하이볼·RTD','사케·중국술','소주·전통주','안주','음료'];
+const T_SEAS={계절:[['봄',[3,4,5]],['여름',[6,7,8]],['가을',[9,10,11]],['겨울',[12,1,2]]],분기:[['1분기',[1,2,3]],['2분기',[4,5,6]],['3분기',[7,8,9]],['4분기',[10,11,12]]]};
+const T_HOOK={1:'새해·겨울 홈술',2:'설 연휴 (2027년 2월 6~9일)',3:'개강·봄맞이',4:'벚꽃 나들이',5:'가정의 달·야외 모임',6:'초여름',7:'휴가 시작·장마',8:'휴가 절정·무더위',9:'추석 연휴 (2027년 9월 14~16일)',10:'가을·핼러윈',11:'보졸레 누보(셋째 목요일)·연말 준비',12:'크리스마스·송년회'};
+const tName=s=>String(s||'').replace(/^[,.\s]+/,'');
+function trendCalc(T,b){
+  const P=T.p.map(([n,g,q,v])=>({n:tName(n),g,q:q.map(Number),v:v.map(Number)}));
+  const G={},ALL=Array(12).fill(0);for(const p of P){const a=G[p.g]??=Array(12).fill(0);p[b].forEach((x,i)=>{a[i]+=x;ALL[i]+=x})}
+  for(const p of P){p.tot=p[b].reduce((a,x)=>a+x,0);p.gtot=G[p.g].reduce((a,x)=>a+x,0)}
+  return{P,G,ALL};
+}
+const tSum=(arr,ms)=>ms.reduce((a,m)=>a+arr[m-1],0);
+function tIdx(p,G,b,ms){const gs=tSum(G[p.g],ms);if(!gs||!p.gtot||!p.tot)return 1;return (tSum(p[b],ms)/gs)/(p.tot/p.gtot)}
+function tBadge(x){return x>=1.2?`<span class="status ok">평소의 ${x.toFixed(1)}배</span>`:x<=0.8?`<span class="status muted">평소의 ${x.toFixed(1)}배</span>`:''}
+async function trend(){
+  const x=route.x?decodeURIComponent(route.x):'';setCrumb('인기 상품·행사 추천',x||'');
+  if(!TREND){view('<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:var(--s-4)"></div><div class="skeleton" style="height:420px;border-radius:var(--r-lg)"></div>');
+    try{TREND=await rpc('gw_trend_data')}catch(e){view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>판매 자료를 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 열어 주세요. (${esc(e.message)})<button type="button" class="btn secondary" onclick="TREND=null;trend()">다시 불러오기</button></div>`);return}}
+  const T=TREND,grp=T_GRPS.includes(x)?x:(store.get('tgrp','')||''),b=store.get('tb','q'),mode=store.get('tmode','계절'),SE=T_SEAS[mode];
+  const cur=new Date().getMonth()+1,curSeason=SE.findIndex(s=>s[1].includes(cur)),stab=Math.min(3,Math.max(0,store.get('ts_'+mode,curSeason)));
+  const {P,G,ALL}=trendCalc(T,b),unit=b==='q'?'개':'원',val=n=>b==='q'?fmt(n)+'개':eok(n)+'원';
+  const pool=P.filter(p=>!grp||p.g===grp);
+  const [sn,ms]=SE[stab];
+  const list=pool.map(p=>({p,s:tSum(p[b],ms)/ms.length,i:tIdx(p,G,b,ms)})).filter(r=>r.s>0).sort((a,c)=>c.s-a.s).slice(0,20);
+  const vol=pool.map(p=>p.tot).sort((a,c)=>c-a),cut=vol[Math.min(vol.length-1,60)]||0;
+  const rise=pool.filter(p=>p.tot>=cut).map(p=>({p,s:tSum(p[b],ms)/ms.length,i:tIdx(p,G,b,ms)})).filter(r=>r.i>=1.25&&r.s>0).sort((a,c)=>c.i-a.i).slice(0,8);
+  // 달마다 행사 추천 (이번 달부터 12개월)
+  const gList=T_GRPS.filter(g=>g!=='음료'&&G[g]),gAvg=g=>G[g].reduce((a,y)=>a+y,0)/12;
+  const months=Array.from({length:12},(_,i)=>((cur-1+i)%12)+1);
+  const yOf=i=>{const d=new Date();d.setMonth(d.getMonth()+i);return d.getFullYear()};
+  const recos=months.map((m,i)=>{const gs=(grp?[grp]:gList).map(g=>({g,i:G[g][m-1]/(gAvg(g)||1)})).sort((a,c)=>c.i-a.i);const top=grp?gs:gs.filter(r=>r.i>=1.03).slice(0,2);const use=top.length?top:gs.slice(0,1);
+    const cands=P.filter(p=>use.some(u=>u.g===p.g)&&p[b][m-1]>0&&p.tot>=cut*0.3).map(p=>({p,s:p[b][m-1],i:tIdx(p,G,b,[m])})).sort((a,c)=>c.s*Math.min(c.i,2)-a.s*Math.min(a.i,2)).slice(0,5);
+    const picks=(T.picks||[]).filter(k=>(k.months||[]).includes(m)&&(!grp||k.grp===grp));return{m,y:yOf(i),use,cands,picks}});
+  // 월별 추이 (실제 달)
+  const gm=(T.gm||[]).filter(r=>grp?r[0]===grp:true),byM={};for(const [g,mo,q,v] of gm)byM[mo]=(byM[mo]||0)+Number(b==='q'?q:v);
+  const mk=Object.keys(byM).sort(),mx=Math.max(1,...mk.map(k=>byM[k]));
+  const picksAll=(T.picks||[]).filter(k=>!grp||k.grp===grp);
+  const seg=(id,opts,on)=>`<div class="segmented seg-touch" role="radiogroup" aria-label="${id==='tb'?'기준':'나누기'}" style="width:220px">${opts.map(([k,t])=>`<button type="button" role="radio" aria-checked="${on===k}" aria-selected="${on===k}" data-${id}="${k}">${t}</button>`).join('')}</div>`;
+  view(`<div class="head"><div><h1>인기 상품·행사 추천</h1><p>POS 판매 자료(키움·오케이, ${esc((T.meta.from||'').replace('-','.'))}~${esc((T.meta.to||'').replace('-','.'))})로 계절·분기마다 많이 팔린 상품을 줄 세우고, 달마다 할 행사를 추천해요. 같은 이름의 상품은 두 POS와 모든 매장을 합쳐서 봐요.</p></div></div>
+  <div class="acts" style="margin-bottom:var(--s-3);flex-wrap:wrap;gap:var(--s-2)">${seg('tmode',[['계절','계절별'],['분기','분기별']],mode)}${seg('tb',[['q','판매수량'],['v','실매출']],b)}</div>
+  <div class="chips" style="display:flex;gap:var(--s-2);overflow-x:auto;margin-bottom:var(--s-4);padding-bottom:var(--s-1)">${['',...T_GRPS].map(g=>`<button type="button" class="chip" aria-pressed="${g===grp}" data-tg="${esc(g)}" style="${g===grp?'background:var(--bg-inverse);color:var(--text-inverse);border-color:var(--bg-inverse)':''}">${g||'전체'}</button>`).join('')}</div>
+  <h2 class="h">${mode==='계절'?'계절별':'분기별'} 많이 팔린 상품 <small>${grp||'전체'} · 한 달 평균 ${b==='q'?'판매수량':'실매출'} 순</small></h2>
+  <div class="tabs-line" role="tablist" style="margin-bottom:var(--s-3);padding:0">${SE.map(([n,m2],i)=>`<button type="button" role="tab" aria-selected="${i===stab}" data-ts="${i}">${n} <small>${m2.join('·')}월</small></button>`).join('')}</div>
+  <div class="tbl"><table><thead><tr><th class="r">순위</th><th>상품</th><th>종류</th><th class="r">${esc(sn)} 한 달 평균</th><th>이 시기 강세</th></tr></thead><tbody>
+  ${list.map((r,i)=>`<tr><td class="r">${i+1}</td><td><b>${esc(r.p.n)}</b></td><td><small>${esc(r.p.g)}</small></td><td class="r">${val(r.s)}</td><td>${tBadge(r.i)}</td></tr>`).join('')||`<tr><td colspan="5">이 시기에 팔린 기록이 없어요.</td></tr>`}</tbody></table></div>
+  ${rise.length?`<h2 class="h">${esc(sn)}에 특히 잘 나가는 상품 <small>같은 종류 안에서 평소보다 비중이 커지는 상품</small></h2>
+  <div class="rows">${rise.map(r=>`<div class="row"><div class="body"><b>${esc(r.p.n)}</b><span>${esc(r.p.g)} · ${esc(sn)} 한 달 평균 ${val(r.s)}</span></div>${tBadge(r.i)}</div>`).join('')}</div>`:''}
+  <h2 class="h">달마다 할 행사 추천 <small>지난 판매에서 그달에 평소보다 많이 팔린 종류와 상품</small></h2>
+  <div class="rows">${recos.map(r=>`<details class="row" style="display:block"${r.m===cur?' open':''}><summary style="cursor:pointer;min-height:var(--touch);display:flex;align-items:center;gap:var(--s-3);list-style:none"><div class="body"><b>${r.y}년 ${r.m}월 · ${esc(T_HOOK[r.m])}</b><span>추천 행사: ${r.use.map(u=>`${esc(u.g)} ${u.i>=1?'(평소의 '+u.i.toFixed(1)+'배)':''}`).join(', ')}</span></div></summary>
+    <div style="padding:var(--s-2) 0 var(--s-3)"><p style="font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-2)">행사 상품 후보 (지난 ${r.m}월 한 달 평균)</p>
+    <ol style="margin:0;padding-left:var(--s-5)">${r.cands.map(c=>`<li style="margin:var(--s-1) 0"><b>${esc(c.p.n)}</b> <small style="color:var(--text-secondary)">${esc(c.p.g)} · ${val(c.s)}</small> ${tBadge(c.i)}</li>`).join('')||'<li>후보를 찾지 못했어요</li>'}</ol>
+    ${r.picks.length?`<p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-3) 0 var(--s-1)">이달에 맞는 밖의 인기 상품</p><ul style="margin:0;padding-left:var(--s-5)">${r.picks.map(k=>`<li style="margin:var(--s-1) 0">${esc(k.name)} ${+k.our_q?`<small class="status muted">우리 판매 1년 ${fmt(k.our_q)}개</small>`:'<span class="status warn">우리 매장 판매 기록 없음</span>'}</li>`).join('')}</ul>`:''}
+    <button type="button" class="btn secondary" data-tcopy="${r.m}" style="margin-top:var(--s-3)">행사 안내 복사</button></div></details>`).join('')}</div>
+  <h2 class="h">우리 매장에 없는 인기 상품 <small>기사·판매 순위로 확인한 상품을 우리 POS 판매 기록(최근 12개월)과 맞춰 봤어요</small></h2>
+  <div class="tbl"><table><thead><tr><th>상품</th><th>왜 인기인가</th><th>우리 판매 (12개월)</th><th>근거</th></tr></thead><tbody>
+  ${picksAll.map(k=>`<tr><td><b>${esc(k.name)}</b><br><small>${esc(k.grp)} · 잘 맞는 달 ${(k.months||[]).join('·')}월</small></td><td style="min-width:220px">${esc(k.why)}</td><td>${+k.our_q?`${fmt(k.our_q)}개<br><small>${esc(k.our||'')}</small>`:'<span class="status warn">판매 기록 없음 · 들여올 후보</span>'}</td><td><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.src)}</a><br><small>${esc(k.date||'')}</small></td></tr>`).join('')||'<tr><td colspan="4">이 종류에 모은 상품이 아직 없어요.</td></tr>'}</tbody></table></div>
+  <h2 class="h">월별 추이 <small>${grp||'전체'} · 실제 달별 ${b==='q'?'판매수량':'실매출'}</small></h2>
+  <div class="tbl" style="padding:var(--s-4)"><div style="display:flex;align-items:flex-end;gap:2px;height:160px;min-width:${mk.length*14}px" role="img" aria-label="${esc(grp||'전체')} 월별 ${b==='q'?'판매수량':'실매출'} 막대">${mk.map(k=>`<div title="${k.replace('-','.')} ${val(byM[k])}" style="flex:1;min-width:10px;height:${Math.max(2,byM[k]/mx*100)}%;background:${k.endsWith('-12')||k.endsWith('-01')||k.endsWith('-02')?'var(--action-strong)':'var(--line-strong)'};border-radius:var(--r-sm) var(--r-sm) 0 0"></div>`).join('')}</div>
+   <div style="display:flex;justify-content:space-between;font:var(--t-caption);color:var(--text-secondary);margin-top:var(--s-1)"><span>${(mk[0]||'').replace('-','.')}</span><span>진한 막대: 12~2월</span><span>${(mk[mk.length-1]||'').replace('-','.')}</span></div>
+   <div class="tbl" style="margin-top:var(--s-3);border:0"><table><thead><tr><th>연도</th>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<th class="r">${m}월</th>`).join('')}</tr></thead><tbody>${[...new Set(mk.map(k=>k.slice(0,4)))].map(y=>`<tr><td>${y}</td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>{const k=y+'-'+String(m).padStart(2,'0');return`<td class="r">${byM[k]==null?'<small>—</small>':b==='q'?fmt(byM[k]):eok(byM[k])}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>
+  <p style="font:var(--t-body3);color:var(--text-secondary);margin-top:var(--s-4)">계산 방법: 같은 달끼리 연도별 판매를 평균했어요. "평소의 N배"는 같은 종류 안에서 그 상품이 차지하는 비중이 1년 평균보다 몇 배인지예요(매장 수가 늘어난 효과는 빠져요). 가격 버튼(싯가·1캔 3000원 같은 금액 매출)은 상품을 알 수 없어 뺐어요. 자료 기준 ${esc(String(T.meta.built||'').slice(0,10).replace(/-/g,'.'))} 계산.</p>`);
+  document.querySelectorAll('[data-tg]').forEach(e=>e.onclick=()=>{store.set('tgrp',e.dataset.tg);location.hash='#/trend'+(e.dataset.tg?'/'+encodeURIComponent(e.dataset.tg):'')});
+  document.querySelectorAll('[data-tb]').forEach(e=>e.onclick=()=>{store.set('tb',e.dataset.tb);trend()});
+  document.querySelectorAll('[data-tmode]').forEach(e=>e.onclick=()=>{store.set('tmode',e.dataset.tmode);trend()});
+  document.querySelectorAll('[data-ts]').forEach(e=>e.onclick=()=>{store.set('ts_'+mode,+e.dataset.ts);trend()});
+  document.querySelectorAll('[data-tcopy]').forEach(e=>e.onclick=async ev=>{ev.preventDefault();const r=recos.find(z=>z.m==e.dataset.tcopy);
+    const t=[`[고래맥주창고] ${r.y}년 ${r.m}월 행사 추천 · ${T_HOOK[r.m]}`,`추천 행사: ${r.use.map(u=>u.g).join(', ')}`,'행사 상품 후보:',...r.cands.map((c,i)=>`${i+1}. ${c.p.n}`),...(r.picks.length?['밖의 인기 상품: '+r.picks.map(k=>k.name).join(', ')]:[])].join('\n');
+    try{await navigator.clipboard.writeText(t);toast('행사 안내를 복사했어요')}catch{toast('복사하지 못했어요. 내용을 길게 눌러 복사하세요')}});
+}
 async function sup(){
   const x=route.x;setCrumb('수입사별 상품',x||'');
   if(!SUP){view('<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:360px;border-radius:var(--r-lg)"></div>');try{await supLoad()}catch(e){view(`<div class="empty-s"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>판매 자료를 불러오지 못했어요</b>잠시 뒤 다시 열어 주세요. (${esc(e.message)})</div>`);return}if(route.p!=='sup')return}
