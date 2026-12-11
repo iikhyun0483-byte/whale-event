@@ -1648,9 +1648,10 @@ function notiBadge(){const n=NOTI.filter(x=>!x.read_at).length,b=$('bellN');if(b
 function notiPanel(){
   const p=$('notiPanel');if(!p)return;if(!p.hidden){p.hidden=true;return}
   p.hidden=false;p.innerHTML=`<div class="np-head"><b>알림</b><span class="acts"><button type="button" class="textbtn" id="npAll">모두 읽음</button><a class="textbtn" href="#/notify">알림 설정</a></span></div>
-  <div class="np-list">${!ME?'<div class="empty-s"><img class="mascot" src="ds/brand/m-welcome.png" alt=""><b>이름을 먼저 정해 주세요</b>나에게 온 알림을 모아 보여 드려요.</div>':NOTI.map(n=>`<a class="np-item${n.read_at?'':' new'}" href="${esc(n.link||'#/home')}" data-ni="${n.id}"><img src="${MASC(n.mascot)}" alt=""><span><b>${esc(n.title)}</b><small>${esc(n.body||'')}</small><em>${tm(n.created_at)} · <button type="button" class="textbtn" data-ns="${n.id}" style="min-height:24px;padding:0;font-size:12px;display:inline">카톡 공유</button></em></span></a>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-ok.png" alt=""><b>새 알림이 없어요</b>요청·답장·공지가 오면 여기에 모여요.</div>'}</div>`;
+  <div class="np-list">${!ME?'<div class="empty-s"><img class="mascot" src="ds/brand/m-welcome.png" alt=""><b>이름을 먼저 정해 주세요</b>나에게 온 알림을 모아 보여 드려요.<button type="button" class="btn primary" id="npMe" style="margin-top:var(--s-3)">이름 정하기</button></div>':NOTI.map(n=>`<a class="np-item${n.read_at?'':' new'}" href="${esc(n.link||'#/home')}" data-ni="${n.id}"><img src="${MASC(n.mascot)}" alt=""><span><b>${esc(n.title)}</b><small>${esc(n.body||'')}</small><em>${tm(n.created_at)} · <button type="button" class="textbtn" data-ns="${n.id}" style="min-height:var(--touch);padding:0;font-size:12px;display:inline-flex;align-items:center;vertical-align:middle">카톡 공유</button></em></span></a>`).join('')||'<div class="empty-s"><img class="mascot" src="ds/brand/m-ok.png" alt=""><b>새 알림이 없어요</b>요청·답장·공지가 오면 여기에 모여요.</div>'}</div>`;
   p.querySelectorAll('[data-ni]').forEach(a=>a.onclick=()=>{p.hidden=true;rpc('gw_notif_read',{p_who:ME,p_ids:[+a.dataset.ni]}).then(()=>{const n=NOTI.find(x=>x.id==a.dataset.ni);if(n)n.read_at=new Date().toISOString();notiBadge()}).catch(()=>{})});
   p.querySelectorAll('[data-ns]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const n=NOTI.find(x=>x.id==b.dataset.ns);kakaoShare({title:n.title,desc:n.body,link:n.link,mascot:n.mascot})});
+  const nm=$('npMe');if(nm)nm.onclick=async()=>{p.hidden=true;await askMe();if(ME)notiPanel()};
   const all=$('npAll');if(all)all.onclick=async()=>{if(!ME)return;await rpc('gw_notif_read',{p_who:ME,p_ids:null}).catch(()=>{});NOTI.forEach(n=>n.read_at=n.read_at||new Date().toISOString());notiBadge();p.hidden=true;notiPanel()};
 }
 function notiCard(n){
@@ -2011,7 +2012,7 @@ $('fbBtn').onclick=()=>sendFeedback($('crumb').innerText.replace(/\s+/g,' '));
 function searchIdx(q){q=q.toLowerCase().replace(/\s/g,'');if(!q)return[];const out=[];const has=s=>String(s).toLowerCase().replace(/\s/g,'').includes(q);
   for(const [k,t] of Object.entries(TITLE))if(has(t))out.push([t,'메뉴','#/'+k]);
   for(const c of D.camps)if(has(c.title))out.push([c.title,c.open?'취합 · 받는 중':'취합 · 마감','#/collect/'+c.slug]);
-  for(const n of new Set([...D.stores,...D.sm.map(s=>s.name)]))if(has(n)&&!/폐점/.test(n)){out.push([n,'가맹점 매출','#/stores']);const pp=(D.px.partners||[]).find(p=>p.name===n);if(pp)out.push([n,'가맹점 창구','#/partners/'+pp.id])}
+  {const seen=new Set();for(const n of [...D.stores,...D.sm.map(s=>s.name)]){if(seen.has(nkey(n)))continue;seen.add(nkey(n));if(has(n)&&!/폐점/.test(n)){out.push([n,'가맹점 매출','#/stores']);const pp=(D.px.partners||[]).find(p=>p.name===n);if(pp)out.push([n,'가맹점 창구','#/partners/'+pp.id])}}}
   for(const t of D.tasks)if(has(t.title))out.push([t.title,'할 일 · '+t.status,'#/tasks']);
   for(const n of D.notices)if(has(n.title))out.push([n.title,'공지','#/notices']);
   for(const n of people())if(has(n))out.push([n,'직원 · 누가 무엇을','#/team']);
