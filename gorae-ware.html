@@ -2221,6 +2221,7 @@ async function storeMap(host,L,o={}){const box=typeof host==='string'?$(host):ho
     for(const s of has){const pt=new k.maps.LatLng(s.lat,s.lng),m=new k.maps.Marker({map:mp,position:pt,title:s.name});M[s.id]={m,pt};k.maps.event.addListener(m,'click',()=>pop(s));
       LB.push(new k.maps.CustomOverlay({position:pt,xAnchor:.5,yAnchor:0,zIndex:1,content:`<div class="smap-lb">${esc(SNM(s.name))}</div>`}))}
     const lab=()=>{const on=mp.getLevel()<=9;LB.forEach(x=>x.setMap(on?mp:null))};k.maps.event.addListener(mp,'zoom_changed',lab);
+    {let w0=el.clientWidth;new ResizeObserver(()=>{if(!el.isConnected||Math.abs(el.clientWidth-w0)<8)return;w0=el.clientWidth;mp.relayout();fit(cur==='전국'?has:by[cur])}).observe(el)}
     fit=list=>{iw.close();if(list.length===1){mp.setLevel(5);mp.setCenter(M[list[0].id].pt)}else{const bd=new k.maps.LatLngBounds();list.forEach(s=>bd.extend(M[s.id].pt));mp.setBounds(bd,40,40,40,40)}lab()};
     focus=s=>{mp.setLevel(4);mp.setCenter(M[s.id].pt);lab();pop(s)};eng='kakao'}
   catch(e){try{const Lf=await leaflet();if(!el.isConnected)return'';const mp=Lf.map(el,{scrollWheelZoom:false}),M={};Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(mp);
