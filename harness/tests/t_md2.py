@@ -12,6 +12,11 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox',f'--proxy-server={P}','--proxy-bypass-list=127.0.0.1'])
     c,A=await page(b,1440,900)
+    ORIG=await A.evaluate("(async()=>{const r=await fetch(SB+'/rest/v1/gw_settings?key=eq.ceo_plan&select=value',{headers:H});const j=await r.json();return j[0]?j[0].value:null})()")
+    ORIG=json.loads(ORIG) if isinstance(ORIG,str) else ORIG
+    ORIG['week']=[];ORIG['reviews']=[x for x in ORIG.get('reviews',[]) if not str(x.get('who','')).startswith('[시험]')];ORIG['rev']=[x for x in ORIG.get('rev',[]) if not str(x.get('who','')).startswith('[시험]')]
+    await A.evaluate("v=>rpc('gw_setting_set',{p_key:'ceo_plan',p_value:JSON.stringify(v),p_who:'고래(AI)'})",ORIG)
+    await A.reload();await A.wait_for_selector('.mandal',timeout=90000);await A.wait_for_timeout(1200)
     g=await A.evaluate("""()=>{const cs=[...document.querySelectorAll('.mandal .md-c')];const at=(r,c)=>cs[r*9+c];
       return{n:cs.length,center:at(4,4).innerText.trim(),A_center:at(5,4).querySelector('span').innerText,A_outer:at(7,4).querySelector('span').innerText,B:at(4,3).querySelector('span').innerText,B_outer:at(4,1).querySelector('span').innerText,
       C:at(3,4).querySelector('span').innerText,F_outer:at(1,1).querySelector('span').innerText,goals:cs.filter(e=>e.classList.contains('md-goal')).length,thick:cs.filter(e=>e.classList.contains('bt')||e.classList.contains('bl')).length,
@@ -67,5 +72,6 @@ async def main():
         check('[390] 묶음 크게 보기: A 묶음 9칸, 가운데는 목표',z['n']==9 and z['title'].startswith('A.') and z['center']=='매출 정상화' and z['h']>=44,z)
         await M.screenshot(path='/tmp/gw-harness/md2_390_zoom.png')
       await c.close()
+    c,R=await page(b,1440,900);await R.evaluate("v=>rpc('gw_setting_set',{p_key:'ceo_plan',p_value:JSON.stringify(v),p_who:'고래(AI)'})",ORIG);await c.close()  # 시험 흔적 되돌리기
     check('화면 오류 없음',not errs,errs[:3]);print('TOTAL',sum(res),'/',len(res))
 asyncio.run(main())
