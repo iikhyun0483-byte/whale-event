@@ -42,6 +42,26 @@
 6. 끝 기록: `gw_ai_run_log` 에 id·status('끝남'|'일부 실패')·handled(요청 id·결과 배열)·tests(회귀 결과 요약)·summary(3줄)를 남긴다.
 7. 보고: 처리·질문·승인대기가 있었으면 3줄 이내로 보고. 새 요청이 없으면 실행 기록만 남기고 조용히 끝낸다.
 
+## 1-1. 요청은 세 곳에서 받는다
+| 곳 | 읽는 법 | 처리 끝내는 법 |
+|---|---|---|
+| 할 일·업무 요청 | `gw_tasks` (위 1번) | `gw_save_task` status='완료' |
+| 고래웨어 의견 | `select id,who,kind,area,body,status from gw_feedback where status='접수'` | `gw_feedback_reply(p_id,'반영',답,'고래(AI)')` (못 하면 '검토 중'과 이유) |
+| 막힘 보드 중 "고래웨어 사용" | `select id,title,detail,err,area,step from gw_blocks where not hidden and kind='고래웨어 사용' and step<3 and who !~ '시험'` | `gw_block_save` action 'start' → 고친 뒤 'resolve'(cause·fix 필수) → 'retro'(why·prevent) , who='고래(AI)' |
+- Q&A(`gw_qna` 중 답 없는 것)에 고래웨어 사용법 질문이 있으면 `gw_qna_answer(p_qna,'고래(AI)',답)` 으로 답한다(업무 판단 질문은 답하지 않는다).
+
+## 1-2. 요청이 없을 때: 유지보수 순환 (멈추지 않고 매시간 하나씩)
+한국 시각의 시(hour)를 6으로 나눈 나머지로 그 시간의 일을 고른다. 한 실행에 하나만, 고치는 것은 1건까지. 고치면 A 처리와 똑같이 시험·배포·실사이트 재시험을 한다.
+| 나머지 | 일 | 내용 |
+|---|---|---|
+| 0 | 실사이트 회귀 | `python3 harness/run.py live` 전체. 실패하면 원인을 찾아 고친다(못 고치면 막힘 보드에 "고래웨어 사용" 블로커로 등록: `gw_block_save` action 'create'). |
+| 1 | 서버 점검 | `get_advisors`(security·performance), 최근 1시간 `get_logs`(api·postgres·edge-function) 오류, 3초 넘는 함수. 안전한 개선(인덱스 추가, search_path, 친절한 오류 문구, 시간 초과 줄이기)만 한다. |
+| 2 | 데이터 점검 | POS 자료 최신 달(`select max(month) from hqs_rows`), 정산 매장 월(`hqr_store_month`), 인기 상품 집계(`select max(last_month) from gw_season_v2`)가 지난달보다 늦으면 `select gw_season_refresh()` 로 다시 계산. 매장 수·매출 0 매장·이상치 확인 후 이상하면 막힘 보드에 기록. |
+| 3 | 실사용자 시나리오 | 처음 쓰는 직원이라 생각하고 오늘 화면 → 할 일 추가 → 메신저 → 정산 → 인기 상품 → 쇼카드 → 막힘 보드 → AI 개발 현황 순서로 폰 390·PC 1440에서 눌러 본다(Playwright). 막히거나 헷갈린 곳은 고치거나 막힘 보드에 기록. 쓸 만한 시나리오는 `harness/tests/` 에 시험으로 남긴다. |
+| 4 | 설정·변수 점검 | `gw_settings` 값이 JSON으로 읽히는지, `vapid_public`·알림·키 설정이 있는지, 화면 파일에 비밀 키가 없는지(`grep`), 오래된 캐시·숨김 기록 수. 값을 바꿔야 하면 C로 분류. |
+| 5 | 개선 | 고래웨어 의견·막힘 보드 회고에서 되풀이되는 불편, "개발 예정 기능" 중 자료가 생겨 지금 만들 수 있는 것, 느린 화면 중 하나를 골라 개선 1건. |
+- 유지보수 결과는 실행 기록(`gw_ai_run_log`)의 summary 에 남긴다. 고친 것이 있으면 tests 에 시험 결과를 적는다.
+
 ## 2. 화면 규칙 (어기면 완료 아님)
 - 색·글자·간격은 `ds/tokens.css` 역할 토큰(`var(--…)`)만. hex 색·임의 px 금지. 부품은 `ds/components.css`.
 - 누르는 곳 44px 이상, 글자 대비 4.5:1, 폰 390px 가로 넘침 0, 화면 오류 0.
