@@ -46,6 +46,11 @@ input,select,textarea{font:inherit;color:inherit}
 .nav span.n{flex:1;min-width:0}.nav b{display:block;font:600 15px/1.3 var(--font)}.nav small{display:block;font:var(--t-body3);color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnt{font:700 12px/1 var(--font);padding:3px 8px;border-radius:var(--r-full);background:var(--bg-sunken)}.cnt.hot{background:var(--danger-bg);color:var(--danger-fg)}
 .newbtn{border:1px solid var(--line-strong);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-2);font-weight:700;justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%}
+.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--action-strong);color:var(--on-strong);text-decoration:none;min-height:64px}
+.allbox:hover{filter:brightness(1.12)}.allbox[aria-current="page"]{outline:2px solid var(--action-primary);outline-offset:2px}
+.allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);opacity:.85}.allbox .go{margin-left:auto;font-size:18px}
+.allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--action-strong);color:var(--on-strong);text-decoration:none}
+.allhome:hover{filter:brightness(1.12)}.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;opacity:.85}
 .me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
 .av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .av.me1{background:var(--action-strong);color:var(--on-strong)}
@@ -211,7 +216,7 @@ const sessSet=x=>{try{x?sessionStorage.setItem('gw_sess',JSON.stringify(x)):sess
 let RT=null,CLI=null;
 async function token(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||('로그인 오류 '+r.status));
   const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||''};sessSet(x);refreshLater();return x}
-function refreshLater(){clearTimeout(RT);const x=sess();if(!x)return;RT=setTimeout(async()=>{const y=sess();if(!y)return;try{await token({refresh_token:y.refresh_token},'refresh_token');if(CLI)CLI.realtime.setAuth(sess().access_token)}catch{sessSet(null);location.reload()}},Math.max(30e3,x.expires_at-Date.now()-120e3))}
+function refreshLater(){clearTimeout(RT);const x=sess();if(!x)return;RT=setTimeout(async()=>{const y=sess();if(!y)return;try{await token({refresh_token:y.refresh_token},'refresh_token');if(CLI)CLI.realtime.setAuth()}catch{sessSet(null);location.reload()}},Math.max(30e3,x.expires_at-Date.now()-120e3))}
 const HD=()=>({apikey:KEY,Authorization:'Bearer '+sess().access_token});
 async function rest(path){const r=await fetch(SB+'/rest/v1/'+path,{headers:HD()});if(!r.ok)throw Error('서버 응답 '+r.status);return r.json()}
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});const j=await r.json().catch(()=>null);if(!r.ok){const e=Error((j&&(j.message||j.error))||('서버 응답 '+r.status));e.status=r.status;e.code=j&&j.code;throw e}return j}
@@ -275,8 +280,8 @@ const KIND={
    title:v=>`품절 ${v.mode} · ${v.product}`,primary:v=>`품절 ${v.mode} 요청`,done:'고래몰에 반영하면 담당자가 동그라미를 눌러요.'},
  price:{cat:'product',name:'가격 변경',f:[['product','상품','product'],['before','바뀌기 전 (원)','money'],['after','바뀐 뒤 (원)','money'],['from','적용일','date']],need:['product','after'],
    title:v=>`가격 변경 · ${v.product} ${v.before?won(v.before)+' → ':''}${won(v.after)}`,primary:()=>'가격 변경 요청',done:'고래몰 가격을 고치면 담당자가 동그라미를 눌러요.'},
- money:{cat:'money',name:'입출금',f:[['sub','종류','sel',['송금','환불','입금 확인']],['name','받는 분·보낸 분','text'],['bank','은행','text'],['account','계좌 (송금·환불)','text'],['amount','금액 (원)','money'],['reason','사유','text']],need:['name','amount','reason'],
-   check:v=>v.sub!=='입금 확인'&&!v.account?'송금·환불은 계좌를 적어 주세요':'',title:v=>`${v.sub} · ${v.name} ${won(v.amount)}`,primary:v=>v.sub==='입금 확인'?'입금 확인 요청':'송금 요청 보내기',done:'담당자가 처리하고 동그라미를 누르면 알려 드려요.'},
+ money:{cat:'money',name:'입출금',f:[['sub','종류','sel',['송금','환불','입금 확인']],['name','받는 분·보낸 분','text'],['bank','은행','text'],['account','계좌 (송금·환불)','text'],['amount','금액 (원)','money'],['reason','사유','text']],need:['name','amount'],
+   check:v=>v.sub!=='입금 확인'&&!v.account?'송금·환불은 계좌를 적어 주세요':v.sub!=='입금 확인'&&!String(v.reason||'').trim()?'송금·환불은 사유를 적어 주세요':'',title:v=>`${v.sub} · ${v.name} ${won(v.amount)}`,primary:v=>v.sub==='입금 확인'?'입금 확인 요청':'송금 요청 보내기',done:'담당자가 처리하고 동그라미를 누르면 알려 드려요.'},
  collect:{cat:'event',name:'취합 열기',f:[['product','상품·행사','text'],['due','마감','date'],['ship','보낼 거래처','text']],need:['product','due'],
    title:v=>`취합 열기 · ${v.product}`,primary:()=>'취합 요청 보내기',done:'점주 링크가 만들어지면 행사·광선비에 떠요.'},
  urgent:{cat:'urgent',name:'긴급',f:[['what','무슨 일','text']],need:['what'],title:v=>`[긴급] ${v.what}`,primary:()=>'긴급으로 알리기',done:'맨 위에 고정되고, 알림을 켠 담당자 휴대폰으로 알림이 가요.'},
@@ -296,11 +301,11 @@ function parseRule(t){const x=t.replace(/\s+/g,' ');
   if(/품절\s*(코드)?\s*(을|를)?\s*(풀어|해제|풀기)|입고\s*가능/.test(x))return{type:'soldout',v:{mode:'풀기',product:prodLine(t),store:'',from:''}};
   if(/단가\s*인상|가격\s*(수정|변경|인상)|인상\s*후/.test(x)){const b=x.match(/기존[^\d]*([\d][\d.,]*)/),a=x.match(/인상\s*후[^\d]*([\d][\d.,]*)/);return{type:'price',v:{product:prodLine(t),before:b?b[1].replace(/[.,]/g,''):'',after:a?a[1].replace(/[.,]/g,''):'',from:''}}}
   if(/환불|송금|입금\s*(요청|해\s*주)/.test(x)){const bk=x.match(new RegExp('('+BANKS+')(은행)?')),nm=x.match(new RegExp('([가-힣]{2,4})\\s*(?:님)?\\s*(?:'+BANKS+')'))||x.match(/([가-힣]{2,4})\s*님/),ac=x.match(/(\d[\d-]{7,}\d)/);
-    return{type:'money',v:{sub:/환불/.test(x)?'환불':'송금',name:nm?nm[1]:'',bank:bk?bk[1]:'',account:ac?ac[1]:'',amount:num(x.replace(ac?ac[1]:'@@','')),reason:(x.match(/(?:사유|->|→)[:\s]*([^\n]+)/)||[])[1]||''}}}
+    return{type:'money',v:{sub:/환불/.test(x)?'환불':'송금',name:nm?nm[1]:'',bank:bk?bk[1]:'',account:ac?ac[1]:'',amount:num(x.replace(ac?ac[1]:'@@','')),reason:((x.match(/(?:사유|->|→)[:\s]*([^\n]+)/)||[])[1]||'').replace(/^\s*사유\s*[:：]?\s*/,'').trim()}}}
   if(/입금\s*확인/.test(x)){const nm=x.match(/([가-힣]{2,4})\s*[\d,]+\s*원/)||x.match(/\d{2}\/\d{2}\s*([가-힣]{2,4})/);return{type:'money',v:{sub:'입금 확인',name:nm?nm[1]:'',bank:'',account:'',amount:num(x),reason:(x.match(/\(([^)]+)\)/)||[])[1]||''}}}
   if(/취합/.test(x)&&/열|링크|만들|받/.test(x))return{type:'collect',v:{product:x.replace(/취합.*$/,'').trim(),due:'',ship:/한가람/.test(x)?'한가람':''}};
   return null}
-function cardOwner(type,v){const k=KIND[type],c=k.cat||guessCat(v.what||'');if(type==='money'&&v.sub!=='입금 확인'){const p=ownersOf('money');return p[0]||ME}return ownersOf(c)[0]||ME}
+function cardOwner(type,v){const k=KIND[type],c=k.cat||guessCat(v.what||''),p=ownersOf(c);if(type==='money'&&v.sub==='입금 확인'&&p.includes(ME))return ME;return p[0]||ME}
 function newCard(type,v){const k=KIND[type];return{type,cat:k.cat||guessCat(v.what||''),v:Object.assign({},v),owner:cardOwner(type,v),due:type==='urgent'?today():(v.due||'')}}
 function fieldHtml(i,c,f){const [key,label,kind,opt]=f,val=c.v[key]||'',id=`cf${i}_${key}`,miss=c.tried&&KIND[c.type].need.includes(key)&&!String(val).trim();
   const inp=kind==='sel'?`<select class="inp" id="${id}" name="${key}">${opt.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`:
@@ -368,7 +373,8 @@ function drawSide(){const here=location.hash||'#/home';
   $('side').innerHTML=`<div class="brand"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
   <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>고래에게 새로 맡기기</a>
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','나누지 않은 일','',etc):''}
-  <div class="grp">함께 쓰는 곳</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}${row('#/all','전체 기능')}
+  <div class="grp">함께 쓰는 곳</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}
+  <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span><b>전체 기능 ${menuCount()}개</b><small>지금 고래웨어 기능이 모두 여기 있어요</small></span><span class="go" aria-hidden="true">›</span></a>
   <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b style="font:600 14px/1.3 var(--font)">${esc(full(ME))}</b><small class="sub b3">로그아웃 · 이름 바꾸기</small></span></button>`}
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
@@ -380,7 +386,8 @@ const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
   const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 맡기면 고래가 담당자에게 넘겨요.</p></div></div>`;
   const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','받는 중인 취합 알려줘'],['맡기기','할 일로 넣어줘: ']];
-  if(!CHAT.length)return head+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`;
+  const allCard=`<a class="allhome" href="#/all"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
+  if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`;
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${esc(m.text)}</div></div>`:
    `<div class="msg in"><img src="ds/gorae/${m.wait?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래</b><div class="txt">${esc(m.text)}</div>${m.action?card(m,i):''}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
@@ -442,7 +449,7 @@ why(){if(!D.why){fetch('docs/gorae-ware-next-evidence.md',{cache:'no-cache'}).th
   L.forEach(l=>{if(/^\|/.test(l)){tb.push(l);return}flush();if(/^# /.test(l))h+=`<div class="h"><h2>${esc(l.slice(2))}</h2></div>`;else if(/^## /.test(l))h+=`<h3 style="font:var(--t-title3);margin:var(--s-4) 0 0">${esc(l.slice(3))}</h3>`;else if(/^- /.test(l))h+=`<div class="b3" style="padding-left:var(--s-3)">· ${link(l.slice(2))}</div>`;else if(l.trim())h+=`<p class="sub" style="margin:0">${link(l)}</p>`});flush();return h},
 all(){if(!D.menu)return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 그대로. 누르면 그 화면이 열려요.</p></div><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div>`;
   if(D.menu==='fail')return `<div class="h"><h2>전체 기능</h2></div><div class="callout">기능 목록을 읽지 못했어요. <a href="gorae-ware.html">지금 고래웨어 열기</a></div>`;
-  return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 ${D.menu.reduce((a,g)=>a+g[1].length,0)}개 그대로. 묶음을 누르면 펼쳐져요.</p></div><div class="acc">${D.menu.map(g=>`<div><details><summary><span style="flex:1">${esc(g[0])}</span><span class="sub b3">${g[1].length}개</span></summary><div class="links">${g[1].map(m=>`<a href="gorae-ware.html#/${esc(m[0])}">${esc(m[1])}</a>`).join('')}</div></details></div>`).join('')}</div>`}
+  return `<div class="h"><h2>전체 기능 ${menuCount()}개</h2><p>지금 고래웨어의 모든 기능이 하나도 빠짐없이 여기 있어요. 자주 쓰는 일은 왼쪽 업무와 고래에게 맡기기로, 나머지는 여기서 묶음을 눌러 여세요.</p></div><div class="acc">${D.menu.map(g=>`<div><details><summary><span style="flex:1">${esc(g[0])}</span><span class="sub b3">${g[1].length}개</span></summary><div class="links">${g[1].map(m=>`<a href="gorae-ware.html#/${esc(m[0])}">${esc(m[1])}</a>`).join('')}</div></details></div>`).join('')}</div>`}
 };
 function card(m,i){const c=m.action,k=KIND[c.type];
   if(c.cancel)return `<div class="sub b3" style="margin-top:var(--s-2)">그만뒀어요.</div>`;
@@ -485,7 +492,7 @@ function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),f
   <div><div class="lbl">내가 요청한 일</div>${asked.length?asked.slice(0,6).map(t=>{const d=t.status==='완료';return `<a class="row${d?' done':''}" href="#/c/${catOf(t)}" style="text-decoration:none"><span class="dot" style="background:${d?'var(--success-fg)':'var(--line-strong)'};margin:0 var(--s-2)"></span><div class="bd"><b>${esc(t.title)}</b><small>${esc(full(t.owner))}${t.due?' · '+md(t.due)+'까지':''}</small></div><span class="st ${d?'ok':''}">${d?'끝':esc(t.status)}</span></a>`}).join(''):'<div class="sub b3" style="padding:var(--s-2) 0">다른 사람에게 맡긴 일이 없어요.</div>'}</div>
   <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span class="dot live"></span>실시간 · 모두에게 같이 보여요</div><div class="feed">${D.log.length?D.log.slice(0,8).map(l=>`<div class="in">${av(l.who)}<span><b>${esc(l.who||'')}</b> ${esc(l.action)}${l.detail?': '+esc(String(l.detail).slice(0,50)):''} <span class="sub">· ${when(l.at)}</span></span></div>`).join(''):'<div class="sub">아직 기록이 없어요.</div>'}</div></div>`;
   $('clock').textContent=`${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]}) ${hm(now)}`;
-  $('online').innerHTML=ONLINE.length?`${ONLINE.slice(0,4).map(n=>av(n,n===ME)).join('')}<span class="dot live"></span><b>${ONLINE.length}명 접속 중</b>`:''}
+  $('online').innerHTML=(RTWAS&&!RTOK)?`<span class="status warn">실시간 연결이 끊겼어요 · 1분마다 맞춰요</span>`:ONLINE.length?`${ONLINE.slice(0,4).map(n=>av(n,n===ME)).join('')}<span class="dot live"></span><b>${ONLINE.length}명 접속 중</b>`:''}
 // ── 날씨: 지금 고래웨어와 같은 곳(노르웨이 기상청 공개 자료)에서 이 기기 위치로 받는다 ──
 const WXK=c=>/thunder/.test(c)?'천둥':/snow/.test(c)?'눈':/sleet/.test(c)?'비·눈':/rain|drizzle/.test(c)?'비':/fog/.test(c)?'안개':/cloudy/.test(c)&&!/partly/.test(c)?'흐림':/partly|fair/.test(c)?'구름 조금':'맑음';
 function wxIcon(){const k=WX&&WX.k||'',sun='<circle cx="20" cy="20" r="8" fill="var(--amber-300)"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M9.4 30.6l2.8-2.8M27.8 12.2l2.8-2.8" stroke="var(--amber-600)" stroke-width="2.5" stroke-linecap="round"/>',cloud='<path d="M16 40h21a7 7 0 0 0 .6-14A10 10 0 0 0 18 28a6 6 0 0 0-2 12z" fill="var(--bg-surface)" stroke="var(--navy-300)" stroke-width="2"/>',drop=c=>`<path d="M20 43v3M27 43v3M34 43v3" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -497,7 +504,8 @@ async function weather(askNow){const pos=store.get('wxpos',null);
     if(!askNow){WX={ask:true,err:'위치를 허용하면 지금 있는 곳 날씨가 보여요'};return drawRight()}
     navigator.geolocation.getCurrentPosition(p=>{store.set('wxpos',[p.coords.latitude,p.coords.longitude]);weather()},()=>{WX={ask:true,err:'위치를 받지 못했어요. 브라우저에서 위치를 허용해 주세요'};drawRight()},{timeout:10000})
   }catch(e){WX={err:'날씨를 받지 못했어요. 잠시 뒤 다시 받아요'};drawRight()}}
-async function loadMenu(){try{const t=await (await fetch('gorae-ware.html',{cache:'no-cache'})).text(),m=t.match(/const MENU=(\[\[[\s\S]*?\]\]\]\]);/);D.menu=m?new Function('return '+m[1])():'fail'}catch{D.menu='fail'}if(parse().p==='all')draw()}
+const menuCount=()=>Array.isArray(D.menu)?D.menu.reduce((a,g)=>a+g[1].length,0):'';
+async function loadMenu(){try{const t=await (await fetch('gorae-ware.html',{cache:'no-cache'})).text(),m=t.match(/const MENU=(\[\[[\s\S]*?\]\]\]\]);/);D.menu=m?new Function('return '+m[1])():'fail'}catch{D.menu='fail'}draw(true)}
 
 // ── 동작 ──
 let TT=null;function toast(t,undo){clearTimeout(TT);const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button id="tundo">되돌리기</button>':''}`;e.hidden=false;if(undo)$('tundo').onclick=()=>{e.hidden=true;undo()};TT=setTimeout(()=>e.hidden=true,undo?5000:2500)}
@@ -520,7 +528,7 @@ const FORMS={
  async confirm(f){const m=CHAT[+f.dataset.i],c=m.action,k=KIND[c.type],fd=Object.fromEntries(new FormData(f));
   k.f.forEach(([key])=>{if(key in fd)c.v[key]=String(fd[key]).trim()});c.owner=fd._owner||c.owner;c.due=fd._due||c.due;if(fd._cat)c.cat=fd._cat;c.tried=true;
   const miss=k.need.filter(key=>!String(c.v[key]||'').trim()),bad=k.check?k.check(c.v):'';if(miss.length||bad){c.err=bad||'빈 칸을 채워 주세요';draw();const e=f.querySelector('[name="'+(miss[0]||'account')+'"]');e&&e.focus();return false}
-  c.err='';const cat=CATS.find(x=>x.id===c.cat),title=k.title(c.v).slice(0,190),memo=k.f.filter(([key])=>c.v[key]).map(([key,label])=>label.replace(/ \(.*\)$/,'')+': '+(/money/.test(k.f.find(x=>x[0]===key)[2])?won(c.v[key]):c.v[key])).join('\n')+'\n(고래웨어 새 화면에서 보냄)';
+  c.err='';if(!c.due&&c.v.due)c.due=c.v.due;const cat=CATS.find(x=>x.id===c.cat),title=k.title(c.v).slice(0,190),memo=k.f.filter(([key])=>c.v[key]).map(([key,label])=>label.replace(/ \(.*\)$/,'')+': '+(/money/.test(k.f.find(x=>x[0]===key)[2])?won(c.v[key]):c.v[key])).join('\n')+'\n(고래웨어 새 화면에서 보냄)';
   const p={title,due:c.due,memo,stage:c.cat==='urgent'?'':cat.name};let r;
   if(c.owner===ME)r=await rpc('gw_save_task',{p:{...p,owner:ME,who:ME,src:'고래'}});else r=await rpc('gw_request_create',{p:{...p,to:c.owner,who:ME,kind:'업무 요청'}});
   c.id=r&&r.id;c.title=title;c.done=true;await load(['tasks','log'])},
@@ -582,15 +590,17 @@ function bindDrop(){const d=$('drop');if(!d)return;d.ondragover=e=>{e.preventDef
 document.addEventListener('paste',e=>{if(parse().p!=='files')return;const f=e.clipboardData&&e.clipboardData.files;if(f&&f.length){e.preventDefault();upload(f)}});
 // ── 실시간: 표가 바뀌면 그 자료만 다시 읽어 모두의 화면을 바꾼다 ──
 let PRES=null;function presence(){if(!CLI)return;if(PRES)CLI.removeChannel(PRES);PRES=CLI.channel('gwn-online',{config:{presence:{key:ME}}});PRES.on('presence',{event:'sync'},()=>{ONLINE=Object.keys(PRES.presenceState()).filter(n=>!/시험/.test(n));drawRight()}).subscribe(s=>{if(s==='SUBSCRIBED')PRES.track({at:Date.now()})})}
-function realtime(){if(!window.supabase)return;CLI=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});CLI.realtime.setAuth(sess().access_token);
+let RTOK=false;async function realtime(){if(!window.supabase)return;CLI=window.supabase.createClient(SB,KEY,{auth:{persistSession:false,autoRefreshToken:false},accessToken:async()=>(sess()||{}).access_token||KEY});await CLI.realtime.setAuth(); // 로그인 표로 접속해야 서버가 고래웨어 변경을 보내 준다(공개 키만 보내면 '로그인 안 한 사람'으로 보고 막음)
+
   const MAP={gw_settings:'settings',gw_routines:'routines',event_orders:'camps',gw_tasks:'tasks',gw_log:'log',gw_notices:'notices',gw_messages:'msgs',gw_docs:'docs',gw_blocks:'blocks',gw_members:'members',gw_plans:'plans',gw_partners:'partners'},pend=new Set();let t=null;
-  const ch=CLI.channel('gwn');Object.keys(MAP).forEach(tb=>ch.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>{if(tb==='gw_plans'&&Date.now()-PSAVING<1500&&document.activeElement&&document.activeElement.dataset.pl)return;pend.add(MAP[tb]);clearTimeout(t);t=setTimeout(async()=>{const k=[...pend];pend.clear();await load(k);draw(true)},350)}));ch.subscribe();presence()}
+  const ch=CLI.channel('gwn');Object.keys(MAP).forEach(tb=>ch.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>{if(tb==='gw_plans'&&Date.now()-PSAVING<1500&&document.activeElement&&document.activeElement.dataset.pl)return;pend.add(MAP[tb]);clearTimeout(t);t=setTimeout(async()=>{const k=[...pend];pend.clear();await load(k);draw(true)},350)}));ch.subscribe(st=>{const was=RTOK;RTOK=st==='SUBSCRIBED';if(RTOK&&!was&&RTWAS)load().then(()=>draw(true));if(RTOK)RTWAS=true;drawRight()});presence()}
+let RTWAS=false;
 
 // ── 시작 ──
 async function start(){$('landing').hidden=true;$('app').hidden=false;refreshLater();if(store.get('sideoff',false)&&innerWidth>760){document.body.classList.add('side-off');$('mbtn').setAttribute('aria-label','메뉴 펼치기')}
   try{await load();if(!D.members.length&&!D.tasks.length)throw Error('본사 서버가 답하지 않아요')}catch(e){$('view').innerHTML=`<div class="wrap"><div class="empty2"><img src="ds/gorae/think.webp" alt="">자료를 불러오지 못했어요. ${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">다시 불러오기</button></div></div>`;return}
-  await whoAmI();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();setInterval(drawRight,30000);
-  setInterval(()=>{if(document.visibilityState==='visible')load(['tasks','log','camps']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
+  await whoAmI();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();setInterval(drawRight,30000);loadMenu();
+  setInterval(()=>{if(document.visibilityState==='visible')load(RTOK?['camps','partners']:['tasks','log','camps','partners','notices','msgs','docs','blocks','plans']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
 window.addEventListener('hashchange',()=>{UI.q='';UI.doneOpen=false;UI.ownEdit=false;ACTS.closeAll();draw();window.scrollTo(0,0)});
 document.querySelector('[data-focus=lid]').addEventListener('click',e=>{e.preventDefault();$('lid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});setTimeout(()=>$('lid').focus(),300)});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();const id=$('lid').value.trim(),pw=$('lpw').value,er=$('lerr'),b=$('lbtn');er.textContent='';
