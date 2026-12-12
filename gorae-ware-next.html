@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261212i"><link rel="stylesheet" href="ds/components.css?v=20261212i">
+<link rel="stylesheet" href="ds/tokens.css?v=20261212j"><link rel="stylesheet" href="ds/components.css?v=20261212j">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -94,7 +94,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .ck i{color:var(--text-inverse);width:22px;height:22px;border-radius:var(--r-full);border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;transition:background-color var(--d-base) var(--ease-out)}
 .ck[aria-pressed="true"] i{background:var(--success-fg);border-color:var(--success-fg)}.ck svg{opacity:0}.ck[aria-pressed="true"] svg{opacity:1}
 .st{font:700 13px/1 var(--font);white-space:nowrap}.st.danger{color:var(--danger-fg)}.st.warn{color:var(--warning-fg)}.st.ok{color:var(--success-fg)}
-.form{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}.form .grow{flex:1 1 220px}
+.form{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}.form .grow{flex:1 1 220px}.dlab{display:inline-flex;align-items:center;gap:var(--s-2);font:var(--t-body3);color:var(--text-secondary);white-space:nowrap}.dlab .inp{width:auto}@media (max-width:760px){.form[data-form="task"] .grow{flex-basis:100%}.form[data-form="task"] select{flex:1}.form[data-form="task"] .dlab{flex:1}.form[data-form="task"] .dlab .inp{flex:1}.form[data-form="task"] .btn{flex-basis:100%}}
 .empty2{padding:var(--s-8) 0;text-align:center;color:var(--text-secondary)}.empty2 img{width:56px;height:56px;border-radius:var(--r-xl);object-fit:cover;display:block;margin:0 auto var(--s-3)}
 .drop{border:2px dashed var(--line-strong);background:var(--sky);border-radius:var(--r-xl);padding:var(--s-6);display:flex;align-items:center;gap:var(--s-5);flex-wrap:wrap}
 .drop.over{border-color:var(--action-primary);background:var(--warning-bg)}.drop img{width:48px;height:48px;border-radius:var(--r-xl);object-fit:cover}.drop .t{flex:1 1 240px}.drop b{display:block;font:var(--t-title3)}
@@ -156,7 +156,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 @media (max-width:1100px){.right{position:fixed;right:0;top:0;z-index:40;transform:translateX(100%);transition:transform var(--d-base) var(--ease-out);box-shadow:var(--sh-lg)}.right.open{transform:none}.only-m{display:inline-flex}}
 @media (max-width:760px){.only-s{display:inline-flex}.side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform var(--d-base) var(--ease-out);box-shadow:var(--sh-lg)}.side.open{transform:none}
  .right{width:100%;height:auto;max-height:80vh;top:auto;bottom:0;border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(100%)}.top{padding:var(--s-2) var(--s-3)}#view{padding:var(--s-5) var(--gutter)}#composer{padding:var(--s-2) var(--s-3) var(--s-3)}
- .l-copy h1{font-size:32px}#composer p{display:none}.hello h2{font:var(--t-title1)}.hello img{width:48px;height:48px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
+ .l-copy h1{font-size:32px}#composer p{display:none}body.typing #composer{display:none}.hello h2{font:var(--t-title1)}.hello img{width:48px;height:48px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
 #scrim{position:fixed;inset:0;background:var(--bg-overlay);z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -254,6 +254,9 @@ async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'P
 // ── 자료(모두 서버에서 읽는다) ──
 const TEST=x=>!store.get('showtest',false)&&/\(시험\)|\[시험\]|gw-\d{6}-\d+|@시험 |시험 매장 \d/.test([x.who,x.detail,x.title,x.body,x.action,x.name,x.owner,x.author].map(a=>String(a??'')).join(' '));
 let ME='',WHO_SERVER=false,PLAN_OK=true;
+// 휴대폰: 화면 안 입력칸을 누르면 자판이 올라오므로 고래 질문창을 잠시 숨기고, 누른 칸을 화면 가운데로 올린다
+document.addEventListener('focusin',e=>{const t=e.target;if(innerWidth>760||!t.matches||!t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select')||t.closest('#composer'))return;document.body.classList.add('typing');setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch{}},300)});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select')||a.closest('#composer'))document.body.classList.remove('typing')},150));
 const PLAN_ON=false; // 만다라트: 2026-12-12 사용자 요청으로 숨김(나중에 쓰기). true로 바꾸면 다시 보임. 적어 둔 내용은 서버에 그대로 있음
 let D={owners:{},cstage:{},routines:[],camps:[],tasks:[],members:[],log:[],notices:[],chans:[],msgs:[],docs:[],blocks:[],partners:[],plans:[],menu:null};
 let CHAT=[],BUSY=false,ONLINE=[],WX=null,UI={ch:'',doneOpen:false,q:'',addC:false,planWho:'',area:-1,ownEdit:false,rOpen:false};
@@ -443,7 +446,7 @@ cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',d
   ${UI.ownEdit&&id!=='etc'?`<form class="form in" data-form="owners" data-cat="${id}" style="margin-bottom:var(--s-2)">${D.members.map(m=>`<label class="pill tap" style="cursor:pointer"><input type="checkbox" name="o" value="${esc(m.name)}"${as.includes(m.name)?' checked':''}> ${esc(full(m.name))}</label>`).join('')}<button class="btn primary s">담당 저장</button></form>`:''}
   ${as.length?as.map(pill).join(''):(UI.ownEdit?'':`<span class="sub">아직 정하지 않았어요. "담당 정하기"로 정하면 모두에게 같이 보여요.</span>`)}
   ${extra.length?`<div class="lbl" style="margin-top:var(--s-3)">이 일을 같이 하고 있는 사람</div>${extra.map(pill).join('')}`:''}</div>`;
-  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><input class="inp" type="date" name="due" aria-label="기한" style="width:auto"><button class="btn primary">할 일 넣기</button></form>`;
+  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><label class="dlab"><span>기한</span><input class="inp" type="date" name="due" aria-label="기한(선택)"></label><button class="btn primary">할 일 넣기</button></form>`;
   if(id==='notice')h+=VIEW.notices();
   if(id==='dev')h+=VIEW.gaps();if(id==='order')h+=flowOrder();if(id==='event')h+=flowEvent();if(id==='money')h+=flowMoney();
   h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
