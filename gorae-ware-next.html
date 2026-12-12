@@ -292,9 +292,10 @@ const KIND={
 };
 const won=n=>{const x=+String(n||'').replace(/[^\d]/g,'');return x?x.toLocaleString('ko-KR')+'원':''};
 const num=t=>{const m=String(t).match(/([\d][\d,.]*)\s*만\s*원/);if(m)return String(Math.round(parseFloat(m[1].replace(/,/g,''))*10000));const k=String(t).match(/([\d][\d,.]{2,})\s*원?/);return k?k[1].replace(/[.,]/g,''):''};
-const prodLine=t=>{const L=t.split(/\n/).map(x=>x.replace(/\*{2,}/g,'').trim()).filter(Boolean);const w=L.find(x=>/^\(W\)|^\(w\)/.test(x));if(w)return w.replace(/\s*입니다.*$/,'').trim();
+const prodLine0=t=>{const L=t.split(/\n/).map(x=>x.replace(/\*{2,}/g,'').trim()).filter(Boolean);const w=L.find(x=>/^\(W\)|^\(w\)/.test(x));if(w)return w.replace(/\s*입니다.*$/,'').trim();
   const r=L.filter(x=>!/품절|코드|걸어|풀어|공유|부탁|요청|입고 가능|업주|단가|가격|인상|기존|vat|발주|^\d/.test(x));const one=(r[0]||'').replace(/\s*입니다.*$/,'').trim();if(one)return one;
   return t.split(/\n/).map(l=>l.replace(/\*{2,}/g,'').replace(/(품절\s*코드|품절)\s*(을|를)?\s*(걸어|풀어|해제|걸|풀)\s*(주세요|줘|주시고|요)?[~!.,]*/g,' ').replace(/입고\s*가능(합니다)?|단가\s*인상|가격\s*(수정|변경|인상)|(공유|요청|부탁)\s*(드립니다|해요|합니다)?|\(?vat\s*포함\)?/gi,' ').replace(/기존[\s\S]*$|인상\s*후[\s\S]*$/,'')).filter(l=>!/[\d][\d.,]*\s*원/.test(l)).join(' ').replace(/[()~!-]+\s*$/,'').replace(/\s+/g,' ').trim()};
+const prodLine=t=>prodLine0(t).replace(/^(고래몰|주류몰|자사몰)\s*(에서|에|의)?\s*/,'').replace(/\s*(좀|부탁해|해\s*줘)$/,'').trim();
 // 거래처 카톡 문장을 규칙으로 먼저 알아듣는다(빠르고, AI가 멈춰도 된다). 못 알아들으면 고래 AI에게 넘긴다
 function parseRule(t){const x=t.replace(/\s+/g,' ');
   if(/긴급/.test(x))return{type:'urgent',v:{what:t.replace(/긴급[:\s]*/,'').trim()||t}};
@@ -306,7 +307,7 @@ function parseRule(t){const x=t.replace(/\s+/g,' ');
   if(/환불|송금|입금\s*(요청|해\s*주)/.test(x)){const bk=x.match(new RegExp('('+BANKS+')(은행)?')),nm=x.match(new RegExp('([가-힣]{2,4})\\s*(?:님)?\\s*(?:'+BANKS+')'))||x.match(/([가-힣]{2,4})\s*님/),ac=x.match(/(\d[\d-]{7,}\d)/);
     return{type:'money',v:{sub:/환불/.test(x)?'환불':'송금',name:nm?nm[1]:'',bank:bk?bk[1]:'',account:ac?ac[1]:'',amount:num(x.replace(ac?ac[1]:'@@','')),reason:((x.match(/(?:사유|->|→)[:\s]*([^\n]+)/)||[])[1]||'').replace(/^\s*사유\s*[:：]?\s*/,'').trim()}}}
   if(/입금\s*확인/.test(x)){const nm=x.match(/([가-힣]{2,4})\s*[\d,]+\s*원/)||x.match(/\d{2}\/\d{2}\s*([가-힣]{2,4})/);return{type:'money',v:{sub:'입금 확인',name:nm?nm[1]:'',bank:'',account:'',amount:num(x),reason:(x.match(/\(([^)]+)\)/)||[])[1]||''}}}
-  if(/취합/.test(x)&&/열|링크|만들|받/.test(x))return{type:'collect',v:{product:x.replace(/취합.*$/,'').trim(),due:'',ship:/한가람/.test(x)?'한가람':''}};
+  if(/취합/.test(x)&&/열어|열기|열자|링크|만들|받아\s*줘|받기/.test(x)&&!/마감|닫|끝내|단계|전달|알려|몇|어때|현황|받는\s*중|\?/.test(x))return{type:'collect',v:{product:x.replace(/취합.*$/,'').trim(),due:'',ship:/한가람/.test(x)?'한가람':''}};
   return null}
 function cardOwner(type,v){const k=KIND[type],c=k.cat||guessCat(v.what||''),p=ownersOf(c);if(type==='money'&&v.sub==='입금 확인'&&p.includes(ME))return ME;return p[0]||ME}
 function newCard(type,v){const k=KIND[type];return{type,cat:k.cat||guessCat(v.what||''),v:Object.assign({},v),owner:cardOwner(type,v),due:type==='urgent'?today():(v.due||'')}}
@@ -528,7 +529,7 @@ function newAct(act,a){const k=ACTX[act];if(!k)return null;const v={};k.f.forEac
   if(kind==='sel'&&x){const o=opt();if(!o.some(p=>p[0]===x)){const m=o.find(p=>p[1]===x)||o.find(p=>p[1].startsWith(x))||o.find(p=>x.length>1&&p[1].includes(x));x=m?m[0]:''}}
   if(kind==='date'&&x&&!/^\d{4}-\d{2}-\d{2}$/.test(x))x='';v[key]=x});
   if(act==='request'||act==='ask'||act==='handoff'){if(!v.to){const c=guessCat((a&&(a.title||a.question||a.detail))||'');v.to=ownersOf(c).find(n=>n!==ME)||''}}
-  if(act==='routine_add'&&!v.owner)v.owner=ME;return{act,v}}
+  if(act==='routine_add'){if(!v.owner)v.owner=ME;const d=String(v.day||''),wm=d.match(/([월화수목금토일])요일|^([월화수목금토일])$/),wd=wm?'월화수목금토일'.indexOf(wm[1]||wm[2]):-1;v.day=wd>=0?String(wd+1):(d.match(/\d{1,2}/)||[''])[0];if(!v.cat){const g=CATS.find(c=>c.id===guessCat(v.title));v.cat=g?g.name:''}}return{act,v}}
 function actField(i,j,a,f){const [key,label,kind,opt]=f,val=a.v[key],id=`ax${i}_${j}_${key}`,miss=a.tried&&ACTX[a.act].need.includes(key)&&!String(val||'').trim();
   const inp=kind==='sel'?`<select class="inp" id="${id}" name="${key}"><option value="">고르세요</option>${opt().map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('')}</select>`:
    kind==='area'?`<textarea class="inp" id="${id}" name="${key}" rows="${key==='items'||key==='steps'?5:3}" maxlength="3000">${esc(val||'')}</textarea>`:
@@ -612,7 +613,7 @@ async function askGorae(q){if(BUSY)return;const rule=parseRule(q);
   BUSY=true;CHAT.push({role:'user',text:q});const w={role:'gorae',text:'고래가 고래웨어 자료를 찾는 중이에요…',wait:true};CHAT.push(w);if(parse().p!=='home')location.hash='#/home';else draw();
   try{const hist=CHAT.filter(m=>!m.wait).slice(-7).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
     const r=await fetch(SB+'/functions/v1/gw-gorae',{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify({q,who:ME,history:hist})}),j=await r.json().catch(()=>({error:'응답을 읽지 못했어요'}));
-    if(j.nokey)w.text='AI 연결이 아직 없어요. 왼쪽 업무에서 할 일을 직접 넣을 수 있어요.';else if(!r.ok)throw Error(j.error||'고래 서버 '+r.status);else{w.text=j.answer||'답을 만들지 못했어요. 다른 말로 물어봐 주세요.';if(j.action&&j.action.kind==='task'){const r2=parseRule(j.action.title);w.action=r2?newCard(r2.type,r2.v):newCard('task',{what:j.action.title});if(j.action.owner&&D.members.some(x=>x.name===j.action.owner))w.action.owner=j.action.owner;if(j.action.due)w.action.due=j.action.due}if(Array.isArray(j.actions))w.acts=j.actions.map(x=>newAct(x.act,x.args)).filter(Boolean);if(j.gap)w.gap=j.gap}
+    if(j.nokey)w.text='AI 연결이 아직 없어요. 왼쪽 업무에서 할 일을 직접 넣을 수 있어요.';else if(!r.ok)throw Error(j.error||'고래 서버 '+r.status);else{w.text=j.answer||'답을 만들지 못했어요. 다른 말로 물어봐 주세요.';if(j.action&&j.action.kind==='task'){const r2=parseRule(j.action.title);w.action=r2?newCard(r2.type,r2.v):newCard('task',{what:j.action.title});if(j.action.owner&&D.members.some(x=>x.name===j.action.owner))w.action.owner=j.action.owner;if(j.action.due)w.action.due=j.action.due}if(Array.isArray(j.actions))w.acts=j.actions.map(x=>newAct(x.act,x.args)).filter(Boolean);if(j.gap)w.gap=j.gap;if(/카드/.test(w.text)&&!w.action&&!(w.acts||[]).length)w.text+=' (카드가 만들어지지 않았어요. 한 번 더 맡겨 주세요.)'}
   }catch(e){w.text=/429|quota/i.test(e.message)?'지금 질문이 많아요. 1분 뒤에 다시 물어봐 주세요.':'고래가 답하지 못했어요. '+e.message+' 왼쪽 업무에서 직접 넣을 수 있어요.'}
   w.wait=false;BUSY=false;draw()}
 const FORMS={
