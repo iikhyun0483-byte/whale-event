@@ -166,7 +166,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .cal .due::after{content:"";position:absolute;left:50%;bottom:-3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--danger-fg)}
 .urg{display:block;text-align:left;border:1px solid var(--danger-fg);background:var(--danger-bg);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);width:100%}.urg small{display:block;color:var(--danger-fg);font-weight:700}
 .feed div{display:flex;gap:var(--s-2);padding:var(--s-1) 0;font:var(--t-body3)}.feed .av{width:24px;height:24px;font-size:11px}
-#composer{position:sticky;bottom:0;background:transparent;padding:var(--s-3) var(--s-6) var(--s-5)}
+#composer{position:sticky;bottom:0;background:linear-gradient(to bottom,transparent 0,var(--bg-surface) 22px);padding:var(--s-5) var(--s-6) var(--s-4)}
 #composer form{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:var(--s-2);border:1px solid var(--line-default);border-radius:28px;padding:8px 8px 8px 12px;box-shadow:0 2px 12px rgba(0,0,0,.06);background:var(--bg-surface);transition:box-shadow var(--d-fast)}
 #composer form:focus-within{border-color:var(--line-strong);box-shadow:0 4px 20px rgba(0,0,0,.1)}
 #composer .face{display:none}
@@ -181,8 +181,8 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .only-m,.only-s{display:none}
 /* Gemini 오마주: PC 사이드바 접힘 → 아이콘만 세로 (Gemini 접힌 상태) */
 @media (min-width:761px){body.side-off .side{width:56px;padding:var(--s-3) var(--s-1);overflow:hidden}
-body.side-off .brand{display:none!important}
-body.side-off .newbtn{width:40px;min-height:40px;padding:0;justify-content:center;border-radius:var(--r-full);margin:var(--s-1) auto var(--s-2);font-size:0;line-height:0;overflow:hidden;color:transparent;white-space:nowrap}
+body.side-off .brand{justify-content:center;padding:var(--s-1) 0;min-height:44px}body.side-off .brand .brand-link{display:none!important}body.side-off .side .fold{display:inline-flex;margin:0 auto}
+body.side-off .newbtn{width:40px;min-height:40px;padding:0;justify-content:center;border-radius:var(--r-full);margin:var(--s-1) auto var(--s-2);font-size:0;line-height:0;overflow:hidden;white-space:nowrap}
 body.side-off .grp,body.side-off .nav .n,body.side-off .nav .cnt,body.side-off .allbox span,body.side-off .me .n{display:none!important}
 body.side-off .nav{width:40px;min-height:40px;padding:0;justify-content:center;margin:1px auto;border-radius:var(--r-md)}
 body.side-off .allbox{width:40px;min-height:40px;padding:0;justify-content:center;margin:var(--s-1) auto;border-radius:var(--r-md)}
@@ -293,6 +293,7 @@ body.side-off #ltab{display:inline-flex}
       <h1 id="title">고래</h1>
       <span class="on" id="online" aria-live="polite"></span>
       <span class="sub b3 clock" id="clock" hidden></span>
+      <button class="tap only-m" data-act="panel" aria-label="내 할 일·진행 상황 열기" title="내 할 일·진행 상황" style="margin-left:auto;color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M15 4.5v15"/></svg></button>
     </div>
     <div id="offbar" class="callout" role="status" hidden style="display:flex;gap:var(--s-3);align-items:center;margin:var(--s-2) var(--s-4) 0"><img src="ds/gorae/act-offline.webp" alt="" style="width:40px;height:40px;border-radius:var(--r-md)"><span>인터넷이 끊겼어요. 다시 연결되면 저절로 이어서 맞춰요. 적던 내용은 지워지지 않아요.</span></div>
     <div id="view"><div class="wrap"><div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div></div></div>
@@ -493,7 +494,7 @@ const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-
 const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d],k)=>`<i style="background:var(--tool-${k%9+1}-bg);color:var(--tool-${k%9+1}-fg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
 /* Gemini 오마주: 사이드바 아이콘(접혔을 때 아이콘만 보임) */
 const NAVI={order:'M3 7h11v9H3zM14 10h4l3 3v3h-7',event:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',product:'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',store:'M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16',money:'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dev:'M16 18l6-6-6-6M8 6l-6 6 6 6',notice:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',urgent:'M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z',
-  board:'M4 4h16v16H4zM4 9h16M9 4v16',files:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',contacts:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',help:'M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01',notes:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',all:'M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 12h4v4H4zM10 12h4v4h-4zM16 12h4v4h-4z',cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'};
+  board:'M4 4h16v16H4zM4 9h16M9 4v16',files:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',contacts:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',help:'M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01',notes:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',all:'M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 12h4v4H4zM10 12h4v4h-4zM16 12h4v4h-4z',newchat:'M12 5v14M5 12h14',chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'};
 const nicon=(k,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${NAVI[k]||NAVI.all}"/></svg>`;
 function drawSide(){const here=location.hash||'#/home';
   const row=(to,name,ico,cnt,hot)=>`<a class="nav" href="${to}" title="${esc(name)}${cnt?' ('+cnt+')':''}"${here===to?' aria-current="page"':''}>${nicon(ico)}<span class="n"><b>${esc(name)}</b></span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
@@ -502,10 +503,10 @@ function drawSide(){const here=location.hash||'#/home';
   const etc=D.tasks.filter(t=>isOpen(t)&&catOf(t)==='etc'&&!isUrgent(t)).length;
   const help=D.blocks.filter(b=>b.step<3).length;
   $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
-  <a class="tap newbtn" href="#/home" data-act="newchat" title="새 대화">${nicon('all',16)}새 대화</a>
+  <a class="tap newbtn" href="#/home" data-act="newchat" title="새 대화">${nicon('newchat',16)}새 대화</a>
   ${recentChatsHtml()}
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','기타','all',etc):''}
-  <div class="grp">도구</div>${row('#/board','게시판','board')}${row('#/files','자료보관함','files')}${row('#/contacts','연락처','contacts')}${row('#/cal','일정표','cal')}${row('#/help','도움 요청','help',help,help>0)}${row('#/notes','고래 노트','notes')}
+  <div class="grp">도구</div>${row('#/board','게시판','board')}${row('#/files','자료보관함','files')}${row('#/contacts','연락처','contacts')}${row('#/day/'+today(),'일정표','cal')}${row('#/help','도움 요청','help',help,help>0)}${row('#/notes','고래 노트','notes')}
   <a class="allbox nav" href="#/all" title="전체 기능"${here==='#/all'?' aria-current="page"':''}>${nicon('all')}<span class="n"><b>전체 기능</b></span></a>
   <button class="me" data-act="mem" title="${esc(ME)} · 로그아웃">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>로그아웃</small></span></button>`}
 const dayOpts=c=>c==='매주'?'월화수목금토일'.split('').map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join(''):c==='매월'?Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join(''):'<option value="1">매일</option>';
@@ -819,7 +820,7 @@ function saveRecentChat(){if(!CHAT.length)return;const first=CHAT.find(m=>m.role
   rc.unshift({title,at:new Date().toISOString(),msgs:CHAT.map(m=>({role:m.role,text:m.text||''}))});
   if(rc.length>10)rc.length=10;store.set('recent_chats',rc)}
 function recentChatsHtml(){const rc=store.get('recent_chats',[]);if(!rc.length)return '';
-  return `<div class="grp">최근 대화</div>${rc.slice(0,5).map((c,i)=>`<button class="nav" data-act="loadchat" data-ci="${i}" title="${esc(c.title)}">${nicon('all')}<span class="n"><b>${esc(c.title||'대화')}</b></span></button>`).join('')}`}
+  return `<div class="grp">최근 대화</div>${rc.slice(0,5).map((c,i)=>`<button class="nav" data-act="loadchat" data-ci="${i}" title="${esc(c.title)}">${nicon('chat')}<span class="n"><b>${esc(c.title||'대화')}</b></span></button>`).join('')}`}
 
 // ══════════════════════════════════════════════════════════════
 // 고래 AI 에이전트 — MCP 호환 tool registry + 실행 라우터
@@ -918,7 +919,7 @@ const ACTS={
  tip:b=>{const q=b.dataset.q;if(q.endsWith(': ')){$('q').value=q;$('q').focus()}else askGorae(q)},newchat:()=>{saveRecentChat();CHAT=[];draw()},loadchat:b=>{const i=+b.dataset.ci;const rc=store.get('recent_chats',[]);if(rc[i]){saveRecentChat();CHAT=rc[i].msgs;if(parse().p!=='home')location.hash='#/home';else draw()}},cfno:b=>{CHAT[+b.dataset.i].action.cancel=true;draw()},
  cfundo:async b=>{const c=CHAT[+b.dataset.i].action;b.disabled=true;try{const t=D.tasks.find(x=>x.id==c.id);if(t&&t.req_kind)await rpc('gw_request_answer',{p_id:c.id,p_action:'취소',p_reason:'보낸 사람이 되돌림',p_who:ME});else if(t)await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:'숨김',who:ME}});c.undone=true;await load(['tasks','log']);toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요. '+e.message)}draw()},
  copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='복사했어요'}catch{toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요')}},
- evdel:async b=>{if(!(await ask2('이 일정을 지울까요? 숨겨지고 기록은 남아요.','지우기',true)))return;try{await rpc('gw_event_hide',{p_id:+b.dataset.id});await load(['events','log']);draw();toast('일정을 지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}}, day:b=>{location.hash='#/day/'+b.dataset.d}, rhide:()=>{document.body.classList.add('right-off');store.set('rightoff',true);const t=$('rtab');if(t){t.hidden=false;t.focus()}},rshow:()=>{document.body.classList.remove('right-off');store.set('rightoff',false);const t=$('rtab');if(t)t.hidden=true},wx:()=>weather(true),menu:()=>{if(innerWidth>760){const off=document.body.classList.toggle('side-off');store.set('sideoff',off);$('mbtn').setAttribute('aria-label',off?'메뉴 펼치기':'메뉴 열기');if(!off){const f=document.querySelector('.side .fold');f&&f.focus()}else $('mbtn').focus();return}const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{if(innerWidth>760){ACTS.rshow&&ACTS.rshow();return}const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
+ evdel:async b=>{if(!(await ask2('이 일정을 지울까요? 숨겨지고 기록은 남아요.','지우기',true)))return;try{await rpc('gw_event_hide',{p_id:+b.dataset.id});await load(['events','log']);draw();toast('일정을 지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}}, day:b=>{location.hash='#/day/'+b.dataset.d}, rhide:()=>{if(innerWidth<=1100){$('right').classList.remove('open');$('scrim').hidden=true;return}document.body.classList.add('right-off');store.set('rightoff',true);const t=$('rtab');if(t){t.hidden=false;t.focus()}},rshow:()=>{document.body.classList.remove('right-off');store.set('rightoff',false);const t=$('rtab');if(t)t.hidden=true;if(innerWidth<=1100){$('right').classList.add('open');$('scrim').hidden=false;$('side').classList.remove('open')}},wx:()=>weather(true),menu:()=>{if(innerWidth>760){const off=document.body.classList.toggle('side-off');store.set('sideoff',off);$('mbtn').setAttribute('aria-label',off?'메뉴 펼치기':'메뉴 열기');if(!off){const f=document.querySelector('.side .fold');f&&f.focus()}else $('mbtn').focus();return}const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{if(innerWidth>1100){ACTS.rshow&&ACTS.rshow();return}document.body.classList.remove('right-off');const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
  closeAll:()=>{$('side').classList.remove('open');$('right').classList.remove('open');$('scrim').hidden=true},
  pwho:b=>{UI.planWho=b.dataset.n;UI.area=-1;draw()},area:b=>{UI.area=UI.area===+b.dataset.i?-1:+b.dataset.i;draw()},
  pdone:b=>{const P=myPlan();const x=P.areas[UI.area].acts[+b.dataset.j];if(!x.t.trim()){toast('할 일을 먼저 적어 주세요');return}x.d=!x.d;setMyPlan(P);draw();planSave(true)},
