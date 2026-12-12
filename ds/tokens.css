@@ -28,7 +28,7 @@
   --action-secondary:var(--gray-200);--on-secondary:var(--navy-900);
   --action-strong:#1F1E1D;--on-strong:#FFFFFF;
   /* 사람마다 고유 색(이름으로 고정, 흰 글자 대비 4.8:1 이상) */
-  --person-1:#B4436C;--person-2:#B9541F;--person-3:#946010;--person-4:#5A7A1C;--person-5:#1F7A72;--person-6:#2F64B5;--person-7:#6B4FBF;--person-8:#9A3F8E;
+  --person-1:#9A3F8E;--person-2:#B9541F;--person-3:#946010;--person-4:#5A7A1C;--person-5:#1F7A72;--person-6:#2F64B5;--person-7:#6B4FBF;--person-8:#B4436C;
   /* QR 코드: 다크 모드에서도 밝은 바탕·어두운 칸(뒤집힌 QR 은 못 읽는 스캐너가 있다). 다크 블록에서 바꾸지 않는다 */
   --qr-fg:var(--navy-900);--qr-bg:var(--gray-0);
   --focus-ring:var(--amber-500);
