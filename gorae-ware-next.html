@@ -494,17 +494,17 @@ const NAVI={order:'M3 7h11v9H3zM14 10h4l3 3v3h-7',event:'M8 2v4M16 2v4M3 10h18M5
   board:'M4 4h16v16H4zM4 9h16M9 4v16',files:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',contacts:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',help:'M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01',notes:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',all:'M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 12h4v4H4zM10 12h4v4h-4zM16 12h4v4h-4z',cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'};
 const nicon=(k,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${NAVI[k]||NAVI.all}"/></svg>`;
 function drawSide(){const here=location.hash||'#/home';
-  const row=(to,name,ico,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}>${nicon(ico)}<span class="n"><b>${esc(name)}</b></span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
+  const row=(to,name,ico,cnt,hot)=>`<a class="nav" href="${to}" title="${esc(name)}${cnt?' ('+cnt+')':''}"${here===to?' aria-current="page"':''}>${nicon(ico)}<span class="n"><b>${esc(name)}</b></span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
   const cats=CATS.map(c=>{const open=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id));
     const hot=open.some(t=>isUrgent(t)||(t.due&&t.due<=today()));return row('#/c/'+c.id,c.name,c.id,open.length,hot)}).join('');
   const etc=D.tasks.filter(t=>isOpen(t)&&catOf(t)==='etc'&&!isUrgent(t)).length;
   const help=D.blocks.filter(b=>b.step<3).length;
   $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" data-act="newchat" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
-  <a class="tap newbtn" href="#/home" data-act="newchat">${nicon('all',16)}새 대화</a>
+  <a class="tap newbtn" href="#/home" data-act="newchat" title="새 대화">${nicon('all',16)}새 대화</a>
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','기타','all',etc):''}
   <div class="grp">도구</div>${row('#/board','게시판','board')}${row('#/files','자료보관함','files')}${row('#/contacts','연락처','contacts')}${row('#/cal','일정표','cal')}${row('#/help','도움 요청','help',help,help>0)}${row('#/notes','고래 노트','notes')}
-  <a class="allbox nav" href="#/all"${here==='#/all'?' aria-current="page"':''}>${nicon('all')}<span class="n"><b>전체 기능</b></span></a>
-  <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>로그아웃</small></span></button>`}
+  <a class="allbox nav" href="#/all" title="전체 기능"${here==='#/all'?' aria-current="page"':''}>${nicon('all')}<span class="n"><b>전체 기능</b></span></a>
+  <button class="me" data-act="mem" title="${esc(ME)} · 로그아웃">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>로그아웃</small></span></button>`}
 const dayOpts=c=>c==='매주'?'월화수목금토일'.split('').map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join(''):c==='매월'?Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join(''):'<option value="1">매일</option>';
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
