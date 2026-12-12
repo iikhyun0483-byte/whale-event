@@ -12,7 +12,9 @@
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
 /* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색에서 뽑은 값. 글자는 남색(대비 8:1 이상), 얇은 막대·선은 진한 하늘색(흰 바탕 대비 4:1 이상) */
-:root,:root[data-theme="dark"]{--action-strong:var(--brand);--on-strong:var(--on-brand)}
+/* 시그니처 배색(클로드와 같은 방식, 60-30-10): 바탕 60%는 시그니처 색이 아주 살짝 도는 중립색, 글자·면 30%는 남색·흰색, 시그니처 하늘색은 10%만(로고·보내기·주 버튼·선택·AI 비서 표시) */
+:root,:root[data-theme="dark"]{--action-strong:var(--brand);--on-strong:var(--on-brand);--action-primary:var(--brand);--action-primary-hover:var(--brand-hover);--action-primary-press:var(--brand-press);
+  --text-link:var(--brand-link);--bg-page:var(--brand-page);--bg-subtle:var(--brand-subtle);--line-default:var(--brand-line)}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}
@@ -130,7 +132,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 #composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);flex:none}
 #composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:var(--t-body3);color:var(--text-secondary)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;gap:var(--s-3);align-items:center;z-index:50;max-width:calc(100% - 40px)}
-#toast button{color:var(--amber-300);font-weight:700;min-height:var(--touch)}
+#toast button{color:var(--brand);font-weight:700;min-height:var(--touch)}
 .dlg{position:fixed;inset:0;background:var(--bg-overlay);z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--s-4)}
 .dlg>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:100%;max-width:400px;display:flex;flex-direction:column;gap:var(--s-3);box-shadow:var(--sh-lg)}.dlg h2{font:var(--t-title2);margin:0}
 .only-m,.only-s{display:none}
@@ -380,9 +382,9 @@ const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m
 const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const av=(n,me)=>`<span class="av${me?' me1':''}" title="${esc(full(n))}">${esc((n||'?').slice(0,1))}</span>`;
 // 전체 기능 묶음 그림: 휴대폰 앱 폴더처럼 작은 앱 아이콘 9개(매출·정산·재고·가맹점·홍보·발주·공지·사진·설정)
-const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--action-primary)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--success-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
- ['var(--action-strong)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--danger-fg)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
- ['var(--action-primary)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--success-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--action-strong)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
+const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--success-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
+ ['var(--text-primary)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--danger-fg)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
+ ['var(--brand-ink)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--success-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--text-primary)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
 const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d])=>`<i style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
 function drawSide(){const here=location.hash||'#/home';
   const row=(to,name,sub,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}><span class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;

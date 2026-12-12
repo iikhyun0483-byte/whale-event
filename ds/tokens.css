@@ -5,6 +5,7 @@
 :root{
   /* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색. 새 이름만 더함(기존 화면 색은 그대로) */
   --brand:#72D7FD;--brand-ink:#0B7FB8;--brand-weak:#EAF8FF;--on-brand:#0E1626;
+  --brand-hover:#9AE3FE;--brand-press:#4CC9FB;--brand-page:#F3F8FB;--brand-subtle:#EAF3F8;--brand-line:#D9E8F0;--brand-link:#0B6E9F;
   /* --- 원시값: 네이비(브랜드) 10단계 --- */
   --navy-50:#F2F5F9;--navy-100:#E3E9F1;--navy-200:#C7D2E1;--navy-300:#9DAEC6;--navy-400:#6F86A6;
   --navy-500:#4C6588;--navy-600:#364D6E;--navy-700:#263A57;--navy-800:#1C2C46;--navy-900:#16233D;
@@ -65,6 +66,7 @@
 /* --- 역할값: 다크 (원시값은 그대로, 역할만 바꾼다) --- */
 :root[data-theme="dark"]{
   --brand:#72D7FD;--brand-ink:#4FB8E8;--brand-weak:#12324A;--on-brand:#0E1626;
+  --brand-hover:#9AE3FE;--brand-press:#4CC9FB;--brand-page:#0E1626;--brand-subtle:#1C2942;--brand-line:#26344F;--brand-link:#7FD3F7;
   --bg-page:#0E1626;--bg-surface:#172238;--bg-subtle:#1C2942;--bg-sunken:#24324E;--bg-inverse:#22314F;
   --text-primary:#EEF2F7;--text-secondary:#A9B4C6;--text-tertiary:#7F8BA0;--text-disabled:#5A6780;--text-link:var(--amber-300);
   --line-default:#26344F;--line-subtle:#1E2B44;--line-strong:#33446A;
