@@ -48,11 +48,16 @@ input,select,textarea{font:inherit;color:inherit}
 .newbtn{border:1px solid var(--line-strong);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-2);font-weight:700;justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%}
 .aitag{display:inline-block;margin-left:var(--s-1);padding:0 var(--s-2);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);font:var(--t-caption);line-height:1.7;vertical-align:middle}
 .allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--info-bg);color:var(--text-primary);border:1px solid var(--line-default);text-decoration:none;min-height:64px}
-.allbox svg{color:var(--info-fg)}
+
 .allbox:hover{border-color:var(--info-fg)}.allbox[aria-current="page"]{outline:2px solid var(--action-primary);outline-offset:2px}
 .allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--text-secondary)}.allbox .go{margin-left:auto;font-size:18px}
+.tbx{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:64px;height:64px;padding:6px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:var(--sh-md)}
+.tbx i{display:grid;place-items:center;border-radius:5px;color:var(--bg-surface)}.tbx svg{width:12px;height:12px}
+.tbx.sm{width:44px;height:44px;padding:4px;gap:3px;border-radius:var(--r-md)}.tbx.sm i{border-radius:3px}.tbx.sm svg{width:9px;height:9px}
+.allhome:hover .tbx,.allbox:hover .tbx{transform:scale(1.04)}.tbx{transition:transform var(--d-fast,100ms) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.tbx{transition:none}}
 .allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--info-bg);color:var(--text-primary);border:1px solid var(--line-default);text-decoration:none}
-.allhome svg{color:var(--info-fg)}
+
 .allhome:hover{border-color:var(--info-fg)}.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--text-secondary)}
 .me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
 .av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -165,12 +170,12 @@ textarea.inp{height:auto;padding:var(--s-3)}
   <section class="l-steps" style="padding-top:0">
     <h2>카톡으로 하던 일이 이렇게 바뀌어요</h2>
     <div><small>12.02 한가람 방</small><b>상품명이 빠져 6번 되물었어요</b><span class="sub">고래 카드는 상품 칸이 비면 보내지 않아요. 고래몰 상품 목록에서 골라 넣어요.</span></div>
-    <div><small>9월 북극곰 취합</small><b>중간에 끊겨 12월에 점주가 먼저 연락했어요</b><span class="sub">취합은 받는 중 → 마감 → 거래처 전달 → 끝, 단계가 모두에게 보여요.</span></div>
+    <div><small>9월 북극곰 주문 모으기</small><b>중간에 끊겨 12월에 점주가 먼저 연락했어요</b><span class="sub">주문 모으기는 모으는 중 → 모으기 마감 → 거래처에 주문 → 끝, 단계가 모두에게 보여요.</span></div>
     <div><small>10월 로열티·광선비</small><b>엑셀이 7개 돌았어요</b><span class="sub">자료보관함에 올리면 모두가 같은 파일을 봐요.</span></div>
   </section>
   <section class="l-steps" style="padding-top:0">
     <h2>업무는 8가지로 나눴어요</h2>
-    <div><b>발주</b><span class="sub">거래처별 오늘 발주서</span></div><div><b>행사·광선비</b><span class="sub">취합 단계와 응답 매장</span></div><div><b>상품</b><span class="sub">품절·가격 변경 요청</span></div><div><b>가맹점관리</b><span class="sub">점주 문의, 출고, 채권</span></div>
+    <div><b>발주</b><span class="sub">거래처별 오늘 발주서</span></div><div><b>행사·광선비</b><span class="sub">주문 모으기 단계와 응답 매장</span></div><div><b>상품</b><span class="sub">품절·가격 변경 요청</span></div><div><b>가맹점관리</b><span class="sub">점주 문의, 출고, 채권</span></div>
     <div><b>정산·입출금</b><span class="sub">송금·환불·입금 확인, 로열티</span></div><div><b>개발요청</b><span class="sub">상세페이지, 영상, 프로그램</span></div><div><b>공지</b><span class="sub">점주·직원 공지</span></div><div><b>긴급</b><span class="sub">맨 위 고정, 휴대폰 알림</span></div>
   </section>
   <section style="max-width:1120px;margin:0 auto;padding:0 var(--gutter) var(--s-14)"><div style="background:var(--bg-inverse);border-radius:var(--r-xl);padding:var(--s-8);display:flex;gap:var(--s-6);align-items:center;flex-wrap:wrap">
@@ -231,7 +236,7 @@ let ME='',WHO_SERVER=false,PLAN_OK=true;
 let D={owners:{},cstage:{},routines:[],camps:[],tasks:[],members:[],log:[],notices:[],chans:[],msgs:[],docs:[],blocks:[],partners:[],plans:[],menu:null};
 let CHAT=[],BUSY=false,ONLINE=[],WX=null,UI={ch:'',doneOpen:false,q:'',addC:false,planWho:'',area:-1,ownEdit:false,rOpen:false};
 // 업무 8가지: 화면 구조. stage(지금 고래웨어의 업무 칸) 값을 그대로 읽고 쓴다
-const CATS=[{id:'order',name:'발주',desc:'매일 거래처에 보내는 발주서',old:['발주·취합']},{id:'event',name:'행사·광선비',desc:'행사 등록부터 취합, 거래처 전달, 정산 연결까지',old:[]},
+const CATS=[{id:'order',name:'발주',desc:'매일 거래처에 보내는 발주서',old:['발주·취합']},{id:'event',name:'행사·광선비',desc:'행사 등록부터 주문 모으기, 거래처에 주문, 정산 연결까지',old:[]},
  {id:'product',name:'상품',desc:'품절, 가격·표시 변경, 단가·재고 문의',old:['상품·재고']},{id:'store',name:'가맹점관리',desc:'점주 문의, 출고 문제, 채권, 신규 가맹',old:['가맹점']},
  {id:'money',name:'정산·입출금',desc:'로열티, 광선비, 입금 확인·송금·환불·세금계산서, 거래처 원장',old:['정산','매출']},{id:'dev',name:'개발요청',desc:'상세페이지, 영상, POP, 링크, 프로그램',old:[]},
  {id:'notice',name:'공지',desc:'점주·직원 공지와 보낸 기록',old:[]},{id:'urgent',name:'긴급',desc:'맨 위에 고정되고 담당자에게 알림이 가요',old:[]}];
@@ -245,7 +250,7 @@ const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'
 const when=t=>{const d=new Date(t);return new Date().toDateString()===d.toDateString()?hm(t):(d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+hm(t)};
 const roleOf=n=>(D.members.find(m=>m.name===n)||{}).role||'';
 const full=n=>(roleOf(n)?roleOf(n)+' ':'')+n;
-const guessCat=s=>/긴급/.test(s)?'urgent':/취합|행사|광선비/.test(s)?'event':/발주|출고|배송/.test(s)?'order':/품절|단가|가격|재고|상품/.test(s)?'product':/점주|매장|가맹|채권/.test(s)?'store':/입금|송금|환불|세금계산서|정산|로열티|원장/.test(s)?'money':/공지/.test(s)?'notice':/영상|상세페이지|POP|링크|프로그램|디자인|개발/i.test(s)?'dev':'dev';
+const guessCat=s=>/긴급/.test(s)?'urgent':/취합|주문\s*모으|행사|광선비/.test(s)?'event':/발주|출고|배송/.test(s)?'order':/품절|단가|가격|재고|상품/.test(s)?'product':/점주|매장|가맹|채권/.test(s)?'store':/입금|송금|환불|세금계산서|정산|로열티|원장/.test(s)?'money':/공지/.test(s)?'notice':/영상|상세페이지|POP|링크|프로그램|디자인|개발/i.test(s)?'dev':'dev';
 const E=encodeURIComponent;
 const LOADERS={
   tasks:async()=>{D.tasks=(await rest('gw_tasks?select=id,title,owner,due,status,memo,stage,requester,created_by,updated_at,req_kind,req_status,routine_id&status=in.('+['할 일','진행 중','완료'].map(E).join(',')+')&order=id.desc&limit=500')).filter(x=>!TEST(x))},
@@ -288,8 +293,8 @@ const KIND={
    title:v=>`가격 변경 · ${v.product} ${v.before?won(v.before)+' → ':''}${won(v.after)}`,primary:()=>'가격 변경 요청',done:'고래몰 가격을 고치면 담당자가 동그라미를 눌러요.'},
  money:{cat:'money',name:'입출금',f:[['sub','종류','sel',['송금','환불','입금 확인']],['name','받는 분·보낸 분','text'],['bank','은행','text'],['account','계좌 (송금·환불)','text'],['amount','금액 (원)','money'],['reason','사유','text']],need:['name','amount'],
    check:v=>v.sub!=='입금 확인'&&!v.account?'송금·환불은 계좌를 적어 주세요':v.sub!=='입금 확인'&&!String(v.reason||'').trim()?'송금·환불은 사유를 적어 주세요':'',title:v=>`${v.sub} · ${v.name} ${won(v.amount)}`,primary:v=>v.sub==='입금 확인'?'입금 확인 요청':'송금 요청 보내기',done:'담당자가 처리하고 동그라미를 누르면 알려 드려요.'},
- collect:{cat:'event',name:'취합 열기',f:[['product','상품·행사','text'],['due','마감','date'],['ship','보낼 거래처','text']],need:['product','due'],
-   title:v=>`취합 열기 · ${v.product}`,primary:()=>'취합 요청 보내기',done:'점주 링크가 만들어지면 행사·광선비에 떠요.'},
+ collect:{cat:'event',name:'주문 모으기',f:[['product','상품·행사','text'],['due','마감','date'],['ship','보낼 거래처','text']],need:['product','due'],
+   title:v=>`주문 모으기 · ${v.product}`,primary:()=>'주문 모으기 요청 보내기',done:'점주 링크가 만들어지면 행사·광선비에 떠요.'},
  urgent:{cat:'urgent',name:'긴급',f:[['what','무슨 일','text']],need:['what'],title:v=>`[긴급] ${v.what}`,primary:()=>'긴급으로 알리기',done:'맨 위에 고정되고, 알림을 켠 담당자 휴대폰으로 알림이 가요.'},
  task:{cat:null,name:'할 일',f:[['what','할 일','text']],need:['what'],title:v=>v.what,primary:()=>'할 일에 넣기',done:''}
 };
@@ -310,7 +315,7 @@ function parseRule(t){const x=t.replace(/\s+/g,' ');
   if(/환불|송금|입금\s*(요청|해\s*주)/.test(x)){const bk=x.match(new RegExp('('+BANKS+')(은행)?')),nm=x.match(new RegExp('([가-힣]{2,4})\\s*(?:님)?\\s*(?:'+BANKS+')'))||x.match(/([가-힣]{2,4})\s*님/),ac=x.match(/(\d[\d-]{7,}\d)/);
     return{type:'money',v:{sub:/환불/.test(x)?'환불':'송금',name:nm?nm[1]:'',bank:bk?bk[1]:'',account:ac?ac[1]:'',amount:num(x.replace(ac?ac[1]:'@@','')),reason:((x.match(/(?:사유|->|→)[:\s]*([^\n]+)/)||[])[1]||'').replace(/^\s*사유\s*[:：]?\s*/,'').trim()}}}
   if(/입금\s*확인/.test(x)){const nm=x.match(/([가-힣]{2,4})\s*[\d,]+\s*원/)||x.match(/\d{2}\/\d{2}\s*([가-힣]{2,4})/);return{type:'money',v:{sub:'입금 확인',name:nm?nm[1]:'',bank:'',account:'',amount:num(x),reason:(x.match(/\(([^)]+)\)/)||[])[1]||''}}}
-  if(/취합/.test(x)&&/열어|열기|열자|링크|만들|받아\s*줘|받기/.test(x)&&!/마감|닫|끝내|단계|전달|알려|몇|어때|현황|받는\s*중|\?/.test(x))return{type:'collect',v:{product:x.replace(/취합.*$/,'').trim(),due:'',ship:/한가람/.test(x)?'한가람':''}};
+  if(/취합|주문\s*모으/.test(x)&&/열어|열기|열자|시작|링크|만들|받아\s*줘|받기/.test(x)&&!/마감|닫|끝내|단계|전달|알려|몇|어때|현황|받는\s*중|\?/.test(x))return{type:'collect',v:{product:x.replace(/(취합|주문\s*모으).*$/,'').trim(),due:'',ship:/한가람/.test(x)?'한가람':''}};
   return null}
 function cardOwner(type,v){const k=KIND[type],c=k.cat||guessCat(v.what||''),p=ownersOf(c);if(type==='money'&&v.sub==='입금 확인'&&p.includes(ME))return ME;return p[0]||ME}
 function newCard(type,v){const k=KIND[type];return{type,cat:k.cat||guessCat(v.what||''),v:Object.assign({},v),owner:cardOwner(type,v),due:type==='urgent'?today():(v.due||'')}}
@@ -325,19 +330,19 @@ function fieldHtml(i,c,f){const [key,label,kind,opt]=f,val=c.v[key]||'',id=`cf${
 
 // ── 업무별 흐름 ──
 const OLD=(to,label)=>`<a class="btn secondary s" href="gorae-ware.html#/${to}">${esc(label)}</a>`;
-const STAGES=['받는 중','마감','거래처 전달','끝'];
+const STAGES=['받는 중','마감','거래처 전달','끝'],SLAB={'받는 중':'모으는 중','마감':'모으기 마감','거래처 전달':'거래처에 주문','끝':'끝'},slab=x=>SLAB[x]||x; // 서버 값은 그대로, 화면 글자만 쉬운 말
 function stageOf(c){const s=(D.cstage||{})[c.slug];if(s&&s.s)return s.s;if(!c.open)return '마감';return c.deadline&&c.deadline<today()?'마감':'받는 중'}
 function flowOrder(){const sup=D.partners.filter(p=>p.kind==='유통사');
   return `<div><div class="lbl">거래처별 오늘 발주서</div>${sup.length?sup.map(p=>{const t=D.tasks.find(t=>t.title.includes(p.name)&&/발주서/.test(t.title)&&t.due===today());
     return `<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(p.name)}</b><small>${esc((p.memo||'').replace(/^\[비상\]\s*/,'').slice(0,60)||'마감 시간을 연락처 메모에 적어 두면 여기에 보여요')}</small></div>${t?`<button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${t.status==='완료'}" aria-label="오늘 ${esc(p.name)} 발주서 ${t.status==='완료'?'다시 열기':'보냈어요'}"><i>${ICON_CHECK}</i></button><span class="st ${t.status==='완료'?'ok':'warn'}">${t.status==='완료'?'보냈어요':'오늘 보낼 것'}</span>`:`<button class="btn secondary s" data-act="mkdaily" data-n="${esc(p.name)}">매일 할 일로 걸기</button>`}</div>`}).join(''):`<div class="sub">거래처가 없어요. <a href="#/contacts">연락처</a>에서 "유통사"로 넣으면 여기에 거래처별로 보여요.</div>`}
   <div class="callout" style="margin-top:var(--s-3)">이중발주 자동 표시는 점주 발주 자료가 고래웨어로 들어와야 돼요. 지금은 자료가 없어요 (개발 중 · 자료 필요).</div></div>`}
 function flowEvent(){const L=D.camps;
-  return `<div><div class="lbl">진행 중인 행사·취합</div>${L.length?L.map(c=>{const st=stageOf(c),i=STAGES.indexOf(st),nx=STAGES[i+1];
+  return `<div><div class="lbl">진행 중인 주문 모으기</div>${L.length?L.map(c=>{const st=stageOf(c),i=STAGES.indexOf(st),nx=STAGES[i+1];
     return `<div class="card2" style="margin:0 0 var(--s-3)"><div style="padding:var(--s-3) var(--s-4);display:flex;gap:var(--s-3);align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font:var(--t-title3)">${esc(c.title)}</b><div class="sub b3">${c.deadline?'마감 '+md(c.deadline)+(c.deadline>=today()&&st==='받는 중'?' (D-'+Math.round((new Date(c.deadline)-new Date(today()))/864e5)+')':'')+' · ':''}응답 ${c.responded} / ${c.stores}곳 · ${c.qty}병${c.amt?' · '+won(c.amt):''}</div>
     <div class="meter2" style="margin-top:var(--s-2);max-width:360px" role="progressbar" aria-label="참여한 가맹점" aria-valuemin="0" aria-valuemax="${c.stores||0}" aria-valuenow="${c.responded||0}"><i style="width:${c.stores?Math.min(100,Math.round(c.responded/c.stores*100)):0}%"></i></div></div>
     <a class="btn secondary s" href="gorae-ware.html#/collect/${E(c.slug)}">자세히</a></div>
-    <ol style="list-style:none;margin:0;padding:0 var(--s-4) var(--s-3);display:flex;gap:var(--s-1);flex-wrap:wrap" aria-label="단계">${STAGES.map((s,j)=>`<li class="b3" style="padding:var(--s-1) var(--s-3);border-radius:var(--r-full);font-weight:${j===i?700:500};background:${j<i?'var(--success-bg)':j===i?'var(--action-strong)':'var(--bg-sunken)'};color:${j<i?'var(--success-fg)':j===i?'var(--on-strong)':'var(--text-secondary)'}"${j===i?' aria-current="step"':''}>${j<i?'✓ ':''}${s}</li>`).join('')}</ol>
-    ${nx?`<div class="acts"><button class="btn ${nx==='거래처 전달'?'primary':'secondary'} s" data-act="cstep" data-slug="${esc(c.slug)}" data-to="${nx}">${nx==='마감'?'취합 마감하기':nx==='거래처 전달'?'거래처에 전달했어요':'끝내기'}</button>${(D.cstage||{})[c.slug]?`<span class="sub b3" style="align-self:center">${esc(D.cstage[c.slug].who)} · ${when(D.cstage[c.slug].at)}</span>`:''}</div>`:''}</div>`}).join(''):'<div class="sub">진행 중인 취합이 없어요.</div>'}
+    <ol style="list-style:none;margin:0;padding:0 var(--s-4) var(--s-3);display:flex;gap:var(--s-1);flex-wrap:wrap" aria-label="단계">${STAGES.map((s,j)=>`<li class="b3" style="padding:var(--s-1) var(--s-3);border-radius:var(--r-full);font-weight:${j===i?700:500};background:${j<i?'var(--success-bg)':j===i?'var(--action-strong)':'var(--bg-sunken)'};color:${j<i?'var(--success-fg)':j===i?'var(--on-strong)':'var(--text-secondary)'}"${j===i?' aria-current="step"':''}>${j<i?'✓ ':''}${slab(s)}</li>`).join('')}</ol>
+    ${nx?`<div class="acts"><button class="btn ${nx==='거래처 전달'?'primary':'secondary'} s" data-act="cstep" data-slug="${esc(c.slug)}" data-to="${nx}">${nx==='마감'?'모으기 마감하기':nx==='거래처 전달'?'거래처에 전달했어요':'끝내기'}</button>${(D.cstage||{})[c.slug]?`<span class="sub b3" style="align-self:center">${esc(D.cstage[c.slug].who)} · ${when(D.cstage[c.slug].at)}</span>`:''}</div>`:''}</div>`}).join(''):'<div class="sub">모으는 중인 주문이 없어요. 고래에게 "주문 모으기 시작해줘"라고 맡기면 점주 링크가 만들어져요.</div>'}
   <div class="sub b3">광선비는 지금 고래웨어 화면에서 계산해요. ${OLD('adfund','광선비 열기')}</div></div>`}
 function flowMoney(){return `<div><div class="lbl">자주 여는 화면</div><div class="form">${OLD('billing','로열티 청구')}${OLD('adfund','광선비')}${OLD('settle','정산')}${OLD('oct','10월 정산 명세')}</div></div>`}
 function routinesOf(id){const c=CATS.find(x=>x.id===id);return D.routines.filter(r=>c&&(r.stage===c.name||c.old.includes(r.stage)))}
@@ -372,6 +377,11 @@ let route={p:'home',x:''};
 const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m?{p:m[1],x:decodeURIComponent(m[2]||'')}:{p:'home',x:''}};
 const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const av=(n,me)=>`<span class="av${me?' me1':''}" title="${esc(full(n))}">${esc((n||'?').slice(0,1))}</span>`;
+// 전체 기능 묶음 그림: 휴대폰 앱 폴더처럼 작은 앱 아이콘 9개(매출·정산·재고·가맹점·홍보·발주·공지·사진·설정)
+const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--action-primary)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--success-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
+ ['var(--action-strong)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--danger-fg)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
+ ['var(--action-primary)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--success-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--action-strong)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
+const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d])=>`<i style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
 function drawSide(){const here=location.hash||'#/home';
   const row=(to,name,sub,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}><span class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
   const cats=CATS.map(c=>{const open=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id));const own=ownersOf(c.id).length?ownersOf(c.id):[...new Set(open.map(t=>t.owner).filter(Boolean))];
@@ -383,7 +393,7 @@ function drawSide(){const here=location.hash||'#/home';
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','나누지 않은 일','',etc):''}
   <div class="grp">함께 쓰는 곳</div>${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}
   <div class="grp">나와 고래</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/notes','고래 노트','고래가 배운 처리 순서',(D.notes||[]).length)}
-  <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span><b>전체 기능 ${menuCount()}개</b><small>지금 고래웨어 기능이 모두 여기 있어요</small></span><span class="go" aria-hidden="true">›</span></a>
+  <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}>${toolbox(true)}<span><b>전체 기능 ${menuCount()}개</b><small>지금 고래웨어 기능이 모두 여기 있어요</small></span><span class="go" aria-hidden="true">›</span></a>
   <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b style="font:600 14px/1.3 var(--font)">${esc(full(ME))}</b><small class="sub b3">로그아웃 · 이름 바꾸기</small></span></button>`}
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
@@ -396,9 +406,9 @@ function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D
   return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--action-strong)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
-  const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 맡기면 고래가 자료를 찾아 답하고, 공지·취합·할 일·담당 넘기기는 확인 카드로 처리해요.</p></div></div>`;
-  const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','받는 중인 취합 알려줘'],['맡기기','할 일로 넣어줘: ']];
-  const allCard=`<a class="allhome" href="#/all"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
+  const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 맡기면 고래가 자료를 찾아 답하고, 공지·주문 모으기·할 일·담당 넘기기는 확인 카드로 처리해요.</p></div></div>`;
+  const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','모으는 중인 주문 알려줘'],['맡기기','할 일로 넣어줘: ']];
+  const allCard=`<a class="allhome" href="#/all">${toolbox()}<span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
   if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`+loadBars();
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${esc(m.text)}</div></div>`:
    `<div class="msg in"><img src="ds/gorae/${m.wait?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래 <span class="aitag">AI 비서</span></b><div class="txt">${esc(m.text)}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
@@ -477,7 +487,7 @@ all(){if(!D.menu)return `<div class="h"><h2>전체 기능</h2><p>지금 고래�
 
 // ── 고래가 띄우는 실행 카드: 고래는 제안만, 사람이 누르면 그 사람 아이디로 지금 고래웨어 서버 기능을 부른다 ──
 const tOpts=done=>()=>D.tasks.filter(t=>done?t.status==='완료':t.status!=='완료').map(t=>[String(t.id),t.title.slice(0,46)+' · '+(t.owner||'담당 없음')]);
-const mOpts=()=>D.members.map(m=>[m.name,full(m.name)]),cOpts=()=>D.camps.map(c=>[c.slug,c.title+' · '+stageOf(c)]),chOpts=()=>D.chans.map(c=>[c.id,c.name]);
+const mOpts=()=>D.members.map(m=>[m.name,full(m.name)]),cOpts=()=>D.camps.map(c=>[c.slug,c.title+' · '+slab(stageOf(c))]),chOpts=()=>D.chans.map(c=>[c.id,c.name]);
 const rOpts=()=>D.routines.map(r=>[String(r.id),r.title+' · '+r.cadence]),catOpts=()=>CATS.filter(c=>c.id!=='urgent').map(c=>[c.name,c.name]);
 const TK=id=>D.tasks.find(t=>String(t.id)===String(id));
 const tSave=(t,ch)=>rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:t.status,...ch,who:ME}});
@@ -502,17 +512,17 @@ const ACTX={
   run:async v=>{const t=TK(v.task_id),prev=t.owner;await tSave(t,{owner:v.owner});return{msg:full(v.owner)+'님께 넘겼어요 · '+t.title,prev}},undo:(v,r)=>tSave(TK(v.task_id),{owner:r.prev})},
  due:{name:'기한 바꾸기',f:[['task_id','할 일','sel',tOpts(false)],['due','새 기한','date']],need:['task_id','due'],primary:'기한 바꾸기',reload:['tasks','log'],check:v=>TK(v.task_id)?'':'그 할 일을 찾지 못했어요',
   run:async v=>{const t=TK(v.task_id),prev=t.due||'';await tSave(t,{due:v.due});return{msg:'기한을 '+md(v.due)+'로 바꿨어요',prev}},undo:(v,r)=>tSave(TK(v.task_id),{due:r.prev||null})},
- collect_new:{name:'취합 열기',f:[['title','취합 이름','text'],['deadline','마감','date'],['period','기간·안내 (있으면)','text'],['items','상품 (한 줄에 하나)','area']],need:['title','deadline','items'],primary:'취합 열기 (점주 링크 만들기)',reload:['camps','log'],
+ collect_new:{name:'주문 모으기 시작',f:[['title','이름','text'],['deadline','마감','date'],['period','기간·안내 (있으면)','text'],['items','상품 (한 줄에 하나)','area']],need:['title','deadline','items'],primary:'주문 모으기 시작 (점주 링크 만들기)',reload:['camps','log'],
   check:v=>{const it=parseItems(v.items);return !it.length?'상품을 한 줄 이상 적어 주세요':it.length>80?'상품은 80개까지예요':it.some(x=>!x.name)?'상품명이 빈 줄이 있어요':v.deadline<today()?'마감이 오늘보다 앞이에요':''},
-  ask:v=>`"${v.title}" 취합을 열면 가맹점 전체가 신청할 수 있는 링크가 만들어져요. 열까요?`,
-  run:async v=>{const r=await rpc('gw_create_campaign',{p:{title:v.title,period:v.period||'',deadline:v.deadline,items:parseItems(v.items),who:ME}});return{slug:r.slug,link:new URL('collect.html?e='+r.slug,location.href).href,msg:'취합을 열었어요. 점주에게 링크를 보내 주세요'}},
+  ask:v=>`"${v.title}" 주문 모으기를 시작하면 가맹점 전체가 수량을 보낼 수 있는 링크가 만들어져요. 열까요?`,
+  run:async v=>{const r=await rpc('gw_create_campaign',{p:{title:v.title,period:v.period||'',deadline:v.deadline,items:parseItems(v.items),who:ME}});return{slug:r.slug,link:new URL('collect.html?e='+r.slug,location.href).href,msg:'주문 모으기를 시작했어요. 점주에게 링크를 보내 주세요'}},
   undo:(v,r)=>rpc('gw_set_campaign_open',{p_slug:r.slug,p_open:false,p_who:ME}),undoLabel:'닫기'},
- collect_close:{name:'취합 마감',f:[['slug','취합','sel',cOpts]],need:['slug'],primary:'취합 마감하기',reload:['camps','settings','log'],check:v=>D.camps.some(c=>c.slug===v.slug)?'':'그 취합을 찾지 못했어요',
+ collect_close:{name:'모으기 마감',f:[['slug','주문 모으기','sel',cOpts]],need:['slug'],primary:'모으기 마감하기',reload:['camps','settings','log'],check:v=>D.camps.some(c=>c.slug===v.slug)?'':'그 주문 모으기를 찾지 못했어요',
   ask:()=>'마감하면 점주 링크에서 더 받지 않아요. 마감할까요?',
   run:async v=>{const c=D.camps.find(x=>x.slug===v.slug),prev=stageOf(c);await rpc('gw_set_campaign_open',{p_slug:v.slug,p_open:false,p_who:ME});await rpc('gw_campaign_stage_save',{p_slug:v.slug,p_stage:'마감'});return{msg:'마감했어요 · '+c.title+' (응답 '+c.responded+' / '+c.stores+'곳)',prev}},
   undo:async(v,r)=>{await rpc('gw_set_campaign_open',{p_slug:v.slug,p_open:true,p_who:ME});await rpc('gw_campaign_stage_save',{p_slug:v.slug,p_stage:r.prev==='마감'?'받는 중':r.prev})}},
- collect_stage:{name:'취합 단계 바꾸기',f:[['slug','취합','sel',cOpts],['stage','단계','sel',()=>[['거래처 전달','거래처 전달'],['끝','끝']]]],need:['slug','stage'],primary:'단계 바꾸기',reload:['camps','settings','log'],check:v=>D.camps.some(c=>c.slug===v.slug)?'':'그 취합을 찾지 못했어요',
-  run:async v=>{const c=D.camps.find(x=>x.slug===v.slug),prev=stageOf(c);await rpc('gw_campaign_stage_save',{p_slug:v.slug,p_stage:v.stage});return{msg:c.title+' · '+v.stage+'(으)로 바꿨어요',prev}},undo:(v,r)=>rpc('gw_campaign_stage_save',{p_slug:v.slug,p_stage:r.prev})},
+ collect_stage:{name:'주문 모으기 단계 바꾸기',f:[['slug','주문 모으기','sel',cOpts],['stage','단계','sel',()=>[['거래처 전달','거래처에 주문'],['끝','끝']]]],need:['slug','stage'],primary:'단계 바꾸기',reload:['camps','settings','log'],check:v=>D.camps.some(c=>c.slug===v.slug)?'':'그 주문 모으기를 찾지 못했어요',
+  run:async v=>{const c=D.camps.find(x=>x.slug===v.slug),prev=stageOf(c);await rpc('gw_campaign_stage_save',{p_slug:v.slug,p_stage:v.stage});return{msg:c.title+' · '+slab(v.stage)+'(으)로 바꿨어요',prev}},undo:(v,r)=>rpc('gw_campaign_stage_save',{p_slug:v.slug,p_stage:r.prev})},
  help:{name:'도움 요청',f:[['title','무엇이 안 풀리나요','text']],need:['title'],primary:'도움 요청하기',reload:['blocks','log'],
   run:async v=>{const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:v.title,who:ME}});return{id:r&&r.id,msg:'도움을 요청했어요. 맡을 사람을 정해 주세요',go:r&&r.id?'#/help/'+r.id:'#/help'}},
   undo:(v,r)=>rpc('gw_block_save',{p:{action:'hide',id:r.id,who:ME}})},
@@ -577,7 +587,7 @@ function draw(keep){route=parse();const p=route.p;let h;
   const snap=keep?[...$('view').querySelectorAll('input,textarea,select')].filter(e=>e.type!=='file').map(e=>[(e.form&&e.form.dataset.form||'')+'|'+(e.form&&e.form.dataset.i||'')+'|'+(e.id||e.name)+'|'+(e.type==='checkbox'?e.value:''),e.type==='checkbox'?e.checked:e.value]):[];
   $('view').innerHTML=`<div class="wrap">${h}</div>`;drawSide();drawRight();
   if(snap.length){const m=new Map(snap);$('view').querySelectorAll('input,textarea,select').forEach(e=>{if(e.type==='file')return;const k=(e.form&&e.form.dataset.form||'')+'|'+(e.form&&e.form.dataset.i||'')+'|'+(e.id||e.name)+'|'+(e.type==='checkbox'?e.value:'');if(m.has(k)){if(e.type==='checkbox')e.checked=m.get(k);else if(!e.readOnly)e.value=m.get(k)}})} // 다른 사람이 바꿔서 다시 그려도 적던 내용은 남긴다
-  $('q').placeholder=innerWidth<=760?'고래 AI 비서에게 맡기기':p==='c'&&route.x!=='etc'?$('title').textContent+' 일을 고래 AI 비서에게 맡기기':'고래 AI 비서에게 맡기기 (예: 공지 올려줘, 취합 마감해줘)';
+  $('q').placeholder=innerWidth<=760?'고래 AI 비서에게 맡기기':p==='c'&&route.x!=='etc'?$('title').textContent+' 일을 고래 AI 비서에게 맡기기':'고래 AI 비서에게 맡기기 (예: 공지 올려줘, 주문 모으기 마감해줘)';
   if(p==='files')bindDrop();if(p==='all'&&!D.menu)loadMenu();if(p==='home'&&CHAT.length)window.scrollTo(0,document.body.scrollHeight)}
 function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dues=new Set(D.tasks.filter(t=>isOpen(t)&&t.due&&t.due.slice(0,7)===today().slice(0,7)).map(t=>+t.due.slice(8)));
   let cal='일월화수목금토'.split('').map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat(first);for(let d=1;d<=last;d++)cal+=`<span class="${d===now.getDate()?'td':''}${dues.has(d)?' due':''}">${d}</span>`;
@@ -664,8 +674,8 @@ const ACTS={
  gapok:async b=>{b.disabled=true;try{await rpc('gw_gorae_gap_done',{p_id:+b.dataset.id,p_who:ME});await load(['gaps','log']);toast('처리했어요로 표시했어요')}catch(e){toast('바꾸지 못했어요. '+e.message);b.disabled=false}draw()},
  noteEdit:b=>{UI.noteEdit=b.dataset.id||'new';draw()},noteDel:async b=>{const x=(D.notes||[]).find(n=>n.id==b.dataset.id);if(!x||!confirm('"'+x.topic+'" 노트를 지울까요? 고래가 이 순서를 더는 안내하지 않아요.'))return;try{await rpc('gw_gorae_note_save',{p:{id:x.id,topic:x.topic,steps:'',hidden:true,who:ME}});await load(['notes','log']);toast('지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}draw()},tog:b=>toggle(b.dataset.id),doneOpen:()=>{UI.doneOpen=!UI.doneOpen;draw()},ch:b=>{UI.ch=b.dataset.id;draw()},addC:()=>{UI.addC=!UI.addC;draw()},
  hreopen:async b=>{if(!confirm('다시 열까요? 원인 찾기 단계로 돌아가요.'))return;try{await hSave({action:'reopen',id:+b.dataset.id},'다시 열었어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
- cstep:async b=>{const to=b.dataset.to,slug=b.dataset.slug;if(to==='마감'&&!confirm('이 취합을 마감할까요? 점주 링크에서 더 받지 않아요.'))return;b.disabled=true;
-  try{if(to==='마감')await rpc('gw_set_campaign_open',{p_slug:slug,p_open:false,p_who:ME});await rpc('gw_campaign_stage_save',{p_slug:slug,p_stage:to});await load(['camps','settings','log']);toast(to==='마감'?'취합을 마감했어요':to==='거래처 전달'?'거래처 전달로 표시했어요':'행사를 끝냈어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
+ cstep:async b=>{const to=b.dataset.to,slug=b.dataset.slug;if(to==='마감'&&!confirm('주문 모으기를 마감할까요? 점주 링크에서 더 받지 않아요.'))return;b.disabled=true;
+  try{if(to==='마감')await rpc('gw_set_campaign_open',{p_slug:slug,p_open:false,p_who:ME});await rpc('gw_campaign_stage_save',{p_slug:slug,p_stage:to});await load(['camps','settings','log']);toast(to==='마감'?'모으기를 마감했어요':to==='거래처 전달'?'거래처 전달로 표시했어요':'행사를 끝냈어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
  mkdaily:async b=>{const n=b.dataset.n;b.disabled=true;try{await rpc('gw_save_routine',{p:{title:n+' 발주서 보내기',owner:ownersOf('order')[0]||ME,stage:'발주',cadence:'매일',day:1,who:ME}});await rpc('gw_routine_tick');await load(['routines','tasks','log']);toast(n+' 발주서를 매일 할 일로 걸었어요')}catch(e){toast('걸지 못했어요. '+e.message)}draw()},
  rstop:async b=>{const r=D.routines.find(x=>x.id==b.dataset.id);if(!r||!confirm('"'+r.title+'" 반복을 그만할까요? 이미 생긴 할 일은 남아요.'))return;try{await rpc('gw_save_routine',{p:{id:r.id,title:r.title,owner:r.owner,stage:r.stage,cadence:r.cadence,day:r.day,active:false,who:ME}});await load(['routines','log']);toast('반복을 그만했어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},ownEdit:()=>{UI.ownEdit=!UI.ownEdit;draw()},
  tip:b=>{const q=b.dataset.q;if(q.endsWith(': ')){$('q').value=q;$('q').focus()}else askGorae(q)},newchat:()=>{CHAT=[];draw()},cfno:b=>{CHAT[+b.dataset.i].action.cancel=true;draw()},
