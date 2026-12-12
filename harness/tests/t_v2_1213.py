@@ -62,6 +62,19 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME):
                     c = C.get(int(body.get('p_id', 0)))
                     if c and c['owner'] == who: c.update({k: v for k, v in body.get('p', {}).items() if k != 'who'})
                     return await j({'ok': True})
+            if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
+            if fn == 'gw_agent_inbox_list': return await j([v for v in st.setdefault('inbox', []) if v['status'] == '대기'])
+            if fn == 'gw_agent_create':
+                a = {'id': len(st.setdefault('agents', [])) + 1, 'name': (body.get('p') or {}).get('name'), 'key_tail': 'abcd', 'active': True, 'calls': 0, 'last_seen_at': None}
+                st['agents'].append(a); return await j({'id': a['id'], 'key': 'gwa_' + 'a' * 64, 'tail': 'abcd'})
+            if fn == 'gw_agent_set':
+                for a in st.setdefault('agents', []):
+                    if a['id'] == body.get('p_id'): a['active'] = bool((body.get('p') or {}).get('active'))
+                return await j({'ok': True})
+            if fn == 'gw_agent_inbox_decide':
+                for v in st.setdefault('inbox', []):
+                    if v['id'] == body.get('p_id') and v['status'] == '대기': v['status'] = (body.get('p') or {}).get('status')
+                st.setdefault('decided', []).append(body); return await j({'ok': True})
             if fn == 'gw_whoami': return await j({'member': member})
             if fn == 'gw_blocks_list': return await j({'rows': []})
             if fn == 'gw_partner_inbox': return await j({'partners': [{'id': 1, 'kind': '거래처', 'name': '[검수] 맥주상사', 'contact': '010-0000-0000', 'active': True}]})
@@ -85,13 +98,18 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME):
         except Exception: pass
     return h
 SESS = "sessionStorage.setItem('gw_sess',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Date.now()+36e5,email:'qa@goraeware.kr'}))"
-async def page(b, W, H, path='#/home', extra='', st=None, **kw):
+async def page(b, W, H, path='#/home', extra='', st=None, engine=False, wx=False, **kw):
     st = {} if st is None else st
     c = await b.new_context(viewport={'width': W, 'height': H})
-    await c.add_init_script(SESS + ";localStorage.setItem('gw_me',JSON.stringify('%s'));" % ME + extra)
+    await c.add_init_script(SESS + ";localStorage.setItem('gw_me',JSON.stringify('%s'));" % ME + ('' if engine else "localStorage.setItem('gw_noengine','true');") + extra)
     await c.route('**/*supabase.co/**', make(st, **kw))
     await c.route('**/cdn.jsdelivr.net/**', lambda r: r.abort())
-    await c.route('**/api.met.no/**', lambda r: r.abort())
+    async def met(route):
+        st.setdefault('wx', []).append(route.request.url)
+        if not wx: return await route.abort()
+        one = lambda t, v, sym: {'time': TD + t, 'data': {'instant': {'details': {'air_temperature': v}}, 'next_1_hours': {'summary': {'symbol_code': sym}}}}
+        await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'properties': {'timeseries': [one('T03:00:00Z', 3.4, 'partlycloudy_day'), one('T06:00:00Z', 7.9, 'cloudy'), one('T09:00:00Z', -1.2, 'clearsky_night')]}}))
+    await c.route('**/api.met.no/**', met)
     pg = await c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     await pg.goto(ROOT + FILE + path)
@@ -161,7 +179,7 @@ async def main():
 
         # ── C 대화 ──
         r = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{src:(m.querySelector('.msrc')||{}).innerText||'',acts:[...m.querySelectorAll('.mact button')].map(b=>(b.innerText.trim()||b.getAttribute('aria-label')))}})()")
-        check('C01 답 아래에 읽은 자료와 복사·다시 답하기·좋아요·아쉬워요가 있다', '할 일' in r['src'] and '직원·담당' in r['src'] and r['acts'] == ['복사', '다시 답하기', '좋아요', '아쉬워요'], r)
+        check('C01 답 아래에 읽은 자료와 복사·다시 답하기·소리로 듣기·좋아요·아쉬워요가 있다', '할 일' in r['src'] and '직원·담당' in r['src'] and r['acts'] == ['복사', '다시 답하기', '소리로 듣기', '좋아요', '아쉬워요'], r)
         n0 = len(st['asks']); await pg.click('[data-act=regen]'); await pg.wait_for_timeout(1300)
         check('C02 다시 답하기: 같은 질문을 다시 보내고 대화 줄 수는 그대로', len(st['asks']) == n0 + 1 and await pg.evaluate(NMSG) == 2, {'보낸수': len(st['asks']) - n0})
         await pg.click('[data-act=vote][data-v=down]'); await pg.wait_for_timeout(300)
@@ -267,15 +285,11 @@ async def main():
         check('F01 전체 기능의 모든 항목이 같은 틀 안에서 열리는 주소다(밖으로 나가는 링크 0개)', r['n'] == r['total'] and r['total'] >= 40 and r['out'] == 0, r)
         await go(pg, '#/f/sales', 400); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(2500)
         f = frame_of(pg)
-        r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:[...document.querySelectorAll('#goHead')].some(e=>e.getBoundingClientRect().width>0),home:off('.bar a[href=\"gorae-ware-next.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
+        r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:off('#goHead'),home:off('.bar a[href=\"gorae-ware-next.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
         o = await pg.evaluate("(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0};return{side:v('#side'),ask:v('#ask'),top:v('.top'),right:v('#right'),ctx:document.querySelector('#ctx').innerText,frameH:Math.round(document.querySelector('#fframe').getBoundingClientRect().height),doc:document.documentElement.scrollHeight,vh:innerHeight}})()")
-        check('F02 1440 매출 화면이 틀 안에 열리고 예전 화면의 메뉴·독·처음 링크는 숨는다(예전 고래 단추는 남긴다)', bool(f) and all(r.get(k) for k in ('side', 'dock', 'tab', 'go', 'home')) and r['hash'] == '#/sales' and 'Ctrl+K' not in r['ph'], r)
+        check('F02 1440 매출 화면이 틀 안에 열리고 예전 화면의 메뉴·독·처음 링크·예전 고래 단추는 숨는다(고래는 대화창 하나)', bool(f) and all(r.get(k) for k in ('side', 'dock', 'tab', 'go', 'home')) and r['hash'] == '#/sales' and 'Ctrl+K' not in r['ph'], r)
         check('F03 1440 바깥 틀(왼쪽 메뉴·입력창)은 그대로이고 머리줄은 하나, 화면이 두 번 스크롤되지 않는다', o['side'] and o['ask'] and not o['top'] and not o['right'] and '매출 화면에서 묻는 중' in o['ctx'] and o['frameH'] > 500 and o['doc'] <= o['vh'] + 1, o)
-        await f.click('#goHead'); await pg.wait_for_timeout(500)
-        gs = await f.evaluate("(()=>{const g=document.querySelector('.gorae-sheet');return{open:!!g&&g.getBoundingClientRect().width>0,q:!!document.querySelector('#goQ')}})()")
-        await f.click('#goX'); await pg.wait_for_timeout(300)
-        check('F02b 예전 화면의 고래(빠른 답·브리핑·소리로 읽기)가 틀 안에서도 그대로 열린다', gs['open'] and gs['q'], gs)
-        await pg.wait_for_timeout(1400)
+        await pg.wait_for_timeout(1700)
         bd = await pg.evaluate("(()=>{const r=document.querySelector('#side .mymenu .nav[href=\"#/f/tasks\"] .cnt');return r?r.innerText.trim():''})()")
         fb = await f.evaluate("String(badges().tasks||'')")
         check('F02c 예전 메뉴에 뜨던 확인할 것 숫자가 왼쪽 "내 메뉴"에 그대로 뜬다', fb != '' and fb != '0' and bd == fb, {'왼쪽메뉴': bd, '예전화면': fb})
@@ -305,12 +319,12 @@ async def main():
         c, pg, errs, st = await page(b, 390, 844, path='#/f/tasks'); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(2800)
         f = frame_of(pg)
         r = await pg.evaluate("({top:document.querySelector('.top').getBoundingClientRect().height,sw:document.documentElement.scrollWidth,w:innerWidth})")
-        mv = await f.evaluate("(()=>{const m=document.querySelector('#gwMenu'),g=document.querySelector('#goHead'),v=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right<=innerWidth+1;return v(m)&&v(g)})()") if f else False
+        mv = await f.evaluate("(()=>{const m=document.querySelector('#gwMenu'),g=document.querySelector('#goHead'),v=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right<=innerWidth+1;return v(m)})()") if f else False
         lw = await f.evaluate("[document.documentElement.scrollWidth,innerWidth]") if f else [0, 0]
         print('INFO 예전 할 일 화면 안쪽 가로 폭(띄어쓰기 없는 180자 제목 시험 자료):', lw, '· 예전 화면 자체의 특성이라 합격 기준에 넣지 않음', flush=True)
         if mv: await f.click('#gwMenu'); await pg.wait_for_timeout(400)
         opened = await pg.evaluate("document.querySelector('#side').classList.contains('open')")
-        check('F09 390 기능 화면은 머리줄이 하나이고(메뉴·고래 단추가 화면 안에 보임) 메뉴 단추로 왼쪽 메뉴가 열린다', r['top'] == 0 and mv and opened and r['sw'] <= r['w'] + 1 and not errs, {'r': r, '단추': mv, '열림': opened, 'errs': errs[:2]}); await c.close()
+        check('F09 390 기능 화면은 머리줄이 하나이고 그 머리줄의 메뉴 단추로 왼쪽 메뉴가 열린다', r['top'] == 0 and mv and opened and r['sw'] <= r['w'] + 1 and not errs, {'r': r, '단추': mv, '열림': opened, 'errs': errs[:2]}); await c.close()
 
         # ── G 업무 화면 ──
         c, pg, errs, st = await page(b, 1440, 900, path='#/c/order')
@@ -336,18 +350,83 @@ async def main():
         # ── K 막히지 않게 ──
         c, pg, errs, st = await page(b, 1440, 900)
         await pg.click('#side .me'); await pg.wait_for_timeout(300)
-        cl = await pg.evaluate("(()=>{const a=document.querySelector('#mmC');return a?a.getAttribute('href'):''})()")
+        cl = await pg.evaluate("({link:!!document.querySelector('#mmC'),any:/gorae-ware-classic/.test(document.documentElement.innerHTML)})")
         await pg.click('#mm3'); n0 = len(st['fb'])
         await pg.evaluate("for(let i=0;i<2;i++)window.dispatchEvent(new ErrorEvent('error',{message:'[검수] 시험 오류',filename:location.href}))"); await pg.wait_for_timeout(600)
         got = st['fb'][n0:]; pp = (got[0].get('p') if got else {}) or {}
-        check('K01 내 이름 메뉴에 "예전 화면으로"가 있고, 화면 오류는 이름 없이 자동 보고된다(같은 오류는 한 번만, 실제 서버 규칙의 종류로)', cl == 'gorae-ware-classic.html' and len(got) == 1 and pp.get('anon') is True and pp.get('kind') == '불편해요' and '시험 오류' in pp.get('body', '') and not pp.get('who'), {'링크': cl, '보고수': len(got)}); await c.close()
+        check('K01 예전 화면으로 가는 길은 없고, 화면 오류는 이름 없이 자동 보고된다(같은 오류는 한 번만, 실제 서버 규칙의 종류로)', not cl['link'] and not cl['any'] and len(got) == 1 and pp.get('anon') is True and pp.get('kind') == '불편해요' and '시험 오류' in pp.get('body', '') and not pp.get('who'), {'c': cl, '보고수': len(got)}); await c.close()
         c0 = await b.new_context(viewport={'width': 1440, 'height': 900})
         await c0.add_init_script(SESS + ";localStorage.setItem('gw_me',JSON.stringify('%s'));" % ME)
         async def down(route): await route.fulfill(status=500, content_type='application/json', body='{"message":"[검수] 서버 꺼짐"}')
         await c0.route('**/*supabase.co/**', down); await c0.route('**/cdn.jsdelivr.net/**', lambda r: r.abort()); await c0.route('**/api.met.no/**', lambda r: r.abort())
         pg = await c0.new_page(); await pg.goto(ROOT + FILE + '#/home'); await pg.wait_for_selector('#app:not([hidden])', timeout=30000); await pg.wait_for_timeout(1500)
-        fbk = await pg.evaluate("({txt:document.querySelector('#view').innerText,link:[...document.querySelectorAll('#view a,#errbar a')].map(a=>a.getAttribute('href'))})")
-        check('K02 서버가 답하지 않아 새 화면이 열리지 못하면 "예전 화면으로 열기"가 바로 보인다', '불러오지 못했어요' in fbk['txt'] and 'gorae-ware-classic.html' in fbk['link'], fbk); await c0.close()
+        fbk = await pg.evaluate("({txt:document.querySelector('#view').innerText,btn:[...document.querySelectorAll('#view button')].map(a=>a.innerText)})")
+        check('K02 서버가 답하지 않으면 무슨 일인지와 "다시 불러오기"가 보인다', '불러오지 못했어요' in fbk['txt'] and '다시 불러오기' in fbk['btn'], fbk); await c0.close()
+
+        # ── L 일정 한 줄 넣기 ──
+        c, pg, errs, st = await page(b, 1440, 900)
+        got = await pg.evaluate("(()=>{const T=s=>{const p=parseWhen(s,'2026-12-13');return [p.date,p.time,p.end,p.title].join('|')};return ['내일 오후 3시 수원점 미팅','12월 20일 10시~12시 본사 회의','금요일 종일 워크숍','다음 주 화요일 오전 9시 반 점검','모레 14:30 거래처 통화 1시간','오후 3시부터 5시까지 교육','17일 3시 미팅','12/24 저녁 7시 송년회','점주 간담회','1월 5일 시무식'].map(T)})()")
+        want = ['2026-12-14|15:00||수원점 미팅', '2026-12-20|10:00|12:00|본사 회의', '2026-12-18|||워크숍', '2026-12-22|09:30||점검', '2026-12-15|14:30|15:30|거래처 통화', '2026-12-13|15:00|17:00|교육', '2026-12-17|15:00||미팅', '2026-12-24|19:00||송년회', '2026-12-13|||점주 간담회', '2027-01-05|||시무식']
+        check('L01 한 줄에서 날짜·시간·제목을 읽는다(내일·요일·월일·오전오후·~까지·몇 시간 10가지)', got == want, [(g, w) for g, w in zip(got, want) if g != w])
+        tm = (KST + datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+        await pg.fill('#right form.evq input[name=line]', '내일 오후 3시 [검수] 미팅'); await pg.wait_for_timeout(200)
+        pv = await pg.evaluate("document.querySelector('#right form.evq .evq-p').innerText")
+        await pg.evaluate("drawRight()"); kept = await pg.input_value('#right form.evq input[name=line]')
+        ev = {}
+        async def grab(route):
+            if 'gw_event_save' in route.request.url: ev.update(json.loads(route.request.post_data or '{}'))
+            await route.fallback()
+        await pg.context.route('**/rest/v1/rpc/gw_event_save', grab)
+        await pg.click('#right form.evq button'); await pg.wait_for_timeout(800)
+        pp = ev.get('p') or {}
+        check('L02 오른쪽 달력 아래 한 줄 칸: 적는 동안 읽은 결과를 보여 주고(다시 그려도 글 유지), 넣으면 그 날짜·시간으로 저장한다', '오후 3시' in pv and '[검수] 미팅' in pv and kept == '내일 오후 3시 [검수] 미팅' and pp.get('at_date') == tm and pp.get('at_time') == '15:00' and pp.get('title') == '[검수] 미팅' and pp.get('owner') == ME and not errs, {'미리보기': pv, '저장': pp, 'errs': errs[:2]})
+        await go(pg, '#/day/' + TD); await pg.fill('#view form.evq input[name=line]', '10시~11시 반 [검수] 점검'); await pg.click('#view form.evq button'); await pg.wait_for_timeout(700)
+        pp = ev.get('p') or {}
+        check('L03 그날 화면의 한 줄 칸은 날짜를 안 적어도 그날로 넣는다', pp.get('at_date') == TD and pp.get('at_time') == '10:00' and pp.get('end_time') == '11:30' and pp.get('title') == '[검수] 점검' and await pg.evaluate("!!document.querySelector('#view form[data-form=event]')"), pp); await c.close()
+
+        # ── M 날씨 ──
+        c, pg, errs, st = await page(b, 1440, 900, wx=True)
+        await pg.wait_for_timeout(800)
+        w = await pg.evaluate("({txt:document.querySelector('#right .wx').innerText,btn:[...document.querySelectorAll('#right .wx button')].map(x=>x.innerText)})")
+        n1 = len(st['wx']); await pg.evaluate("weather()"); await pg.wait_for_timeout(500)
+        check('M01 위치를 허용하지 않아도 날씨가 보이고(서울 기준, 받은 시각 표시) 다시 받을 수 있다', '3°' in w['txt'] and '서울 기준' in w['txt'] and '받음' in w['txt'] and '최고 8°' in w['txt'] and '내 위치 날씨로 바꾸기' in w['btn'] and len(st['wx']) == n1 + 1 and not errs, w); await c.close()
+
+        # ── N 기능 아이콘 ──
+        c, pg, errs, st = await page(b, 1440, 900, path='#/all')
+        await pg.wait_for_function("Array.isArray(D.menu)", timeout=20000); await pg.wait_for_timeout(400)
+        n = await pg.evaluate("(()=>{const cards=[...document.querySelectorAll('#view .fcard')],col=[...document.querySelectorAll('#view .fgh')].map(h=>getComputedStyle(h.nextElementSibling.querySelector('.fi')).color);const f4=document.querySelector('#side .fi4');return{cards:cards.length,withIcon:cards.filter(c=>c.querySelector('.fi svg')).length,groups:col.length,colors:new Set(col).size,f4:!!f4&&f4.getBoundingClientRect().width>0&&new Set([...f4.children].map(i=>getComputedStyle(i).backgroundColor)).size,pins:[...document.querySelectorAll('#side .mymenu .nav')].filter(a=>a.querySelector('.fi svg')).length,total:D.menu.reduce((s,g)=>s+g[1].length,0),sw:[document.documentElement.scrollWidth,innerWidth]}})()")
+        check('N01 전체 기능 46개가 모두 색 아이콘과 함께 한 화면에 펼쳐지고(묶음 4개 색이 서로 다름), 왼쪽 메뉴의 전체 기능·내 메뉴에도 색 표시가 있다', n['cards'] == n['total'] and n['withIcon'] == n['total'] and n['groups'] == 4 and n['colors'] == 4 and n['f4'] == 4 and n['pins'] == 4 and n['sw'][0] <= n['sw'][1] + 1 and not errs, n); await c.close()
+
+        # ── O 바깥 에이전트 연결 ──
+        seed = {'inbox': [{'id': 7, 'agent_name': '[검수] 듀엣', 'tool': 'gw_card_task', 'args': {'what': '[검수] 에이전트가 올린 일'}, 'note': '', 'status': '대기', 'created_at': TD + 'T00:00:00Z'}]}
+        c, pg, errs, st = await page(b, 1440, 900, st=seed, path='#/agent')
+        await pg.wait_for_timeout(600)
+        a = await pg.evaluate("({side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',txt:document.querySelector('#view').innerText,special:getComputedStyle(document.querySelector('#side .nav.agent')).backgroundColor!==getComputedStyle(document.querySelector('#side a[href=\"#/board\"]')).backgroundColor})")
+        await pg.fill('#agN', '[검수] 새 에이전트'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agU'); url = await pg.input_value('#agU'); await pg.click('#ag2'); await pg.wait_for_timeout(300)
+        rows = await pg.evaluate("[...document.querySelectorAll('#agc .arow b')].map(e=>e.innerText)")
+        await pg.click('#agc [data-act=agtoggle]'); await pg.wait_for_timeout(500)
+        offtxt = await pg.evaluate("document.querySelector('#agc .arow small').innerText")
+        check('O01 에이전트 메뉴는 따로 눈에 띄고, 연결 주소를 만들면 한 번 보여 주며(MCP 주소), 끄고 켤 수 있다', a['side'] == '1' and a['special'] and '바깥 에이전트가 올린 제안 1건' in a['txt'] and '/functions/v1/gw-mcp/gwa_' in url and rows == ['[검수] 새 에이전트'] and offtxt.startswith('꺼짐'), {'a': {k: v for k, v in a.items() if k != 'txt'}, 'url': url[-30:], 'rows': rows, 'off': offtxt[:12]})
+        n0 = len(st['calls']); await pg.click('#view [data-act=inboxopen]'); await pg.wait_for_timeout(600)
+        cd = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{hash:location.hash,form:!!m&&!!m.querySelector('form'),val:m?[...m.querySelectorAll('input,textarea')].map(e=>e.value).join('|'):'',src:(CHAT[CHAT.length-1]||{}).src,inbox:(CHAT[CHAT.length-1]||{}).inbox}})()")
+        early = [v for v in st['calls'][n0:] if v.startswith(WRITES) or v == 'gw_agent_inbox_decide']
+        await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop(),f=m.querySelector('form');const b=f.querySelector('button.primary,button:not([type=button])');b.click()})()"); await pg.wait_for_timeout(1200)
+        dec = st.get('decided', []); wr = [v for v in st['calls'][n0:] if v in ('gw_save_task', 'gw_request_create')]
+        check('O02 에이전트 제안은 카드로 열릴 뿐이고(그 전에는 서버에 쓰지 않음), 사람이 누르면 실행되고 제안은 "완료"로 돌려준다', cd['hash'] == '#/home' and cd['form'] and '에이전트가 올린 일' in cd['val'] and cd['src'] == '[검수] 듀엣' and cd['inbox'] == 7 and not early and len(wr) == 1 and len(dec) == 1 and dec[0]['p']['status'] == '완료' and dec[0]['p_id'] == 7 and not errs, {'카드': cd, '먼저쓴것': early, '실행': wr, '돌려줌': dec[:1], 'errs': errs[:2]}); await c.close()
+
+        # ── W 고래 하나로 ──
+        c, pg, errs, st = await page(b, 1440, 900, engine=True)
+        await pg.wait_for_function("(()=>{try{return typeof document.querySelector('#fframe').contentWindow.goraeLocal==='function'&&Array.isArray(D.menu)}catch(e){return false}})()", timeout=40000); await pg.wait_for_timeout(1800)
+        n0 = len(st['asks']); await ask(pg, '내 할 일 알려줘', 1500)
+        w1 = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{txt:m.innerText,go:(m.querySelector('a[href^=\"#/f/\"]')||{getAttribute(){return ''}}).getAttribute('href'),acts:[...m.querySelectorAll('.mact button')].map(b=>(b.innerText.trim()||b.getAttribute('aria-label'))),badge:(document.querySelector('#side .mymenu .nav[href=\"#/f/tasks\"] .cnt')||{}).innerText||'',goHidden:getComputedStyle(document.querySelector('#fframe').contentDocument.querySelector('#goHead')||document.body).display==='none'||!document.querySelector('#fframe').contentDocument.querySelector('#goHead')}})()")
+        check('W01 예전 고래의 빠른 답이 같은 대화창에서 나온다(AI를 부르지 않음, 근거·바로 가기·AI로 더 자세히·소리로 듣기)', '열린 할 일' in w1['txt'] and '빠른 답' in w1['txt'] and len(st['asks']) == n0 and w1['go'] == '#/f/tasks' and 'AI로 더 자세히' in w1['acts'] and '소리로 듣기' in w1['acts'] and w1['badge'] != '', {k: (v[:60] if k == 'txt' else v) for k, v in w1.items()})
+        await pg.click('[data-act=regen]'); await pg.wait_for_timeout(1400)
+        w2 = await pg.evaluate("[...document.querySelectorAll('#view .msg.in')].pop().innerText")
+        check('W02 "AI로 더 자세히"를 누르면 같은 질문을 AI에게 보낸다', len(st['asks']) == n0 + 1 and '열려 있는 할 일은 2개' in w2, w2[:50])
+        n1 = len(st['calls']); await ask(pg, '오늘 브리핑', 1500)
+        w3 = await pg.evaluate("[...document.querySelectorAll('#view .msg.in')].pop().innerText")
+        await ask(pg, '매출 열어줘', 900); h = await pg.evaluate("location.hash")
+        check('W03 브리핑도 대화창에서 나오고, "매출 열어줘"는 그 화면을 연다. 예전 화면의 고래 단추는 숨겨 고래가 하나다', '할 일' in w3 and '빠른 답' in w3 and h == '#/f/sales' and w1['goHidden'] and not errs, {'브리핑': w3[:60], 'hash': h, 'errs': errs[:2]}); await c.close()
 
         # ── H 일정표 ──
         for W, H in ((1440, 900), (390, 844)):
@@ -379,8 +458,8 @@ async def main():
         wrote = [x for x in st['calls'][n0:] if x.startswith(WRITES)]
         check('I02 에이전트 제안은 확인 카드로만 올라오고 사람이 누르기 전에는 서버에 아무것도 쓰지 않는다', pr.get('ok') and pr.get('card') and r['card'] and '에이전트가 제안한 일' in r['val'] and r['bad'] is False and not wrote, {'제안': pr, '쓴요청': wrote})
         await go(pg, '#/agent')
-        a = await pg.evaluate("(()=>({h2:document.querySelector('#view h2').innerText,tiles:document.querySelectorAll('#view .stat3 > *').length,tools:document.querySelectorAll('#view .agrid .arow').length,want:Object.keys(KIND).length+Object.keys(ACTX).length,wait:document.querySelector('#view .stat3 b').innerText,side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',off:document.querySelector('#view .callout').innerText}))()")
-        check('I04 고래 에이전트 화면: 맡길 수 있는 일 전부(카드 정의 수와 같음)·기다리는 카드 수·바깥 연결 꺼짐 표시', a['h2'] == '고래 에이전트' and a['tiles'] == 3 and a['tools'] == a['want'] and a['want'] >= 20 and a['wait'] == '1' and a['side'] == '1' and '꺼져' in a['off'], a)
+        a = await pg.evaluate("(()=>({h2:document.querySelector('#view h2').innerText,tiles:document.querySelectorAll('#view .stat3 > *').length,tools:document.querySelectorAll('#view .agrid .arow').length,want:Object.keys(KIND).length+Object.keys(ACTX).length,wait:document.querySelector('#view .stat3 b').innerText,side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',off:document.querySelector('#agc').innerText,form:!!document.querySelector('#agN')}))()")
+        check('I04 고래 에이전트 화면: 맡길 수 있는 일 전부(카드 정의 수와 같음)·기다리는 카드 수·바깥 에이전트 연결 칸', a['h2'] == '고래 에이전트' and a['tiles'] == 3 and a['tools'] == a['want'] and a['want'] >= 20 and a['wait'] == '1' and a['side'] == '1' and 'MCP' in a['off'] and a['form'], {k: v for k, v in a.items() if k != 'off'})
         n1 = len(st['calls']); await pg.click('#view .agrid .arow[data-n=notice]'); await pg.wait_for_timeout(500)
         a2 = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{hash:location.hash,form:!!m&&!!m.querySelector('form'),src:(CHAT[CHAT.length-1]||{}).src||''}})()")
         wrote2 = [x for x in st['calls'][n1:] if x.startswith(WRITES)]
