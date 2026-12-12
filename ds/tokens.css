@@ -25,7 +25,7 @@
   --text-disabled:var(--gray-400);--text-inverse:#FFFFFF;--text-inverse-sub:#B9C3D3;--text-link:var(--brand-link);
   --line-default:#E7E5E1;--line-subtle:#F0EFEC;--line-strong:#D6D4CF;
   --action-primary:#1F1E1D;--action-primary-hover:#3A3936;--action-primary-press:#52504C;--on-primary:#FFFFFF;
-  --action-secondary:var(--gray-200);--on-secondary:var(--navy-900);
+  --action-secondary:#EAE9E5;--on-secondary:var(--navy-900);
   --action-strong:#1F1E1D;--on-strong:#FFFFFF;
   /* 사람마다 고유 색(이름으로 고정, 흰 글자 대비 4.8:1 이상) */
   --person-1:#9A3F8E;--person-2:#B9541F;--person-3:#946010;--person-4:#5A7A1C;--person-5:#1F7A72;--person-6:#2F64B5;--person-7:#6B4FBF;--person-8:#B4436C;
