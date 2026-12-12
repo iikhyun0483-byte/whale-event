@@ -296,10 +296,11 @@ const LOADERS={
 async function load(keys){await Promise.allSettled((keys||Object.keys(LOADERS)).map(k=>LOADERS[k]()))}
 
 // ── 누구인지: 서버가 아이디와 이름을 묶어 준다. 그 기능이 아직 없으면 이 기기에 적어 둔 이름을 쓴다 ──
-async function whoAmI(){try{const r=await rpc('gw_whoami');WHO_SERVER=true;ME=(r&&r.member)||''}catch(e){WHO_SERVER=false;ME=store.get('me','')}
+/* 공용 로그인(2026-12-12 김익현 이사 결정: 직원 모두 같은 아이디로 들어옴): 아이디에 이름이 묶여 있지 않으면 기기마다 이름을 골라 이 기기에 저장한다 */
+async function whoAmI(){try{const r=await rpc('gw_whoami');const m=(r&&r.member)||'';WHO_SERVER=!!m;ME=m||store.get('me','')}catch(e){WHO_SERVER=false;ME=store.get('me','')}
   if(ME&&!D.members.some(m=>m.name===ME))ME=WHO_SERVER?ME:'';
   if(!ME)await pickMe();store.set('me',ME)} // 지금 고래웨어(알림 설정 등)도 같은 이름을 쓰게
-function pickMe(){return new Promise(done=>{$('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pmT"><div><h2 id="pmT">누구세요?</h2><p class="sub" style="margin:0">${WHO_SERVER?'이 아이디를 쓰는 분을 한 번만 골라 주세요. 다음부터는 묻지 않아요.':'이 기기에서 쓸 이름을 골라 주세요.'}</p>
+function pickMe(){return new Promise(done=>{$('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pmT"><div><h2 id="pmT">누구세요?</h2><p class="sub" style="margin:0">${WHO_SERVER?'이 아이디를 쓰는 분을 한 번만 골라 주세요. 다음부터는 묻지 않아요.':'이 기기를 쓰는 분 이름을 골라 주세요. 이 기기에서는 다음부터 묻지 않아요. 할 일·공지·주문 모으기 기록이 이 이름으로 남아요.'}</p>
   ${D.members.map(m=>`<button class="btn secondary" data-pm="${esc(m.name)}">${esc(full(m.name))}</button>`).join('')}
   <details><summary class="tap" style="justify-content:flex-start">명단에 없어요</summary><div class="form" style="margin-top:var(--s-2)"><input class="inp grow" id="pmN" maxlength="20" placeholder="이름"><input class="inp grow" id="pmR" maxlength="30" placeholder="직급 (예: 부장)"><button class="btn strong s" id="pmAdd">넣기</button></div></details><div class="l-err" id="pmE" role="alert"></div></div></div>`;
   const set=async n=>{try{if(WHO_SERVER)await rpc('gw_whoami_set',{p_name:n});else store.set('me',n);ME=n;$('dlg').innerHTML='';done()}catch(e){$('pmE').textContent='정하지 못했어요. '+e.message}};
