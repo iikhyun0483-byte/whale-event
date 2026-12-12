@@ -9,9 +9,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ds/tokens.css?v=20261212k"><link rel="stylesheet" href="ds/components.css?v=20261212k">
 <style>
-/* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
-:root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
-/* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색에서 뽑은 값. 글자는 남색(대비 8:1 이상), 얇은 막대·선은 진한 하늘색(흰 바탕 대비 4:1 이상) */
+/* 근거: docs/gorae-ware-next-evidence.md · 제이콥의 법칙: Gemini Neural Expressive UI 오마주 */
+:root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg);
+  /* Gemini 오마주: 블루-퍼플 그라디언트 배경 */
+  --gm-blue:rgba(114,151,253,.18);--gm-purple:rgba(165,138,247,.14);--gm-bg:linear-gradient(180deg,rgba(232,238,255,.5) 0%,rgba(245,243,255,.3) 40%,var(--bg-surface) 100%)}
 /* 배색은 ds/tokens.css 한 곳에서 정한다(고래웨어 모든 화면 공통) */
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
@@ -39,46 +40,50 @@ input,select,textarea{font:inherit;color:inherit}
 .l-steps h2{grid-column:1/-1;font:var(--t-title1);margin:0}.l-steps div{background:var(--bg-page);border-radius:var(--r-lg);padding:var(--s-6)}
 .l-steps b{display:block;font:var(--t-title3);margin:var(--s-1) 0}.l-steps small{font:var(--t-body3);color:var(--text-secondary);font-weight:600}
 /* 앱 3단 */
+/* Gemini 오마주: 3단 레이아웃 */
 #app{display:flex;min-height:100vh}
-.side{width:264px;flex:none;background:var(--bg-page);border-right:1px solid var(--line-default);padding:var(--s-3);display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:var(--s-2);height:48px}.brand img{width:32px;height:32px;border-radius:var(--r-full);object-fit:cover}.brand b{font:800 18px/1 var(--font);letter-spacing:-.02em}.brand{height:auto;min-height:48px;padding:var(--s-1) 0}.brand .bt{display:flex;flex-direction:column;gap:4px;min-width:0}.brand small{font:600 11px/1.35 var(--font);color:var(--text-secondary);word-break:keep-all}
-.side .grp{font:600 12px/1 var(--font);color:var(--text-secondary);padding:var(--s-4) var(--s-3) var(--s-2)}
-.nav{display:flex;align-items:center;gap:var(--s-2);min-height:var(--touch);padding:var(--s-1) var(--s-3);border-radius:var(--r-md);text-decoration:none;width:100%;text-align:left}
-.nav:hover{background:var(--bg-sunken)}.nav[aria-current="page"]{background:var(--bg-sunken);font-weight:700}
-.nav span.n{flex:1;min-width:0}.nav b{display:block;font:600 15px/1.3 var(--font)}.nav small{display:block;font:var(--t-body3);color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{width:264px;flex:none;background:var(--bg-surface);border-right:none;padding:var(--s-4) var(--s-3);display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:var(--s-3);min-height:52px;padding:var(--s-2) var(--s-2)}.brand img{width:28px;height:28px;border-radius:var(--r-md);object-fit:cover}.brand b{font:700 18px/1 var(--font);letter-spacing:-.01em;color:var(--text-primary)}.brand .bt{display:flex;flex-direction:column;gap:2px;min-width:0}.brand small{display:none}
+.side .grp{font:600 11px/1 var(--font);color:var(--text-tertiary);padding:var(--s-5) var(--s-3) var(--s-2);text-transform:uppercase;letter-spacing:.04em}
+.nav{display:flex;align-items:center;gap:var(--s-3);min-height:40px;padding:var(--s-1) var(--s-3);border-radius:var(--r-full);text-decoration:none;width:100%;text-align:left;font:500 14px/1.4 var(--font);color:var(--text-primary);transition:background var(--d-fast)}
+.nav:hover{background:var(--bg-subtle)}.nav[aria-current="page"]{background:var(--bg-sunken);font-weight:600}
+.nav span.n{flex:1;min-width:0}.nav b{display:block;font:500 14px/1.3 var(--font)}.nav small{display:none}
 .cnt{font:700 12px/1 var(--font);padding:3px 8px;border-radius:var(--r-full);background:var(--bg-sunken)}.cnt.hot{background:var(--danger-bg);color:var(--danger-fg)}
-.newbtn{border:1px solid var(--line-strong);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-2);font-weight:700;justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%}
-.aitag{display:inline-block;margin-left:var(--s-1);padding:0 var(--s-2);border-radius:var(--r-full);background:var(--bg-sunken);color:var(--text-primary);font:var(--t-caption);line-height:1.7;vertical-align:middle}
-.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--bg-surface);border:1px solid var(--line-default);color:var(--text-primary);text-decoration:none;min-height:64px}
+.newbtn{border:1px solid var(--line-default);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-3);font:500 14px/1 var(--font);justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%;border-radius:var(--r-full);min-height:40px}
+.aitag{display:none}
+.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0;padding:var(--s-2) var(--s-3);border-radius:var(--r-full);background:transparent;border:none;color:var(--text-primary);text-decoration:none;min-height:40px}
 
-.allbox:hover,.allhome:hover{background:var(--bg-subtle)}.allbox[aria-current="page"]{background:var(--bg-subtle);border-color:var(--line-strong)}
-.allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--text-secondary)}.allbox .go{margin-left:auto;font-size:18px}
+.allbox:hover,.allhome:hover{background:var(--bg-subtle)}.allbox[aria-current="page"]{background:var(--bg-sunken)}
+.allbox b{display:block;font:500 14px/1.3 var(--font)}.allbox small{display:none}.allbox .go{display:none}
 .tbx{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:64px;height:64px;padding:6px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:var(--sh-md)}
 .tbx i{display:grid;place-items:center;border-radius:5px}.tbx svg{width:12px;height:12px}
 .tbx.sm{width:44px;height:44px;padding:4px;gap:3px;border-radius:var(--r-md)}.tbx.sm i{border-radius:3px}.tbx.sm svg{width:9px;height:9px}
 .allhome:hover .tbx,.allbox:hover .tbx{transform:scale(1.04)}.tbx{transition:transform var(--d-fast,100ms) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.tbx{transition:none}}
-.allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--bg-surface);border:1px solid var(--line-default);color:var(--text-primary);text-decoration:none}
-
-.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--text-secondary)}
-.me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
+.allhome{display:none}
+.me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-full);width:100%;text-align:left}.me:hover{background:var(--bg-subtle)}.me b{display:block;font:500 13px/1.3 var(--font)}.me small{display:block;font:400 11px/1 var(--font);color:var(--text-tertiary)}
 .av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
 
-main{flex:1;min-width:0;background:var(--bg-surface);display:flex;flex-direction:column;min-height:100vh}
-.top{display:flex;align-items:center;gap:var(--s-3);min-height:60px;padding:var(--s-2) var(--s-6);border-bottom:1px solid var(--line-default);flex-wrap:wrap;position:sticky;top:0;background:var(--bg-surface);z-index:5}
-.top h1{font:var(--t-title3);margin:0;flex:1;min-width:0}
+main{flex:1;min-width:0;background:var(--gm-bg);display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:var(--s-3);min-height:52px;padding:var(--s-2) var(--s-6);border-bottom:none;flex-wrap:wrap;position:sticky;top:0;background:transparent;z-index:5}
+.top h1{font:600 16px/1 var(--font);margin:0;flex:1;min-width:0;color:var(--text-primary)}
 .on{display:flex;align-items:center;gap:var(--s-1);font:600 13px/1 var(--font);color:var(--success-fg)}.dot{width:8px;height:8px;border-radius:var(--r-full);background:var(--success-fg)}
-@keyframes pulse{50%{opacity:.35}}.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:var(--s-2)}.dots i{width:7px;height:7px;border-radius:var(--r-full);background:var(--brand);animation:dotb 1.2s var(--ease-inout) infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dotb{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}.live{animation:pulse 2s var(--ease-inout) infinite}
+@keyframes pulse{50%{opacity:.35}}.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:var(--s-2)}.dots i{width:7px;height:7px;border-radius:var(--r-full);background:var(--brand);animation:dotb 1.2s var(--ease-inout) infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dotb{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}
+/* Gemini 오마주: AI 생각 중 그라디언트 글로우 */
+.msg .gm-think{height:3px;border-radius:2px;background:linear-gradient(90deg,#4285F4,#A855F7,#EC4899,#4285F4);background-size:300% 100%;animation:gm-flow 2s linear infinite;margin:var(--s-2) 0}
+@keyframes gm-flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@media (prefers-reduced-motion:reduce){.msg .gm-think{animation:none}}.live{animation:pulse 2s var(--ease-inout) infinite}
 @keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
-#view{flex:1;padding:var(--s-8) var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-5)}
-.hello{display:flex;align-items:center;gap:var(--s-5);padding-top:var(--s-6)}.hello img{width:64px;height:64px;border-radius:var(--r-xl);object-fit:cover;flex:none}
-.hello h2{font:var(--t-display);letter-spacing:var(--ls-display);margin:0}.hello p{font:var(--t-body1);color:var(--text-secondary);margin:var(--s-2) 0 0}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-3)}
-.chipb{text-align:left;border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);min-height:64px;background:var(--bg-surface)}.chipb:hover{border-color:var(--text-primary)}
-.chipb small{display:block;font:600 13px/1.4 var(--font);color:var(--text-secondary)}
-.msg{display:flex;gap:var(--s-3);align-items:flex-start}.msg img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover;flex:none}
-.msg.meq{justify-content:flex-end}.msg.meq>div{background:var(--bg-page);border-radius:var(--r-xl);padding:var(--s-2) var(--s-4);max-width:80%}
-.msg .txt{white-space:pre-wrap}.card2{border:1px solid var(--line-strong);border-radius:var(--r-lg);overflow:hidden;margin-top:var(--s-3)}
+#view{flex:1;padding:0 var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-4)}
+/* Gemini 오마주: 인사 + 추천칩 */
+.hello{display:none}
+.chips{display:flex;gap:var(--s-2);flex-wrap:wrap;justify-content:center;max-width:720px;margin:0 auto}
+.chipb{text-align:left;border:1px solid var(--line-default);border-radius:var(--r-full);padding:var(--s-2) var(--s-4);min-height:40px;background:var(--bg-surface);font:400 14px/1.4 var(--font);transition:background var(--d-fast)}.chipb:hover{background:var(--bg-subtle);border-color:var(--line-strong)}
+.chipb small{display:none}
+/* Gemini 오마주: 메시지 버블 */
+.msg{display:flex;gap:var(--s-3);align-items:flex-start}.msg img{width:32px;height:32px;border-radius:var(--r-full);object-fit:cover;flex:none}
+.msg.meq{justify-content:flex-end}.msg.meq>div{background:var(--bg-subtle);border-radius:20px;padding:var(--s-3) var(--s-4);max-width:75%;font:400 15px/1.6 var(--font)}
+.msg .txt{white-space:pre-wrap;font:400 15px/1.7 var(--font)}.card2{border:1px solid var(--line-strong);border-radius:var(--r-lg);overflow:hidden;margin-top:var(--s-3)}
 .card2 h3{margin:0;font:var(--t-title3);padding:var(--s-3) var(--s-4);background:var(--bg-subtle);border-bottom:1px solid var(--line-default)}
 .card2 .g{display:grid;grid-template-columns:96px 1fr;gap:var(--s-2) var(--s-4);padding:var(--s-3) var(--s-4);align-items:center}@media (max-width:760px){.card2 .g{grid-template-columns:1fr;gap:var(--s-1)}.card2 .g label{margin-top:var(--s-2)}}.row .tedit{display:block;flex:1;min-width:0;text-align:left;background:none;border:0;padding:var(--s-1) 0;cursor:pointer;color:inherit;font:inherit;min-height:var(--touch)}.tedit:hover b{text-decoration:underline}.card2 .g label{color:var(--text-secondary);font:var(--t-body3)}
 .inp{height:var(--touch);border:1px solid var(--line-strong);border-radius:var(--r-md);padding:0 var(--s-3);background:var(--bg-surface);width:100%;min-width:0}
@@ -133,7 +138,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .act{display:flex;align-items:center;gap:var(--s-1);border-bottom:1px solid var(--line-subtle)}.act input[type=text]{flex:1;border:0;background:transparent;height:var(--touch);font-weight:600;min-width:0}
 .act.done input[type=text]{text-decoration:line-through;color:var(--text-secondary)}
 /* 오른쪽 */
-.right{width:312px;flex:none;border-left:1px solid var(--line-default);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-4);position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg-surface)}
+.right{width:300px;flex:none;border-left:none;padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-4);position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg-surface)}
 .wx{background:var(--sky);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
 .wx .r1{display:flex;align-items:center;gap:var(--s-3)}.wx .big{font:800 22px/1.1 var(--font);letter-spacing:-.02em}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font:500 12px/22px var(--font)}.cal b{font:600 11px/18px var(--font);color:var(--text-secondary)}
@@ -141,13 +146,14 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .cal .due::after{content:"";position:absolute;left:50%;bottom:-3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--danger-fg)}
 .urg{display:block;text-align:left;border:1px solid var(--danger-fg);background:var(--danger-bg);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);width:100%}.urg small{display:block;color:var(--danger-fg);font-weight:700}
 .feed div{display:flex;gap:var(--s-2);padding:var(--s-1) 0;font:var(--t-body3)}.feed .av{width:24px;height:24px;font-size:11px}
-#composer{position:sticky;bottom:0;background:var(--bg-surface);padding:var(--s-3) var(--s-6) var(--s-4)}
-#composer form{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:var(--s-2);border:1px solid var(--line-strong);border-radius:28px;padding:6px;box-shadow:var(--sh-md);background:var(--bg-surface)}
-#composer .face{position:relative;width:40px;height:40px;flex:none}#composer .face img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover}#composer .face i{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--success-fg);border:2px solid var(--bg-surface)}
-#composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:var(--t-body1);resize:none;padding:10px 0;max-height:160px;line-height:1.5}
+#composer{position:sticky;bottom:0;background:transparent;padding:var(--s-3) var(--s-6) var(--s-5)}
+#composer form{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:var(--s-2);border:1px solid var(--line-default);border-radius:28px;padding:8px 8px 8px 12px;box-shadow:0 2px 12px rgba(0,0,0,.06);background:var(--bg-surface);transition:box-shadow var(--d-fast)}
+#composer form:focus-within{border-color:var(--line-strong);box-shadow:0 4px 20px rgba(0,0,0,.1)}
+#composer .face{display:none}
+#composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 15px/1.5 var(--font);resize:none;padding:8px 4px;max-height:480px}
 #composer form{align-items:flex-end}
-#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--brand);color:var(--on-brand);flex:none}#composer .go:hover{background:var(--brand-hover)}#composer .go:active{background:var(--brand-press)}
-#composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:var(--t-body3);color:var(--text-secondary)}
+#composer .go{width:40px;height:40px;border-radius:var(--r-full);background:#D3E3FD;color:#1A73E8;flex:none;transition:background var(--d-fast)}#composer .go:hover{background:#A8C7FA}#composer .go:active{background:#7CACF8}
+#composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:400 12px/1.4 var(--font);color:var(--text-tertiary)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;gap:var(--s-3);align-items:center;z-index:50;max-width:calc(100% - 40px)}
 #toast button{color:var(--brand);font-weight:700;min-height:var(--touch)}
 .dlg{position:fixed;inset:0;background:var(--bg-overlay);z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--s-4)}
@@ -186,17 +192,16 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .cal .cd.ev::before{right:50%;transform:translateX(50%);background:var(--success-fg)}
 .cal .cd.ev.due::before{transform:translateX(calc(50% - 5px))}
 .cal .cd.ev.due::after{transform:translateX(calc(50% + 5px))}
-body.side-off.right-off .gw-landmark{display:flex}.gw-landmark{display:none;flex-direction:column;align-items:center;text-align:center;padding:var(--s-10) var(--s-6) var(--s-8);gap:var(--s-3);margin:0 auto var(--s-6);max-width:760px;position:relative}
-.gw-landmark img{width:140px;height:140px;border-radius:var(--r-xl);object-fit:cover}
-.gw-landmark h1{font:900 36px/1.1 var(--font);margin:var(--s-2) 0 0;letter-spacing:-.01em;background:linear-gradient(90deg,var(--brand-ink),#7B5BD9,var(--amber-600));-webkit-background-clip:text;background-clip:text;color:transparent}
-.gw-landmark .sub1{font:600 15px/1.4 var(--font);color:var(--text-primary);opacity:.82}
-.gw-landmark .sub2{font:500 14px/1.4 var(--font);color:var(--text-secondary);margin-top:2px}
-body.side-off.right-off{background:radial-gradient(ellipse 80% 60% at 20% 0%,rgba(114,215,253,.22),transparent 60%),radial-gradient(ellipse 70% 55% at 85% 30%,rgba(165,138,247,.20),transparent 65%),radial-gradient(ellipse 90% 70% at 50% 100%,rgba(239,174,71,.14),transparent 60%),var(--bg-page)}
-body.side-off.right-off .wx-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 30% 20%,rgba(114,215,253,.18),transparent 70%),radial-gradient(ellipse 50% 40% at 80% 60%,rgba(165,138,247,.16),transparent 70%);animation:gw-soft 18s ease-in-out infinite alternate}
-@keyframes gw-soft{0%{transform:translate(0,0) scale(1)}100%{transform:translate(2%,1%) scale(1.04)}}
-@media (prefers-reduced-motion:reduce){body.side-off.right-off .wx-glow{animation:none}}
-body.side-off.right-off #ask{max-width:760px;margin:0 auto}
-body.side-off.right-off #q{font:500 17px/1.5 var(--font);min-height:56px}
+/* Gemini 오마주: 홈 랜딩 — 가운데 큰 인사 텍스트 + 필 입력창, 여백 충분 */
+.gw-landmark{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(40px,12vh,120px) var(--s-6) var(--s-8);gap:var(--s-4);margin:0 auto;max-width:760px;position:relative}
+.gw-landmark img{width:48px;height:48px;border-radius:var(--r-lg);object-fit:cover}
+.gw-landmark h1{font:400 36px/1.2 var(--font);margin:var(--s-2) 0 0;letter-spacing:-.02em;color:var(--text-primary)}
+.gw-landmark .sub1{font:400 16px/1.5 var(--font);color:var(--text-secondary);max-width:28em}
+.gw-landmark .sub2{display:none}
+/* Gemini 오마주: 블루-퍼플 배경 그라디언트(항상 적용) */
+.wx-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(114,151,253,.15),transparent 70%),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(165,138,247,.10),transparent 70%);animation:gw-soft 20s ease-in-out infinite alternate}
+@keyframes gw-soft{0%{transform:translate(0,0) scale(1)}100%{transform:translate(1%,.5%) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.wx-glow{animation:none}}
 body.side-off.right-off #view .hello{display:none}
 .ev-chips .chip{min-height:40px;padding:0 var(--s-3);border-radius:var(--r-full);border:1px solid var(--line-default);background:var(--bg-surface);color:var(--text-primary);font:600 14px/1 var(--font);cursor:pointer}
 .ev-chips .chip[aria-pressed="true"]{background:var(--action-primary);color:var(--on-primary);border-color:var(--action-primary)}
@@ -466,13 +471,13 @@ function drawSide(){const here=location.hash||'#/home';
     const hot=open.some(t=>isUrgent(t)||(t.due&&t.due<=today()));return row('#/c/'+c.id,c.name,own.length?own.map(full).join(' · '):'',open.length,hot)}).join('');
   const etc=D.tasks.filter(t=>isOpen(t)&&catOf(t)==='etc'&&!isUrgent(t)).length;
   const help=D.blocks.filter(b=>b.step<3).length;
-  $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" style="display:flex;align-items:center;gap:var(--s-2);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><span class="bt"><b>고래웨어</b><small>고래맥주창고 본사<br>AI 통합업무 프로그램</small></span></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
-  <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>고래와 새 대화</a>
-  <div class="grp">업무</div>${cats}${etc?row('#/c/etc','나누지 않은 일','',etc):''}
-  <div class="grp">함께 쓰는 곳</div>${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}
-  <div class="grp">나와 고래</div>${PLAN_ON?row('#/plan','만다라트','내 일과 동료 일 한눈에'):''}${row('#/notes','고래 노트','고래가 배운 처리 순서',(D.notes||[]).length)}
-  <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}>${toolbox(true)}<span><b>전체 기능 ${menuCount()}개</b><small>지금 고래웨어 기능이 모두 여기 있어요</small></span><span class="go" aria-hidden="true">›</span></a>
-  <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b style="font:600 14px/1.3 var(--font)">${esc(full(ME))}</b><small class="sub b3">로그아웃 · 이름 바꾸기</small></span></button>`}
+  /* Gemini 오마주: 깔끔한 사이드바 — 로고 + 새대화 + 업무 목록 + 하단 프로필 */
+  $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" data-act="newchat" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
+  <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새 대화</a>
+  <div class="grp">업무</div>${cats}${etc?row('#/c/etc','기타','',etc):''}
+  <div class="grp">도구</div>${row('#/board','게시판')}${row('#/files','자료보관함')}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}${row('#/notes','고래 노트')}
+  <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}><span><b>전체 기능 ${menuCount()}개</b></span></a>
+  <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>로그아웃</small></span></button>`}
 const dayOpts=c=>c==='매주'?'월화수목금토일'.split('').map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join(''):c==='매월'?Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join(''):'<option value="1">매일</option>';
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
@@ -491,13 +496,12 @@ function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D
   return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--text-secondary)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
-  const landmark=`<div class="gw-landmark"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><h1>고래웨어</h1><div class="sub1">고래맥주창고 본사 AI 통합업무 프로그램</div><div class="sub2">고래에게 물어보거나 왼쪽 메뉴에서 일을 시작해 보세요</div></div>`;
-  const head=landmark+`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'}</p></div></div>`;
-  const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','모으는 중인 주문 알려줘'],['부탁하기','할 일로 넣어줘: ']];
-  const allCard=`<a class="allhome" href="#/all">${toolbox()}<span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
-  if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`+loadBars();
+  /* Gemini 오마주: 깔끔한 인사 + 추천칩만 */
+  const landmark=`<div class="gw-landmark"><img src="ds/gorae/hello.webp" alt="고래"><h1>${esc(ME)}님, 무엇을 할까요?</h1><div class="sub1">${mine.length?`남은 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}`:'남은 할 일이 없어요'}</div></div>`;
+  const tips=[mine.length?'내 할 일 알려줘':'열려 있는 할 일 알려줘','지난달 매출 순위 알려줘','모으는 중인 주문 알려줘','할 일로 넣어줘: '];
+  if(!CHAT.length)return landmark+`<div class="chips">${tips.map(b=>`<button class="chipb" data-act="tip" data-q="${esc(b)}">${esc(b)}${b.endsWith(': ')?'<span class="sub" style="color:var(--text-tertiary);margin-left:4px">이어서 적기</span>':''}</button>`).join('')}</div>`;
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${(m.files||[]).map(n=>`<span class="fchip" title="${esc(n)}">파일 · ${esc(n)}</span>`).join('')}${m.files&&m.files.length&&m.text?'<br>':''}${esc(m.text)}</div></div>`:
-   `<div class="msg in"><img src="ds/gorae/${m.wait?'act-search':m.err?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래 <span class="aitag">AI 비서</span></b><div class="txt">${esc(m.text)}${m.wait?'<span class="dots" role="status" aria-label="고래가 답을 쓰는 중"><i></i><i></i><i></i></span>':''}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
+   `<div class="msg in"><img src="ds/gorae/${m.wait?'act-search':m.err?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0">${m.wait?'<div class="gm-think"></div>':''}<div class="txt">${esc(m.text)}${m.wait?'<span class="dots" role="status" aria-label="고래가 답을 쓰는 중"><i></i><i></i><i></i></span>':''}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
   const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
   const as=id==='etc'?[]:ownersOf(id),extra=[...new Set(open.map(t=>t.owner).filter(n=>n&&!as.includes(n)))],pill=n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> 남은 일 ${open.filter(t=>t.owner===n).length}개</span>`;
@@ -849,7 +853,7 @@ document.addEventListener('click',function(e){const b=e.target.closest('[data-ev
 document.addEventListener('input',function(e){const t=e.target;if(t&&(t.name==='at_time'||t.name==='end_time')){const f=t.form;if(f&&f.dataset.form==='event')evAdjust(f)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a!=='go'&&b.tagName!=='A')e.preventDefault();ACTS[a]&&ACTS[a](b);if(b.closest('.side')&&a!=='menu'&&a!=='mem'&&innerWidth<=760)ACTS.closeAll()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('ask').requestSubmit()}});
-$('q').addEventListener('input',()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px'});
+$('q').addEventListener('input',()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,480)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){ACTS.closeAll();if($('dlg').querySelector('#mm3'))$('dlg').innerHTML=''}});
 // 찾기 칸: 목록만 다시 그린다(커서 유지)
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.det)UI[d.dataset.det]=d.open},true);
