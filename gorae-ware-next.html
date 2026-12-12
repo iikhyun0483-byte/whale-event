@@ -159,6 +159,14 @@ textarea.inp{height:auto;padding:var(--s-3)}
  .l-copy h1{font-size:32px}#composer p{display:none}body.typing #composer{display:none}.hello h2{font:var(--t-title1)}.hello img{width:48px;height:48px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
 #scrim{position:fixed;inset:0;background:var(--bg-overlay);z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.h.urg{flex-direction:row;align-items:center;gap:var(--s-4);padding:var(--s-4);background:var(--danger-bg);border-radius:var(--r-lg)}
+.h.urg img{width:72px;height:72px;border-radius:var(--r-lg);object-fit:cover;flex:none}.h.urg h2{color:var(--danger-fg)}
+.empty2.urg img{width:96px;height:96px}
+.side a.nav[href="#/c/urgent"] b{color:var(--danger-fg);display:inline-flex;align-items:center;gap:var(--s-2)}
+.side a.nav[href="#/c/urgent"] b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--danger-fg)}
+.side a.nav[href="#/c/urgent"][aria-current]{background:var(--danger-bg)}
+@media (prefers-reduced-motion:no-preference){.side a.nav[href="#/c/urgent"] .cnt.hot{animation:urgpulse 1.6s ease-out infinite}}
+@keyframes urgpulse{50%{opacity:.55}}
 </style>
 </head>
 <body>
@@ -448,15 +456,15 @@ home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
   const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
   const as=id==='etc'?[]:ownersOf(id),extra=[...new Set(open.map(t=>t.owner).filter(n=>n&&!as.includes(n)))],pill=n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> 남은 일 ${open.filter(t=>t.owner===n).length}개</span>`;
-  let h=`<div class="h">${CIMG[c.id]?``:''}<div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>
+  let h=id==='urgent'?`<div class="h urg"><img src="ds/gorae/work-urgent.webp" alt="사이렌을 가리키는 고래"><div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>`:`<div class="h"><div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>
   <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span style="flex:1">담당</span>${id!=='etc'?`<button class="tap b3" data-act="ownEdit" aria-expanded="${UI.ownEdit}" style="min-height:var(--touch);min-width:var(--touch);padding:0 var(--s-2);font-weight:700;color:var(--text-primary)">${UI.ownEdit?'닫기':'담당 정하기'}</button>`:''}</div>
   ${UI.ownEdit&&id!=='etc'?`<form class="form in" data-form="owners" data-cat="${id}" style="margin-bottom:var(--s-2)">${D.members.map(m=>`<label class="pill tap" style="cursor:pointer"><input type="checkbox" name="o" value="${esc(m.name)}"${as.includes(m.name)?' checked':''}> ${esc(full(m.name))}</label>`).join('')}<button class="btn primary s">담당 저장</button></form>`:''}
   ${as.length?as.map(pill).join(''):(UI.ownEdit?'':`<span class="sub">아직 정하지 않았어요. "담당 정하기"로 정하면 모두에게 같이 보여요.</span>`)}
   ${extra.length?`<div class="lbl" style="margin-top:var(--s-3)">이 일을 같이 하고 있는 사람</div>${extra.map(pill).join('')}`:''}</div>`;
-  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><label class="dlab"><span>기한</span><input class="inp" type="date" name="due" aria-label="기한(선택)"></label><button class="btn primary">할 일 넣기</button></form>`;
+  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><label class="dlab"><span>기한</span><input class="inp" type="date" name="due" aria-label="기한(선택)"></label><button class="btn ${id==='urgent'?'danger':'primary'}">${id==='urgent'?'긴급으로 알리기':'할 일 넣기'}</button></form>`;
   if(id==='notice')h+=VIEW.notices();
   if(id==='dev')h+=VIEW.gaps();if(id==='order')h+=flowOrder();if(id==='event')h+=flowEvent();if(id==='money')h+=flowMoney();
-  h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
+  h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):id==='urgent'?`<div class="empty2 urg"><img src="ds/gorae/work-urgent.webp" alt="">지금 긴급한 일이 없어요.</div>`:`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
   h+=flowRoutine(id);
   if(done.length)h+=`<div><button class="tap sub" data-act="doneOpen" aria-expanded="${UI.doneOpen}" style="justify-content:flex-start">끝난 일 ${done.length}개 ${UI.doneOpen?'접기':'보기'}</button>${UI.doneOpen?done.slice(0,30).map(taskRow).join(''):''}</div>`;
   return h},
