@@ -161,14 +161,17 @@ textarea.inp{height:auto;padding:var(--s-3)}
  .l-copy h1{font-size:32px}#composer p{display:none}body.typing #composer{display:none}.hello h2{font:var(--t-title1)}.hello img{width:48px;height:48px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
 #scrim{position:fixed;inset:0;background:var(--bg-overlay);z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.h.urg{flex-direction:row;align-items:center;gap:var(--s-4);padding:var(--s-4);background:var(--danger-bg);border-radius:var(--r-lg)}
-.h.urg img{width:72px;height:72px;border-radius:var(--r-lg);object-fit:cover;flex:none}.h.urg h2{color:var(--urgent,var(--danger-fg))}
-.empty2.urg img{width:96px;height:96px}
+.h.urgh{flex-direction:row;align-items:center;gap:var(--s-4);padding:var(--s-4);background:var(--danger-bg);border-radius:var(--r-lg)}
+.h.urgh img{width:72px;height:72px;border-radius:var(--r-lg);object-fit:cover;flex:none}.h.urgh h2{color:var(--urgent,var(--danger-fg))}
+.empty2.urge img{width:96px;height:96px}
 .side a.nav[href="#/c/urgent"] b{color:var(--urgent,var(--danger-fg));display:inline-flex;align-items:center;gap:var(--s-2)}
 .side a.nav[href="#/c/urgent"] b::before{content:"";width:20px;height:20px;flex:none;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%2018v-5a5%205%200%200%201%2010%200v5z%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%2218%22%20width%3D%2215%22%20height%3D%223%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M12%202v3M4.2%205.2l2.1%202.1M19.8%205.2l-2.1%202.1M1.5%2012h2.5M20%2012h2.5%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%2018v-5a5%205%200%200%201%2010%200v5z%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%2218%22%20width%3D%2215%22%20height%3D%223%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M12%202v3M4.2%205.2l2.1%202.1M19.8%205.2l-2.1%202.1M1.5%2012h2.5M20%2012h2.5%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;background:var(--urgent,var(--danger-fg))}
 .side a.nav[href="#/c/urgent"][aria-current]{background:var(--danger-bg)}
 @media (prefers-reduced-motion:no-preference){.side a.nav[href="#/c/urgent"] .cnt.hot{animation:urgpulse 1.6s ease-out infinite}}
 @keyframes urgpulse{50%{opacity:.55}}
+.form[data-form="task"] .memo-in{flex:1 1 100%;resize:vertical;min-height:56px;font:inherit;line-height:1.5}
+.form[data-form="task"] .memo-n{flex:1 1 100%;text-align:right;margin-top:calc(var(--s-1) * -1)}
+.memo-pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;color:var(--text-secondary);font:var(--t-body3);margin-top:2px;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -434,7 +437,7 @@ function drawSide(){const here=location.hash||'#/home';
 const dayOpts=c=>c==='매주'?'월화수목금토일'.split('').map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join(''):c==='매월'?Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join(''):'<option value="1">매일</option>';
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
-  <button class="bd tap tedit" data-act="tedit" data-id="${t.id}" aria-expanded="${UI.tedit==t.id}" title="눌러서 고치기"><b>${esc(t.title)}</b><small>${t.owner?esc(full(t.owner)):'담당 없음'}${t.requester&&t.requester!==t.owner?' · 요청 '+esc(t.requester):''}${t.due?' · '+md(t.due)+'까지':''}${t.memo?' · 메모 있음':''}</small></button>
+  <button class="bd tap tedit" data-act="tedit" data-id="${t.id}" aria-expanded="${UI.tedit==t.id}" title="눌러서 고치기"><b>${esc(t.title)}</b><small>${t.owner?esc(full(t.owner)):'담당 없음'}${t.requester&&t.requester!==t.owner?' · 요청 '+esc(t.requester):''}${t.due?' · '+md(t.due)+'까지':''}</small>${t.memo?`<span class="memo-pv">${esc(t.memo)}</span>`:''}</button>
   <span class="st ${done?'ok':late?'danger':td?'warn':''}">${done?'끝':late?'기한 지남':td?'오늘 마감':esc(t.status)}</span></div>${UI.tedit==t.id?taskEdit(t):''}`}
 function taskEdit(t){return `<form class="card2 in tedit-f" data-form="tedit" data-id="${t.id}" style="margin:var(--s-1) 0 var(--s-3)"><div class="g">
   <label for="te_t">할 일</label><input class="inp" id="te_t" name="title" maxlength="190" value="${esc(t.title)}">
@@ -458,15 +461,15 @@ home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
   const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
   const as=id==='etc'?[]:ownersOf(id),extra=[...new Set(open.map(t=>t.owner).filter(n=>n&&!as.includes(n)))],pill=n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> 남은 일 ${open.filter(t=>t.owner===n).length}개</span>`;
-  let h=id==='urgent'?`<div class="h urg"><img src="ds/gorae/work-urgent.webp" alt="사이렌을 가리키는 고래"><div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>`:`<div class="h hi">${CIMG[c.id]?`<img class="hic" src="ds/gorae/${CIMG[c.id]}.webp" alt="">`:''}<div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>
+  let h=id==='urgent'?`<div class="h urgh"><img src="ds/gorae/work-urgent.webp" alt="사이렌을 가리키는 고래"><div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>`:`<div class="h hi">${CIMG[c.id]?`<img class="hic" src="ds/gorae/${CIMG[c.id]}.webp" alt="">`:''}<div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>
   <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span style="flex:1">담당</span>${id!=='etc'?`<button class="tap b3" data-act="ownEdit" aria-expanded="${UI.ownEdit}" style="min-height:var(--touch);min-width:var(--touch);padding:0 var(--s-2);font-weight:700;color:var(--text-primary)">${UI.ownEdit?'닫기':'담당 정하기'}</button>`:''}</div>
   ${UI.ownEdit&&id!=='etc'?`<form class="form in" data-form="owners" data-cat="${id}" style="margin-bottom:var(--s-2)">${D.members.map(m=>`<label class="pill tap" style="cursor:pointer"><input type="checkbox" name="o" value="${esc(m.name)}"${as.includes(m.name)?' checked':''}> ${esc(full(m.name))}</label>`).join('')}<button class="btn primary s">담당 저장</button></form>`:''}
   ${as.length?as.map(pill).join(''):(UI.ownEdit?'':`<span class="sub">아직 정하지 않았어요. "담당 정하기"로 정하면 모두에게 같이 보여요.</span>`)}
   ${extra.length?`<div class="lbl" style="margin-top:var(--s-3)">이 일을 같이 하고 있는 사람</div>${extra.map(pill).join('')}`:''}</div>`;
-  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><label class="dlab"><span>기한</span><input class="inp" type="date" name="due" aria-label="기한(선택)"></label><button class="btn ${id==='urgent'?'danger':'primary'}">${id==='urgent'?'긴급으로 알리기':'할 일 넣기'}</button></form>`;
+  if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><label class="dlab"><span>기한</span><input class="inp" type="date" name="due" aria-label="기한(선택)"></label><label class="sr" for="tM">자세한 내용</label><textarea class="inp memo-in" id="tM" name="memo" rows="${id==='urgent'?4:2}" maxlength="2000" placeholder="${id==='urgent'?'알릴 내용을 자세히 적어 주세요. 담당자 알림에 앞부분이 같이 가요.':'자세한 내용 (선택) · 여러 줄 가능'}"></textarea><small class="sub b3 memo-n" aria-live="polite">0/2000</small><button style="margin-left:auto" class="btn ${id==='urgent'?'danger':'primary'}">${id==='urgent'?'긴급으로 알리기':'할 일 넣기'}</button></form>`;
   if(id==='notice')h+=VIEW.notices();
   if(id==='dev')h+=VIEW.gaps();if(id==='order')h+=flowOrder();if(id==='event')h+=flowEvent();if(id==='money')h+=flowMoney();
-  h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):id==='urgent'?`<div class="empty2 urg"><img src="ds/gorae/work-urgent.webp" alt="">지금 긴급한 일이 없어요.</div>`:`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
+  h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):id==='urgent'?`<div class="empty2 urge"><img src="ds/gorae/work-urgent.webp" alt="">지금 긴급한 일이 없어요.</div>`:`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
   h+=flowRoutine(id);
   if(done.length)h+=`<div><button class="tap sub" data-act="doneOpen" aria-expanded="${UI.doneOpen}" style="justify-content:flex-start">끝난 일 ${done.length}개 ${UI.doneOpen?'접기':'보기'}</button>${UI.doneOpen?done.slice(0,30).map(taskRow).join(''):''}</div>`;
   return h},
@@ -638,7 +641,7 @@ function draftSave(f){if(!draftOk(f)||(f.dataset.dme!=null&&f.dataset.dme!==ME))
 function draftClear(f){if(draftOk(f))try{sessionStorage.removeItem(draftKey(f))}catch(e){}}
 function draftRestore(){document.querySelectorAll('#view form[data-form]').forEach(f=>{f.dataset.dme=ME||''});if(!ME)return;document.querySelectorAll('#view form[data-form]').forEach(f=>{if(!draftOk(f))return;let v=null;try{v=JSON.parse(sessionStorage.getItem(draftKey(f))||'null')}catch(e){}if(!v)return;
   for(const e of f.elements){if(!e.name||!(e.name in v)||e.readOnly)continue;const typed=e.tagName==='SELECT'?false:!!e.value.trim();if(!typed&&v[e.name]!=null&&v[e.name]!=='')e.value=v[e.name]}})}
-document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(f)draftSave(f)},true);
+document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(f)draftSave(f);if(e.target.classList&&e.target.classList.contains('memo-in')){const n=f&&f.querySelector('.memo-n');if(n)n.textContent=e.target.value.length+'/2000'}},true);
 document.addEventListener('change',e=>{const f=e.target&&e.target.form;if(f)draftSave(f)},true);
 document.addEventListener('submit',e=>draftClear(e.target),true);
 function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(null,'','#/home');route=parse()}const p=route.p;let h;
@@ -711,7 +714,7 @@ async function askCore(q,att,w){BUSY=true;
   w.wait=false;BUSY=false;draw()}
 const FORMS={
  async task(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(c=>c.id===f.dataset.cat);if(!v.title.trim()){toast('할 일을 한 줄 적어 주세요');f.elements.title.focus();return false}
-  const urgent=c.id==='urgent';await saveTask({title:(urgent&&!/^\[긴급\]/.test(v.title)?'[긴급] ':'')+v.title.trim(),owner:v.owner,due:v.due||(urgent?today():''),stage:urgent?'':c.name});f.reset();toast(full(v.owner)+'님 할 일에 넣었어요')},
+  const urgent=c.id==='urgent';await saveTask({title:(urgent&&!/^\[긴급\]/.test(v.title)?'[긴급] ':'')+v.title.trim(),owner:v.owner,due:v.due||(urgent?today():''),stage:urgent?'':c.name,memo:(v.memo||'').trim()});f.reset();const mn=f.querySelector('.memo-n');if(mn)mn.textContent='0/2000';toast(full(v.owner)+'님 할 일에 넣었어요')},
  async confirm(f){const m=CHAT[+f.dataset.i],c=m.action,k=KIND[c.type],fd=Object.fromEntries(new FormData(f));
   k.f.forEach(([key])=>{if(key in fd)c.v[key]=String(fd[key]).trim()});c.owner=fd._owner||c.owner;c.due=fd._due||c.due;if(fd._cat)c.cat=fd._cat;c.tried=true;
   const miss=k.need.filter(key=>!String(c.v[key]||'').trim()),bad=k.check?k.check(c.v):'';if(miss.length||bad){c.err=bad||'빈 칸을 채워 주세요';draw();const e=f.querySelector('[name="'+(miss[0]||'account')+'"]');e&&e.focus();return false}
