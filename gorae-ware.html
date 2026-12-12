@@ -235,6 +235,7 @@ textarea.field{min-height:7.5em;line-height:1.6;resize:vertical}.compose textare
 .gw-login-box p{font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-3);text-align:center}.gw-login-box label{font:var(--t-body3);font-weight:600;color:var(--text-primary);margin-top:var(--s-2)}
 .gw-login-box .gw-login-err{color:var(--danger-fg);min-height:1.4em;margin:var(--s-1) 0;text-align:left}.gw-login-box small{font:var(--t-caption);color:var(--text-tertiary);text-align:center;margin-top:var(--s-2)}
 .side a[href$="#/c/urgent"]{color:var(--urgent,var(--danger-fg));font-weight:700;display:flex;align-items:center;gap:var(--s-2)}.side a[href$="#/c/urgent"]::before{content:"";width:20px;height:20px;flex:none;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%2018v-5a5%205%200%200%201%2010%200v5z%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%2218%22%20width%3D%2215%22%20height%3D%223%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M12%202v3M4.2%205.2l2.1%202.1M19.8%205.2l-2.1%202.1M1.5%2012h2.5M20%2012h2.5%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%2018v-5a5%205%200%200%201%2010%200v5z%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%2218%22%20width%3D%2215%22%20height%3D%223%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M12%202v3M4.2%205.2l2.1%202.1M19.8%205.2l-2.1%202.1M1.5%2012h2.5M20%2012h2.5%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;background:var(--urgent,var(--danger-fg))}
+textarea.field{min-height:96px;line-height:1.55;resize:vertical;font:inherit;word-break:keep-all}textarea.field[rows="2"]{min-height:72px}
 </style>
 </head>
 <body>
@@ -568,7 +569,7 @@ async function recordMove(pre){if(!await needMe())return;if(!SK.locs)SK.locs=awa
     ${nf?`<label>${k==='매장 간 이동'?'보내는 매장':hq?'장소':'매장'}<select class="field" id="rmL"><option value="">고르기</option>${opt(lv,hq)}</select></label>`:''}
     ${nt?`<label>받는 매장<select class="field" id="rmT"><option value="">고르기</option>${opt(tv,false)}</select></label>`:''}
     <label>${k==='실사 조정'?'직접 센 수량 (개, 없으면 0)':'수량 (개)'}<input class="field" id="rmQ" inputmode="numeric" maxlength="7" value="${esc(qv)}" placeholder="${k==='실사 조정'?'예: 24':'예: 24'}"></label>
-    <label>메모 (선택)<input class="field" id="rmN" maxlength="300" value="${esc(nv)}" placeholder="예: 거래명세서 번호, 사유"></label>
+    <label>메모 (선택)<textarea class="field" id="rmN" maxlength="300" placeholder="예: 거래명세서 번호, 사유" rows="2" data-grow="1">${esc(nv)}</textarea></label>
     <p class="callout warn" id="rmE" hidden style="margin:0"></p></div>
     <div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn ghost" id="rmX">취소</button><button type="button" class="btn strong" id="rmOk">기록하기</button></div></div>`;
     const keep=()=>{qv=m.querySelector('#rmQ').value;nv=m.querySelector('#rmN').value;const L=m.querySelector('#rmL'),T=m.querySelector('#rmT');if(L)lv=L.value;if(T)tv=T.value};
@@ -913,7 +914,7 @@ function newCamp(){
   setCrumb('발주·주문 모으기','새 주문 모으기');
   view(`<div class="head"><div><h1>새 주문 모으기 만들기</h1><p>만들면 바로 점주용 링크와 단톡방에 올릴 문구가 생겨요. 개발 요청 없이 직접 만듭니다.</p></div></div>
   <div class="panel" style="padding:var(--s-6)"><div class="f"><label class="w2">제목<input id="cT" class="field" maxlength="80" placeholder="예: 발렌타인 21년 수량 취합"></label><label>마감일<input id="cD" type="date" class="field"></label><label>대상<input class="field" value="전 가맹점 ${D.stores.length}곳" disabled></label>
-  <label class="w4">점주에게 보일 안내<input id="cP" class="field" maxlength="300" placeholder="예: 희망 수량 조사이며 주문·결제를 확정하지 않습니다"></label></div>
+  <label class="w4">점주에게 보일 안내<textarea id="cP" class="field" maxlength="300" placeholder="예: 희망 수량 조사이며 주문·결제를 확정하지 않습니다" rows="3" data-grow="1"></textarea></label></div>
   <h2 class="h">상품 <small>엑셀에서 여러 줄(상품명·용량·입수·단가)을 복사해 첫 칸에 붙여 넣으면 한 번에 들어가요</small></h2>
   <div class="tbl"><table><thead><tr><th>상품명</th><th>용량(ml)</th><th>박스 입수</th><th>단가(원, 선택)</th><th></th></tr></thead><tbody id="cItems"></tbody></table></div>
   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="cAdd">상품 줄 추가</button></div>
@@ -1333,7 +1334,7 @@ async function kpi(){
   }else if(sub==='기준값'){
     const mine=(D.baseRows||[]).filter(r=>r.who===ME).slice(0,20),all=D.baseRows||[];
     body=`<div class="panel" style="padding:var(--s-6)"><p style="margin:0 0 var(--s-4);color:var(--text-secondary)">직원마다 1주일만, 하루 끝에 아래 일에 쓴 시간을 적어 주세요. 도입일 전에 적은 것은 "도입 전", 뒤에 적은 것은 "도입 후"로 자동 비교돼요.</p>
-    <div class="f"><label>날짜<input id="bD" type="date" class="field" value="${todayS()}"></label><label>업무 종류<select id="bC" class="field">${BCAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label>걸린 시간 (분)<input id="bM" class="field" inputmode="numeric" placeholder="예: 40"></label><label>몇 번 (선택)<input id="bT" class="field" inputmode="numeric" placeholder="예: 5"></label><label class="w4">메모 (선택)<input id="bN" class="field" maxlength="200" placeholder="예: 북극곰 취합 미응답 매장에 카톡 돌림"></label></div>
+    <div class="f"><label>날짜<input id="bD" type="date" class="field" value="${todayS()}"></label><label>업무 종류<select id="bC" class="field">${BCAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label>걸린 시간 (분)<input id="bM" class="field" inputmode="numeric" placeholder="예: 40"></label><label>몇 번 (선택)<input id="bT" class="field" inputmode="numeric" placeholder="예: 5"></label><label class="w4">메모 (선택)<textarea id="bN" class="field" maxlength="200" placeholder="예: 북극곰 취합 미응답 매장에 카톡 돌림" rows="3" data-grow="1"></textarea></label></div>
     <div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn primary" id="bSave">기록하기</button></div></div>
     <h2 class="h">종류별 합계 <small>기록 ${all.length}건 · ${new Set(all.map(r=>r.who)).size}명 · 하루 평균을 주 5일로 환산</small></h2>
     <div class="tbl"><table><thead><tr><th>업무 종류</th><th class="r">도입 전 (1명·주당)</th><th class="r">도입 후 (1명·주당)</th></tr></thead><tbody>${BCAT.map(c=>`<tr><td>${c}</td><td class="r">${bb.o[c]!=null?fmt(bb.o[c])+'분':'<small>기록 없음</small>'}</td><td class="r">${ba.o[c]!=null?fmt(ba.o[c])+'분':'<small>기록 없음</small>'}</td></tr>`).join('')}</tbody></table></div>
@@ -1376,7 +1377,7 @@ function req(){
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>go('req',b.dataset.rt==='받은'?'':b.dataset.rt));
   const rm=$('rqMe');if(rm)rm.onclick=()=>askMe();
   $('rqNew').onclick=async()=>{if(!await needMe())return;const ppl=people().filter(n=>n!==ME);
-    const r=await formModal('업무 요청하기',`<label>받는 사람<select name="to" class="field"><option value="">골라 주세요</option>${ppl.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><label>종류<select name="kind" class="field"><option>업무 요청</option><option>승인 요청</option></select></label><label style="grid-column:1/-1">무엇을 요청하나요<input name="title" class="field" maxlength="200" placeholder="예: 11월 로열티 청구서 확인"></label><label>기한<input name="due" type="date" class="field"></label><label>업무 단계<select name="stage" class="field">${optStage('')}</select></label><label style="grid-column:1/-1">자세한 내용 (선택)<textarea name="memo" class="field" rows="3" maxlength="1000"></textarea></label><label style="grid-column:1/-1">근거·자료 위치 (선택)<input name="evidence" class="field" maxlength="300" placeholder="예: 자료실 정산표, 링크"></label>`,'요청 보내기',ppl.length?'받는 사람 화면의 "받은 요청"에 바로 떠요.':'직원 명단에 다른 사람이 아직 없어요. 누가 무엇을 › 직원 추가에서 먼저 넣어 주세요.');
+    const r=await formModal('업무 요청하기',`<label>받는 사람<select name="to" class="field"><option value="">골라 주세요</option>${ppl.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><label>종류<select name="kind" class="field"><option>업무 요청</option><option>승인 요청</option></select></label><label style="grid-column:1/-1">무엇을 요청하나요<input name="title" class="field" maxlength="200" placeholder="예: 11월 로열티 청구서 확인"></label><label>기한<input name="due" type="date" class="field"></label><label>업무 단계<select name="stage" class="field">${optStage('')}</select></label><label style="grid-column:1/-1">자세한 내용 (선택)<textarea name="memo" class="field" rows="3" maxlength="1000"></textarea></label><label style="grid-column:1/-1">근거·자료 위치 (선택)<textarea name="evidence" class="field" maxlength="300" placeholder="예: 자료실 정산표, 링크" rows="2" data-grow="1"></textarea></label>`,'요청 보내기',ppl.length?'받는 사람 화면의 "받은 요청"에 바로 떠요.':'직원 명단에 다른 사람이 아직 없어요. 누가 무엇을 › 직원 추가에서 먼저 넣어 주세요.');
     if(!r)return;if(!r.to){toast('받는 사람을 골라 주세요');return}if(!r.title){toast('무엇을 요청하는지 적어 주세요');return}
     try{await rpc('gw_request_create',{p:{...r,who:ME}});await refresh();if(route.p==='req')go('req','보낸');toast(`${r.to} 님에게 요청했어요`)}catch(e){toast('보내지 못했어요: '+e.message)}};
   document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=async()=>{const a=b.dataset.ra,t=D.tasks.find(x=>x.id==b.dataset.id);let reason='';
@@ -2200,7 +2201,7 @@ async function orders(){setCrumb('점주 발주');if(!ORD)bLoad();
    :`<div class="empty-s"><img class="mascot" src="ds/gorae/work-order.webp" alt=""><b>${ORDF==='진행'?'진행 중인 발주가 없어요':'이 상태의 발주가 없어요'}</b>점주는 가맹점 화면의 "발주하기"에서 주문해요. 전화로 받은 주문은 "매장 대신 발주 넣기"로 적어요.</div>`}`);
   document.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{ORDF=b.dataset.of;store.set('ordf',ORDF);ORD=null;orders()});
   $('oNew').onclick=ordNew}
-async function ordNew(){if(!await needMe())return;await stl();const v=await formModal('매장 대신 발주 넣기',`<label style="grid-column:1/-1">매장<select class="field" name="s">${stOpt('',true)}</select></label><label style="grid-column:1/-1">메모 (선택)<input class="field" name="n" maxlength="300" placeholder="예: 전화 주문"></label>`,'상품 고르기');
+async function ordNew(){if(!await needMe())return;await stl();const v=await formModal('매장 대신 발주 넣기',`<label style="grid-column:1/-1">매장<select class="field" name="s">${stOpt('',true)}</select></label><label style="grid-column:1/-1">메모 (선택)<textarea class="field" name="n" maxlength="300" placeholder="예: 전화 주문" rows="2" data-grow="1"></textarea></label>`,'상품 고르기');
   if(!v)return;if(!v.s){toast('매장을 골라 주세요');return}const sn=(STL.find(s=>String(s.id)===v.s)||{}).name;const rows=await cartModal(sn);if(!rows)return;
   try{const r=await rpc('gw_order_create',{p_store:+v.s,p_who:ME,p_rows:rows,p_note:v.n||'본사 대신 입력'});ORD=null;await orders();toast(`${sn} 발주를 넣었어요 (${r.n}개 상품)`)}catch(e){toast('넣지 못했어요: '+e.message)}}
 function cartModal(title){return new Promise(res=>{const back=document.activeElement,cart=[];const m=document.createElement('div');m.className='modal';
@@ -2874,9 +2875,9 @@ function blkSteps(step){return`<ol class="blk-steps" aria-label="진행 단계">
 function blkNew(pre){pre=pre||{};const cur=pre.area!=null?pre.area:(route.p==='blocks'?'':route.p);
   const d=drawer('막혔어요 · ① 블로커',`<div class="blk-form">${blkSteps(1)}
    <fieldset class="seg-f"><legend>어디서 막혔나요</legend><label class="radio"><input type="radio" name="bk" value="업무" ${pre.kind!=='고래웨어 사용'?'checked':''}> 실제 업무</label><label class="radio"><input type="radio" name="bk" value="고래웨어 사용" ${pre.kind==='고래웨어 사용'?'checked':''}> 고래웨어 쓰다가</label></fieldset>
-   <label>무엇이 막혔나요<input class="field" id="bT" maxlength="200" value="${esc(pre.title||'')}" placeholder="예: 수입사 단가표가 안 와서 12월 정산을 못 끝내요"></label>
+   <label>무엇이 막혔나요<textarea class="field" id="bT" maxlength="200" placeholder="예: 수입사 단가표가 안 와서 12월 정산을 못 끝내요" rows="3" data-grow="1">${esc(pre.title||'')}</textarea></label>
    ${blkTA('bD','자세히 (지금까지 한 것, 기다리는 것, 언제부터)',pre.detail,'길게 적어도 돼요',6)}
-   <div class="ce-row"><label>화면·분야<select class="field" id="bA">${blkAreas().map(a=>`<option value="${a[0]}"${a[0]===cur?' selected':''}>${esc(a[1])}</option>`).join('')}</select></label><label>대상 (매장·상품·건)<input class="field" id="bR" maxlength="300" value="${esc(pre.ref||'')}" placeholder="예: 방이점, 12월 정산"></label></div>
+   <div class="ce-row"><label>화면·분야<select class="field" id="bA">${blkAreas().map(a=>`<option value="${a[0]}"${a[0]===cur?' selected':''}>${esc(a[1])}</option>`).join('')}</select></label><label>대상 (매장·상품·건)<textarea class="field" id="bR" maxlength="300" placeholder="예: 방이점, 12월 정산" rows="2" data-grow="1">${esc(pre.ref||'')}</textarea></label></div>
    <div class="ce-row">${blkWho('bO','풀 담당',pre.owner||ME||'')}<label>언제까지 풀어야 하나요<input class="field" type="date" id="bDue" value="${esc(pre.due||'')}"></label></div>
    ${pre.err?`<label>자동으로 담긴 오류<textarea class="field" id="bE" rows="3" readonly>${esc(pre.err)}</textarea></label>`:''}</div>`,'<button type="button" class="btn primary" id="bSave">블로커 올리기</button>');
   d.querySelector('#bSave').onclick=async e=>{const B=e.currentTarget;if(B.disabled)return;B.disabled=true;const T=d.querySelector('#bT');if(!T.value.trim()){B.disabled=false;toast('무엇이 막혔는지 적어 주세요');T.focus();return}if(!await needMe()){B.disabled=false;return}const A=d.querySelector('#bA');
@@ -2926,5 +2927,16 @@ if(typeof D==='object'&&D.members&&!D.blocks)blkLoad();
 osApply();
 {const bell=$('bell');if(bell&&!$('goHead')){const b=document.createElement('button');b.type='button';b.className='icon-b go-hb';b.id='goHead';b.setAttribute('aria-label','고래 열기');b.innerHTML='<img src="ds/gorae/face.webp" alt=""><span>고래</span>';bell.before(b);b.onclick=()=>{if(GO)GO.querySelector('#goX').click();else openGorae()}}}
 if(OS.goOpen&&innerWidth>900)setTimeout(()=>openGorae(),800);
+</script>
+<script>addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='TEXTAREA'&&t.dataset.grow){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,480)+'px'}},true)</script>
+<script>/* 새 판 알림: 운영에 새 판이 올라오면 위에 띠를 띄움 (2026-12-13) */
+(()=>{const F=[location.pathname.split('/').pop()||'gorae-ware.html','ds/tokens.css','ds/components.css'],V={};let shown=false;
+const tag=async f=>{try{const r=await fetch(f+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''}catch(e){return''}};const LOADED=Date.parse(document.lastModified)||0;
+const pageNewer=async()=>{try{const r=await fetch(F[0]+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});const lm=Date.parse(r.headers.get('last-modified')||'');return r.ok&&lm&&LOADED&&lm-LOADED>60000}catch(e){return false}};
+const show=()=>{if(shown)return;shown=true;const b=document.createElement('div');b.setAttribute('role','status');b.style.cssText='position:fixed;top:var(--s-3,12px);left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:var(--s-3,12px);align-items:center;padding:var(--s-2,8px) var(--s-2,8px) var(--s-2,8px) var(--s-4,16px);background:var(--action-primary,#1F1E1D);color:var(--on-primary,#fff);border-radius:var(--r-full,999px);box-shadow:var(--sh-lg,0 8px 24px rgba(0,0,0,.18));font:600 15px/1.3 var(--font,sans-serif);max-width:calc(100% - 24px)';
+ b.innerHTML='<span>새 버전이 있어요</span><button type="button" style="min-height:44px;padding:0 var(--s-4,16px);border:0;border-radius:var(--r-full,999px);background:var(--bg-surface,#fff);color:var(--text-primary,#1F1E1D);font:700 15px/1 var(--font,sans-serif);cursor:pointer">새로고침</button>';
+ b.querySelector('button').onclick=()=>{try{document.querySelectorAll('form').forEach(f=>f.dispatchEvent(new Event('input',{bubbles:true})))}catch(e){}location.reload()};document.body.appendChild(b)};
+const check=async()=>{if(await pageNewer()){show();return}for(const f of F.slice(1)){const t=await tag(f);if(!t)continue;if(V[f]===undefined)V[f]=t;else if(V[f]!==t){show();return}}};
+check();setInterval(check,120000);addEventListener('focus',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 </script>
 </body></html>

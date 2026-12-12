@@ -91,8 +91,8 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .row .bd{flex:1;min-width:0}.row .bd b{display:block;font:600 15px/1.4 var(--font)}.row .bd small{display:block;font:var(--t-body3);color:var(--text-secondary)}
 .row.done .bd b{text-decoration:line-through;color:var(--text-secondary)}
 .ck{width:var(--touch);height:var(--touch);flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-full)}
-.ck i{color:var(--text-inverse);width:22px;height:22px;border-radius:var(--r-full);border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;transition:background-color var(--d-base) var(--ease-out)}
-.ck[aria-pressed="true"] i{background:var(--success-fg);border-color:var(--success-fg)}.ck svg{opacity:0}.ck[aria-pressed="true"] svg{opacity:1}
+.ck i{color:var(--text-secondary);width:26px;height:26px;border-radius:var(--r-full);border:1.5px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--font);transition:background-color var(--d-base) var(--ease-out)}.ck i::before{content:"끝"}.ck[aria-pressed="true"] i::before{content:""}.ck-hint{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--line-strong);border-radius:var(--r-full);font:700 10px/1 var(--font);color:var(--text-secondary);background:var(--bg-surface)}
+.ck[aria-pressed="true"] i{background:var(--success-fg);border-color:var(--success-fg)}.ck svg{opacity:0;position:absolute}.ck[aria-pressed="true"] i::before{opacity:0}.ck[aria-pressed="true"] svg{opacity:1}
 .st{font:700 13px/1 var(--font);white-space:nowrap}.st.danger{color:var(--danger-fg)}.st.warn{color:var(--warning-fg)}.st.ok{color:var(--success-fg)}
 .form{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}.form .grow{flex:1 1 220px}.dlab{display:inline-flex;align-items:center;gap:var(--s-2);font:var(--t-body3);color:var(--text-secondary);white-space:nowrap}.dlab .inp{width:auto}@media (max-width:760px){.form[data-form="task"] .grow{flex-basis:100%}.form[data-form="task"] select{flex:1}.form[data-form="task"] .dlab{flex:1}.form[data-form="task"] .dlab .inp{flex:1}.form[data-form="task"] .btn{flex-basis:100%}}
 .empty2{padding:var(--s-8) 0;text-align:center;color:var(--text-secondary)}.empty2 img{width:56px;height:56px;border-radius:var(--r-xl);object-fit:cover;display:block;margin:0 auto var(--s-3)}
@@ -172,6 +172,8 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .form[data-form="task"] .memo-in{flex:1 1 100%;resize:vertical;min-height:56px;font:inherit;line-height:1.5}
 .form[data-form="task"] .memo-n{flex:1 1 100%;text-align:right;margin-top:calc(var(--s-1) * -1)}
 .memo-pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;color:var(--text-secondary);font:var(--t-body3);margin-top:2px;word-break:keep-all}
+#view textarea.inp:not(#q){min-height:96px;line-height:1.55;resize:vertical;font:inherit;word-break:keep-all}
+#view textarea[rows="2"].inp{min-height:72px}
 </style>
 </head>
 <body>
@@ -362,7 +364,7 @@ function fieldHtml(i,c,f){const [key,label,kind,opt]=f,val=c.v[key]||'',id=`cf${
    kind==='date'?`<input class="inp" type="date" id="${id}" name="${key}" value="${esc(val)}">`:
    kind==='money'?`<input class="inp" id="${id}" name="${key}" inputmode="numeric" value="${esc(val)}" placeholder="숫자만" data-money="1"><div class="sub b3 mw">${won(val)}</div>`:
    kind==='product'?`<input class="inp" id="${id}" name="${key}" value="${esc(val)}" list="dl${i}" data-prod="${i}" autocomplete="off" placeholder="고래몰 상품 이름 일부"><datalist id="dl${i}"></datalist>`:
-   `<input class="inp" id="${id}" name="${key}" maxlength="120" value="${esc(val)}">`;
+   key==='reason'?`<textarea class="inp" id="${id}" name="${key}" maxlength="500" rows="3" data-grow="1">${esc(val)}</textarea>`:`<input class="inp" id="${id}" name="${key}" maxlength="120" value="${esc(val)}">`;
   return `<label for="${id}">${esc(label)}</label><div>${inp}${miss?`<div class="l-err" style="min-height:0">이 칸을 채워 주세요</div>`:''}${kind==='product'?`<div class="sub b3" id="pw${i}"></div>`:''}</div>`}
 
 
@@ -372,7 +374,7 @@ const STAGES=['받는 중','마감','거래처 전달','끝'],SLAB={'받는 중'
 function stageOf(c){const s=(D.cstage||{})[c.slug];if(s&&s.s)return s.s;if(!c.open)return '마감';return c.deadline&&c.deadline<today()?'마감':'받는 중'}
 function flowOrder(){const sup=D.partners.filter(p=>p.kind==='유통사');
   return `<div><div class="lbl">거래처별 오늘 발주서</div>${sup.length?sup.map(p=>{const t=D.tasks.find(t=>t.title.includes(p.name)&&/발주서/.test(t.title)&&t.due===today());
-    return `<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(p.name)}</b><small>${esc((m=>m.length>60?m.slice(0,59)+'…':m)((p.memo||'').replace(/^\[비상\]\s*/,'').split('\n')[0].trim())||'마감 시간을 연락처 메모에 적어 두면 여기에 보여요')}</small></div>${t?`<button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${t.status==='완료'}" aria-label="오늘 ${esc(p.name)} 발주서 ${t.status==='완료'?'다시 열기':'보냈어요'}"><i>${ICON_CHECK}</i></button><span class="st ${t.status==='완료'?'ok':'warn'}">${t.status==='완료'?'보냈어요':'오늘 보낼 것'}</span>`:`<button class="btn secondary s" data-act="mkdaily" data-n="${esc(p.name)}">매일 할 일로 걸기</button>`}</div>`}).join(''):`<div class="empty2"><img src="ds/gorae/cube.webp" alt="상자를 든 고래">거래처가 없어요.<br><a href="#/contacts">연락처</a>에서 "유통사"로 넣으면 여기에 거래처별로 보여요.</div>`}
+    return `<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(p.name)}</b><small>${esc((m=>m.length>60?m.slice(0,59)+'…':m)(((p.memo||'').replace(/^\[비상\]\s*/,'').split('\n').map(x=>x.replace(/^[·\-\s]+/,'').trim()).find(x=>/마감|발주|주문/.test(x)))||'')||'발주 마감 시간을 연락처 메모에 적어 두면 여기에 보여요')}</small></div>${t?`<button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${t.status==='완료'}" aria-label="오늘 ${esc(p.name)} 발주서 ${t.status==='완료'?'다시 열기':'보냈어요'}"><i>${ICON_CHECK}</i></button><span class="st ${t.status==='완료'?'ok':'warn'}">${t.status==='완료'?'보냈어요':'오늘 보낼 것'}</span>`:`<button class="btn secondary s" data-act="mkdaily" data-n="${esc(p.name)}">매일 할 일로 걸기</button>`}</div>`}).join(''):`<div class="empty2"><img src="ds/gorae/cube.webp" alt="상자를 든 고래">거래처가 없어요.<br><a href="#/contacts">연락처</a>에서 "유통사"로 넣으면 여기에 거래처별로 보여요.</div>`}
   <div class="callout" style="margin-top:var(--s-3)">이중발주 자동 표시는 점주 발주 자료가 고래웨어로 들어와야 돼요. 지금은 자료가 없어요 (개발 중 · 자료 필요).</div></div>`}
 function flowEvent(){const L=D.camps;
   return `<div><div class="lbl">진행 중인 주문 모으기</div>${L.length?L.map(c=>{const st=stageOf(c),i=STAGES.indexOf(st),nx=STAGES[i+1];
@@ -469,7 +471,7 @@ cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',d
   if(id!=='etc')h+=`<form class="form" data-form="task" data-cat="${id}"><label class="sr" for="tT">할 일</label><input class="inp grow" id="tT" name="title" maxlength="190" placeholder="${esc(c.name)} 할 일 한 줄"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(as[0]||ME)}</select><label class="dlab"><span>기한</span><input class="inp" type="date" name="due" aria-label="기한(선택)"></label><label class="sr" for="tM">자세한 내용</label><textarea class="inp memo-in" id="tM" name="memo" rows="${id==='urgent'?4:2}" maxlength="2000" placeholder="${id==='urgent'?'알릴 내용을 자세히 적어 주세요. 담당자 알림에 앞부분이 같이 가요.':'자세한 내용 (선택) · 여러 줄 가능'}"></textarea><small class="sub b3 memo-n" aria-live="polite">0/2000</small><button style="margin-left:auto" class="btn ${id==='urgent'?'danger':'primary'}">${id==='urgent'?'긴급으로 알리기':'할 일 넣기'}</button></form>`;
   if(id==='notice')h+=VIEW.notices();
   if(id==='dev')h+=VIEW.gaps();if(id==='order')h+=flowOrder();if(id==='event')h+=flowEvent();if(id==='money')h+=flowMoney();
-  h+=`<div><div class="lbl">할 일 · 끝나면 동그라미를 누르세요</div>${open.length?open.map(taskRow).join(''):id==='urgent'?`<div class="empty2 urge"><img src="ds/gorae/work-urgent.webp" alt="">지금 긴급한 일이 없어요.</div>`:`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
+  h+=`<div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap">할 일<span class="sub b3" style="display:inline-flex;align-items:center;gap:var(--s-1);color:var(--text-secondary);font-weight:500">왼쪽 <span class="ck-hint" aria-hidden="true">끝</span> 누르면 끝낸 일로 넘어가요</span></div>${open.length?open.map(taskRow).join(''):id==='urgent'?`<div class="empty2 urge"><img src="ds/gorae/work-urgent.webp" alt="">지금 긴급한 일이 없어요.</div>`:`<div class="empty2"><img src="ds/gorae/ok.webp" alt="">남은 일이 없어요.</div>`}</div>`;
   h+=flowRoutine(id);
   if(done.length)h+=`<div><button class="tap sub" data-act="doneOpen" aria-expanded="${UI.doneOpen}" style="justify-content:flex-start">끝난 일 ${done.length}개 ${UI.doneOpen?'접기':'보기'}</button>${UI.doneOpen?done.slice(0,30).map(taskRow).join(''):''}</div>`;
   return h},
@@ -480,7 +482,7 @@ notices(){return `<div><div class="lbl">올린 공지</div><form class="form" da
 board(){const ms=D.msgs.filter(m=>m.channel===UI.ch).slice(-60).reverse();
   return `<div class="h hi"><img class="hic" src="ds/gorae/board.webp" alt=""><div><h2>게시판</h2><p>모두가 함께 보는 글. 올리면 바로 보여요.</p></div></div>
   <div class="tabs" role="tablist">${D.chans.map(c=>`<button role="tab" aria-selected="${c.id===UI.ch}" data-act="ch" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
-  <form class="form" data-form="post"><label class="sr" for="pB">새 글</label><input class="inp grow" id="pB" name="body" maxlength="2000" placeholder="모두에게 알릴 글"><button class="btn primary">글 올리기</button></form>
+  <form class="form" data-form="post"><label class="sr" for="pB">새 글</label><textarea class="inp grow" id="pB" name="body" maxlength="2000" placeholder="모두에게 알릴 글" rows="3" data-grow="1"></textarea><button class="btn primary">글 올리기</button></form>
   <div>${ms.length?ms.map(m=>`<div class="row in"><span style="padding-left:var(--s-2)">${av(m.who,m.who===ME)}</span><div class="bd"><b style="white-space:pre-wrap">${esc(m.body)}</b><small>${esc(full(m.who))} · ${when(m.created_at)}</small></div></div>`).join(''):'<div class="empty2"><img src="ds/gorae/board.webp" alt="게시판을 든 고래">아직 글이 없어요. 첫 글을 올려 보세요.</div>'}</div>`},
 files(){const q=UI.q.trim(),L=D.docs.filter(d=>!q||(d.title+' '+(d.file_name||'')+' '+(d.area||'')+' '+(d.who||'')).includes(q));
   return `<div class="h hi"><img class="hic" src="ds/gorae/data.webp" alt=""><div><h2>자료보관함</h2><p>사진·파일·엑셀을 한곳에. 올리면 모두에게 바로 보여요.</p></div></div>
@@ -496,10 +498,10 @@ contacts(){const q=UI.q.trim(),L=D.partners.filter(p=>!q||(p.kind+p.name+p.conta
   <label class="sr" for="cq">연락처 찾기</label><input class="inp" id="cq" data-in="q" value="${esc(UI.q)}" placeholder="이름·회사·업무로 찾기">
   <div id="clist">${em.length?`<div class="lbl" style="color:var(--danger-fg)">비상</div>${em.map(row).join('')}`:''}${rest2.length?`<div class="lbl" style="margin-top:var(--s-4)">업무</div>${rest2.map(row).join('')}`:''}${!L.length?`<div class="empty2"><img src="ds/gorae/${q?'think':'hello'}.webp" alt="고래">${q?'찾는 연락처가 없어요.':'아직 넣은 연락처가 없어요. 아래에서 넣어 주세요.'}</div>`:''}</div>
   <div><button class="tap sub" data-act="addC" aria-expanded="${UI.addC}" style="justify-content:flex-start">연락처 넣기 ${UI.addC?'접기':''}</button>
-  ${UI.addC?`<form class="form" data-form="contact"><select class="inp" name="kind" aria-label="종류" style="width:auto"><option>유통사</option><option>수입사</option><option>기타</option></select><input class="inp grow" name="name" maxlength="60" placeholder="이름·회사" aria-label="이름"><input class="inp grow" name="contact" maxlength="60" placeholder="전화번호나 메일" aria-label="연락처"><input class="inp grow" name="memo" maxlength="200" placeholder="무슨 일로 연락하나요" aria-label="메모"><label class="tap" style="gap:var(--s-2)"><input type="checkbox" name="em"> 비상</label><button class="btn primary">넣기</button></form>`:''}</div>`},
+  ${UI.addC?`<form class="form" data-form="contact"><select class="inp" name="kind" aria-label="종류" style="width:auto"><option>유통사</option><option>수입사</option><option>기타</option></select><input class="inp grow" name="name" maxlength="60" placeholder="이름·회사" aria-label="이름"><input class="inp grow" name="contact" maxlength="60" placeholder="전화번호나 메일" aria-label="연락처"><textarea class="inp grow" name="memo" maxlength="200" placeholder="무슨 일로 연락하나요" aria-label="메모" rows="2" data-grow="1"></textarea><label class="tap" style="gap:var(--s-2)"><input type="checkbox" name="em"> 비상</label><button class="btn primary">넣기</button></form>`:''}</div>`},
 help(x){if(x)return helpOne(+x);const L=D.blocks;
   return `<div class="hello" style="padding:0"><img src="ds/gorae/think.webp" alt="생각하는 고래" style="width:88px;height:88px"><div class="h"><div><h2>도움 요청</h2><p>일이 안 풀릴 때 적어 주세요. 모두에게 보이고, 풀릴 때까지 남아 있어요.</p></div></div></div>
-  <form class="form" data-form="help"><label class="sr" for="hT">무엇이 안 풀리나요</label><input class="inp grow" id="hT" name="title" maxlength="190" placeholder="무엇이 안 풀리나요"><button class="btn primary">도움 요청 보내기</button></form>
+  <form class="form" data-form="help"><label class="sr" for="hT">무엇이 안 풀리나요</label><textarea class="inp grow" id="hT" name="title" maxlength="2000" placeholder="무엇이 안 풀리나요? 첫 줄은 제목이 되고, 아래에 자세히 적어도 돼요" rows="3" data-grow="1"></textarea><button class="btn primary">도움 요청 보내기</button></form>
   <div><div class="lbl">도움 요청함 · ① 알리기 → ② 원인 찾기 → ③ 풀었어요 → ④ 다시 안 막히게</div>${L.length?L.map(b=>`<div class="row in"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(b.title)}</b><small>${esc(full(b.who))} · ${when(b.created_at)}${b.owner&&b.owner!==b.who?' · 맡은 사람 '+esc(b.owner):''}</small></div>${hSteps(b.step,true)}<a class="btn secondary s" href="#/help/${b.id}">${b.step>=4?'보기':'열기'}</a></div>`).join(''):'<div class="empty2"><img src="ds/gorae/ok.webp" alt="">지금 안 풀리는 일이 없어요.</div>'}</div>`},
 plan(){if(!PLAN_OK)return `<div class="h"><h2>만다라트</h2><p>내 목표와 할 일을 한 장에 적고, 동료 것도 볼 수 있어요.</p></div><div class="callout">저장할 자리가 아직 서버에 없어요. 서버 추가를 승인하면 바로 열려요.</div>`;
   const who=UI.planWho||ME,mine=who===ME,row=D.plans.find(p=>p.who===who),P=planOf(row&&row.plan),a=UI.area;
@@ -641,10 +643,10 @@ function draftSave(f){if(!draftOk(f)||(f.dataset.dme!=null&&f.dataset.dme!==ME))
 function draftClear(f){if(draftOk(f))try{sessionStorage.removeItem(draftKey(f))}catch(e){}}
 function draftRestore(){document.querySelectorAll('#view form[data-form]').forEach(f=>{f.dataset.dme=ME||''});if(!ME)return;document.querySelectorAll('#view form[data-form]').forEach(f=>{if(!draftOk(f))return;let v=null;try{v=JSON.parse(sessionStorage.getItem(draftKey(f))||'null')}catch(e){}if(!v)return;
   for(const e of f.elements){if(!e.name||!(e.name in v)||e.readOnly)continue;const typed=e.tagName==='SELECT'?false:!!e.value.trim();if(!typed&&v[e.name]!=null&&v[e.name]!=='')e.value=v[e.name]}})}
-document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(f)draftSave(f);if(e.target.classList&&e.target.classList.contains('memo-in')){const n=f&&f.querySelector('.memo-n');if(n)n.textContent=e.target.value.length+'/2000'}},true);
+document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(e.target.dataset&&e.target.dataset.grow){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight+2,480)+'px'}if(f)draftSave(f);if(e.target.classList&&e.target.classList.contains('memo-in')){const n=f&&f.querySelector('.memo-n');if(n)n.textContent=e.target.value.length+'/2000'}},true);
 document.addEventListener('change',e=>{const f=e.target&&e.target.form;if(f)draftSave(f)},true);
 document.addEventListener('submit',e=>draftClear(e.target),true);
-function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(null,'','#/home');route=parse()}const p=route.p;let h;
+function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(null,'','#/home');route=parse()}if(CATS.find(c=>c.id===route.p)){history.replaceState(null,'','#/c/'+route.p);route=parse()}const p=route.p;let h;
   if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'&&p!=='gaps'?VIEW[p]:VIEW.home)(route.x);$('title').textContent=TITLES[p]||'고래'}
   const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
   if(f&&(f.dataset.pl||f.form))return drawSide(),drawRight(); // 적는 중이면 가운데는 다시 그리지 않는다(입력 보존)
@@ -732,7 +734,7 @@ const FORMS={
   await rpc('gw_save_notice',{p:{id:n.id,title:v.title.trim(),body:v.body,author:n.author||ME,pinned:!!n.pinned,kind:n.kind,status:'게시',who:ME}});UI.nedit=null;await load(['notices','log']);toast('공지를 고쳤어요')},
  async notice(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('공지 제목을 적어 주세요');return false}await rpc('gw_save_notice',{p:{title:v.title.trim(),body:v.body,author:ME,who:ME}});await load(['notices','log']);toast('공지를 올렸어요')},
  async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return false}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
- async help(f){const t=f.elements.title.value.trim();if(!t){toast('무엇이 안 풀리는지 한 줄 적어 주세요');f.elements.title.focus();return false}const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요. 맡을 사람을 정해 주세요');if(r&&r.id)location.hash='#/help/'+r.id},
+ async help(f){const full=f.elements.title.value.trim();if(!full){toast('무엇이 안 풀리는지 적어 주세요');f.elements.title.focus();return false}const first=full.split('\n')[0].trim(),t=first.length>190?first.slice(0,189)+'…':first,dt=full!==t?full:'';const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,detail:dt,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요. 맡을 사람을 정해 주세요');if(r&&r.id)location.hash='#/help/'+r.id},
  async owners(f){const v=[...f.querySelectorAll('input[name=o]:checked')].map(x=>x.value),id=f.dataset.cat;await rpc('gw_cat_owners_save',{p:{...(D.owners||{}),[id]:v}});UI.ownEdit=false;await load(['settings','log']);toast(v.length?'담당을 정했어요':'담당을 비웠어요')},
  async hstart(f){const v=Object.fromEntries(new FormData(f));await hSave({action:'start',id:+f.dataset.id,owner:v.owner,due:v.due},'맡았어요. 원인을 찾아 주세요')},
  async hlog(f){const t=f.elements.text.value.trim();if(!t){toast('확인한 내용을 적어 주세요');f.elements.text.focus();return false}await hSave({action:'log',id:+f.dataset.id,text:t},'기록을 남겼어요')},
@@ -863,6 +865,16 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const id=$('lid')
   catch(err){er.textContent=/invalid|credentials/i.test(err.message)?'아이디 또는 비밀번호가 맞지 않아요.':'로그인하지 못했어요. '+err.message}b.disabled=false;b.textContent='로그인하고 오늘 할 일 보기'});
 (async()=>{let x=sess();if(x&&x.expires_at-Date.now()<60e3&&x.refresh_token){try{x=await token({refresh_token:x.refresh_token},'refresh_token')}catch{sessSet(null);x=null}}
   if(x&&x.access_token)start();else{$('landing').hidden=false;$('lid').focus()}})();
+</script>
+<script>/* 새 판 알림: 운영에 새 판이 올라오면 위에 띠를 띄움 (2026-12-13) */
+(()=>{const F=[location.pathname.split('/').pop()||'gorae-ware.html','ds/tokens.css','ds/components.css'],V={};let shown=false;
+const tag=async f=>{try{const r=await fetch(f+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''}catch(e){return''}};const LOADED=Date.parse(document.lastModified)||0;
+const pageNewer=async()=>{try{const r=await fetch(F[0]+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});const lm=Date.parse(r.headers.get('last-modified')||'');return r.ok&&lm&&LOADED&&lm-LOADED>60000}catch(e){return false}};
+const show=()=>{if(shown)return;shown=true;const b=document.createElement('div');b.setAttribute('role','status');b.style.cssText='position:fixed;top:var(--s-3,12px);left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:var(--s-3,12px);align-items:center;padding:var(--s-2,8px) var(--s-2,8px) var(--s-2,8px) var(--s-4,16px);background:var(--action-primary,#1F1E1D);color:var(--on-primary,#fff);border-radius:var(--r-full,999px);box-shadow:var(--sh-lg,0 8px 24px rgba(0,0,0,.18));font:600 15px/1.3 var(--font,sans-serif);max-width:calc(100% - 24px)';
+ b.innerHTML='<span>새 버전이 있어요</span><button type="button" style="min-height:44px;padding:0 var(--s-4,16px);border:0;border-radius:var(--r-full,999px);background:var(--bg-surface,#fff);color:var(--text-primary,#1F1E1D);font:700 15px/1 var(--font,sans-serif);cursor:pointer">새로고침</button>';
+ b.querySelector('button').onclick=()=>{try{document.querySelectorAll('form').forEach(f=>f.dispatchEvent(new Event('input',{bubbles:true})))}catch(e){}location.reload()};document.body.appendChild(b)};
+const check=async()=>{if(await pageNewer()){show();return}for(const f of F.slice(1)){const t=await tag(f);if(!t)continue;if(V[f]===undefined)V[f]=t;else if(V[f]!==t){show();return}}};
+check();setInterval(check,120000);addEventListener('focus',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 </script>
 </body>
 </html>
