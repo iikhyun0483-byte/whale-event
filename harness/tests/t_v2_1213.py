@@ -30,7 +30,7 @@ def ev(i, d, t, title, owner=ME): return {'id': i, 'at_date': d, 'at_time': t, '
 EVENTS = [ev(11, TD, '10:00:00', '[검수] 주간 회의'), ev(12, TD, '14:30:00', '[검수] 거래처 미팅 아주 긴 제목이 들어와도 칸을 넘지 않아야 한다 ' * 2, '[검수] 동료'),
           ev(13, TD, None, '[검수] 종일 행사'), ev(14, TD, '16:00:00', '[검수] 네 번째'), ev(15, OTHER, '09:00:00', '[검수] 월말 점검')]
 WRITES = ('gw_task', 'gw_notice', 'gw_event_save', 'gw_campaign', 'gw_board', 'gw_owner', 'gw_block', 'gw_partner_save', 'gw_gorae_note', 'gw_routine_save', 'gw_feedback_add')
-def make(st, server_chats=False, delay=0, fail=0):
+def make(st, server_chats=False, delay=0, fail=0, member=ME):
     st.setdefault('chats', {}); st.setdefault('seq', 100); st.setdefault('calls', []); st.setdefault('asks', []); st.setdefault('fb', [])
     async def h(route):
         u = route.request.url
@@ -44,20 +44,23 @@ def make(st, server_chats=False, delay=0, fail=0):
             if fn.startswith('gw_chat_'):
                 if not server_chats: return await j({'code': 'PGRST202', 'message': 'Could not find the function public.%s in the schema cache' % fn}, 404)
                 C = st['chats']
+                who = body.get('p_who') if 'p_who' in body else (body.get('p') or {}).get('who')
+                if who is None: st.setdefault('nowho', []).append(fn)
                 if fn == 'gw_chat_list':
-                    L = [{'id': c['id'], 'title': c['title'], 'pinned': c['pinned'], 'updated_at': c['updated_at'], 'n': len(c['msgs'])} for c in C.values() if not c['hidden']]
+                    L = [{'id': c['id'], 'title': c['title'], 'pinned': c['pinned'], 'updated_at': c['updated_at'], 'n': len(c['msgs'])} for c in C.values() if not c['hidden'] and c['owner'] == who]
                     L.sort(key=lambda c: (not c['pinned'], -c['id'])); return await j(L)
                 if fn == 'gw_chat_save':
                     p = body.get('p', {}); cid = int(p['id']) if p.get('id') else 0
-                    if not cid: st['seq'] += 1; cid = st['seq']; C[cid] = {'id': cid, 'title': p.get('title', ''), 'pinned': False, 'hidden': False, 'msgs': [], 'updated_at': ''}
+                    if cid and (cid not in C or C[cid]['owner'] != who): cid = 0
+                    if not cid: st['seq'] += 1; cid = st['seq']; C[cid] = {'id': cid, 'owner': who, 'title': p.get('title', ''), 'pinned': False, 'hidden': False, 'msgs': [], 'updated_at': ''}
                     C[cid]['msgs'] = p.get('msgs', []); C[cid]['updated_at'] = TD + 'T00:00:%02dZ' % (len(st['calls']) % 60); return await j({'id': cid})
                 if fn == 'gw_chat_get':
-                    c = C.get(int(body.get('p_id', 0))); return await j(c if c and not c['hidden'] else None)
+                    c = C.get(int(body.get('p_id', 0))); return await j(c if c and not c['hidden'] and c['owner'] == who else None)
                 if fn == 'gw_chat_set':
                     c = C.get(int(body.get('p_id', 0)))
-                    if c: c.update(body.get('p', {}))
+                    if c and c['owner'] == who: c.update({k: v for k, v in body.get('p', {}).items() if k != 'who'})
                     return await j({'ok': True})
-            if fn == 'gw_whoami': return await j({'member': ME})
+            if fn == 'gw_whoami': return await j({'member': member})
             if fn == 'gw_blocks_list': return await j({'rows': []})
             if fn == 'gw_partner_inbox': return await j({'partners': [{'id': 1, 'kind': '거래처', 'name': '[검수] 맥주상사', 'contact': '010-0000-0000', 'active': True}]})
             if fn == 'gw_feedback_add': st['fb'].append(body); return await j({'id': 1})
@@ -133,7 +136,7 @@ async def main():
             await pg.click('#right [data-act=rhide]'); await pg.wait_for_timeout(500); after = await pg.evaluate(inview)
             check(f'A06 {W} 오른쪽 패널을 열고 닫을 수 있다', (not before) and mid and (not after), {'전': before, '연뒤': mid, '닫은뒤': after})
             bad = []
-            for h in ('#/home', '#/c/order', '#/c/urgent', '#/cal', '#/day/' + TD, '#/board', '#/files', '#/contacts', '#/notes', '#/help', '#/all'):
+            for h in ('#/home', '#/c/order', '#/c/urgent', '#/cal', '#/day/' + TD, '#/board', '#/files', '#/contacts', '#/notes', '#/help', '#/all', '#/agent'):
                 await go(pg, h, 450); sw = await pg.evaluate(OVER)
                 if sw[0] > sw[1] + 1: bad.append([h, sw])
             check(f'A07 {W} 화면 11곳에서 오류·가로 넘침 없음', not errs and not bad, {'errs': errs[:3], 'bad': bad}); await c.close()
@@ -226,6 +229,11 @@ async def main():
         sv = list(moved['chats'].values())
         check('D10 서버 보관이 켜지면 이 기기에만 있던 대화를 서버로 옮기고(고정·열려 있던 대화 유지) 이 기기 것은 비운다', len(sv) == 1 and sv[0]['pinned'] is True and len(sv[0]['msgs']) == 2 and r['left'] == 0 and r['rec'] == ['[검수] 기기에만 있던 대화'] and r['id'] == sv[0]['id'] and r['n'] == 2 and not errs, {'r': r, '서버': len(sv)}); await c.close()
 
+        c, pg, errs, st = await page(b, 1440, 900, st=shared, server_chats=True, member='[검수] 동료', extra="localStorage.setItem('gw_me',JSON.stringify('[검수] 동료'));")
+        await pg.wait_for_timeout(500)
+        o = await pg.evaluate("({me:ME,rec:document.querySelectorAll('#side .recents .crow').length,n:document.querySelectorAll('#view .msg').length})")
+        check('D11 같은 로그인을 같이 써도 이름이 다르면 남의 대화가 보이지 않는다(모든 요청에 이름을 함께 보냄)', o['me'] == '[검수] 동료' and len(shared['chats']) >= 1 and o['rec'] == 0 and o['n'] == 0 and not shared.get('nowho') and not moved.get('nowho'), {'o': o, '이름없이보낸요청': shared.get('nowho')}); await c.close()
+
         # ── E 명령 창 ──
         c, pg, errs, st = await page(b, 1440, 900)
         await pg.wait_for_function("Array.isArray(D.menu)", timeout=20000)
@@ -254,10 +262,18 @@ async def main():
         check('F01 전체 기능의 모든 항목이 같은 틀 안에서 열리는 주소다(밖으로 나가는 링크 0개)', r['n'] == r['total'] and r['total'] >= 40 and r['out'] == 0, r)
         await go(pg, '#/f/sales', 400); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(2500)
         f = frame_of(pg)
-        r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:off('#goHead'),home:off('.bar a[href=\"gorae-ware-next.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
+        r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:[...document.querySelectorAll('#goHead')].some(e=>e.getBoundingClientRect().width>0),home:off('.bar a[href=\"gorae-ware-next.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
         o = await pg.evaluate("(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0};return{side:v('#side'),ask:v('#ask'),top:v('.top'),right:v('#right'),ctx:document.querySelector('#ctx').innerText,frameH:Math.round(document.querySelector('#fframe').getBoundingClientRect().height),doc:document.documentElement.scrollHeight,vh:innerHeight}})()")
-        check('F02 1440 매출 화면이 틀 안에 열리고 예전 화면의 메뉴·독·고래 단추·처음 링크는 숨는다', bool(f) and all(r.get(k) for k in ('side', 'dock', 'tab', 'go', 'home')) and r['hash'] == '#/sales' and 'Ctrl+K' not in r['ph'], r)
+        check('F02 1440 매출 화면이 틀 안에 열리고 예전 화면의 메뉴·독·처음 링크는 숨는다(예전 고래 단추는 남긴다)', bool(f) and all(r.get(k) for k in ('side', 'dock', 'tab', 'go', 'home')) and r['hash'] == '#/sales' and 'Ctrl+K' not in r['ph'], r)
         check('F03 1440 바깥 틀(왼쪽 메뉴·입력창)은 그대로이고 머리줄은 하나, 화면이 두 번 스크롤되지 않는다', o['side'] and o['ask'] and not o['top'] and not o['right'] and '매출 화면에서 묻는 중' in o['ctx'] and o['frameH'] > 500 and o['doc'] <= o['vh'] + 1, o)
+        await f.click('#goHead'); await pg.wait_for_timeout(500)
+        gs = await f.evaluate("(()=>{const g=document.querySelector('.gorae-sheet');return{open:!!g&&g.getBoundingClientRect().width>0,q:!!document.querySelector('#goQ')}})()")
+        await f.click('#goX'); await pg.wait_for_timeout(300)
+        check('F02b 예전 화면의 고래(빠른 답·브리핑·소리로 읽기)가 틀 안에서도 그대로 열린다', gs['open'] and gs['q'], gs)
+        await pg.wait_for_timeout(1400)
+        bd = await pg.evaluate("(()=>{const r=document.querySelector('#side .mymenu .nav[href=\"#/f/tasks\"] .cnt');return r?r.innerText.trim():''})()")
+        fb = await f.evaluate("String(badges().tasks||'')")
+        check('F02c 예전 메뉴에 뜨던 확인할 것 숫자가 왼쪽 "내 메뉴"에 그대로 뜬다', fb != '' and fb != '0' and bd == fb, {'왼쪽메뉴': bd, '예전화면': fb})
         await f.evaluate("location.hash='#/stock'"); await pg.wait_for_timeout(700)
         r = await pg.evaluate("({hash:location.hash,ctx:document.querySelector('#ctx').innerText,frames:document.querySelectorAll('#fframe').length})")
         check('F04 안쪽 화면에서 다른 기능으로 가면 바깥 주소도 따라 바뀐다(화면은 다시 불러오지 않음)', r['hash'] == '#/f/stock' and '전국 재고' in r['ctx'] and r['frames'] == 1, r)
@@ -284,10 +300,10 @@ async def main():
         c, pg, errs, st = await page(b, 390, 844, path='#/f/tasks'); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(2800)
         f = frame_of(pg)
         r = await pg.evaluate("({top:document.querySelector('.top').getBoundingClientRect().height,sw:document.documentElement.scrollWidth,w:innerWidth})")
-        mv = await f.evaluate("(()=>{const m=document.querySelector('#gwMenu');return !!m&&m.getBoundingClientRect().width>0})()") if f else False
+        mv = await f.evaluate("(()=>{const m=document.querySelector('#gwMenu'),g=document.querySelector('#goHead'),v=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right<=innerWidth+1;return v(m)&&v(g)&&document.documentElement.scrollWidth<=innerWidth+1})()") if f else False
         if mv: await f.click('#gwMenu'); await pg.wait_for_timeout(400)
         opened = await pg.evaluate("document.querySelector('#side').classList.contains('open')")
-        check('F09 390 기능 화면은 머리줄이 하나이고, 그 머리줄의 메뉴 단추로 왼쪽 메뉴가 열린다', r['top'] == 0 and mv and opened and r['sw'] <= r['w'] + 1 and not errs, {'r': r, '단추': mv, '열림': opened, 'errs': errs[:2]}); await c.close()
+        check('F09 390 기능 화면은 머리줄이 하나이고(메뉴·고래 단추가 화면 안에 보임) 메뉴 단추로 왼쪽 메뉴가 열린다', r['top'] == 0 and mv and opened and r['sw'] <= r['w'] + 1 and not errs, {'r': r, '단추': mv, '열림': opened, 'errs': errs[:2]}); await c.close()
 
         # ── G 업무 화면 ──
         c, pg, errs, st = await page(b, 1440, 900, path='#/c/order')
@@ -337,6 +353,13 @@ async def main():
         r = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{card:!!m&&!!m.querySelector('form'),val:m?[...m.querySelectorAll('input,textarea')].map(e=>e.value).join('|'):'',bad:GW_AGENT.propose('gw_없는도구',{}).ok}})()")
         wrote = [x for x in st['calls'][n0:] if x.startswith(WRITES)]
         check('I02 에이전트 제안은 확인 카드로만 올라오고 사람이 누르기 전에는 서버에 아무것도 쓰지 않는다', pr.get('ok') and pr.get('card') and r['card'] and '에이전트가 제안한 일' in r['val'] and r['bad'] is False and not wrote, {'제안': pr, '쓴요청': wrote})
+        await go(pg, '#/agent')
+        a = await pg.evaluate("(()=>({h2:document.querySelector('#view h2').innerText,tiles:document.querySelectorAll('#view .stat3 > *').length,tools:document.querySelectorAll('#view .agrid .arow').length,want:Object.keys(KIND).length+Object.keys(ACTX).length,wait:document.querySelector('#view .stat3 b').innerText,side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',off:document.querySelector('#view .callout').innerText}))()")
+        check('I04 고래 에이전트 화면: 맡길 수 있는 일 전부(카드 정의 수와 같음)·기다리는 카드 수·바깥 연결 꺼짐 표시', a['h2'] == '고래 에이전트' and a['tiles'] == 3 and a['tools'] == a['want'] and a['want'] >= 20 and a['wait'] == '1' and a['side'] == '1' and '꺼져' in a['off'], a)
+        n1 = len(st['calls']); await pg.click('#view .agrid .arow[data-n=notice]'); await pg.wait_for_timeout(500)
+        a2 = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{hash:location.hash,form:!!m&&!!m.querySelector('form'),src:(CHAT[CHAT.length-1]||{}).src||''}})()")
+        wrote2 = [x for x in st['calls'][n1:] if x.startswith(WRITES)]
+        check('I05 에이전트 화면에서 일을 고르면 대화에 확인 카드가 열리고, 누르기 전에는 서버에 쓰지 않는다', a2['hash'] == '#/home' and a2['form'] and a2['src'] == '' and not wrote2, {'a': a2, '쓴요청': wrote2})
         nm = await pg.evaluate("[...document.querySelectorAll('#side button,#side a,.top button,#composer button,#view button,#right button')].filter(e=>e.getBoundingClientRect().width>0&&!(e.innerText.trim()||e.getAttribute('aria-label')||e.title)).length")
         check('I03 보이는 단추·링크에 모두 이름이 있다(읽어 주는 프로그램용)', nm == 0 and not errs, {'이름없음': nm, 'errs': errs[:2]}); await c.close()
         await b.close()
