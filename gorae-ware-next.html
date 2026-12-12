@@ -179,10 +179,11 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .dlg>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:100%;max-width:400px;display:flex;flex-direction:column;gap:var(--s-3);box-shadow:var(--sh-lg)}.dlg h2{font:var(--t-title2);margin:0}
 .only-m,.only-s{display:none}
 /* Gemini 오마주: PC 사이드바 접힘 → 아이콘만 세로 (Gemini 접힌 상태) */
-@media (min-width:761px){body.side-off .side{width:56px;padding:var(--s-3) var(--s-1);overflow-x:hidden}
+@media (min-width:761px){body.side-off .side{width:56px;padding:var(--s-3) var(--s-1);overflow:hidden}
 body.side-off .brand{display:none!important}
-body.side-off .newbtn svg~*,body.side-off .grp,body.side-off .nav .n,body.side-off .nav .cnt,body.side-off .allbox span,body.side-off .me .n{display:none!important}
-body.side-off .newbtn{width:40px;min-height:40px;padding:0;justify-content:center;border-radius:var(--r-full);margin:var(--s-1) auto var(--s-2)}
+body.side-off .newbtn{width:40px;min-height:40px;padding:0;justify-content:center;border-radius:var(--r-full);margin:var(--s-1) auto var(--s-2);font-size:0;line-height:0;overflow:hidden}
+body.side-off .newbtn svg{font-size:16px}
+body.side-off .grp,body.side-off .nav .n,body.side-off .nav .cnt,body.side-off .allbox span,body.side-off .me .n{display:none!important}
 body.side-off .nav{width:40px;min-height:40px;padding:0;justify-content:center;margin:1px auto;border-radius:var(--r-md)}
 body.side-off .allbox{width:40px;min-height:40px;padding:0;justify-content:center;margin:var(--s-1) auto;border-radius:var(--r-md)}
 body.side-off .me{width:40px;padding:0;justify-content:center}
@@ -221,11 +222,12 @@ body.side-off .only-s{display:none}}
 .cal .cd.ev.due::after{transform:translateX(calc(50% + 5px))}
 /* Gemini·Claude·Claude Code 공통: 화면 중앙 인사 텍스트만 */
 .gw-landmark{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--s-6);gap:var(--s-3);margin:0 auto;max-width:760px;position:relative;flex:1}
-.gw-landmark h1{font:400 32px/1.25 var(--font);margin:0;letter-spacing:-.02em;color:var(--text-primary)}
+.gw-landmark h1{font:400 32px/1.25 var(--font);margin:0;letter-spacing:-.02em;background:linear-gradient(135deg,var(--brand-ink) 0%,#7B5BD9 50%,var(--brand) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .gw-landmark .sub1{font:400 15px/1.5 var(--font);color:var(--text-tertiary)}
 .gw-landmark .sub2{display:none}
 /* Gemini 오마주: 블루-퍼플 배경 그라디언트(항상 적용) */
-.wx-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(114,151,253,.15),transparent 70%),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(165,138,247,.10),transparent 70%);animation:gw-soft 20s ease-in-out infinite alternate}
+/* 고래웨어 시그니처: 스카이(#72D7FD)+퍼플 그라디언트 — Gemini 블루보다 밝고 고래다운 색 */
+.wx-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 30% 0%,rgba(114,215,253,.14),transparent 65%),radial-gradient(ellipse 60% 45% at 80% 10%,rgba(123,91,217,.10),transparent 65%),radial-gradient(ellipse 50% 40% at 50% 90%,rgba(114,215,253,.06),transparent 60%);animation:gw-soft 20s ease-in-out infinite alternate}
 @keyframes gw-soft{0%{transform:translate(0,0) scale(1)}100%{transform:translate(1%,.5%) scale(1.02)}}
 @media (prefers-reduced-motion:reduce){.wx-glow{animation:none}}
 body.side-off.right-off #view .hello{display:none}
