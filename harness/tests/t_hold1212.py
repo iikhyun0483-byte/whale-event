@@ -126,9 +126,10 @@ async def main():
             await pg.goto(ROOT + 'gorae-ware.html#/collect/gw-qa-13'); await pg.wait_for_selector('[data-assign]', timeout=30000)
             await pg.click('[data-assign]'); await pg.wait_for_selector('#asTo')
             await pg.click('.modal [data-ok]'); err = await pg.inner_text('#pmErr')
+            dis = await pg.evaluate("[...document.querySelectorAll('#asTo option')].filter(o=>o.disabled).map(o=>o.value)")
             await pg.select_option('#asTo', LIST[1]); await pg.click('.modal [data-ok]'); await pg.wait_for_timeout(2500)
             f = await pg.evaluate("(()=>{const f={};document.querySelectorAll('.facts .fact').forEach(x=>f[x.querySelector('span').innerText.trim()]=x.querySelector('b').innerText.trim());return [f,!!document.getElementById('offlist'),document.documentElement.scrollWidth]})()")
-            check(f'T13 {W} 매장 정하기 → 확정', err == '매장을 골라 주세요.' and scn.get('assigned') == [['[검수] 목록외매장', LIST[1]]] and f[0].get('응답 매장') == '2 / 3' and f[0].get('총 수량') == '3개' and not f[1] and f[2] <= W, [err, scn.get('assigned'), f])
+            check(f'T13 {W} 매장 정하기 → 확정(응답한 매장은 못 고름)', err == '매장을 골라 주세요.' and dis == [LIST[0]] and scn.get('assigned') == [['[검수] 목록외매장', LIST[1]]] and f[0].get('응답 매장') == '2 / 3' and f[0].get('총 수량') == '3개' and not f[1] and f[2] <= W, [err, scn.get('assigned'), f])
             await c.close()
         # T14 새 화면 목록: 확정과 확인 필요를 따로 표시
         c = await ctx(b, 390, {'slug': 'gw-qa-14', 'orders': [], 'list': {'responded': 1, 'qty': 1, 'off_stores': 1, 'off_qty': 2}}); pg = await c.new_page()
