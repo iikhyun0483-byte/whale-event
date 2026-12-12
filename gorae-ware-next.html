@@ -856,7 +856,7 @@ async function agentExec(toolName,params,source='user'){
     draw(true);return entry.result}
   catch(e){entry.status='error';entry.result={ok:false,msg:e.message};draw(true);return entry.result}}
 // Duet webhook 수신 (Supabase Realtime으로 Duet 명령 받기)
-function agentListen(){if(!CLI)return;
+function agentListen(){return; /* 끔: 위 이유. 아래 코드는 인증 붙일 때까지 실행되지 않음 */ if(!CLI)return;
   try{CLI.channel('agent-cmd').on('broadcast',{event:'tool_use'},({payload})=>{
     if(payload?.name&&payload?.input)agentExec(payload.name,payload.input,'duet')
   }).subscribe()}catch{}}
@@ -1010,7 +1010,7 @@ let RTWAS=false;
 async function start(){$('landing').hidden=true;$('app').hidden=false;refreshLater();if(store.get('sideoff',false)&&innerWidth>760){document.body.classList.add('side-off');$('mbtn').setAttribute('aria-label','메뉴 펼치기')}
   if(store.get('rightoff',false)){document.body.classList.add('right-off');const t=$('rtab');if(t)t.hidden=false}
   try{await load();if(!D.members.length&&!D.tasks.length)throw Error('본사 서버가 답하지 않아요')}catch(e){$('view').innerHTML=`<div class="wrap"><div class="empty2">자료를 불러오지 못했어요. ${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">다시 불러오기</button></div></div>`;return}
-  await whoAmI();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();agentListen();setInterval(drawRight,30000);loadMenu();
+  await whoAmI();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();/* agentListen() 끔(2026-12-13): 공개 채널이라 로그인 없이도 명령이 들어와 실행됨. 로그인 확인·확인 카드를 붙인 뒤 다시 켠다 */setInterval(drawRight,30000);loadMenu();
   setInterval(()=>{if(document.visibilityState==='visible')load(RTOK?['camps','partners']:['tasks','log','camps','partners','notices','msgs','docs','blocks','plans']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
 window.addEventListener('hashchange',()=>{UI.q='';UI.doneOpen=false;UI.ownEdit=false;ACTS.closeAll();draw();window.scrollTo(0,0)});
 document.querySelector('[data-focus=lid]').addEventListener('click',e=>{e.preventDefault();$('lid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});setTimeout(()=>$('lid').focus(),300)});
