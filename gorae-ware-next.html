@@ -254,6 +254,7 @@ async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'P
 // ── 자료(모두 서버에서 읽는다) ──
 const TEST=x=>!store.get('showtest',false)&&/\(시험\)|\[시험\]|gw-\d{6}-\d+|@시험 |시험 매장 \d/.test([x.who,x.detail,x.title,x.body,x.action,x.name,x.owner,x.author].map(a=>String(a??'')).join(' '));
 let ME='',WHO_SERVER=false,PLAN_OK=true;
+const PLAN_ON=false; // 만다라트: 2026-12-12 사용자 요청으로 숨김(나중에 쓰기). true로 바꾸면 다시 보임. 적어 둔 내용은 서버에 그대로 있음
 let D={owners:{},cstage:{},routines:[],camps:[],tasks:[],members:[],log:[],notices:[],chans:[],msgs:[],docs:[],blocks:[],partners:[],plans:[],menu:null};
 let CHAT=[],BUSY=false,ONLINE=[],WX=null,UI={ch:'',doneOpen:false,q:'',addC:false,planWho:'',area:-1,ownEdit:false,rOpen:false};
 // 업무 8가지: 화면 구조. stage(지금 고래웨어의 업무 칸) 값을 그대로 읽고 쓴다
@@ -413,7 +414,7 @@ function drawSide(){const here=location.hash||'#/home';
   <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>고래와 새 대화</a>
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','나누지 않은 일','',etc):''}
   <div class="grp">함께 쓰는 곳</div>${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}
-  <div class="grp">나와 고래</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/notes','고래 노트','고래가 배운 처리 순서',(D.notes||[]).length)}
+  <div class="grp">나와 고래</div>${PLAN_ON?row('#/plan','만다라트','내 일과 동료 일 한눈에'):''}${row('#/notes','고래 노트','고래가 배운 처리 순서',(D.notes||[]).length)}
   <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}>${toolbox(true)}<span><b>전체 기능 ${menuCount()}개</b><small>지금 고래웨어 기능이 모두 여기 있어요</small></span><span class="go" aria-hidden="true">›</span></a>
   <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b style="font:600 14px/1.3 var(--font)">${esc(full(ME))}</b><small class="sub b3">로그아웃 · 이름 바꾸기</small></span></button>`}
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
@@ -605,7 +606,7 @@ function card(m,i){const c=m.action,k=KIND[c.type];
   <div class="acts"><button class="btn ${c.type==='urgent'?'danger':'primary'}">${esc(k.primary(c.v))}</button><button type="button" class="btn secondary" data-act="cfno" data-i="${i}">그만두기</button></div></form>`}
 const planOf=p=>{p=p||{};return{center:p.center||'',areas:Array.from({length:8},(_,i)=>{const a=(p.areas||[])[i]||{};return{name:a.name||'',acts:Array.from({length:8},(_,j)=>{const x=(a.acts||[])[j]||{};return{t:x.t||'',d:!!x.d}})}})}};
 const TITLES={notes:'고래 노트',why:'디자인 근거',home:'고래',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'전체 기능',plan:'만다라트'};
-function draw(keep){route=parse();const p=route.p;let h;
+function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(null,'','#/home');route=parse()}const p=route.p;let h;
   if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'&&p!=='gaps'?VIEW[p]:VIEW.home)(route.x);$('title').textContent=TITLES[p]||'고래'}
   const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
   if(f&&(f.dataset.pl||f.form))return drawSide(),drawRight(); // 적는 중이면 가운데는 다시 그리지 않는다(입력 보존)
