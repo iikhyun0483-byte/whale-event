@@ -461,7 +461,9 @@ function draw(keep){route=parse();const p=route.p;let h;
   if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'?VIEW[p]:VIEW.home)(route.x);$('title').textContent=TITLES[p]||'고래'}
   const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
   if(f&&(f.dataset.pl||f.form))return drawSide(),drawRight(); // 적는 중이면 가운데는 다시 그리지 않는다(입력 보존)
+  const snap=keep?[...$('view').querySelectorAll('input,textarea,select')].filter(e=>e.type!=='file').map(e=>[(e.form&&e.form.dataset.form||'')+'|'+(e.form&&e.form.dataset.i||'')+'|'+(e.id||e.name)+'|'+(e.type==='checkbox'?e.value:''),e.type==='checkbox'?e.checked:e.value]):[];
   $('view').innerHTML=`<div class="wrap">${h}</div>`;drawSide();drawRight();
+  if(snap.length){const m=new Map(snap);$('view').querySelectorAll('input,textarea,select').forEach(e=>{if(e.type==='file')return;const k=(e.form&&e.form.dataset.form||'')+'|'+(e.form&&e.form.dataset.i||'')+'|'+(e.id||e.name)+'|'+(e.type==='checkbox'?e.value:'');if(m.has(k)){if(e.type==='checkbox')e.checked=m.get(k);else if(!e.readOnly)e.value=m.get(k)}})} // 다른 사람이 바꿔서 다시 그려도 적던 내용은 남긴다
   $('q').placeholder=innerWidth<=760?'고래에게 맡기기':p==='c'&&route.x!=='etc'?$('title').textContent+' 일을 고래에게 맡기기':'고래에게 맡기기 (예: 내 할 일 알려줘)';
   if(p==='files')bindDrop();if(p==='all'&&!D.menu)loadMenu();if(p==='home'&&CHAT.length)window.scrollTo(0,document.body.scrollHeight)}
 function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dues=new Set(D.tasks.filter(t=>isOpen(t)&&t.due&&t.due.slice(0,7)===today().slice(0,7)).map(t=>+t.due.slice(8)));
