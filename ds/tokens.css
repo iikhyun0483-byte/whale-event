@@ -5,7 +5,7 @@
 :root{
   /* 고래 시그니처 배색(2026-12-12): 고래 캐릭터 뒤 하늘색 하나만 강조색으로 쓴다. 60 바탕(하늘빛 도는 중립) · 30 글자와 면(남색·흰색) · 10 강조(하늘색: 주 버튼·선택·보내기·AI 표시). 초록·빨강은 상태(끝남·위험)에만 */
   --brand:#72D7FD;--brand-ink:#0B7FB8;--brand-weak:#EAF8FF;--on-brand:#0E1626;
-  /* 2026-12-12 배색 v2(ChatGPT·Gemini·Claude 방식): 바탕·선·버튼은 무채색, 하늘색(--brand)은 보내기 버튼·고래·아주 작은 표시만. 전체 기능 도구 아이콘 무채색(회색 칸 + 진회색 선)(아이콘 전용, 글자에 쓰지 않음) */
+  /* 2026-12-12 배색 v3(Claude 창 방식: 따뜻한 옅은 회색 옆칸 + 흰 가운데 + 검정 글자·버튼): 바탕·선·버튼은 무채색, 하늘색(--brand)은 보내기 버튼·고래·아주 작은 표시만. 전체 기능 도구 아이콘 무채색(회색 칸 + 진회색 선)(아이콘 전용, 글자에 쓰지 않음) */
   --tool-1-bg:var(--gray-100);--tool-1-fg:var(--gray-700);--tool-2-bg:var(--gray-100);--tool-2-fg:var(--gray-700);--tool-3-bg:var(--gray-100);--tool-3-fg:var(--gray-700);--tool-4-bg:var(--gray-100);--tool-4-fg:var(--gray-700);--tool-5-bg:var(--gray-100);--tool-5-fg:var(--gray-700);--tool-6-bg:var(--gray-100);--tool-6-fg:var(--gray-700);--tool-7-bg:var(--gray-100);--tool-7-fg:var(--gray-700);--tool-8-bg:var(--gray-100);--tool-8-fg:var(--gray-700);--tool-9-bg:var(--gray-100);--tool-9-fg:var(--gray-700);
   --brand-hover:#9AE3FE;--brand-press:#4CC9FB;--brand-page:#F3F8FB;--brand-subtle:#EAF3F8;--brand-line:#D9E8F0;--brand-link:#0B6E9F;
   /* --- 원시값: 네이비(브랜드) 10단계 --- */
@@ -19,14 +19,16 @@
   --gray-500:#8A93A1;--gray-600:#667085;--gray-700:#4A5363;--gray-800:#2E3642;--gray-900:#191F28;
 
   /* --- 역할값: 라이트 (text-tertiary는 대비 3.1:1 → 아이콘·placeholder 전용, 글자 금지) --- */
-  --bg-page:var(--gray-50);--bg-surface:var(--gray-0);--bg-subtle:var(--gray-100);--bg-sunken:var(--gray-200);
+  --bg-page:#F8F8F6;--bg-surface:var(--gray-0);--bg-subtle:#F0EFEC;--bg-sunken:#EAE9E5;
   --bg-inverse:var(--navy-900);--bg-overlay:rgba(14,22,38,.55);
-  --text-primary:var(--navy-900);--text-secondary:var(--gray-600);--text-tertiary:var(--gray-500);
+  --text-primary:#1F1E1D;--text-secondary:#6B6A66;--text-tertiary:var(--gray-500);
   --text-disabled:var(--gray-400);--text-inverse:#FFFFFF;--text-inverse-sub:#B9C3D3;--text-link:var(--brand-link);
-  --line-default:var(--gray-200);--line-subtle:var(--gray-100);--line-strong:var(--gray-300);
-  --action-primary:var(--gray-900);--action-primary-hover:var(--gray-800);--action-primary-press:var(--gray-700);--on-primary:#FFFFFF;
+  --line-default:#E7E5E1;--line-subtle:#F0EFEC;--line-strong:#D6D4CF;
+  --action-primary:#1F1E1D;--action-primary-hover:#3A3936;--action-primary-press:#52504C;--on-primary:#FFFFFF;
   --action-secondary:var(--gray-200);--on-secondary:var(--navy-900);
-  --action-strong:var(--gray-900);--on-strong:#FFFFFF;
+  --action-strong:#1F1E1D;--on-strong:#FFFFFF;
+  /* 사람마다 고유 색(이름으로 고정, 흰 글자 대비 4.8:1 이상) */
+  --person-1:#B4436C;--person-2:#B9541F;--person-3:#946010;--person-4:#5A7A1C;--person-5:#1F7A72;--person-6:#2F64B5;--person-7:#6B4FBF;--person-8:#9A3F8E;
   /* QR 코드: 다크 모드에서도 밝은 바탕·어두운 칸(뒤집힌 QR 은 못 읽는 스캐너가 있다). 다크 블록에서 바꾸지 않는다 */
   --qr-fg:var(--navy-900);--qr-bg:var(--gray-0);
   --focus-ring:var(--amber-500);

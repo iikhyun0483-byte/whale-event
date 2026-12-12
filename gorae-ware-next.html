@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261212g"><link rel="stylesheet" href="ds/components.css?v=20261212g">
+<link rel="stylesheet" href="ds/tokens.css?v=20261212h"><link rel="stylesheet" href="ds/components.css?v=20261212h">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -63,7 +63,7 @@ input,select,textarea{font:inherit;color:inherit}
 .allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--text-secondary)}
 .me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
 .av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.av.me1{background:var(--action-strong);color:var(--on-strong)}
+
 main{flex:1;min-width:0;background:var(--bg-surface);display:flex;flex-direction:column;min-height:100vh}
 .top{display:flex;align-items:center;gap:var(--s-3);min-height:60px;padding:var(--s-2) var(--s-6);border-bottom:1px solid var(--line-default);flex-wrap:wrap;position:sticky;top:0;background:var(--bg-surface);z-index:5}
 .top h1{font:var(--t-title3);margin:0;flex:1;min-width:0}
@@ -131,7 +131,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .act{display:flex;align-items:center;gap:var(--s-1);border-bottom:1px solid var(--line-subtle)}.act input[type=text]{flex:1;border:0;background:transparent;height:var(--touch);font-weight:600;min-width:0}
 .act.done input[type=text]{text-decoration:line-through;color:var(--text-secondary)}
 /* 오른쪽 */
-.right{width:312px;flex:none;border-left:1px solid var(--line-default);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-4);position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg-page)}
+.right{width:312px;flex:none;border-left:1px solid var(--line-default);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-4);position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg-surface)}
 .wx{background:var(--sky);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
 .wx .r1{display:flex;align-items:center;gap:var(--s-3)}.wx .big{font:800 22px/1.1 var(--font);letter-spacing:-.02em}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font:500 12px/22px var(--font)}.cal b{font:600 11px/18px var(--font);color:var(--text-secondary)}
@@ -144,7 +144,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 #composer .face{position:relative;width:40px;height:40px;flex:none}#composer .face img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover}#composer .face i{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--success-fg);border:2px solid var(--bg-surface)}
 #composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:var(--t-body1);resize:none;padding:10px 0;max-height:160px;line-height:1.5}
 #composer form{align-items:flex-end}
-#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--brand);color:var(--on-brand);flex:none}
+#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--action-primary);color:var(--on-primary);flex:none}
 #composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:var(--t-body3);color:var(--text-secondary)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;gap:var(--s-3);align-items:center;z-index:50;max-width:calc(100% - 40px)}
 #toast button{color:var(--brand);font-weight:700;min-height:var(--touch)}
@@ -398,7 +398,8 @@ async function hSave(p,msg){await rpc('gw_block_save',{p:{...p,who:ME}});await l
 let route={p:'home',x:''};
 const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m?{p:m[1],x:decodeURIComponent(m[2]||'')}:{p:'home',x:''}};
 const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-const av=(n,me)=>`<span class="av${me?' me1':''}" title="${esc(full(n))}">${esc((n||'?').slice(0,1))}</span>`;
+const pcol=n=>{let h=0;for(const c of String(n||''))h=(h*31+c.codePointAt(0))>>>0;return h%8+1};const sung=n=>(String(n||'').replace(/\[[^\]]*\]\s*/g,'').match(/[가-힣A-Za-z]/)||['?'])[0];
+const av=(n,me)=>`<span class="av" style="background:var(--person-${pcol(n)});color:var(--on-strong)" title="${esc(full(n))}">${esc(sung(n))}</span>`;
 // 전체 기능 묶음 그림: 휴대폰 앱 폴더처럼 작은 앱 아이콘 9개(매출·정산·재고·가맹점·홍보·발주·공지·사진·설정)
 const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--info-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
  ['var(--text-primary)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--brand-ink)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
