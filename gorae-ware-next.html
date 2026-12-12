@@ -160,7 +160,8 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .right{width:300px;flex:none;border-left:none;padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-4);position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg-surface)}
 .wx{background:var(--sky);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
 .wx .r1{display:flex;align-items:center;gap:var(--s-3)}.wx .big{font:800 22px/1.1 var(--font);letter-spacing:-.02em}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font:500 12px/22px var(--font)}.cal b{font:600 11px/18px var(--font);color:var(--text-secondary)}
+/* 달력: 7열 고정 너비, 숫자 삐져나오지 않게 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;text-align:center;font:500 11px/20px var(--font)}.cal b{font:600 10px/18px var(--font);color:var(--text-secondary)}
 .cal span{width:22px;height:22px;margin:0 auto;border-radius:var(--r-full);position:relative}.cal .td{background:var(--action-strong);color:var(--on-strong);font-weight:700}
 .cal .due::after{content:"";position:absolute;left:50%;bottom:-3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--danger-fg)}
 .urg{display:block;text-align:left;border:1px solid var(--danger-fg);background:var(--danger-bg);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);width:100%}.urg small{display:block;color:var(--danger-fg);font-weight:700}
@@ -211,7 +212,7 @@ body.side-off .only-s{display:none}}
 .memo-pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;color:var(--text-secondary);font:var(--t-body3);margin-top:2px;word-break:keep-all}
 #view textarea.inp:not(#q){min-height:96px;line-height:1.55;resize:vertical;font:inherit;word-break:keep-all}
 #view textarea[rows="2"].inp{min-height:72px}
-.feed a.in,.feed .in{padding:var(--s-2) var(--s-3);border-radius:var(--r-md);background:var(--bg-surface);border:1px solid var(--line-subtle);display:flex;gap:var(--s-2);align-items:flex-start;color:var(--text-primary);text-decoration:none}.feed a.in:hover{background:var(--bg-sunken)}.cal .cd{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:var(--r-md);color:var(--text-primary);font:600 14px/1 var(--font);position:relative}
+.feed a.in,.feed .in{padding:var(--s-2) var(--s-3);border-radius:var(--r-md);background:var(--bg-surface);border:1px solid var(--line-subtle);display:flex;gap:var(--s-2);align-items:flex-start;color:var(--text-primary);text-decoration:none}.feed a.in:hover{background:var(--bg-sunken)}.cal .cd{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:var(--r-sm);color:var(--text-primary);font:500 12px/1 var(--font);position:relative;overflow:hidden}
 .cal .cd:hover{background:var(--bg-sunken)}
 .cal .cd.td{background:var(--action-primary);color:var(--on-primary)}
 .cal .cd.due::after,.cal .cd.ev::before{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%}
@@ -500,8 +501,9 @@ function drawSide(){const here=location.hash||'#/home';
     const hot=open.some(t=>isUrgent(t)||(t.due&&t.due<=today()));return row('#/c/'+c.id,c.name,c.id,open.length,hot)}).join('');
   const etc=D.tasks.filter(t=>isOpen(t)&&catOf(t)==='etc'&&!isUrgent(t)).length;
   const help=D.blocks.filter(b=>b.step<3).length;
-  $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" data-act="newchat" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
+  $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
   <a class="tap newbtn" href="#/home" data-act="newchat" title="새 대화">${nicon('all',16)}새 대화</a>
+  ${recentChatsHtml()}
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','기타','all',etc):''}
   <div class="grp">도구</div>${row('#/board','게시판','board')}${row('#/files','자료보관함','files')}${row('#/contacts','연락처','contacts')}${row('#/cal','일정표','cal')}${row('#/help','도움 요청','help',help,help>0)}${row('#/notes','고래 노트','notes')}
   <a class="allbox nav" href="#/all" title="전체 기능"${here==='#/all'?' aria-current="page"':''}>${nicon('all')}<span class="n"><b>전체 기능</b></span></a>
@@ -811,6 +813,14 @@ async function askCore(q,att,w){BUSY=true;
   }catch(e){w.err=true;w.text=/429|quota/i.test(e.message)?'지금 질문이 많아요. 1분 뒤에 다시 물어봐 주세요.':'고래가 답하지 못했어요. '+e.message+' 왼쪽 업무에서 직접 넣을 수 있어요.'}
   w.wait=false;BUSY=false;draw()}
 
+// ── 최근 대화 (Claude Recents 오마주) ──
+function saveRecentChat(){if(!CHAT.length)return;const first=CHAT.find(m=>m.role==='user');if(!first)return;
+  const title=(first.text||'').slice(0,40);const rc=store.get('recent_chats',[]);
+  rc.unshift({title,at:new Date().toISOString(),msgs:CHAT.map(m=>({role:m.role,text:m.text||''}))});
+  if(rc.length>10)rc.length=10;store.set('recent_chats',rc)}
+function recentChatsHtml(){const rc=store.get('recent_chats',[]);if(!rc.length)return '';
+  return `<div class="grp">최근 대화</div>${rc.slice(0,5).map((c,i)=>`<button class="nav" data-act="loadchat" data-ci="${i}" title="${esc(c.title)}">${nicon('all')}<span class="n"><b>${esc(c.title||'대화')}</b></span></button>`).join('')}`}
+
 // ══════════════════════════════════════════════════════════════
 // 고래 AI 에이전트 — MCP 호환 tool registry + 실행 라우터
 // Claude Duet 연동 준비: 모든 기능을 MCP tool_use 형식으로 정의
@@ -905,7 +915,7 @@ const ACTS={
   try{await rpc('gw_campaign_hide',{p_slug:c.slug,p_hide:true});await load(['camps','log']);draw();toast('주문 모으기를 지웠어요',async()=>{try{await rpc('gw_campaign_hide',{p_slug:c.slug,p_hide:false});await load(['camps','log']);draw();toast('되살렸어요')}catch(e){toast('되살리지 못했어요. '+e.message)}})}catch(e){b.disabled=false;toast('지우지 못했어요. '+e.message)}},
  mkdaily:async b=>{const n=b.dataset.n;b.disabled=true;try{await rpc('gw_save_routine',{p:{title:n+' 발주서 보내기',owner:ownersOf('order')[0]||ME,stage:'발주',cadence:'매일',day:1,who:ME}});await rpc('gw_routine_tick');await load(['routines','tasks','log']);toast(n+' 발주서를 매일 할 일로 걸었어요')}catch(e){toast('걸지 못했어요. '+e.message)}draw()},
  rstop:async b=>{const r=D.routines.find(x=>x.id==b.dataset.id);if(!r||!(await ask2('"'+r.title+'" 반복을 그만할까요? 이미 생긴 할 일은 남아요.','그만하기',true)))return;try{await rpc('gw_save_routine',{p:{id:r.id,title:r.title,owner:r.owner,stage:r.stage,cadence:r.cadence,day:r.day,active:false,who:ME}});await load(['routines','log']);toast('반복을 그만했어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},ownEdit:()=>{UI.ownEdit=!UI.ownEdit;draw()},
- tip:b=>{const q=b.dataset.q;if(q.endsWith(': ')){$('q').value=q;$('q').focus()}else askGorae(q)},newchat:()=>{CHAT=[];draw()},cfno:b=>{CHAT[+b.dataset.i].action.cancel=true;draw()},
+ tip:b=>{const q=b.dataset.q;if(q.endsWith(': ')){$('q').value=q;$('q').focus()}else askGorae(q)},newchat:()=>{saveRecentChat();CHAT=[];draw()},loadchat:b=>{const i=+b.dataset.ci;const rc=store.get('recent_chats',[]);if(rc[i]){saveRecentChat();CHAT=rc[i].msgs;if(parse().p!=='home')location.hash='#/home';else draw()}},cfno:b=>{CHAT[+b.dataset.i].action.cancel=true;draw()},
  cfundo:async b=>{const c=CHAT[+b.dataset.i].action;b.disabled=true;try{const t=D.tasks.find(x=>x.id==c.id);if(t&&t.req_kind)await rpc('gw_request_answer',{p_id:c.id,p_action:'취소',p_reason:'보낸 사람이 되돌림',p_who:ME});else if(t)await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:'숨김',who:ME}});c.undone=true;await load(['tasks','log']);toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요. '+e.message)}draw()},
  copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='복사했어요'}catch{toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요')}},
  evdel:async b=>{if(!(await ask2('이 일정을 지울까요? 숨겨지고 기록은 남아요.','지우기',true)))return;try{await rpc('gw_event_hide',{p_id:+b.dataset.id});await load(['events','log']);draw();toast('일정을 지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}}, day:b=>{location.hash='#/day/'+b.dataset.d}, rhide:()=>{document.body.classList.add('right-off');store.set('rightoff',true);const t=$('rtab');if(t){t.hidden=false;t.focus()}},rshow:()=>{document.body.classList.remove('right-off');store.set('rightoff',false);const t=$('rtab');if(t)t.hidden=true},wx:()=>weather(true),menu:()=>{if(innerWidth>760){const off=document.body.classList.toggle('side-off');store.set('sideoff',off);$('mbtn').setAttribute('aria-label',off?'메뉴 펼치기':'메뉴 열기');if(!off){const f=document.querySelector('.side .fold');f&&f.focus()}else $('mbtn').focus();return}const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{if(innerWidth>760){ACTS.rshow&&ACTS.rshow();return}const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
@@ -923,7 +933,9 @@ document.addEventListener('input',function(e){const t=e.target;if(t&&(t.name==='
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a!=='go'&&b.tagName!=='A')e.preventDefault();ACTS[a]&&ACTS[a](b);if(b.closest('.side')&&a!=='menu'&&a!=='mem'&&innerWidth<=760)ACTS.closeAll()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('ask').requestSubmit()}});
 $('q').addEventListener('input',()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,480)+'px'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){ACTS.closeAll();if($('dlg').querySelector('#mm3'))$('dlg').innerHTML=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ACTS.closeAll();if($('dlg').querySelector('#mm3'))$('dlg').innerHTML=''}
+  /* Claude 오마주: Cmd+K / Ctrl+K → 입력창 포커스 (검색처럼) */
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();if(parse().p!=='home')location.hash='#/home';setTimeout(()=>{$('q')&&$('q').focus()},100)}});
 // 찾기 칸: 목록만 다시 그린다(커서 유지)
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.det)UI[d.dataset.det]=d.open},true);
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='cadence'&&t.form&&t.form.dataset.form==='routine'){const d=t.form.querySelector('.rday');if(d){d.innerHTML=dayOpts(t.value);d.hidden=t.value==='매일'}}if(t.dataset.retype){const i=+t.dataset.retype,old=CHAT[i].action,fd=Object.fromEntries(new FormData(t.form));const carry={what:old.v.what||old.v.product||old.v.name||'',product:fd.product||old.v.product||fd.what||'',amount:fd.amount||old.v.amount||''};CHAT[i].action=newCard(t.value,carry);draw()}});
