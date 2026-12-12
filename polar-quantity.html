@@ -55,15 +55,15 @@ function draw(){
     <div class="sec"><div class="msg ok" style="margin:0 0 12px">본사에 바로 전달됐어요. 수량을 바꾸려면 아래 버튼을 누르고 다시 보내면 마지막 수량으로 바뀌어요.</div>
     <table><tr><th>품목</th><th>수량</th><th>금액</th></tr>${E.items.filter(i=>qty[i.id]>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${qty[i.id]}병</td><td>${won(qty[i.id]*i.price)}</td></tr>`).join('')}</table>
     ${opinion?`<p class="order-opinion"><b>남긴 의견</b>${esc(opinion)}</p>`:''}<button class="btn2" onclick="state='idle';draw()">수량 고치기</button></div>`;return}
-  $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)}</h1><p>행사 기간 ${esc(E.period)}${dl}</p></div>
-  ${E.open?'':'<div class="sec"><div class="msg warn" style="margin:0">발주 접수가 끝났어요. 본사에 문의해 주세요.</div></div>'}
+  $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)}</h1><p>${E.period?'행사 기간 '+esc(E.period)+dl:String(dl).replace(/^\s*·\s*/,'')}</p></div>
+  ${E.open?'':'<div class="sec keep"><div class="msg warn" style="margin:0">접수가 끝났어요. 수량을 바꾸려면 본사에 문의해 주세요.</div></div><style>#app>.sec:not(.keep),#bar{display:none!important}</style>'}
   <div class="sec"><label for="st">매장</label><select id="st" onchange="pick(this.value)"><option value="">매장을 골라 주세요</option>${E.stores.map(s=>`<option value="${esc(s)}">${esc(s.replace(/^고래맥주창고\s*/,''))}</option>`).join('')}<option value="__o">목록에 없는 매장(직접 적기)</option></select>
   <input class="f" id="so" placeholder="예: 고래맥주창고 ○○점" maxlength="40" style="display:none;margin-top:8px" aria-label="매장 이름">
   <label for="nm">점주님 이름</label><input class="f" id="nm" maxlength="20" autocomplete="name">
   <label for="tl">전화번호 뒤 4자리(선택)</label><input class="f" id="tl" maxlength="4" inputmode="numeric">
   <div id="nt"></div></div>
-  <div class="sec"><h2>행사 품목 ${E.items.length}개</h2><p class="note">수량은 병(낱개) 기준이에요. 단가는 VAT 포함이에요.</p>
-  ${E.items.map(i=>`<div class="row" id="r${i.id}"><div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml':''}${i.pack?' · 박스 '+i.pack+'병':''} · ${won(i.price)}</span><span>광고선전비 ${won(i.ad)}</span></div>
+  <div class="sec"><h2>행사 품목 ${E.items.length}개</h2><p class="note">수량은 병(낱개)으로 넣어요. 가격도 한 병 값이에요(VAT 포함).</p>
+  ${E.items.map(i=>`<div class="row" id="r${i.id}"><div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml · ':''}1병 ${won(i.price)}${i.pack?' · 박스 '+i.pack+'병 들이':''}</span>${+i.ad?`<span>광고선전비 1병 ${won(i.ad)}</span>`:''}</div>
   <div class="st"><button aria-label="${esc(i.name)} 1병 빼기" onclick="add('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 수량" inputmode="numeric" id="q${i.id}" placeholder="0" oninput="setq('${i.id}',this.value)"><button aria-label="${esc(i.name)} 1병 더하기" onclick="add('${i.id}',1)">+</button></div></div>`).join('')}</div>
   ${OPINIONS?`<div class="sec"><label for="ownerOpinion">점주님 의견 (선택)</label>
   <textarea class="opinion" id="ownerOpinion" maxlength="500" aria-describedby="opinionHint" placeholder="행사 상품이나 발주에 대한 의견을 남겨 주세요." oninput="opinion=this.value">${esc(opinion)}</textarea>
