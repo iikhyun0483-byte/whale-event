@@ -247,7 +247,7 @@ const LOADERS={
   msgs:async()=>{D.msgs=(await rest('gw_messages?select=id,channel,who,body,created_at&order=id.desc&limit=200')).filter(x=>!TEST(x)).reverse()},
   docs:async()=>{D.docs=(await rest('gw_docs?select=id,title,kind,file_path,file_name,size,area,who,created_at&order=created_at.desc&limit=100')).filter(x=>!TEST(x))},
   blocks:async()=>{const r=await rpc('gw_blocks_list',{p_all:false});D.blocks=((r&&r.rows)||[]).filter(x=>!TEST(x))},
-  partners:async()=>{D.partners=(await rest('gw_partners?select=id,kind,name,contact,memo&active=is.true&contact=neq.&order=kind,name&limit=500')).filter(x=>x.contact&&!TEST(x))},
+  partners:async()=>{const r=await rpc('gw_partner_inbox');D.partners=((r&&r.partners)||[]).filter(x=>x.contact&&String(x.contact).trim()&&x.active!==false&&!TEST(x)).map(x=>({id:x.id,kind:x.kind,name:x.name,contact:x.contact,memo:x.memo||''})).sort((a,b)=>(a.kind+a.name).localeCompare(b.kind+b.name))}, // 표를 직접 읽을 권한은 없다(점주 링크 열쇠 보호). 지금 고래웨어와 같은 기능으로 읽는다
   settings:async()=>{const r=await rest('gw_settings?select=key,value&key=in.(cat_owners,campaign_stage)'),g=k=>{const x=r.find(y=>y.key===k);try{return x?JSON.parse(x.value)||{}:{}}catch{return{}}};D.owners=g('cat_owners');D.cstage=g('campaign_stage')},
   routines:async()=>{D.routines=(await rest('gw_routines?select=id,title,owner,stage,cadence,day,active&active=is.true&order=id')).filter(x=>!TEST(x))},
   camps:async()=>{D.camps=((await rpc('gw_campaign_list'))||[]).filter(c=>!TEST(c)&&!/점검용/.test(c.title))},
