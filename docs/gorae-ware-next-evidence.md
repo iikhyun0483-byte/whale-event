@@ -23,6 +23,8 @@
 | 거래처 문장을 규칙으로 먼저 알아들음, 못 알아들으면 AI | 도허티 한계 · 닐슨 원칙 7(숙련자 지름길) | 규칙은 기다림 없이 카드가 뜨고, AI가 멈춰도 일이 된다. | https://lawsofux.com/ · https://www.nngroup.com/articles/ten-usability-heuristics/ |
 | 행사 단계(받는 중 → 마감 → 거래처 전달 → 끝) | 목표 가속 효과 · 닐슨 원칙 1 | 어디까지 왔는지 보이면 끝까지 가게 된다. 9월 북극곰 취합이 중간에 끊긴 일을 막는다. | https://lawsofux.com/ |
 | 오른쪽 "오늘 마감 · 나에게 온 일 · 내가 요청한 일" | 자이가르닉 효과 · 닐슨 원칙 6 | 끝나지 않은 일이 눈앞에 남아 있어야 잊지 않는다. 맡긴 일은 끝나면 줄이 그어진 채 그날까지 남는다. | https://lawsofux.com/zeigarnik-effect/ |
+| 도움 요청 4단계(알리기 → 원인 찾기 → 풀었어요 → 다시 안 막히게), 단계마다 꼭 적을 칸 | 목표 가속 효과 · 닐슨 원칙 1·2 | 지금 고래웨어 막힘 보드와 같은 자료·단계. 화면 말만 쉬운 말로 바꿨다(블로커·트러블슈팅 → 알리기·원인 찾기). | https://lawsofux.com/ · https://www.nngroup.com/articles/ten-usability-heuristics/ |
+| 디자인 근거는 직원 메뉴에서 뺌 | 점진적 공개 | 일하는 기능이 아니라서 메뉴에 두지 않는다. 문서로만 남긴다. | https://www.nngroup.com/articles/progressive-disclosure/ |
 | 반복 할 일·담당 정하기·끝난 일은 접어 둠 | 점진적 공개 | 자주 안 쓰는 설정은 펼쳐야 보인다. | https://www.nngroup.com/articles/progressive-disclosure/ |
 | 마감·반복 그만하기는 한 번 더 물음 | 닐슨 원칙 5 | 되돌리기 어려운 일은 실행 전에 확인한다. | https://www.nngroup.com/articles/ten-usability-heuristics/ |
 | 버튼·줄 높이 44px 이상, 입력창은 엄지가 닿는 아래 | 피츠의 법칙 | 목표가 크고 가까울수록 빨리, 덜 틀리게 누른다. 터치 목표는 최소 1cm. | https://www.nngroup.com/articles/touch-target-size/ · https://lawsofux.com/fittss-law/ |

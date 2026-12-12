@@ -168,7 +168,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
     <img src="ds/gorae/ok.webp" alt="엄지를 든 고래" style="width:96px;height:96px;border-radius:var(--r-xl);object-fit:cover">
     <div style="flex:1 1 280px"><b style="display:block;font:var(--t-title2);color:var(--text-inverse)">안 풀리는 일은 "도움 요청"으로</b><span style="color:var(--text-inverse-sub)">모두에게 보이고, 풀릴 때까지 남아 있어요. 기존 기능은 "전체 기능"에 그대로 있어요.</span></div>
     <a class="btn secondary" href="#lid" data-focus="lid">위에서 로그인하기</a></div></section>
-  <footer style="border-top:1px solid var(--line-default)"><div style="max-width:1120px;margin:0 auto;padding:var(--s-5) var(--gutter);display:flex;gap:var(--s-4);flex-wrap:wrap" class="sub b3"><span style="flex:1">고래맥주창고 본사 임직원 전용</span><a href="docs/gorae-ware-next-evidence.md">디자인 근거</a></div></footer>
+  <footer style="border-top:1px solid var(--line-default)"><div style="max-width:1120px;margin:0 auto;padding:var(--s-5) var(--gutter);display:flex;gap:var(--s-4);flex-wrap:wrap" class="sub b3"><span style="flex:1">고래맥주창고 본사 임직원 전용</span></div></footer>
 </div>
 
 <div id="app" hidden>
@@ -333,6 +333,27 @@ function flowRoutine(id){const c=CATS.find(x=>x.id===id);if(!c||id==='urgent')re
   ${L.map(r=>`<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(r.title)}</b><small>${esc(r.cadence)}${r.cadence==='매주'?' '+'월화수목금토일'[(r.day||1)-1]+'요일':r.cadence==='매월'?' '+r.day+'일':''} · ${esc(r.owner?full(r.owner):'담당 없음')}</small></div><button class="btn ghost s" data-act="rstop" data-id="${r.id}">그만하기</button></div>`).join('')}
   <form class="form" data-form="routine" data-cat="${id}" style="margin-top:var(--s-2)"><input class="inp grow" name="title" maxlength="120" placeholder="예: 거래처 원장 받기" aria-label="반복 할 일"><select class="inp" name="cadence" aria-label="얼마나 자주" style="width:auto"><option>매일</option><option>매주</option><option selected>매월</option></select><input class="inp" name="day" type="number" min="1" max="31" value="1" aria-label="며칠(매월) 또는 요일 번호(매주, 월=1)" style="width:72px"><select class="inp" name="owner" aria-label="담당" style="width:auto">${ownerOpts(ownersOf(id)[0]||ME)}</select><button class="btn secondary">반복 할 일 넣기</button></form></details>`}
 
+
+// ── 도움 요청 4단계(지금 고래웨어 막힘 보드와 같은 자료·같은 단계) ──
+const HSTEP=['','알리기','원인 찾기','풀었어요','다시 안 막히게'],HSUB=['','무엇이 막혔는지 알리고 맡을 사람을 정해요','확인한 내용을 적으며 원인을 찾아요','원인과 푼 방법을 적고, 이어서 할 사람을 불러요','왜 막혔는지 돌아보고 다시 안 막히게 정해요'];
+function hSteps(step,small){return `<ol aria-label="진행 단계" style="list-style:none;margin:0;padding:0;display:flex;gap:${small?'2px':'var(--s-1)'};flex-wrap:wrap">${[1,2,3,4].map(i=>{const d=i<step||(step>=4&&i===4),n=i===step&&step<4;return `<li class="b3" style="padding:${small?'2px 8px':'var(--s-1) var(--s-3)'};border-radius:var(--r-full);font-weight:${n?700:500};white-space:nowrap;background:${d?'var(--success-bg)':n?'var(--action-strong)':'var(--bg-sunken)'};color:${d?'var(--success-fg)':n?'var(--on-strong)':'var(--text-secondary)'}"${n?' aria-current="step"':''}>${d?'✓ ':i+' '}${small&&!n?'':HSTEP[i]}</li>`}).join('')}</ol>`}
+const hTA=(name,label,ph,val)=>`<label class="lbl" for="h_${name}" style="margin:var(--s-3) 0 var(--s-1)">${label}</label><textarea class="inp" id="h_${name}" name="${name}" rows="3" maxlength="10000" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`;
+function helpOne(id){const b=D.blocks.find(x=>x.id===id);if(!b)return `<div class="empty2"><img src="ds/gorae/think.webp" alt="">도움 요청을 찾지 못했어요. 이미 끝났을 수 있어요.<br><br><a class="btn secondary" href="#/help">도움 요청함으로</a></div>`;
+  const log=Array.isArray(b.log)?b.log:[],st=b.step||1;
+  let h=`<a class="tap sub" href="#/help" style="justify-content:flex-start;width:max-content">‹ 도움 요청함</a>
+  <div class="h"><h2>${esc(b.title)}</h2><p>${esc(full(b.who))}님이 알림 · ${when(b.created_at)}${b.owner?' · 맡은 사람 '+esc(full(b.owner)):''}${b.due?' · '+md(b.due)+'까지':''}</p></div>
+  ${hSteps(st)}<p class="sub" style="margin:0">${st<4?esc(HSTEP[st])+' 단계 · '+esc(HSUB[st]):'끝났어요. 아래 기록은 모두가 볼 수 있어요.'}</p>`;
+  if(b.detail)h+=`<div class="card2" style="margin:0;padding:var(--s-3) var(--s-4);white-space:pre-wrap">${esc(b.detail)}</div>`;
+  if(st===1)h+=`<form class="card2" data-form="hstart" data-id="${id}" style="margin:0"><h3>① 맡을 사람 정하기</h3><div class="g"><label for="h_owner">맡을 사람</label><select class="inp" id="h_owner" name="owner">${ownerOpts(b.owner||ME)}</select><label for="h_due">언제까지</label><input class="inp" type="date" id="h_due" name="due" value="${esc(b.due||'')}"></div><div class="acts"><button class="btn primary">맡아서 원인 찾기 시작</button></div></form>`;
+  if(st===2)h+=`<form class="card2" data-form="hlog" data-id="${id}" style="margin:0;padding:0 var(--s-4) var(--s-4)"><h3 style="margin:0 calc(-1 * var(--s-4))">② 확인한 내용 적기</h3>${hTA('text','무엇을 확인했나요','예: 카페24 관리자에서 인증 번호를 바꿔 봤는데 그대로예요')}<div class="acts" style="padding:var(--s-3) 0 0"><button class="btn secondary">기록 남기기</button></div></form>
+   <form class="card2" data-form="hresolve" data-id="${id}" style="margin:0;padding:0 var(--s-4) var(--s-4)"><h3 style="margin:0 calc(-1 * var(--s-4))">③ 풀었어요</h3>${hTA('cause','근본 원인','왜 막혔나요')}${hTA('fix','어떻게 풀었나요','다음에 같은 일이 생기면 이대로 하면 돼요')}<label class="lbl" for="h_next" style="margin:var(--s-3) 0 var(--s-1)">이어서 할 사람 (있으면)</label><select class="inp" id="h_next" name="next_who"><option value="">없음</option>${ownerOpts('')}</select><div class="acts" style="padding:var(--s-3) 0 0"><button class="btn primary">풀었어요</button></div></form>`;
+  if(st===3)h+=`<form class="card2" data-form="hretro" data-id="${id}" style="margin:0;padding:0 var(--s-4) var(--s-4)"><h3 style="margin:0 calc(-1 * var(--s-4))">④ 다시 안 막히게</h3>${hTA('why','왜 여기서 막혔나요','예: 관리자 인증이 전 대표 번호로 등록돼 있었어요')}${hTA('prevent','다시 안 막히게 할 방법','예: 인증 번호를 본사 대표번호로 바꾸고 체크리스트에 넣기')}<div class="acts" style="padding:var(--s-3) 0 0"><button class="btn primary">끝내기</button><button type="button" class="btn ghost" data-act="hreopen" data-id="${id}">아직 안 풀렸어요</button></div></form>`;
+  if(st>=3)h+=`<div class="card2" style="margin:0;padding:var(--s-3) var(--s-4)"><div class="lbl">원인</div><div style="white-space:pre-wrap">${esc(b.cause||'')}</div><div class="lbl" style="margin-top:var(--s-3)">푼 방법</div><div style="white-space:pre-wrap">${esc(b.fix||'')}</div>${st>=4?`<div class="lbl" style="margin-top:var(--s-3)">왜 막혔나</div><div style="white-space:pre-wrap">${esc(b.why||'')}</div><div class="lbl" style="margin-top:var(--s-3)">다시 안 막히게</div><div style="white-space:pre-wrap">${esc(b.prevent||'')}</div>`:''}</div>`;
+  if(st>=4)h+=`<div class="acts" style="padding:0"><button class="btn ghost s" data-act="hreopen" data-id="${id}">다시 열기</button></div>`;
+  if(log.length)h+=`<div><div class="lbl">확인한 기록</div>${log.map(l=>`<div class="row"><span style="padding-left:var(--s-2)">${av(l.who)}</span><div class="bd"><b style="white-space:pre-wrap;font-weight:500">${esc(l.text)}</b><small>${esc(full(l.who))} · ${when(l.at)}</small></div></div>`).join('')}</div>`;
+  return h}
+async function hSave(p,msg){await rpc('gw_block_save',{p:{...p,who:ME}});await load(['blocks','log']);toast(msg)}
+
 // ── 화면 ──
 let route={p:'home',x:''};
 const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m?{p:m[1],x:decodeURIComponent(m[2]||'')}:{p:'home',x:''}};
@@ -347,7 +368,7 @@ function drawSide(){const here=location.hash||'#/home';
   $('side').innerHTML=`<div class="brand"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
   <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>고래에게 새로 맡기기</a>
   <div class="grp">업무</div>${cats}${etc?row('#/c/etc','나누지 않은 일','',etc):''}
-  <div class="grp">함께 쓰는 곳</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}${row('#/all','전체 기능')}${row('#/why','디자인 근거','이 화면을 이렇게 만든 이유')}
+  <div class="grp">함께 쓰는 곳</div>${row('#/plan','만다라트','내 일과 동료 일 한눈에')}${row('#/board','게시판')}${row('#/files','자료보관함','',D.docs.length)}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}${row('#/all','전체 기능')}
   <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b style="font:600 14px/1.3 var(--font)">${esc(full(ME))}</b><small class="sub b3">로그아웃 · 이름 바꾸기</small></span></button>`}
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
@@ -399,10 +420,10 @@ contacts(){const q=UI.q.trim(),L=D.partners.filter(p=>!q||(p.kind+p.name+p.conta
   <div id="clist">${em.length?`<div class="lbl" style="color:var(--danger-fg)">비상</div>${em.map(row).join('')}`:''}${rest2.length?`<div class="lbl" style="margin-top:var(--s-4)">업무</div>${rest2.map(row).join('')}`:''}${!L.length?`<div class="empty2">${q?'찾는 연락처가 없어요.':'아직 넣은 연락처가 없어요. 아래에서 넣어 주세요.'}</div>`:''}</div>
   <div><button class="tap sub" data-act="addC" aria-expanded="${UI.addC}" style="justify-content:flex-start">연락처 넣기 ${UI.addC?'접기':''}</button>
   ${UI.addC?`<form class="form" data-form="contact"><select class="inp" name="kind" aria-label="종류" style="width:auto"><option>유통사</option><option>수입사</option><option>기타</option></select><input class="inp grow" name="name" maxlength="60" placeholder="이름·회사" aria-label="이름"><input class="inp grow" name="contact" maxlength="60" placeholder="전화번호나 메일" aria-label="연락처"><input class="inp grow" name="memo" maxlength="200" placeholder="무슨 일로 연락하나요" aria-label="메모"><label class="tap" style="gap:var(--s-2)"><input type="checkbox" name="em"> 비상</label><button class="btn primary">넣기</button></form>`:''}</div>`},
-help(){const L=D.blocks;
+help(x){if(x)return helpOne(+x);const L=D.blocks;
   return `<div class="hello" style="padding:0"><img src="ds/gorae/think.webp" alt="생각하는 고래" style="width:88px;height:88px"><div class="h"><h2>도움 요청</h2><p>일이 안 풀릴 때 적어 주세요. 모두에게 보이고, 풀릴 때까지 남아 있어요.</p></div></div>
   <form class="form" data-form="help"><label class="sr" for="hT">무엇이 안 풀리나요</label><input class="inp grow" id="hT" name="title" maxlength="190" placeholder="무엇이 안 풀리나요"><button class="btn primary">도움 요청 보내기</button></form>
-  <div><div class="lbl">도움 요청함</div>${L.length?L.map(b=>`<div class="row in"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(b.title)}</b><small>${esc(full(b.who))} · ${when(b.created_at)}${b.owner&&b.owner!==b.who?' · 맡은 사람 '+esc(b.owner):''}</small></div><span class="st ${b.step>=3?'ok':'warn'}">${b.step>=3?'풀렸어요':b.step===2?'푸는 중':'기다리는 중'}</span><a class="btn secondary s" href="gorae-ware.html#/blocks/${b.id}">${b.step>=3?'보기':'풀기'}</a></div>`).join(''):'<div class="empty2"><img src="ds/gorae/ok.webp" alt="">지금 안 풀리는 일이 없어요.</div>'}</div>`},
+  <div><div class="lbl">도움 요청함 · ① 알리기 → ② 원인 찾기 → ③ 풀었어요 → ④ 다시 안 막히게</div>${L.length?L.map(b=>`<div class="row in"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(b.title)}</b><small>${esc(full(b.who))} · ${when(b.created_at)}${b.owner&&b.owner!==b.who?' · 맡은 사람 '+esc(b.owner):''}</small></div>${hSteps(b.step,true)}<a class="btn secondary s" href="#/help/${b.id}">${b.step>=4?'보기':'열기'}</a></div>`).join(''):'<div class="empty2"><img src="ds/gorae/ok.webp" alt="">지금 안 풀리는 일이 없어요.</div>'}</div>`},
 plan(){if(!PLAN_OK)return `<div class="h"><h2>만다라트</h2><p>내 목표와 할 일을 한 장에 적고, 동료 것도 볼 수 있어요.</p></div><div class="callout">저장할 자리가 아직 서버에 없어요. 서버 추가를 승인하면 바로 열려요.</div>`;
   const who=UI.planWho||ME,mine=who===ME,row=D.plans.find(p=>p.who===who),P=planOf(row&&row.plan),a=UI.area;
   const pr=i=>{const x=P.areas[i].acts.filter(z=>z.t.trim());return [x.filter(z=>z.d).length,x.length]};
@@ -437,7 +458,7 @@ function card(m,i){const c=m.action,k=KIND[c.type];
 const planOf=p=>{p=p||{};return{center:p.center||'',areas:Array.from({length:8},(_,i)=>{const a=(p.areas||[])[i]||{};return{name:a.name||'',acts:Array.from({length:8},(_,j)=>{const x=(a.acts||[])[j]||{};return{t:x.t||'',d:!!x.d}})}})}};
 const TITLES={why:'디자인 근거',home:'고래',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'전체 기능',plan:'만다라트'};
 function draw(keep){route=parse();const p=route.p;let h;
-  if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'?VIEW[p]:VIEW.home)();$('title').textContent=TITLES[p]||'고래'}
+  if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'?VIEW[p]:VIEW.home)(route.x);$('title').textContent=TITLES[p]||'고래'}
   const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
   if(f&&(f.dataset.pl||f.form))return drawSide(),drawRight(); // 적는 중이면 가운데는 다시 그리지 않는다(입력 보존)
   $('view').innerHTML=`<div class="wrap">${h}</div>`;drawSide();drawRight();
@@ -492,28 +513,33 @@ async function askGorae(q){if(BUSY)return;const rule=parseRule(q);
   }catch(e){w.text=/429|quota/i.test(e.message)?'지금 질문이 많아요. 1분 뒤에 다시 물어봐 주세요.':'고래가 답하지 못했어요. '+e.message+' 왼쪽 업무에서 직접 넣을 수 있어요.'}
   w.wait=false;BUSY=false;draw()}
 const FORMS={
- async task(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(c=>c.id===f.dataset.cat);if(!v.title.trim()){toast('할 일을 한 줄 적어 주세요');f.elements.title.focus();return}
+ async task(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(c=>c.id===f.dataset.cat);if(!v.title.trim()){toast('할 일을 한 줄 적어 주세요');f.elements.title.focus();return false}
   const urgent=c.id==='urgent';await saveTask({title:(urgent&&!/^\[긴급\]/.test(v.title)?'[긴급] ':'')+v.title.trim(),owner:v.owner,due:v.due||(urgent?today():''),stage:urgent?'':c.name});f.reset();toast(full(v.owner)+'님 할 일에 넣었어요')},
  async confirm(f){const m=CHAT[+f.dataset.i],c=m.action,k=KIND[c.type],fd=Object.fromEntries(new FormData(f));
   k.f.forEach(([key])=>{if(key in fd)c.v[key]=String(fd[key]).trim()});c.owner=fd._owner||c.owner;c.due=fd._due||c.due;if(fd._cat)c.cat=fd._cat;c.tried=true;
-  const miss=k.need.filter(key=>!String(c.v[key]||'').trim()),bad=k.check?k.check(c.v):'';if(miss.length||bad){c.err=bad||'빈 칸을 채워 주세요';draw();const e=f.querySelector('[name="'+(miss[0]||'account')+'"]');e&&e.focus();return}
+  const miss=k.need.filter(key=>!String(c.v[key]||'').trim()),bad=k.check?k.check(c.v):'';if(miss.length||bad){c.err=bad||'빈 칸을 채워 주세요';draw();const e=f.querySelector('[name="'+(miss[0]||'account')+'"]');e&&e.focus();return false}
   c.err='';const cat=CATS.find(x=>x.id===c.cat),title=k.title(c.v).slice(0,190),memo=k.f.filter(([key])=>c.v[key]).map(([key,label])=>label.replace(/ \(.*\)$/,'')+': '+(/money/.test(k.f.find(x=>x[0]===key)[2])?won(c.v[key]):c.v[key])).join('\n')+'\n(고래웨어 새 화면에서 보냄)';
   const p={title,due:c.due,memo,stage:c.cat==='urgent'?'':cat.name};let r;
   if(c.owner===ME)r=await rpc('gw_save_task',{p:{...p,owner:ME,who:ME,src:'고래'}});else r=await rpc('gw_request_create',{p:{...p,to:c.owner,who:ME,kind:'업무 요청'}});
   c.id=r&&r.id;c.title=title;c.done=true;await load(['tasks','log'])},
- async notice(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('공지 제목을 적어 주세요');return}await rpc('gw_save_notice',{p:{title:v.title.trim(),body:v.body,author:ME,who:ME}});await load(['notices','log']);toast('공지를 올렸어요')},
- async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
- async help(f){const t=f.elements.title.value.trim();if(!t){toast('무엇이 안 풀리는지 한 줄 적어 주세요');f.elements.title.focus();return}await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요')},
+ async notice(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('공지 제목을 적어 주세요');return false}await rpc('gw_save_notice',{p:{title:v.title.trim(),body:v.body,author:ME,who:ME}});await load(['notices','log']);toast('공지를 올렸어요')},
+ async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return false}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
+ async help(f){const t=f.elements.title.value.trim();if(!t){toast('무엇이 안 풀리는지 한 줄 적어 주세요');f.elements.title.focus();return false}const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요. 맡을 사람을 정해 주세요');if(r&&r.id)location.hash='#/help/'+r.id},
  async owners(f){const v=[...f.querySelectorAll('input[name=o]:checked')].map(x=>x.value),id=f.dataset.cat;await rpc('gw_cat_owners_save',{p:{...(D.owners||{}),[id]:v}});UI.ownEdit=false;await load(['settings','log']);toast(v.length?'담당을 정했어요':'담당을 비웠어요')},
- async routine(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(x=>x.id===f.dataset.cat);if(!v.title.trim()){toast('반복 할 일을 적어 주세요');return}
+ async hstart(f){const v=Object.fromEntries(new FormData(f));await hSave({action:'start',id:+f.dataset.id,owner:v.owner,due:v.due},'맡았어요. 원인을 찾아 주세요')},
+ async hlog(f){const t=f.elements.text.value.trim();if(!t){toast('확인한 내용을 적어 주세요');f.elements.text.focus();return false}await hSave({action:'log',id:+f.dataset.id,text:t},'기록을 남겼어요')},
+ async hresolve(f){const v=Object.fromEntries(new FormData(f));if(!v.cause.trim()){toast('근본 원인을 적어 주세요');f.elements.cause.focus();return false}if(!v.fix.trim()){toast('어떻게 풀었는지 적어 주세요');f.elements.fix.focus();return false}await hSave({action:'resolve',id:+f.dataset.id,cause:v.cause,fix:v.fix,next_who:v.next_who},'풀었어요. 알린 사람에게 알림이 가요')},
+ async hretro(f){const v=Object.fromEntries(new FormData(f));if(!v.why.trim()){toast('왜 막혔는지 적어 주세요');f.elements.why.focus();return false}if(!v.prevent.trim()){toast('다시 안 막히게 할 방법을 적어 주세요');f.elements.prevent.focus();return false}await hSave({action:'retro',id:+f.dataset.id,why:v.why,prevent:v.prevent},'끝냈어요')},
+ async routine(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(x=>x.id===f.dataset.cat);if(!v.title.trim()){toast('반복 할 일을 적어 주세요');return false}
   await rpc('gw_save_routine',{p:{title:v.title.trim(),owner:v.owner,stage:c.name,cadence:v.cadence,day:v.day||1,who:ME}});await rpc('gw_routine_tick').catch(()=>0);await load(['routines','tasks','log']);toast('반복 할 일을 넣었어요')},
- async contact(f){const v=Object.fromEntries(new FormData(f));if(!v.name.trim()||!v.contact.trim()){toast('이름과 연락처를 적어 주세요');return}await rpc('gw_partner_save',{p:{kind:v.kind,name:v.name.trim(),contact:v.contact.trim(),memo:(v.em?'[비상] ':'')+(v.memo||''),who:ME}});UI.addC=false;await load(['partners','log']);toast('연락처를 넣었어요')}
+ async contact(f){const v=Object.fromEntries(new FormData(f));if(!v.name.trim()||!v.contact.trim()){toast('이름과 연락처를 적어 주세요');return false}await rpc('gw_partner_save',{p:{kind:v.kind,name:v.name.trim(),contact:v.contact.trim(),memo:(v.em?'[비상] ':'')+(v.memo||''),who:ME}});UI.addC=false;await load(['partners','log']);toast('연락처를 넣었어요')}
 };
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='ask'){e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').value='';$('q').style.height='auto';return askGorae(q)}
   const k=f.dataset&&f.dataset.form;if(!k)return;e.preventDefault();const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
-  try{await FORMS[k](f)}catch(err){toast('하지 못했어요. '+err.message+' 다시 눌러 주세요')}if(b)b.disabled=false;draw()});
+  let ok=true;try{ok=(await FORMS[k](f))!==false}catch(err){ok=false;toast('하지 못했어요. '+err.message+' 다시 눌러 주세요')}if(b)b.disabled=false;if(ok)draw()}); // 빈 칸·오류면 다시 그리지 않는다(적은 내용 보존)
 const ACTS={
  go:b=>{location.hash=b.dataset.to},tog:b=>toggle(b.dataset.id),doneOpen:()=>{UI.doneOpen=!UI.doneOpen;draw()},ch:b=>{UI.ch=b.dataset.id;draw()},addC:()=>{UI.addC=!UI.addC;draw()},
+ hreopen:async b=>{if(!confirm('다시 열까요? 원인 찾기 단계로 돌아가요.'))return;try{await hSave({action:'reopen',id:+b.dataset.id},'다시 열었어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
  cstep:async b=>{const to=b.dataset.to,slug=b.dataset.slug;if(to==='마감'&&!confirm('이 취합을 마감할까요? 점주 링크에서 더 받지 않아요.'))return;b.disabled=true;
   try{if(to==='마감')await rpc('gw_set_campaign_open',{p_slug:slug,p_open:false,p_who:ME});await rpc('gw_campaign_stage_save',{p_slug:slug,p_stage:to});await load(['camps','settings','log']);toast(to==='마감'?'취합을 마감했어요':to==='거래처 전달'?'거래처 전달로 표시했어요':'행사를 끝냈어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
  mkdaily:async b=>{const n=b.dataset.n;b.disabled=true;try{await rpc('gw_save_routine',{p:{title:n+' 발주서 보내기',owner:ownersOf('order')[0]||ME,stage:'발주',cadence:'매일',day:1,who:ME}});await rpc('gw_routine_tick');await load(['routines','tasks','log']);toast(n+' 발주서를 매일 할 일로 걸었어요')}catch(e){toast('걸지 못했어요. '+e.message)}draw()},
