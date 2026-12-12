@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261212b"><link rel="stylesheet" href="ds/components.css?v=20261212b">
+<link rel="stylesheet" href="ds/tokens.css?v=20261212c"><link rel="stylesheet" href="ds/components.css?v=20261212c">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -772,10 +772,10 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.
 $('cfile').onchange=e=>{attachFiles(e.target.files);e.target.value=''};$('ccam').onchange=e=>{attachFiles(e.target.files);e.target.value=''};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null;if(SR)$('micBtn').hidden=false;
 function micStop(){if(REC){try{REC.stop()}catch{}}}
-function micStart(){if(!SR)return;const b=$('micBtn'),q=$('q'),base=q.value?q.value.replace(/\s*$/,' '):'';REC=new SR();REC.lang='ko-KR';REC.interimResults=true;REC.continuous=true;
-  REC.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q.value=base+t;q.dispatchEvent(new Event('input'))};
-  REC.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크를 쓸 수 있게 허용해 주세요. 주소창 왼쪽 자물쇠 → 마이크 허용':e.error==='no-speech'?'목소리가 들리지 않았어요. 다시 눌러 말해 주세요':'말로 입력하지 못했어요. 다시 눌러 주세요')};
-  REC.onend=()=>{b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','말로 입력');REC=null;q.focus()};
+function micStart(){if(!SR)return;const b=$('micBtn'),q=$('q'),base=q.value?q.value.replace(/\s*$/,' '):'';const t0=Date.now();let got=false,bad=false;REC=new SR();REC.lang='ko-KR';REC.interimResults=true;REC.continuous=true;
+  REC.onresult=e=>{got=true;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q.value=base+t;q.dispatchEvent(new Event('input'))};
+  REC.onerror=e=>{bad=true;toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크를 쓸 수 있게 허용해 주세요. 주소창 왼쪽 자물쇠 → 마이크 허용':e.error==='no-speech'?'목소리가 들리지 않았어요. 다시 눌러 말해 주세요':'말로 입력하지 못했어요. 다시 눌러 주세요')};
+  REC.onend=()=>{if(!got&&!bad&&Date.now()-t0<1500)toast('마이크가 켜지지 않았어요. 마이크 허용을 확인하고 다시 눌러 주세요');b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','말로 입력');REC=null;q.focus()};
   try{REC.start();b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','듣는 중 · 누르면 멈춰요')}catch(e){toast('말로 입력하지 못했어요. 다시 눌러 주세요')}}
 // ── 실시간: 표가 바뀌면 그 자료만 다시 읽어 모두의 화면을 바꾼다 ──
 let PRES=null;function presence(){if(!CLI)return;if(PRES)CLI.removeChannel(PRES);PRES=CLI.channel('gwn-online',{config:{presence:{key:ME}}});PRES.on('presence',{event:'sync'},()=>{ONLINE=Object.keys(PRES.presenceState()).filter(n=>!/시험/.test(n));drawRight()}).subscribe(s=>{if(s==='SUBSCRIBED')PRES.track({at:Date.now()})})}
