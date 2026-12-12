@@ -180,8 +180,8 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .only-m,.only-s{display:none}
 /* Gemini 오마주: PC 사이드바 접힘 → 아이콘만 세로 (Gemini 접힌 상태) */
 @media (min-width:761px){body.side-off .side{width:56px;padding:var(--s-3) var(--s-1);overflow-x:hidden}
-body.side-off .brand b,body.side-off .brand .bt,body.side-off .brand .fold,body.side-off .newbtn svg~*,body.side-off .grp,body.side-off .nav .n,body.side-off .nav .cnt,body.side-off .allbox span,body.side-off .me .n{display:none!important}
-body.side-off .brand{justify-content:center;padding:var(--s-1)}body.side-off .brand a{justify-content:center}
+body.side-off .brand{display:none!important}
+body.side-off .newbtn svg~*,body.side-off .grp,body.side-off .nav .n,body.side-off .nav .cnt,body.side-off .allbox span,body.side-off .me .n{display:none!important}
 body.side-off .newbtn{width:40px;min-height:40px;padding:0;justify-content:center;border-radius:var(--r-full);margin:var(--s-1) auto var(--s-2)}
 body.side-off .nav{width:40px;min-height:40px;padding:0;justify-content:center;margin:1px auto;border-radius:var(--r-md)}
 body.side-off .allbox{width:40px;min-height:40px;padding:0;justify-content:center;margin:var(--s-1) auto;border-radius:var(--r-md)}
@@ -291,7 +291,6 @@ body.side-off #ltab{display:inline-flex}
       <h1 id="title">고래</h1>
       <span class="on" id="online" aria-live="polite"></span>
       <span class="sub b3 clock" id="clock" hidden></span>
-      <button class="btn secondary s only-m" data-act="panel" style="margin-left:auto">진행</button><button class="btn secondary s only-r" data-act="rshow" aria-label="오른쪽 패널 열기" id="rbtn" style="margin-left:auto">진행</button>
     </div>
     <div id="offbar" class="callout" role="status" hidden style="display:flex;gap:var(--s-3);align-items:center;margin:var(--s-2) var(--s-4) 0"><img src="ds/gorae/act-offline.webp" alt="" style="width:40px;height:40px;border-radius:var(--r-md)"><span>인터넷이 끊겼어요. 다시 연결되면 저절로 이어서 맞춰요. 적던 내용은 지워지지 않아요.</span></div>
     <div id="view"><div class="wrap"><div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div></div></div>
