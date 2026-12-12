@@ -93,7 +93,7 @@ main{flex:1;min-width:0;background:var(--gm-bg);display:flex;flex-direction:colu
 .agent-cap b{display:block;font:500 14px/1.4 var(--font);color:var(--text-primary)}
 .agent-cap small{display:block;font:400 12px/1.4 var(--font);color:var(--text-tertiary);margin-top:2px}.live{animation:pulse 2s var(--ease-inout) infinite}
 @keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
-#view{flex:1;padding:0 var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-4)}
+#view{flex:1;padding:0 var(--s-6) var(--s-4);display:flex;flex-direction:column}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-4);flex:1;width:100%}
 /* Gemini 오마주: 인사 + 추천칩 */
 .hello{display:none}
 .chips{display:flex;gap:var(--s-2);flex-wrap:wrap;justify-content:center;max-width:720px;margin:0 auto}
@@ -219,11 +219,10 @@ body.side-off .only-s{display:none}}
 .cal .cd.ev::before{right:50%;transform:translateX(50%);background:var(--success-fg)}
 .cal .cd.ev.due::before{transform:translateX(calc(50% - 5px))}
 .cal .cd.ev.due::after{transform:translateX(calc(50% + 5px))}
-/* Gemini 오마주: 홈 랜딩 — 가운데 큰 인사 텍스트 + 필 입력창, 여백 충분 */
-.gw-landmark{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(40px,12vh,120px) var(--s-6) var(--s-8);gap:var(--s-4);margin:0 auto;max-width:760px;position:relative}
-.gw-landmark img{width:48px;height:48px;border-radius:var(--r-lg);object-fit:cover}
-.gw-landmark h1{font:400 36px/1.2 var(--font);margin:var(--s-2) 0 0;letter-spacing:-.02em;color:var(--text-primary)}
-.gw-landmark .sub1{font:400 16px/1.5 var(--font);color:var(--text-secondary);max-width:28em}
+/* Gemini·Claude·Claude Code 공통: 화면 중앙 인사 텍스트만 */
+.gw-landmark{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--s-6);gap:var(--s-3);margin:0 auto;max-width:760px;position:relative;flex:1}
+.gw-landmark h1{font:400 32px/1.25 var(--font);margin:0;letter-spacing:-.02em;color:var(--text-primary)}
+.gw-landmark .sub1{font:400 15px/1.5 var(--font);color:var(--text-tertiary)}
 .gw-landmark .sub2{display:none}
 /* Gemini 오마주: 블루-퍼플 배경 그라디언트(항상 적용) */
 .wx-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(114,151,253,.15),transparent 70%),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(165,138,247,.10),transparent 70%);animation:gw-soft 20s ease-in-out infinite alternate}
@@ -291,9 +290,8 @@ body.side-off #ltab{display:inline-flex}
       <button class="tap only-s" data-act="menu" aria-label="메뉴 열기" id="mbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <h1 id="title">고래</h1>
       <span class="on" id="online" aria-live="polite"></span>
-      <span class="sub b3 clock" id="clock"></span>
-      <button class="btn secondary s" data-act="go" data-to="#/help">도움 요청</button>
-      <button class="btn secondary s only-m" data-act="panel">진행</button><button class="btn secondary s only-r" data-act="rshow" aria-label="오른쪽 패널 열기" id="rbtn">진행</button>
+      <span class="sub b3 clock" id="clock" hidden></span>
+      <button class="btn secondary s only-m" data-act="panel" style="margin-left:auto">진행</button><button class="btn secondary s only-r" data-act="rshow" aria-label="오른쪽 패널 열기" id="rbtn" style="margin-left:auto">진행</button>
     </div>
     <div id="offbar" class="callout" role="status" hidden style="display:flex;gap:var(--s-3);align-items:center;margin:var(--s-2) var(--s-4) 0"><img src="ds/gorae/act-offline.webp" alt="" style="width:40px;height:40px;border-radius:var(--r-md)"><span>인터넷이 끊겼어요. 다시 연결되면 저절로 이어서 맞춰요. 적던 내용은 지워지지 않아요.</span></div>
     <div id="view"><div class="wrap"><div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div></div></div>
@@ -303,7 +301,7 @@ body.side-off #ltab{display:inline-flex}
         <button type="button" class="tap mic" id="micBtn" data-act="mic" aria-label="말로 입력" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="go tap" aria-label="보내기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </form>
-      <p>카톡을 그대로 붙여 넣어도 돼요 · 파일을 끌어다 놓으면 고래가 바로 읽어요 · Enter 보내기, Shift+Enter 줄바꿈 · 카드에서 누르기 전에는 처리되지 않아요</p>
+      <p>카톡 붙여넣기 · 파일 끌어다 놓기 · Enter 보내기</p>
     </div>
   </main>
   <button type="button" id="rtab" class="edge-btn edge-r" data-act="rshow" aria-label="오른쪽 사이드바 펴기" hidden title="오른쪽 펴기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -526,17 +524,9 @@ function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D
   return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--text-secondary)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
-  /* Gemini 오마주: 깔끔한 인사 + 추천칩만 */
-  const landmark=`<div class="gw-landmark"><img src="ds/gorae/hello.webp" alt="고래"><h1>${esc(ME)}님, 무엇을 할까요?</h1><div class="sub1">${mine.length?`남은 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}`:'남은 할 일이 없어요'}</div></div>`;
-  const tips=[mine.length?'내 할 일 알려줘':'열려 있는 할 일 알려줘','지난달 매출 순위 알려줘','모으는 중인 주문 알려줘','할 일로 넣어줘: '];
-  /* 에이전트 능력 카드: Gemini 도구 메뉴처럼 고래가 할 수 있는 일 보여줌 */
-  const agentCaps=`<div class="agent-cap">
-    <button data-act="tip" data-q="오늘 할 일 정리해줘"><b>할 일 정리</b><small>오늘 해야 할 일을 정리하고 담당자별로 나눠요</small></button>
-    <button data-act="tip" data-q="공지 올려줘: "><b>공지 올리기</b><small>점주·직원에게 공지를 작성하고 올려요</small></button>
-    <button data-act="tip" data-q="주문 모으기 시작해줘: "><b>주문 모으기</b><small>점주 링크를 만들어 수량을 모아요</small></button>
-    <button data-act="tip" data-q="이번 주 일정 알려줘"><b>일정 확인</b><small>공유 일정표에서 이번 주 일정을 보여줘요</small></button>
-  </div>`;
-  if(!CHAT.length)return landmark+`<div class="chips">${tips.map(b=>`<button class="chipb" data-act="tip" data-q="${esc(b)}">${esc(b)}${b.endsWith(': ')?'<span class="sub" style="color:var(--text-tertiary);margin-left:4px">이어서 적기</span>':''}</button>`).join('')}</div>`+agentCaps;
+  /* Gemini/Claude 오마주: 인사 + 입력창만. 그림·카드·칩 전부 제거 */
+  const landmark=`<div class="gw-landmark"><h1>${esc(ME)}님, 무엇을 할까요?</h1><div class="sub1">${mine.length?`남은 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}`:'오늘도 좋은 하루 되세요'}</div></div>`;
+  if(!CHAT.length)return landmark;
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${(m.files||[]).map(n=>`<span class="fchip" title="${esc(n)}">파일 · ${esc(n)}</span>`).join('')}${m.files&&m.files.length&&m.text?'<br>':''}${esc(m.text)}</div></div>`:
    `<div class="msg in"><img src="ds/gorae/${m.wait?'act-search':m.err?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0">${m.wait?'<div class="gm-think"></div>':''}<div class="txt">${esc(m.text)}${m.wait?'<span class="dots" role="status" aria-label="고래가 답을 쓰는 중"><i></i><i></i><i></i></span>':''}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
