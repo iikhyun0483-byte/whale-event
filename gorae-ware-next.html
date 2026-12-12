@@ -502,7 +502,7 @@ gaps(){const L=(D.gaps||[]).filter(g=>!g.done);if(!L.length)return '';
   return `<div><div class="lbl">고래가 못 한 일 ${L.length}개 · 고래가 하게 만들지 정해 주세요</div>${L.slice(0,20).map(g=>`<div class="row"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(g.gap)}</b><small>${esc(g.who||'')} · ${when(g.at)} · 처음 요청: ${esc(String(g.q||'').slice(0,80))}</small></div>
    <div style="display:flex;gap:var(--s-1);flex-wrap:wrap"><button class="btn secondary s" data-act="gapdev" data-id="${g.id}">개발요청으로 보내기</button><button class="btn ghost s" data-act="gapok" data-id="${g.id}">처리했어요</button></div></div>`).join('')}</div>`},
 all(){if(!D.menu)return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 그대로. 누르면 그 화면이 열려요.</p></div><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div>`;
-  if(D.menu==='fail')return `<div class="h"><h2>전체 기능</h2></div><div class="empty2"><img src="ds/gorae/think.webp" alt="생각하는 고래">기능 목록을 읽지 못했어요.<br><br><a class="btn secondary" href="gorae-ware.html">지금 고래웨어 열기</a></div>`;
+  if(D.menu==='fail')return `<div class="h"><h2>전체 기능</h2></div><div class="empty2"><img src="ds/gorae/think.webp" alt="생각하는 고래">기능 목록을 읽지 못했어요.<br><br><a class="btn secondary" href="gorae-ware.html#/home">지금 고래웨어 열기</a></div>`;
   return `<div class="h"><h2>전체 기능 ${menuCount()}개</h2><p>지금 고래웨어의 모든 기능이 하나도 빠짐없이 여기 있어요. 자주 쓰는 일은 왼쪽 업무와 고래에게 부탁하기로, 나머지는 여기서 묶음을 눌러 여세요.</p></div><div class="acc">${D.menu.map(g=>`<div><details><summary><span style="flex:1">${esc(g[0])}</span><span class="sub b3">${g[1].length}개</span></summary><div class="links">${g[1].map(m=>`<a href="gorae-ware.html#/${esc(m[0])}">${esc(m[1])}</a>`).join('')}</div></details></div>`).join('')}</div>`}
 };
 
