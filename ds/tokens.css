@@ -32,6 +32,7 @@
   /* QR 코드: 다크 모드에서도 밝은 바탕·어두운 칸(뒤집힌 QR 은 못 읽는 스캐너가 있다). 다크 블록에서 바꾸지 않는다 */
   --qr-fg:var(--navy-900);--qr-bg:var(--gray-0);
   --focus-ring:var(--amber-500);
+  --star:#FFB800;
   --success-bg:#E7F5EE;--success-fg:#1F7A4F;--warning-bg:#FFF4DB;--warning-fg:#8A5A00;
   --danger-bg:#FDECEC;--danger-fg:#C2322B;--info-bg:var(--navy-50);--info-fg:var(--navy-700);
 
@@ -76,7 +77,7 @@
   --line-default:#26344F;--line-subtle:#1E2B44;--line-strong:#33446A;
   --action-secondary:#25334F;--on-secondary:#EEF2F7;--action-strong:#EEF2F7;--on-strong:#0E1626;
   --action-primary:#EEF2F7;--action-primary-hover:#FFFFFF;--action-primary-press:#D2D7DF;--on-primary:#0E1626;
-  --success-bg:#143327;--success-fg:#6FD3A1;--warning-bg:#3A2B0E;--warning-fg:#F5BD5E;
+  --star:#FFC933;--success-bg:#143327;--success-fg:#6FD3A1;--warning-bg:#3A2B0E;--warning-fg:#F5BD5E;
   --danger-bg:#3A1717;--danger-fg:#FF8F87;--info-bg:#1C2942;--info-fg:#9DAEC6;
   --sh-sm:none;--sh-md:0 4px 12px rgba(0,0,0,.35);--sh-lg:0 12px 28px rgba(0,0,0,.45);
   color-scheme:dark;

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>고래 본사 · 월 정산 관제</title>
 <style>
-:root{color-scheme:light;--bg:#F8F8F6;--ink:#142740;--muted:#4b6075;--line:#E7E5E1;--navy:#1F1E1D;--blue:#4A4946;--teal:#087564;--red:#9c332b;--gold:#1F1E1D;--paper:#fff;--soft:#F0EFEC;font:15px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+:root{color-scheme:light;--bg:#F8F8F6;--ink:#1F1E1D;--muted:#6B6A66;--line:#E7E5E1;--navy:#1F1E1D;--blue:#4A4946;--teal:#087564;--red:#9c332b;--gold:#1F1E1D;--paper:#fff;--soft:#F0EFEC;font:15px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2184e7;outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.6}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;letter-spacing:-.05em}h2{font-size:18px;letter-spacing:-.03em}h3{font-size:15px}
@@ -14,12 +14,12 @@ small,.sub{color:var(--muted)}.num,.amount{font-variant-numeric:tabular-nums}
 button,.ctrl{min-height:42px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;font-weight:700}
 .ctrl{font-weight:500}input.ctrl,select.ctrl{min-width:0}
 .shell{max-width:1640px;margin:auto;display:grid;grid-template-columns:214px minmax(0,1fr);min-height:100vh}
-.rail{background:var(--navy);color:#fff;padding:26px 14px;display:flex;flex-direction:column;gap:24px}
+.rail{background:var(--soft);color:#1F1E1D;padding:26px 14px;display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--line)}
 .wordmark{display:flex;gap:10px;align-items:center;padding:0 8px}.mark{display:grid;place-items:center;background:var(--gold);color:#FFFFFF;width:35px;height:35px;border-radius:11px;font-weight:950}
-.wordmark strong{letter-spacing:.12em;font-size:16px}.wordmark small{display:block;color:#bfd4e9;font-size:11px}
-.nav{display:grid;gap:5px}.nav button{text-align:left;border-color:transparent;background:transparent;color:#deecf8;display:flex;gap:10px;align-items:center}
-.nav button[aria-current=true]{background:#2a4566;color:#fff;border-color:#3d5b76}.nav i{font-style:normal;color:#a8c7e6;font-size:11px}
-.railfoot{margin-top:auto;padding:14px 8px;color:#bfd4e9;font-size:12px;border-top:1px solid #3d5b76}
+.wordmark strong{letter-spacing:.12em;font-size:16px}.wordmark small{display:block;color:#6B6A66;font-size:11px}
+.nav{display:grid;gap:5px}.nav button{text-align:left;border-color:transparent;background:transparent;color:#4A4946;font-weight:600;display:flex;gap:10px;align-items:center}.nav button:hover{background:#EAE9E5;color:#1F1E1D}
+.nav button[aria-current=true]{background:#FFFFFF;color:#1F1E1D;border-color:var(--line);box-shadow:0 1px 2px rgba(31,30,29,.06)}.nav i{font-style:normal;color:#6B6A66;font-size:11px}
+.railfoot{margin-top:auto;padding:14px 8px;color:#6B6A66;font-size:12px;border-top:1px solid var(--line)}
 main{min-width:0;padding:22px clamp(14px,3vw,40px) 40px}
 .top,.hero,.between,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .top{font-size:13px;color:var(--muted);padding:0 0 14px}
@@ -33,7 +33,7 @@ main{min-width:0;padding:22px clamp(14px,3vw,40px) 40px}
 .grid{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
 .card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:16px}
 .stat .amount{display:block;font-size:clamp(18px,2vw,27px);font-weight:870;letter-spacing:-.04em;margin:5px 0 2px;overflow-wrap:anywhere}
-.stat{border-top:3px solid #6183a9}.stat:nth-child(2){border-top-color:#2c65b8}.stat:nth-child(3){border-top-color:#07846d}.stat:nth-child(4){border-top-color:#d1982d}
+.stat{border-top:3px solid #D6D4CF}
 .two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.section{margin-top:12px}
 .helper{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}.filters input.ctrl{flex:1 1 180px}
@@ -58,7 +58,7 @@ tr.sel td{background:#edf5fd}
 <aside class="rail"><div class="wordmark"><span class="mark" aria-hidden="true">W</span><div><strong>WHALE</strong><small>본사 월 정산 관제</small></div></div>
 <nav class="nav" aria-label="본사 메뉴">
 <button type="button" data-page="overview"><i>01</i>정산 홈</button><button type="button" data-page="royalty"><i>02</i>매장별 로열티</button><button type="button" data-page="credits"><i>03</i>행사·광선비</button><button type="button" data-page="cash"><i>04</i>상계·자금 일정</button><button type="button" data-page="pay"><i>05</i>카드·PG</button><button type="button" data-page="proof"><i>06</i>확인·보류</button><button type="button" data-page="sms"><i>07</i>점주 문자</button>
-</nav><div class="railfoot"><a href="hq-product-sales.html" style="color:#fff">→ 제품별 판매 분석판</a><br><br>키움포스·오케이포스 매장별 실제 매출 기준<br>실제 결제·송금은 실행하지 않음</div></aside>
+</nav><div class="railfoot"><a href="hq-product-sales.html" style="color:#1F1E1D">→ 제품별 판매 분석판</a><br><br>키움포스·오케이포스 매장별 실제 매출 기준<br>실제 결제·송금은 실행하지 않음</div></aside>
 <main>
 <header class="top"><span id="crumb">고래맥주창고 / 본사 정산</span><span id="conn" class="chip hold">서버 연결 중…</span></header>
 <div class="hero"><div><div class="kicker">WHALE FINANCE DESK</div><h1 id="title">월 정산 한눈에</h1><p id="subtitle"></p></div>
