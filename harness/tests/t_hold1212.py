@@ -29,7 +29,12 @@ def mock(scn):
         def j(x, status=200): return route.fulfill(status=status, content_type='application/json', body=json.dumps(x, ensure_ascii=False))
         if '/rest/v1/rpc/' in u:
             fn = u.split('/rest/v1/rpc/')[1].split('?')[0]
-            if fn == 'gw_campaign_list': return await j([camp(scn['slug'], scn.get('open', True))])
+            if fn == 'gw_campaign_list': return await j([dict(camp(scn['slug'], scn.get('open', True)), **scn.get('list', {}))])
+            if fn == 'gw_event_order_assign':
+                for o in scn['orders']:
+                    if o['store'] == body.get('p_from'): o['store'] = body.get('p_to')
+                scn.setdefault('assigned', []).append([body.get('p_from'), body.get('p_to')])
+                return await j({'ok': True, 'moved': 1})
             if fn == 'event_get': return await j({'title': f"[검수] {scn['slug']}", 'period': '', 'deadline': '2026-12-20', 'open': scn.get('open', True), 'stores': LIST, 'items': [ITEM]})
             if fn == 'event_hq_with_opinions':
                 if scn.get('opinions'): return await j({'ok': True, 'orders': [dict(o, opinion='[검수] 의견') for o in scn['orders']]})
@@ -86,13 +91,13 @@ async def main():
         for W in (390, 1440):
             # T01 등록 매장 1병
             r = await detail(b, W, {'id': 'T01', 'slug': 'gw-qa-1', 'orders': [order(LIST[0], 1)]})
-            check(f'T01 {W} 등록 매장 1병', r['facts'].get('응답 매장') == '1 / 3' and r['facts'].get('총 수량') == '1개' and r['itemSum'] == '1' and not r['off'] and r['sw'] <= W, r)
+            check(f'T01 {W} 등록 매장 1병', r['facts'].get('응답 매장') == '1 / 3' and r['facts'].get('총 수량') == '1개' and '확인 필요' not in r['facts'] and r['itemSum'] == '1' and not r['off'] and r['sw'] <= W, r)
             # T02 목록 밖 1병
             r = await detail(b, W, {'id': 'T02', 'slug': 'gw-qa-2', 'orders': [order('[검수] 목록외매장', 1)]})
-            check(f'T02 {W} 목록 밖 1병', r['facts'].get('응답 매장') == '0 / 3' and r['facts'].get('총 수량') == '1개' and '목록에 없는 매장 1곳' in r['off'] and '[검수] 목록외매장' in r['off'] and r['sw'] <= W, r)
+            check(f'T02 {W} 목록 밖 1병', r['facts'].get('응답 매장') == '0 / 3' and r['facts'].get('확정 수량') == '0개' and r['facts'].get('확인 필요') == '1개' and '목록에 없는 매장 1곳' in r['off'] and '[검수] 목록외매장' in r['off'] and r['sw'] <= W, r)
             # T03 등록 1 + 목록 밖 1
             r = await detail(b, W, {'id': 'T03', 'slug': 'gw-qa-3', 'orders': [order(LIST[1], 1), order('[검수] 목록외매장', 1)]})
-            check(f'T03 {W} 등록1+목록밖1', r['facts'].get('응답 매장') == '1 / 3' and r['facts'].get('총 수량') == '2개' and '목록에 없는 매장 1곳' in r['off'] and r['itemSum'] == '2', r)
+            check(f'T03 {W} 등록1+목록밖1', r['facts'].get('응답 매장') == '1 / 3' and r['facts'].get('확정 수량') == '1개' and r['facts'].get('확인 필요') == '1개' and '목록에 없는 매장 1곳' in r['off'] and r['itemSum'] == '1', r)
             # T04 같은 매장 다시 제출: 서버(event_hq)가 매장별 마지막 1건만 준다 → 3만 집계
             r = await detail(b, W, {'id': 'T04', 'slug': 'gw-qa-4', 'orders': [dict(order(LIST[2], 3), sends=2)]})
             check(f'T04 {W} 다시 제출은 마지막 값', r['facts'].get('응답 매장') == '1 / 3' and r['facts'].get('총 수량') == '3개', r)
@@ -113,7 +118,23 @@ async def main():
         x = await pg.evaluate("""()=>{let got=null;window.XLSX={utils:{book_new:()=>({s:[]}),aoa_to_sheet:a=>a,book_append_sheet:(wb,a,n)=>wb.s.push([n,a])},writeFile:wb=>{got=wb.s}};document.getElementById('xl').click();
           const m=got[0][1];const h=m[0];const col=h.indexOf('목록 밖');const tcol=h.indexOf('합계');const rows=m.slice(1).filter(r=>r.length>2);
           return{header:h,off:rows.filter(r=>r[col]==='목록 밖').map(r=>r[0]),sum:rows.reduce((a,r)=>a+(+r[tcol]||0),0),items:got[1][1][1]}}""")
-        check('T08 엑셀 목록 밖 표시·합계', x['off'] == ['[검수] 목록외매장'] and x['sum'] == 3 and x['items'][-1] == 3, x); await c.close()
+        check('T08 엑셀 확정·확인 필요 분리', x['off'] == ['[검수] 목록외매장'] and x['sum'] == 3 and x['items'][-1] == 1, x); await c.close()
+        # T13 매장 정하기: 목록 밖 주문을 미응답 매장으로 확정 → 확정 수량에 들어감
+        for W in (390, 1440):
+            scn = {'slug': 'gw-qa-13', 'orders': [order(LIST[0], 1), order('[검수] 목록외매장', 2)]}
+            c = await ctx(b, W, scn); pg = await c.new_page()
+            await pg.goto(ROOT + 'gorae-ware.html#/collect/gw-qa-13'); await pg.wait_for_selector('[data-assign]', timeout=30000)
+            await pg.click('[data-assign]'); await pg.wait_for_selector('#asTo')
+            await pg.click('.modal [data-ok]'); err = await pg.inner_text('#pmErr')
+            await pg.select_option('#asTo', LIST[1]); await pg.click('.modal [data-ok]'); await pg.wait_for_timeout(2500)
+            f = await pg.evaluate("(()=>{const f={};document.querySelectorAll('.facts .fact').forEach(x=>f[x.querySelector('span').innerText.trim()]=x.querySelector('b').innerText.trim());return [f,!!document.getElementById('offlist'),document.documentElement.scrollWidth]})()")
+            check(f'T13 {W} 매장 정하기 → 확정', err == '매장을 골라 주세요.' and scn.get('assigned') == [['[검수] 목록외매장', LIST[1]]] and f[0].get('응답 매장') == '2 / 3' and f[0].get('총 수량') == '3개' and not f[1] and f[2] <= W, [err, scn.get('assigned'), f])
+            await c.close()
+        # T14 새 화면 목록: 확정과 확인 필요를 따로 표시
+        c = await ctx(b, 390, {'slug': 'gw-qa-14', 'orders': [], 'list': {'responded': 1, 'qty': 1, 'off_stores': 1, 'off_qty': 2}}); pg = await c.new_page()
+        await pg.goto(ROOT + 'gorae-ware-next.html#/c/event'); await pg.wait_for_timeout(4000)
+        t = await pg.evaluate("(()=>{const e=[...document.querySelectorAll('.card2 .sub')].find(x=>x.innerText.includes('응답'));return e?e.innerText:''})()")
+        check('T14 새 화면 확정·확인 필요 표시', '응답 1 / 3곳' in t and '확정 1병' in t and '확인 필요 1곳 2병' in t, t); await c.close()
         # T09·T10 글자 파일 열기 (새 화면 자료보관함)
         for tid, path, want in (('T09', '2026-12-12/qa-utf8.txt', '[검수] 한글 원문이 보여야 해요'), ('T10', '2026-12-12/qa-euckr.txt', '[검수] 옛 메모장 한글')):
             c = await ctx(b, 1440, {'slug': 'gw-qa-9', 'orders': []}); pg = await c.new_page()
