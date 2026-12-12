@@ -3,7 +3,7 @@
    1단계 원시값(primitive) → 2단계 역할값(semantic) → 3단계 부품
    ================================================================ */
 :root{
-  /* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색. 새 이름만 더함(기존 화면 색은 그대로) */
+  /* 고래 시그니처 배색(2026-12-12): 고래 캐릭터 뒤 하늘색 하나만 강조색으로 쓴다. 60 바탕(하늘빛 도는 중립) · 30 글자와 면(남색·흰색) · 10 강조(하늘색: 주 버튼·선택·보내기·AI 표시). 초록·빨강은 상태(끝남·위험)에만 */
   --brand:#72D7FD;--brand-ink:#0B7FB8;--brand-weak:#EAF8FF;--on-brand:#0E1626;
   --brand-hover:#9AE3FE;--brand-press:#4CC9FB;--brand-page:#F3F8FB;--brand-subtle:#EAF3F8;--brand-line:#D9E8F0;--brand-link:#0B6E9F;
   /* --- 원시값: 네이비(브랜드) 10단계 --- */
@@ -17,14 +17,14 @@
   --gray-500:#8A93A1;--gray-600:#667085;--gray-700:#4A5363;--gray-800:#2E3642;--gray-900:#191F28;
 
   /* --- 역할값: 라이트 (text-tertiary는 대비 3.1:1 → 아이콘·placeholder 전용, 글자 금지) --- */
-  --bg-page:var(--gray-100);--bg-surface:var(--gray-0);--bg-subtle:var(--gray-50);--bg-sunken:var(--gray-200);
+  --bg-page:var(--brand-page);--bg-surface:var(--gray-0);--bg-subtle:var(--brand-subtle);--bg-sunken:var(--gray-200);
   --bg-inverse:var(--navy-900);--bg-overlay:rgba(14,22,38,.55);
   --text-primary:var(--navy-900);--text-secondary:var(--gray-600);--text-tertiary:var(--gray-500);
-  --text-disabled:var(--gray-400);--text-inverse:#FFFFFF;--text-inverse-sub:#B9C3D3;--text-link:var(--amber-800);
-  --line-default:var(--gray-200);--line-subtle:var(--gray-100);--line-strong:var(--gray-300);
-  --action-primary:var(--amber-500);--action-primary-hover:var(--amber-400);--action-primary-press:var(--amber-600);--on-primary:var(--navy-900);
+  --text-disabled:var(--gray-400);--text-inverse:#FFFFFF;--text-inverse-sub:#B9C3D3;--text-link:var(--brand-link);
+  --line-default:var(--brand-line);--line-subtle:var(--gray-100);--line-strong:var(--gray-300);
+  --action-primary:var(--brand);--action-primary-hover:var(--brand-hover);--action-primary-press:var(--brand-press);--on-primary:var(--on-brand);
   --action-secondary:var(--gray-200);--on-secondary:var(--navy-900);
-  --action-strong:var(--navy-900);--on-strong:#FFFFFF;
+  --action-strong:var(--brand);--on-strong:var(--on-brand);
   /* QR 코드: 다크 모드에서도 밝은 바탕·어두운 칸(뒤집힌 QR 은 못 읽는 스캐너가 있다). 다크 블록에서 바꾸지 않는다 */
   --qr-fg:var(--navy-900);--qr-bg:var(--gray-0);
   --focus-ring:var(--amber-500);
@@ -68,9 +68,9 @@
   --brand:#72D7FD;--brand-ink:#4FB8E8;--brand-weak:#12324A;--on-brand:#0E1626;
   --brand-hover:#9AE3FE;--brand-press:#4CC9FB;--brand-page:#0E1626;--brand-subtle:#1C2942;--brand-line:#26344F;--brand-link:#7FD3F7;
   --bg-page:#0E1626;--bg-surface:#172238;--bg-subtle:#1C2942;--bg-sunken:#24324E;--bg-inverse:#22314F;
-  --text-primary:#EEF2F7;--text-secondary:#A9B4C6;--text-tertiary:#7F8BA0;--text-disabled:#5A6780;--text-link:var(--amber-300);
+  --text-primary:#EEF2F7;--text-secondary:#A9B4C6;--text-tertiary:#7F8BA0;--text-disabled:#5A6780;--text-link:var(--brand-link);
   --line-default:#26344F;--line-subtle:#1E2B44;--line-strong:#33446A;
-  --action-secondary:#25334F;--on-secondary:#EEF2F7;--action-strong:#EEF2F7;--on-strong:var(--navy-900);
+  --action-secondary:#25334F;--on-secondary:#EEF2F7;--action-strong:var(--brand);--on-strong:var(--on-brand);
   --success-bg:#143327;--success-fg:#6FD3A1;--warning-bg:#3A2B0E;--warning-fg:#F5BD5E;
   --danger-bg:#3A1717;--danger-fg:#FF8F87;--info-bg:#1C2942;--info-fg:#9DAEC6;
   --sh-sm:none;--sh-md:0 4px 12px rgba(0,0,0,.35);--sh-lg:0 12px 28px rgba(0,0,0,.45);

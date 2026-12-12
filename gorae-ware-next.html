@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="64x64" href="ds/brand/gw-face-64.png"><link rel="apple-touch-icon" href="ds/brand/gw-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16233D">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="ds/components.css">
@@ -12,9 +12,7 @@
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
 /* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색에서 뽑은 값. 글자는 남색(대비 8:1 이상), 얇은 막대·선은 진한 하늘색(흰 바탕 대비 4:1 이상) */
-/* 시그니처 배색(클로드와 같은 방식, 60-30-10): 바탕 60%는 시그니처 색이 아주 살짝 도는 중립색, 글자·면 30%는 남색·흰색, 시그니처 하늘색은 10%만(로고·보내기·주 버튼·선택·AI 비서 표시) */
-:root,:root[data-theme="dark"]{--action-strong:var(--brand);--on-strong:var(--on-brand);--action-primary:var(--brand);--action-primary-hover:var(--brand-hover);--action-primary-press:var(--brand-press);
-  --text-link:var(--brand-link);--bg-page:var(--brand-page);--bg-subtle:var(--brand-subtle);--line-default:var(--brand-line)}
+/* 배색은 ds/tokens.css 한 곳에서 정한다(고래웨어 모든 화면 공통) */
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}
@@ -112,7 +110,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .md textarea{border:0;background:transparent;resize:none;width:100%;font:600 15px/1.4 var(--font);color:inherit;flex:1;padding:0}.md textarea::placeholder{color:var(--text-tertiary)}
 .md .cell.c textarea::placeholder{color:var(--text-inverse-sub)}
 .lrow{display:flex;align-items:center;gap:var(--s-3);min-height:44px;padding:0 var(--s-2);border-radius:var(--r-md);color:inherit;text-decoration:none}.lrow:hover{background:var(--bg-subtle)}.num{font-feature-settings:"tnum"}
-.meter2{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--success-fg);transition:width var(--d-slow) var(--ease-out)}
+.meter2{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--brand-ink);transition:width var(--d-slow) var(--ease-out)}
 .act{display:flex;align-items:center;gap:var(--s-1);border-bottom:1px solid var(--line-subtle)}.act input[type=text]{flex:1;border:0;background:transparent;height:var(--touch);font-weight:600;min-width:0}
 .act.done input[type=text]{text-decoration:line-through;color:var(--text-secondary)}
 /* 오른쪽 */
@@ -382,9 +380,9 @@ const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m
 const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const av=(n,me)=>`<span class="av${me?' me1':''}" title="${esc(full(n))}">${esc((n||'?').slice(0,1))}</span>`;
 // 전체 기능 묶음 그림: 휴대폰 앱 폴더처럼 작은 앱 아이콘 9개(매출·정산·재고·가맹점·홍보·발주·공지·사진·설정)
-const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--success-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
- ['var(--text-primary)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--danger-fg)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
- ['var(--brand-ink)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--success-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--text-primary)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
+const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--info-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
+ ['var(--text-primary)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--brand-ink)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
+ ['var(--brand-ink)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--info-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--text-primary)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
 const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d])=>`<i style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
 function drawSide(){const here=location.hash||'#/home';
   const row=(to,name,sub,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}><span class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
@@ -460,7 +458,7 @@ help(x){if(x)return helpOne(+x);const L=D.blocks;
 plan(){if(!PLAN_OK)return `<div class="h"><h2>만다라트</h2><p>내 목표와 할 일을 한 장에 적고, 동료 것도 볼 수 있어요.</p></div><div class="callout">저장할 자리가 아직 서버에 없어요. 서버 추가를 승인하면 바로 열려요.</div>`;
   const who=UI.planWho||ME,mine=who===ME,row=D.plans.find(p=>p.who===who),P=planOf(row&&row.plan),a=UI.area;
   const pr=i=>{const x=P.areas[i].acts.filter(z=>z.t.trim());return [x.filter(z=>z.d).length,x.length]};
-  const cell=i=>{const [d,n]=pr(i);return `<div class="cell${a===i?' sel':''}"><textarea ${mine?'':'readonly'} data-pl="a${i}" maxlength="40" rows="2" placeholder="${mine?'맡은 일 '+(i+1):''}" aria-label="맡은 일 ${i+1}">${esc(P.areas[i].name)}</textarea><div class="meter2"><i style="width:${n?Math.round(d/n*100):0}%"></i></div><button class="tap b3 sub" data-act="area" data-i="${i}" style="justify-content:flex-start;min-height:32px" aria-expanded="${a===i}">${n?`${d}/${n} 끝`:'할 일 적기'} ›</button></div>`};
+  const cell=i=>{const [d,n]=pr(i);return `<div class="cell${a===i?' sel':''}"><textarea ${mine?'':'readonly'} data-pl="a${i}" maxlength="40" rows="2" placeholder="${mine?'맡은 일 '+(i+1):''}" aria-label="맡은 일 ${i+1}">${esc(P.areas[i].name)}</textarea><div class="meter2"><i style="width:${n?Math.round(d/n*100):0}%;background:var(--success-fg)"></i></div><button class="tap b3 sub" data-act="area" data-i="${i}" style="justify-content:flex-start;min-height:32px" aria-expanded="${a===i}">${n?`${d}/${n} 끝`:'할 일 적기'} ›</button></div>`};
   const order=[0,1,2,3,'c',4,5,6,7];
   let h=`<div class="h"><h2>만다라트</h2><p>가운데에 목표, 둘레에 맡은 일 8가지. 적으면 바로 저장되고 모두에게 보여요.</p></div>
   <div class="tabs" role="tablist">${D.members.map(m=>`<button role="tab" aria-selected="${m.name===who}" data-act="pwho" data-n="${esc(m.name)}">${esc(m.name)}${m.name===ME?' (나)':''}</button>`).join('')}</div>
@@ -607,7 +605,7 @@ function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),f
   ${'Notification' in window&&Notification.permission!=='granted'?`<a class="urg" href="gorae-ware.html#/notify" style="text-decoration:none;border-color:var(--line-strong);background:var(--bg-surface)"><small style="color:var(--text-primary)">휴대폰 알림 켜기</small><span class="sub b3">맡긴 일과 긴급을 휴대폰으로 바로 받아요 ›</span></a>`:''}
   ${urg.map(t=>`<a class="urg" href="#/c/urgent" style="text-decoration:none"><small>긴급</small><b>${esc(t.title.replace(/^\[긴급\]\s*/,''))}</b><div class="sub b3">${esc(t.owner?full(t.owner):'담당 없음')}</div></a>`).join('')}
   <div><div class="lbl">오늘 마감 · 모두</div>${dueAll.length?dueAll.slice(0,5).map(t=>`<a class="row" href="#/c/${catOf(t)}" style="text-decoration:none"><span class="dot" style="background:var(--danger-fg);margin:0 var(--s-2)"></span><div class="bd"><b>${esc(t.title)}</b><small>${esc(t.owner?full(t.owner):'담당 없음')} · ${t.due<today()?'기한 지남':'오늘까지'}</small></div></a>`).join('')+(dueAll.length>5?`<div class="sub b3" style="padding:var(--s-2)">외 ${dueAll.length-5}개</div>`:''):'<div class="sub b3" style="padding:var(--s-2) 0">오늘까지인 일이 없어요.</div>'}</div>
-  <div><div style="display:flex;align-items:baseline"><span class="lbl" style="flex:1">나에게 온 일</span><b class="b3" style="color:var(--success-fg)">${tot?`오늘 ${doneT} / ${tot} 끝`:''}</b></div><div class="meter2"><i style="width:${tot?Math.round(doneT/tot*100):0}%"></i></div>
+  <div><div style="display:flex;align-items:baseline"><span class="lbl" style="flex:1">나에게 온 일</span><b class="b3" style="color:var(--success-fg)">${tot?`오늘 ${doneT} / ${tot} 끝`:''}</b></div><div class="meter2"><i style="width:${tot?Math.round(doneT/tot*100):0}%;background:var(--success-fg)"></i></div>
   ${open.length?open.slice(0,8).map(taskRow).join('')+(open.length>8?`<div class="sub b3" style="padding:var(--s-2)">외 ${open.length-8}개</div>`:''):'<div class="sub" style="padding:var(--s-3) 0">남은 내 할 일이 없어요.</div>'}</div>
   <div><div class="lbl">내가 요청한 일</div>${asked.length?asked.slice(0,6).map(t=>{const d=t.status==='완료';return `<a class="row${d?' done':''}" href="#/c/${catOf(t)}" style="text-decoration:none"><span class="dot" style="background:${d?'var(--success-fg)':'var(--line-strong)'};margin:0 var(--s-2)"></span><div class="bd"><b>${esc(t.title)}</b><small>${esc(full(t.owner))}${t.due?' · '+md(t.due)+'까지':''}</small></div><span class="st ${d?'ok':''}">${d?'끝':esc(t.status)}</span></a>`}).join(''):'<div class="sub b3" style="padding:var(--s-2) 0">다른 사람에게 맡긴 일이 없어요.</div>'}</div>
   <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span class="dot live"></span>실시간 · 모두에게 같이 보여요</div><div class="feed">${D.log.length?D.log.slice(0,8).map(l=>`<div class="in">${av(l.who)}<span><b>${esc(l.who||'')}</b> ${esc(l.action)}${l.detail?': '+esc(String(l.detail).slice(0,50)):''} <span class="sub">· ${when(l.at)}</span></span></div>`).join(''):'<div class="sub">아직 기록이 없어요.</div>'}</div></div>`;

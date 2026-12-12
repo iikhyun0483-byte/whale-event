@@ -180,7 +180,7 @@ img{display:block;max-width:100%}
 .drawer .dr-body{flex:1;overflow-y:auto;padding:var(--s-6)}
 .drawer .dr-foot{display:flex;gap:var(--s-2);padding:var(--s-4) var(--s-6);border-top:1px solid var(--line-default)}
 .toast{display:flex;align-items:center;gap:var(--s-4)}
-.toast .act{font:700 14px/1 var(--font);color:var(--amber-300);min-height:32px;pointer-events:auto}
+.toast .act{font:700 14px/1 var(--font);color:var(--brand);min-height:32px;pointer-events:auto}
 .toast.on{pointer-events:auto}
 .banner{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--gutter);font:var(--t-body3);flex:none}
 .banner.warn{background:var(--warning-bg);color:var(--warning-fg)}
