@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta name="theme-color" content="#72D7FD">
+<meta name="theme-color" content="#FFFFFF">
 <meta charset="utf-8"><link rel="icon" type="image/png" href="ds/brand/gw-face-64.png">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
 /* VOICE 본사 정산실의 차분한 업무 대장. IDEA POS 원장을 한 장으로 묶은 월간 판매 장부.
    PICTURE 월별 실매출 막대+수량 선, 미수집 달은 빗금. COLOUR 고래 시그니처 하늘색(강조) + 남색 글자, 하늘빛 도는 흰 바탕(2026-12-12).
    TYPE IBM Plex Sans KR 본문, 숫자는 Sofia Sans Condensed. LAYOUT 상단 띠(필터·핵심 숫자) → 그래프 → 근거표 → 대조·가져오기. */
-:root{color-scheme:light dark;--bg:light-dark(#F3F8FB,#0e1622);--ink:light-dark(#15243b,#e6ecf4);--mute:light-dark(#5b6b82,#93a3b8);--line:light-dark(#dfe5ee,#26354a);--soft:light-dark(#f3f6fa,#152131);--navy:#16233D;--amber:#72D7FD;--amb2:light-dark(#b9770f,#f2b75a);--up:light-dark(#1d7a46,#5fd08f);--dn:light-dark(#b23b2e,#ff8a7a);--hat:light-dark(#cdd6e2,#2c3c52)}
+:root{color-scheme:light dark;--bg:light-dark(#F8F8F6,#0e1622);--ink:light-dark(#15243b,#e6ecf4);--mute:light-dark(#5b6b82,#93a3b8);--line:light-dark(#E7E5E1,#26354a);--soft:light-dark(#F0EFEC,#152131);--navy:#1F1E1D;--amber:#B9541F;--amb2:light-dark(#b9770f,#f2b75a);--up:light-dark(#1d7a46,#5fd08f);--dn:light-dark(#b23b2e,#ff8a7a);--hat:light-dark(#cdd6e2,#2c3c52)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,"Malgun Gothic",sans-serif;overflow-x:clip}
@@ -22,8 +22,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}h2{font-size:22px;margin-bottom:10px}h3{font-size:17px;margin:14px 0 6px}
 .mute{color:var(--mute)}small{font-size:13px}
 button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
-button{cursor:pointer;font-weight:600}button.pri{background:#72D7FD;color:#0E1626;border-color:#72D7FD}button.amb{background:var(--amber);color:#0E1626;border-color:var(--amber)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0B7FB8;outline-offset:2px}
+button{cursor:pointer;font-weight:600}button.pri{background:#1F1E1D;color:#FFFFFF;border-color:#1F1E1D}button.amb{background:#1F1E1D;color:#FFFFFF;border-color:#1F1E1D}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1F1E1D;outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--mute);white-space:nowrap}td.r,th.r{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
