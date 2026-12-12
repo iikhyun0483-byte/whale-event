@@ -100,6 +100,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .md .cell.c{background:var(--action-strong);color:var(--on-strong);border-color:var(--action-strong)}.md .cell.sel{border-color:var(--text-primary);box-shadow:var(--sh-md)}
 .md textarea{border:0;background:transparent;resize:none;width:100%;font:600 15px/1.4 var(--font);color:inherit;flex:1;padding:0}.md textarea::placeholder{color:var(--text-tertiary)}
 .md .cell.c textarea::placeholder{color:var(--text-inverse-sub)}
+.lrow{display:flex;align-items:center;gap:var(--s-3);min-height:44px;padding:0 var(--s-2);border-radius:var(--r-md);color:inherit;text-decoration:none}.lrow:hover{background:var(--bg-subtle)}.num{font-feature-settings:"tnum"}
 .meter2{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--success-fg);transition:width var(--d-slow) var(--ease-out)}
 .act{display:flex;align-items:center;gap:var(--s-1);border-bottom:1px solid var(--line-subtle)}.act input[type=text]{flex:1;border:0;background:transparent;height:var(--touch);font-weight:600;min-width:0}
 .act.done input[type=text]{text-decoration:line-through;color:var(--text-secondary)}
@@ -330,7 +331,8 @@ function flowOrder(){const sup=D.partners.filter(p=>p.kind==='유통사');
   <div class="callout" style="margin-top:var(--s-3)">이중발주 자동 표시는 점주 발주 자료가 고래웨어로 들어와야 돼요. 지금은 자료가 없어요 (개발 중 · 자료 필요).</div></div>`}
 function flowEvent(){const L=D.camps;
   return `<div><div class="lbl">진행 중인 행사·취합</div>${L.length?L.map(c=>{const st=stageOf(c),i=STAGES.indexOf(st),nx=STAGES[i+1];
-    return `<div class="card2" style="margin:0 0 var(--s-3)"><div style="padding:var(--s-3) var(--s-4);display:flex;gap:var(--s-3);align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font:var(--t-title3)">${esc(c.title)}</b><div class="sub b3">${c.deadline?'마감 '+md(c.deadline)+' · ':''}응답 ${c.responded} / ${c.stores}곳 · ${c.qty}병${c.amt?' · '+won(c.amt):''}</div></div>
+    return `<div class="card2" style="margin:0 0 var(--s-3)"><div style="padding:var(--s-3) var(--s-4);display:flex;gap:var(--s-3);align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font:var(--t-title3)">${esc(c.title)}</b><div class="sub b3">${c.deadline?'마감 '+md(c.deadline)+(c.deadline>=today()&&st==='받는 중'?' (D-'+Math.round((new Date(c.deadline)-new Date(today()))/864e5)+')':'')+' · ':''}응답 ${c.responded} / ${c.stores}곳 · ${c.qty}병${c.amt?' · '+won(c.amt):''}</div>
+    <div class="meter2" style="margin-top:var(--s-2);max-width:360px" role="progressbar" aria-label="참여한 가맹점" aria-valuemin="0" aria-valuemax="${c.stores||0}" aria-valuenow="${c.responded||0}"><i style="width:${c.stores?Math.min(100,Math.round(c.responded/c.stores*100)):0}%"></i></div></div>
     <a class="btn secondary s" href="gorae-ware.html#/collect/${E(c.slug)}">자세히</a></div>
     <ol style="list-style:none;margin:0;padding:0 var(--s-4) var(--s-3);display:flex;gap:var(--s-1);flex-wrap:wrap" aria-label="단계">${STAGES.map((s,j)=>`<li class="b3" style="padding:var(--s-1) var(--s-3);border-radius:var(--r-full);font-weight:${j===i?700:500};background:${j<i?'var(--success-bg)':j===i?'var(--action-strong)':'var(--bg-sunken)'};color:${j<i?'var(--success-fg)':j===i?'var(--on-strong)':'var(--text-secondary)'}"${j===i?' aria-current="step"':''}>${j<i?'✓ ':''}${s}</li>`).join('')}</ol>
     ${nx?`<div class="acts"><button class="btn ${nx==='거래처 전달'?'primary':'secondary'} s" data-act="cstep" data-slug="${esc(c.slug)}" data-to="${nx}">${nx==='마감'?'취합 마감하기':nx==='거래처 전달'?'거래처에 전달했어요':'끝내기'}</button>${(D.cstage||{})[c.slug]?`<span class="sub b3" style="align-self:center">${esc(D.cstage[c.slug].who)} · ${when(D.cstage[c.slug].at)}</span>`:''}</div>`:''}</div>`}).join(''):'<div class="sub">진행 중인 취합이 없어요.</div>'}
@@ -387,12 +389,15 @@ function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<toda
   <span class="st ${done?'ok':late?'danger':td?'warn':''}">${done?'끝':late?'기한 지남':td?'오늘 마감':esc(t.status)}</span></div>`}
 const ownersOf=id=>((D.owners||{})[id]||[]).filter(n=>D.members.some(m=>m.name===n));
 const ownerOpts=sel=>D.members.map(m=>`<option${m.name===sel?' selected':''}>${esc(m.name)}</option>`).join('');
+function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id)),late=o.filter(t=>t.due&&t.due<today()).length;return{c,n:o.length,late}}),mx=Math.max(1,...rows.map(r=>r.n));
+  if(!rows.some(r=>r.n))return '';
+  return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--action-strong)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
   const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 맡기면 고래가 자료를 찾아 답하고, 공지·취합·할 일·담당 넘기기는 확인 카드로 처리해요.</p></div></div>`;
   const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','받는 중인 취합 알려줘'],['맡기기','할 일로 넣어줘: ']];
   const allCard=`<a class="allhome" href="#/all"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
-  if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`;
+  if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`+loadBars();
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${esc(m.text)}</div></div>`:
    `<div class="msg in"><img src="ds/gorae/${m.wait?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래 <span class="aitag">AI 비서</span></b><div class="txt">${esc(m.text)}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
@@ -516,7 +521,7 @@ const ACTX={
   ask:()=>'반복을 그만해도 이미 생긴 할 일은 남아요. 그만할까요?',
   run:async v=>{const x=D.routines.find(r=>String(r.id)===String(v.routine_id));await rpc('gw_save_routine',{p:{id:x.id,title:x.title,owner:x.owner,stage:x.stage,cadence:x.cadence,day:x.day,active:false,who:ME}});return{msg:'반복을 그만했어요 · '+x.title,prev:x}},
   undo:(v,r)=>{const x=r.prev;return rpc('gw_save_routine',{p:{id:x.id,title:x.title,owner:x.owner,stage:x.stage,cadence:x.cadence,day:x.day,active:true,who:ME}})}},
- contact_add:{name:'연락처 넣기',f:[['kind','종류','sel',()=>['유통사','공급사','협력사','기타'].map(x=>[x,x])],['name','이름','text'],['contact','연락처','text'],['memo','메모','text'],['emergency','비상연락처','chk']],need:['name','contact'],primary:'연락처 넣기',reload:['partners','log'],
+ contact_add:{name:'연락처 넣기',f:[['kind','종류','sel',()=>['유통사','수입사','기타'].map(x=>[x,x])],['name','이름','text'],['contact','연락처','text'],['memo','메모','text'],['emergency','비상연락처','chk']],need:['name','contact'],primary:'연락처 넣기',reload:['partners','log'],
   run:async v=>{await rpc('gw_partner_save',{p:{kind:v.kind||'기타',name:v.name,contact:v.contact,memo:(v.emergency?'[비상] ':'')+(v.memo||''),who:ME}});return{msg:'연락처를 넣었어요 · '+v.name,go:'#/contacts'}}},
  request:{name:'일 맡기기',f:[['to','받는 사람','sel',mOpts],['title','맡길 일','text'],['detail','자세히','area'],['due','기한','date']],need:['to','title'],primary:'맡기기',reload:['tasks','log'],check:v=>v.to===ME?'나에게 맡기는 일은 할 일 넣기로 해 주세요':'',
   run:async v=>{const r=await rpc('gw_request_create',{p:{title:v.title,memo:(v.detail||'')+'\n(고래 AI 비서가 정리해서 보냄)',due:v.due||'',stage:CATS.find(c=>c.id===guessCat(v.title)).name,to:v.to,who:ME,kind:'업무 요청'}});return{id:r&&r.id,msg:full(v.to)+'님께 맡겼어요'}},undo:reqUndo},
@@ -532,6 +537,7 @@ function newAct(act,a){const k=ACTX[act];if(!k)return null;const v={};k.f.forEac
   if(kind==='sel'&&x){const o=opt();if(!o.some(p=>p[0]===x)){const m=o.find(p=>p[1]===x)||o.find(p=>p[1].startsWith(x))||o.find(p=>x.length>1&&p[1].includes(x));x=m?m[0]:''}}
   if(kind==='date'&&x&&!/^\d{4}-\d{2}-\d{2}$/.test(x))x='';v[key]=x});
   if(act==='request'||act==='ask'||act==='handoff'){if(!v.to){const c=guessCat((a&&(a.title||a.question||a.detail))||'');v.to=ownersOf(c).find(n=>n!==ME)||''}}
+  if(act==='contact_add'&&!v.kind){const k=String((a&&a.kind)||'');v.kind=/공급|수입/.test(k)?'수입사':/유통|배송|물류/.test(k)?'유통사':'기타'}
   if(act==='routine_add'){if(!v.owner)v.owner=ME;const d=String(v.day||''),wm=d.match(/([월화수목금토일])요일|^([월화수목금토일])$/),wd=wm?'월화수목금토일'.indexOf(wm[1]||wm[2]):-1;v.day=wd>=0?String(wd+1):(d.match(/\d{1,2}/)||[''])[0];if(!v.cat){const g=CATS.find(c=>c.id===guessCat(v.title));v.cat=g?g.name:''}}return{act,v}}
 function actField(i,j,a,f){const [key,label,kind,opt]=f,val=a.v[key],id=`ax${i}_${j}_${key}`,miss=a.tried&&ACTX[a.act].need.includes(key)&&!String(val||'').trim();
   const inp=kind==='sel'?`<select class="inp" id="${id}" name="${key}"><option value="">고르세요</option>${opt().map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('')}</select>`:
@@ -632,7 +638,7 @@ const FORMS={
   c.id=r&&r.id;c.title=title;c.done=true;await load(['tasks','log'])},
  async act(f){const a=CHAT[+f.dataset.i].acts[+f.dataset.j],k=ACTX[a.act],fd=new FormData(f);k.f.forEach(([key,,kind])=>{a.v[key]=kind==='chk'?fd.has(key):String(fd.get(key)||'').trim()});a.tried=true;
   const miss=k.need.filter(key=>!String(a.v[key]||'').trim()),bad=miss.length?'':(k.check?k.check(a.v):'');if(miss.length||bad){a.err=bad||'빈 칸을 채워 주세요';draw();const e=f.querySelector('[name="'+(miss[0]||k.need[0])+'"]');e&&e.focus();return false}
-  if(k.ask&&!confirm(k.ask(a.v)))return false;a.err='';a.res=await k.run(a.v);a.done=true;await load(k.reload||['log']);toast(a.res.msg||'했어요')},
+  if(k.ask&&!confirm(k.ask(a.v)))return false;a.err='';try{a.res=await k.run(a.v)}catch(e){a.err='하지 못했어요. '+e.message+' 고쳐서 다시 눌러 주세요';draw();return false}a.done=true;await load(k.reload||['log']);toast(a.res.msg||'했어요')},
  async note(f){const v=Object.fromEntries(new FormData(f));if(!v.topic.trim()||!v.steps.trim()){toast('어떤 일인지와 처리 순서를 적어 주세요');return false}await rpc('gw_gorae_note_save',{p:{id:f.dataset.id||'',topic:v.topic.trim(),steps:v.steps,who:ME}});UI.noteEdit=null;f.reset();await load(['notes','log']);toast('고래 노트에 저장했어요')},
  async notice(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('공지 제목을 적어 주세요');return false}await rpc('gw_save_notice',{p:{title:v.title.trim(),body:v.body,author:ME,who:ME}});await load(['notices','log']);toast('공지를 올렸어요')},
  async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return false}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
