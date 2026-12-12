@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261212h"><link rel="stylesheet" href="ds/components.css?v=20261212h">
+<link rel="stylesheet" href="ds/tokens.css?v=20261212i"><link rel="stylesheet" href="ds/components.css?v=20261212i">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -68,7 +68,7 @@ main{flex:1;min-width:0;background:var(--bg-surface);display:flex;flex-direction
 .top{display:flex;align-items:center;gap:var(--s-3);min-height:60px;padding:var(--s-2) var(--s-6);border-bottom:1px solid var(--line-default);flex-wrap:wrap;position:sticky;top:0;background:var(--bg-surface);z-index:5}
 .top h1{font:var(--t-title3);margin:0;flex:1;min-width:0}
 .on{display:flex;align-items:center;gap:var(--s-1);font:600 13px/1 var(--font);color:var(--success-fg)}.dot{width:8px;height:8px;border-radius:var(--r-full);background:var(--success-fg)}
-@keyframes pulse{50%{opacity:.35}}.live{animation:pulse 2s var(--ease-inout) infinite}
+@keyframes pulse{50%{opacity:.35}}.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:var(--s-2)}.dots i{width:7px;height:7px;border-radius:var(--r-full);background:var(--brand);animation:dotb 1.2s var(--ease-inout) infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dotb{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}.live{animation:pulse 2s var(--ease-inout) infinite}
 @keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
 #view{flex:1;padding:var(--s-8) var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-5)}
 .hello{display:flex;align-items:center;gap:var(--s-5);padding-top:var(--s-6)}.hello img{width:64px;height:64px;border-radius:var(--r-xl);object-fit:cover;flex:none}
@@ -144,7 +144,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 #composer .face{position:relative;width:40px;height:40px;flex:none}#composer .face img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover}#composer .face i{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--success-fg);border:2px solid var(--bg-surface)}
 #composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:var(--t-body1);resize:none;padding:10px 0;max-height:160px;line-height:1.5}
 #composer form{align-items:flex-end}
-#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--action-primary);color:var(--on-primary);flex:none}
+#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--brand);color:var(--on-brand);flex:none}#composer .go:hover{background:var(--brand-hover)}#composer .go:active{background:var(--brand-press)}
 #composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:var(--t-body3);color:var(--text-secondary)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;gap:var(--s-3);align-items:center;z-index:50;max-width:calc(100% - 40px)}
 #toast button{color:var(--brand);font-weight:700;min-height:var(--touch)}
@@ -434,7 +434,7 @@ home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=
   const allCard=`<a class="allhome" href="#/all">${toolbox()}<span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
   if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`+loadBars();
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${(m.files||[]).map(n=>`<span class="fchip" title="${esc(n)}">파일 · ${esc(n)}</span>`).join('')}${m.files&&m.files.length&&m.text?'<br>':''}${esc(m.text)}</div></div>`:
-   `<div class="msg in"><img src="ds/gorae/${m.wait?'act-search':m.err?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래 <span class="aitag">AI 비서</span></b><div class="txt">${esc(m.text)}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
+   `<div class="msg in"><img src="ds/gorae/${m.wait?'act-search':m.err?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0"><b class="sub b3">고래 <span class="aitag">AI 비서</span></b><div class="txt">${esc(m.text)}${m.wait?'<span class="dots" role="status" aria-label="고래가 답을 쓰는 중"><i></i><i></i><i></i></span>':''}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
   const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
   const as=id==='etc'?[]:ownersOf(id),extra=[...new Set(open.map(t=>t.owner).filter(n=>n&&!as.includes(n)))],pill=n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> 남은 일 ${open.filter(t=>t.owner===n).length}개</span>`;
