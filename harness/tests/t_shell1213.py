@@ -7,6 +7,8 @@ S07 화면 오류·가로 넘침 없음 / S08 외부 명령 수신(agent-cmd)이
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
+import os as _os
+FILE = _os.environ.get('GW_FILE', 'gorae-ware-next.html')  # 예전 화면은 GW_FILE=gorae-ware-classic.html
 ME = '[검수] 점검'
 R = []
 def mock():
@@ -35,7 +37,7 @@ async def page(b, W, H, extra=''):
     await c.route('**/api.met.no/**', lambda r: r.abort())
     pg = await c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.goto(ROOT + 'gorae-ware-next.html#/home')
+    await pg.goto(ROOT + FILE + '#/home')
     await pg.wait_for_selector('#app:not([hidden])', timeout=30000); await pg.wait_for_timeout(700)
     return c, pg, errs
 def check(name, ok, info=''):
@@ -77,7 +79,7 @@ async def main():
         check('S04 1440 입력창 아래쪽이 바탕색으로 덮여 본문이 비치지 않는다', 'gradient' in r['bg'] and r['under'], r)
         link = await pg.query_selector("#side a.nav[title^='일정표']"); await link.click(); await pg.wait_for_timeout(500)
         r = await pg.evaluate("({hash:location.hash,h:(document.querySelector('#view h2')||{}).innerText||''})")
-        check('S05 1440 일정표 메뉴가 그날 일정 화면으로 간다', r['hash'].startswith('#/day/') and '년' in r['h'] and '월' in r['h'], r)
+        check('S05 1440 일정표 메뉴가 일정 화면으로 간다(새 화면은 월 달력, 예전 화면은 그날)', (r['hash'].startswith('#/day/') or r['hash'] == '#/cal') and '년' in r['h'] and '월' in r['h'], r)
         await pg.evaluate("location.hash='#/home'"); await pg.wait_for_timeout(400)
         await pg.fill('#q', '[검수] 열려 있는 할 일 알려줘'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1200)
         n1 = await pg.evaluate("document.querySelectorAll('.msg').length")
@@ -89,7 +91,7 @@ async def main():
         # S08 외부 명령 수신이 꺼져 있는지(코드 확인)
         c, pg, errs = await page(b, 1440, 900)
         r = await pg.evaluate("({fn:String(agentListen).slice(0,40),called:/weather\\(\\);\\s*agentListen\\(\\)/.test(document.documentElement.innerHTML)})")
-        check('S08 외부 명령 수신(agent-cmd)이 꺼져 있다', 'return;' in r['fn'] and not r['called'], r); await c.close()
+        check('S08 외부 명령 수신(agent-cmd)이 꺼져 있다', ('return;' in r['fn'] or 'return}' in r['fn'].replace(' ', '')) and not r['called'], r); await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(main())

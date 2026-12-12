@@ -6,6 +6,8 @@ import asyncio, json, sys, time
 from playwright.async_api import async_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
+import os as _os
+FILE = _os.environ.get('GW_FILE', 'gorae-ware-next.html')  # 예전 화면은 GW_FILE=gorae-ware-classic.html
 LIST = ['고래맥주창고 [검수]등록A', '고래맥주창고 [검수]등록B', '고래맥주창고 [검수]등록C']
 ITEM = {'id': 'i1', 'name': '[검수] 상품', 'ml': 500, 'pack': 1, 'price': 1000, 'ad': 0}
 TXT_UTF8 = '[검수] 한글 원문이 보여야 해요'.encode('utf-8')
@@ -133,13 +135,13 @@ async def main():
             await c.close()
         # T14 새 화면 목록: 확정과 확인 필요를 따로 표시
         c = await ctx(b, 390, {'slug': 'gw-qa-14', 'orders': [], 'list': {'responded': 1, 'qty': 1, 'off_stores': 1, 'off_qty': 2}}); pg = await c.new_page()
-        await pg.goto(ROOT + 'gorae-ware-next.html#/c/event'); await pg.wait_for_timeout(4000)
+        await pg.goto(ROOT + FILE + '#/c/event'); await pg.wait_for_timeout(4000)
         t = await pg.evaluate("(()=>{const e=[...document.querySelectorAll('.card2 .sub')].find(x=>x.innerText.includes('응답'));return e?e.innerText:''})()")
         check('T14 새 화면 확정·확인 필요 표시', '응답 1 / 3곳' in t and '확정 1병' in t and '확인 필요 1곳 2병' in t, t); await c.close()
         # T09·T10 글자 파일 열기 (새 화면 자료보관함)
         for tid, path, want in (('T09', '2026-12-12/qa-utf8.txt', '[검수] 한글 원문이 보여야 해요'), ('T10', '2026-12-12/qa-euckr.txt', '[검수] 옛 메모장 한글')):
             c = await ctx(b, 1440, {'slug': 'gw-qa-9', 'orders': []}); pg = await c.new_page()
-            await pg.goto(ROOT + 'gorae-ware-next.html#/files'); await pg.wait_for_timeout(3500)
+            await pg.goto(ROOT + FILE + '#/files'); await pg.wait_for_timeout(3500)
             await pg.evaluate(f"""()=>{{const b=document.createElement('button');b.dataset.act='opendoc';b.dataset.path='{path}';b.id='qaopen';document.body.appendChild(b)}}""")
             async with c.expect_page() as pi:
                 await pg.evaluate("ACTS.opendoc(document.getElementById('qaopen'))")
@@ -149,7 +151,7 @@ async def main():
         # T11 할 일 초안 → 새로고침 → 되살아남, 넣은 뒤엔 비어 있음
         for W in (390, 1440):
             c = await ctx(b, W, {'slug': 'gw-qa-11', 'orders': []}); pg = await c.new_page()
-            await pg.goto(ROOT + 'gorae-ware-next.html#/c/order'); await pg.wait_for_selector('#tT', timeout=30000)
+            await pg.goto(ROOT + FILE + '#/c/order'); await pg.wait_for_selector('#tT', timeout=30000)
             await pg.fill('#tT', '[검수] 저장 안 한 초안'); await pg.wait_for_timeout(200)
             await pg.reload(); await pg.wait_for_selector('#tT', timeout=30000); await pg.wait_for_timeout(800)
             v1 = await pg.input_value('#tT')
