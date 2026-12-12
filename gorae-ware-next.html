@@ -618,6 +618,18 @@ function card(m,i){const c=m.action,k=KIND[c.type];
   <div class="acts"><button class="btn ${c.type==='urgent'?'danger':'primary'}">${esc(k.primary(c.v))}</button><button type="button" class="btn secondary" data-act="cfno" data-i="${i}">그만두기</button></div></form>`}
 const planOf=p=>{p=p||{};return{center:p.center||'',areas:Array.from({length:8},(_,i)=>{const a=(p.areas||[])[i]||{};return{name:a.name||'',acts:Array.from({length:8},(_,j)=>{const x=(a.acts||[])[j]||{};return{t:x.t||'',d:!!x.d}})}})}};
 const TITLES={notes:'고래 노트',why:'디자인 근거',home:'고래',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'전체 기능',plan:'만다라트'};
+/* 저장하지 않은 입력 초안: 적을 때마다 이 창(탭)에 두고 새로고침 뒤 되살린다. 사람마다 따로, 보내면 지운다 (2026-12-12 HOLD B05) */
+const DRAFT_FORMS=['task','tedit','notice','nedit','post','contact','help','routine'];
+const draftKey=f=>'gw_draft:'+(ME||'')+':'+f.dataset.form+':'+(f.dataset.cat||f.dataset.id||'');
+const draftOk=f=>f&&f.dataset&&DRAFT_FORMS.includes(f.dataset.form)&&ME;
+function draftSave(f){if(!draftOk(f)||(f.dataset.dme!=null&&f.dataset.dme!==ME))return;const v={};let any=false;for(const e of f.elements){if(!e.name||e.type==='file'||e.type==='checkbox'||e.type==='hidden')continue;v[e.name]=e.value;if(e.tagName!=='SELECT'&&e.value.trim())any=true}
+  try{any?sessionStorage.setItem(draftKey(f),JSON.stringify(v)):sessionStorage.removeItem(draftKey(f))}catch(e){}}
+function draftClear(f){if(draftOk(f))try{sessionStorage.removeItem(draftKey(f))}catch(e){}}
+function draftRestore(){document.querySelectorAll('#view form[data-form]').forEach(f=>{f.dataset.dme=ME||''});if(!ME)return;document.querySelectorAll('#view form[data-form]').forEach(f=>{if(!draftOk(f))return;let v=null;try{v=JSON.parse(sessionStorage.getItem(draftKey(f))||'null')}catch(e){}if(!v)return;
+  for(const e of f.elements){if(!e.name||!(e.name in v)||e.readOnly)continue;const typed=e.tagName==='SELECT'?false:!!e.value.trim();if(!typed&&v[e.name]!=null&&v[e.name]!=='')e.value=v[e.name]}})}
+document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(f)draftSave(f)},true);
+document.addEventListener('change',e=>{const f=e.target&&e.target.form;if(f)draftSave(f)},true);
+document.addEventListener('submit',e=>draftClear(e.target),true);
 function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(null,'','#/home');route=parse()}const p=route.p;let h;
   if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else{h=(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'&&p!=='gaps'?VIEW[p]:VIEW.home)(route.x);$('title').textContent=TITLES[p]||'고래'}
   const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
@@ -626,6 +638,7 @@ function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replace
   $('view').innerHTML=`<div class="wrap">${h}</div>`;drawSide();drawRight();
   if(snap.length){const m=new Map(snap);$('view').querySelectorAll('input,textarea,select').forEach(e=>{if(e.type==='file'||e.dataset.pl||!(e.id||e.name))return;const k=(e.form&&e.form.dataset.form||'')+'|'+(e.form&&e.form.dataset.i||'')+'|'+(e.id||e.name)+'|'+(e.type==='checkbox'?e.value:'');if(m.has(k)){if(e.type==='checkbox')e.checked=m.get(k);else if(!e.readOnly)e.value=m.get(k)}})} // 다른 사람이 바꿔서 다시 그려도 적던 내용은 남긴다
   $('q').placeholder='고래에게 물어보기';
+  draftRestore();
   if(p==='files')bindDrop();if(p==='all'&&!D.menu)loadMenu();if(p==='home'&&CHAT.length)window.scrollTo(0,document.body.scrollHeight)}
 function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dues=new Set(D.tasks.filter(t=>isOpen(t)&&t.due&&t.due.slice(0,7)===today().slice(0,7)).map(t=>+t.due.slice(8)));
   let cal='일월화수목금토'.split('').map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat(first);for(let d=1;d<=last;d++)cal+=`<span class="${d===now.getDate()?'td':''}${dues.has(d)?' due':''}">${d}</span>`;
@@ -671,6 +684,10 @@ async function toggle(id,quiet){const t=D.tasks.find(x=>x.id==id);if(!t)return;c
   try{if(to==='완료'&&t.req_kind&&t.req_status==='요청됨'&&t.owner===ME)await rpc('gw_request_answer',{p_id:t.id,p_action:'수락',p_reason:'',p_who:ME}).catch(()=>0);
     await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:to,who:ME}});if(!quiet)toast(to==='완료'?'끝냈어요':'다시 열었어요',()=>toggle(id,true));load(['tasks','log']).then(()=>draw(true))}
   catch(e){toast('바꾸지 못했어요. '+e.message+' 다시 눌러 주세요');await load(['tasks']);draw()}}
+/* 글자 파일은 내려받아 한글을 바르게 풀어 보여 준다(UTF-8, 아니면 EUC-KR). 저장소의 파일 형식 표시에 글자 인코딩이 없어 브라우저가 한글을 깨뜨리던 문제 (2026-12-12 HOLD B04) */
+const isTextFile=(name,mime)=>/\.(txt|csv|md|log)$/i.test(String(name||''))||/^text\//.test(String(mime||''));
+async function openTextFile(u,w){const r=await fetch(u);if(!r.ok)throw Error('서버 응답 '+r.status);const b=new Uint8Array(await r.arrayBuffer());let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('euc-kr').decode(b)}
+  const url=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));if(w)w.location.href=url;else location.href=url;setTimeout(()=>URL.revokeObjectURL(url),120000)}
 async function askGorae(q){if(BUSY)return;const rule=parseRule(q);
   if(rule){CHAT.push({role:'user',text:q});const c=newCard(rule.type,rule.v);CHAT.push({role:'gorae',text:KIND[rule.type].name+' 요청으로 알아들었어요. 칸을 확인하고 보내 주세요.',action:c});if(parse().p!=='home')location.hash='#/home';else draw();return}
   BUSY=true;CHAT.push({role:'user',text:q});const w={role:'gorae',text:'고래가 고래웨어 자료를 찾는 중이에요…',wait:true};CHAT.push(w);if(parse().p!=='home')location.hash='#/home';else draw();
@@ -726,7 +743,7 @@ const ACTS={
  nedit:b=>{UI.nedit=UI.nedit==b.dataset.id?null:b.dataset.id;draw();if(UI.nedit)setTimeout(()=>{const e=$('ne_t');e&&e.focus()},50)},
  npin:async b=>{const n=D.notices.find(x=>x.id==b.dataset.id);if(!n)return;try{await rpc('gw_save_notice',{p:{id:n.id,title:n.title,body:n.body,author:n.author||ME,pinned:!n.pinned,kind:n.kind,status:'게시',who:ME}});await load(['notices','log']);toast(n.pinned?'고정을 풀었어요':'맨 위에 고정했어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
  ndown:async b=>{const n=D.notices.find(x=>x.id==b.dataset.id);if(!n||!(await ask2('"'+n.title+'" 공지를 내릴까요? 모두의 화면에서 사라져요.','내리기',true)))return;try{await rpc('gw_save_notice',{p:{id:n.id,title:n.title,body:n.body,author:n.author||ME,pinned:false,kind:n.kind,status:'숨김',who:ME}});await load(['notices','log']);toast('공지를 내렸어요',async()=>{await rpc('gw_save_notice',{p:{id:n.id,title:n.title,body:n.body,author:n.author||ME,pinned:!!n.pinned,kind:n.kind,status:'게시',who:ME}});await load(['notices']);draw()})}catch(e){toast('내리지 못했어요. '+e.message)}draw()},
- opendoc:async b=>{const w=window.open('','_blank');try{const r=await fetch(SB+'/storage/v1/object/sign/gw-docs/'+b.dataset.path.split('/').map(E).join('/'),{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.signedURL)throw Error(j.message||('서버 응답 '+r.status));const u=SB+'/storage/v1'+j.signedURL;if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();toast('파일을 열지 못했어요. '+e.message)}},
+ opendoc:async b=>{const w=window.open('','_blank');try{const r=await fetch(SB+'/storage/v1/object/sign/gw-docs/'+b.dataset.path.split('/').map(E).join('/'),{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.signedURL)throw Error(j.message||('서버 응답 '+r.status));const u=SB+'/storage/v1'+j.signedURL;if(isTextFile(b.dataset.path))await openTextFile(u,w);else if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();toast('파일을 열지 못했어요. '+e.message)}},
  dochide:async b=>{const d=D.docs.find(x=>x.id==b.dataset.id);if(!d||!(await ask2('"'+d.title+'"을(를) 자료함에서 뺄까요? 다른 사람 화면에서도 사라져요.','빼기',true)))return;try{await rpc('gw_doc_hide',{p_id:d.id,p_who:ME});await load(['docs','log']);toast('자료함에서 뺐어요')}catch(e){toast('빼지 못했어요. '+e.message)}draw()},
  cstep:async b=>{const to=b.dataset.to,slug=b.dataset.slug;if(to==='마감'&&!(await ask2('주문 모으기를 마감할까요? 점주 링크에서 더 받지 않아요.','모으기 마감하기',true)))return;b.disabled=true;
   try{if(to==='마감')await rpc('gw_set_campaign_open',{p_slug:slug,p_open:false,p_who:ME});await rpc('gw_campaign_stage_save',{p_slug:slug,p_stage:to});await load(['camps','settings','log']);toast(to==='마감'?'모으기를 마감했어요':to==='거래처 전달'?'거래처에 주문한 것으로 표시했어요':'주문 모으기를 끝냈어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
