@@ -474,7 +474,10 @@ const mOpts=()=>D.members.map(m=>[m.name,full(m.name)]),cOpts=()=>D.camps.map(c=
 const rOpts=()=>D.routines.map(r=>[String(r.id),r.title+' · '+r.cadence]),catOpts=()=>CATS.filter(c=>c.id!=='urgent').map(c=>[c.name,c.name]);
 const TK=id=>D.tasks.find(t=>String(t.id)===String(id));
 const tSave=(t,ch)=>rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:t.status,...ch,who:ME}});
-const parseItems=s=>String(s||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*[\/|]\s*/);return{name:(p[0]||'').trim(),ml:(p[1]||'').replace(/[^\d]/g,''),pack:(p[2]||'').replace(/[^\d]/g,''),price:(p[3]||'').replace(/[^\d]/g,'')}});
+const parseItems=s=>String(s||'').replace(/\\n/g,'\n').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*[\/|]\s*/),n=x=>(x||'').replace(/[^\d]/g,''),u=(re)=>(l.match(re)||[])[1];
+  const ml=u(/(\d+)\s*ml/i),pack=u(/(\d+)\s*(?:개입|병입|입|ea|EA|개)\b/)||u(/(\d+)\s*(?:개입|병입|입)/),price=u(/([\d,]{3,})\s*원/);
+  if(ml||pack||price)return{name:(p[0]||'').replace(/\s*\d+\s*ml/i,'').replace(/\s*\d+\s*(개입|병입|입)/,'').replace(/\s*[\d,]+\s*원/,'').trim()||p[0].trim(),ml:ml||'',pack:pack||'',price:n(price)};
+  return{name:(p[0]||'').trim(),ml:n(p[1]),pack:n(p[2]),price:n(p[3])}});
 const reqUndo=(v,r)=>rpc('gw_request_answer',{p_id:r.id,p_action:'취소',p_reason:'보낸 사람이 되돌림',p_who:ME});
 const ACTX={
  notice:{name:'공지 올리기',f:[['title','제목','text'],['body','내용','area']],need:['title'],primary:'공지 올리기',reload:['notices','log'],
@@ -525,7 +528,7 @@ const ACTX={
   run:async v=>{const r=await rpc('gw_gorae_note_save',{p:{topic:v.topic,steps:v.steps,who:ME}});return{id:r&&r.id,msg:'저장했어요. 다음부터 고래가 이 순서로 안내해요',go:'#/notes'}},
   undo:(v,r)=>rpc('gw_gorae_note_save',{p:{id:r.id,topic:v.topic,steps:'',hidden:true,who:ME}})}
 };
-function newAct(act,a){const k=ACTX[act];if(!k)return null;const v={};k.f.forEach(([key,,kind,opt])=>{let x=a&&a[key];if(kind==='chk'){v[key]=x===true||x==='true';return}x=x==null?'':String(x).trim();
+function newAct(act,a){const k=ACTX[act];if(!k)return null;const v={};k.f.forEach(([key,,kind,opt])=>{let x=a&&a[key];if(kind==='chk'){v[key]=x===true||x==='true';return}x=x==null?'':String(x).replace(/\\n/g,'\n').trim();
   if(kind==='sel'&&x){const o=opt();if(!o.some(p=>p[0]===x)){const m=o.find(p=>p[1]===x)||o.find(p=>p[1].startsWith(x))||o.find(p=>x.length>1&&p[1].includes(x));x=m?m[0]:''}}
   if(kind==='date'&&x&&!/^\d{4}-\d{2}-\d{2}$/.test(x))x='';v[key]=x});
   if(act==='request'||act==='ask'||act==='handoff'){if(!v.to){const c=guessCat((a&&(a.title||a.question||a.detail))||'');v.to=ownersOf(c).find(n=>n!==ME)||''}}
@@ -536,7 +539,8 @@ function actField(i,j,a,f){const [key,label,kind,opt]=f,val=a.v[key],id=`ax${i}_
    kind==='date'?`<input class="inp" type="date" id="${id}" name="${key}" value="${esc(val||'')}">`:
    kind==='chk'?`<label class="pill tap" style="cursor:pointer;width:max-content"><input type="checkbox" id="${id}" name="${key}"${val?' checked':''}> 비상연락처로 표시</label>`:
    `<input class="inp" id="${id}" name="${key}" maxlength="200" value="${esc(val||'')}">`;
-  return `<label for="${id}">${esc(label)}</label><div>${inp}${miss?'<div class="l-err" style="min-height:0">이 칸을 채워 주세요</div>':''}</div>`}
+  const pv=key==='items'&&val?parseItems(val):null;
+  return `<label for="${id}">${esc(label)}</label><div>${inp}${miss?'<div class="l-err" style="min-height:0">이 칸을 채워 주세요</div>':''}${pv?`<div class="sub b3">점주 화면에 이렇게 보여요 · ${pv.length}개: ${pv.slice(0,6).map(x=>esc([x.name,x.ml&&x.ml+'ml',x.pack&&x.pack+'입',x.price&&won(x.price)].filter(Boolean).join(' '))).join(' / ')}${pv.length>6?' …':''}</div>`:''}</div>`}
 function actCard(i,j,a){const k=ACTX[a.act];if(!k)return '';
   if(a.cancel)return `<div class="sub b3" style="margin-top:var(--s-2)">${esc(k.name)} · 그만뒀어요.</div>`;
   if(a.done){const r=a.res||{};return `<div class="card2 in"><div style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);flex-wrap:wrap"><img src="ds/gorae/yay.webp" alt="기뻐하는 고래" style="width:56px;height:56px;border-radius:var(--r-lg)"><div style="flex:1;min-width:200px"><b class="status ok">${esc(a.undone?k.name+' · 되돌렸어요':r.msg||'했어요')}</b>${r.link&&!a.undone?`<div class="b3" style="word-break:break-all;margin-top:var(--s-1)">${esc(r.link)}</div>`:''}</div>
