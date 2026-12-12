@@ -5,6 +5,8 @@
 :root{
   /* 고래 시그니처 배색(2026-12-12): 고래 캐릭터 뒤 하늘색 하나만 강조색으로 쓴다. 60 바탕(하늘빛 도는 중립) · 30 글자와 면(남색·흰색) · 10 강조(하늘색: 주 버튼·선택·보내기·AI 표시). 초록·빨강은 상태(끝남·위험)에만 */
   --brand:#72D7FD;--brand-ink:#0B7FB8;--brand-weak:#EAF8FF;--on-brand:#0E1626;
+  /* 전체 기능 도구 아이콘 파스텔 9색(아이콘 전용, 글자에 쓰지 않음) */
+  --tool-1-bg:#D6EEFF;--tool-1-fg:#1E6FB0;--tool-2-bg:#CFF5E3;--tool-2-fg:#137A52;--tool-3-bg:#E4DDFF;--tool-3-fg:#5B45C2;--tool-4-bg:#FFE2CC;--tool-4-fg:#A84C14;--tool-5-bg:#FFD9E6;--tool-5-fg:#B0315F;--tool-6-bg:#FFF1BF;--tool-6-fg:#7F5C00;--tool-7-bg:#E3F5C8;--tool-7-fg:#46720F;--tool-8-bg:#F3DBFA;--tool-8-fg:#8236A0;--tool-9-bg:#FFD6D2;--tool-9-fg:#AE352A;
   --brand-hover:#9AE3FE;--brand-press:#4CC9FB;--brand-page:#F3F8FB;--brand-subtle:#EAF3F8;--brand-line:#D9E8F0;--brand-link:#0B6E9F;
   /* --- 원시값: 네이비(브랜드) 10단계 --- */
   --navy-50:#F2F5F9;--navy-100:#E3E9F1;--navy-200:#C7D2E1;--navy-300:#9DAEC6;--navy-400:#6F86A6;

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261212c"><link rel="stylesheet" href="ds/components.css?v=20261212c">
+<link rel="stylesheet" href="ds/tokens.css?v=20261212d"><link rel="stylesheet" href="ds/components.css?v=20261212d">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -54,7 +54,7 @@ input,select,textarea{font:inherit;color:inherit}
 .allbox:hover{filter:brightness(1.05)}.allbox[aria-current="page"]{outline:2px solid var(--brand-ink);outline-offset:2px}
 .allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--on-brand)}.allbox .go{margin-left:auto;font-size:18px}
 .tbx{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:64px;height:64px;padding:6px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:var(--sh-md)}
-.tbx i{display:grid;place-items:center;border-radius:5px;color:var(--bg-surface)}.tbx svg{width:12px;height:12px}
+.tbx i{display:grid;place-items:center;border-radius:5px}.tbx svg{width:12px;height:12px}
 .tbx.sm{width:44px;height:44px;padding:4px;gap:3px;border-radius:var(--r-md)}.tbx.sm i{border-radius:3px}.tbx.sm svg{width:9px;height:9px}
 .allhome:hover .tbx,.allbox:hover .tbx{transform:scale(1.04)}.tbx{transition:transform var(--d-fast,100ms) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.tbx{transition:none}}
@@ -402,7 +402,7 @@ const av=(n,me)=>`<span class="av${me?' me1':''}" title="${esc(full(n))}">${esc(
 const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--info-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
  ['var(--text-primary)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--brand-ink)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
  ['var(--brand-ink)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--info-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--text-primary)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
-const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d])=>`<i style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
+const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d],k)=>`<i style="background:var(--tool-${k%9+1}-bg);color:var(--tool-${k%9+1}-fg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
 function drawSide(){const here=location.hash||'#/home';
   const row=(to,name,sub,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}><span class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
   const cats=CATS.map(c=>{const open=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id));const own=ownersOf(c.id).length?ownersOf(c.id):[...new Set(open.map(t=>t.owner).filter(Boolean))];
