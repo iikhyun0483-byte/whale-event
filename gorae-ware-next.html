@@ -12,8 +12,7 @@
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
 /* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색에서 뽑은 값. 글자는 남색(대비 8:1 이상), 얇은 막대·선은 진한 하늘색(흰 바탕 대비 4:1 이상) */
-:root,:root[data-theme="dark"]{--brand:#36C6FC;--brand-ink:#0B7FB8;--brand-weak:#E3F6FF;--on-brand:#0E1626;--action-strong:var(--brand);--on-strong:var(--on-brand)}
-:root[data-theme="dark"]{--brand-weak:#12324A}
+:root,:root[data-theme="dark"]{--action-strong:var(--brand);--on-strong:var(--on-brand)}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}
