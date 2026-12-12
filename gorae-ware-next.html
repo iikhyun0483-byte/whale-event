@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F3F8FB">
 <title>고래웨어 · 고래 AI 비서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261212e"><link rel="stylesheet" href="ds/components.css?v=20261212e">
+<link rel="stylesheet" href="ds/tokens.css?v=20261212g"><link rel="stylesheet" href="ds/components.css?v=20261212g">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -44,23 +44,23 @@ input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:var(--s-2);height:48px}.brand img{width:32px;height:32px;border-radius:var(--r-full);object-fit:cover}.brand b{font:800 18px/1 var(--font);letter-spacing:-.02em}.brand{height:auto;min-height:48px;padding:var(--s-1) 0}.brand .bt{display:flex;flex-direction:column;gap:4px;min-width:0}.brand small{font:600 11px/1.35 var(--font);color:var(--text-secondary);word-break:keep-all}
 .side .grp{font:600 12px/1 var(--font);color:var(--text-secondary);padding:var(--s-4) var(--s-3) var(--s-2)}
 .nav{display:flex;align-items:center;gap:var(--s-2);min-height:var(--touch);padding:var(--s-1) var(--s-3);border-radius:var(--r-md);text-decoration:none;width:100%;text-align:left}
-.nav:hover{background:var(--bg-sunken)}.nav[aria-current="page"]{background:var(--brand-weak);font-weight:700}
+.nav:hover{background:var(--bg-sunken)}.nav[aria-current="page"]{background:var(--bg-sunken);font-weight:700}
 .nav span.n{flex:1;min-width:0}.nav b{display:block;font:600 15px/1.3 var(--font)}.nav small{display:block;font:var(--t-body3);color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnt{font:700 12px/1 var(--font);padding:3px 8px;border-radius:var(--r-full);background:var(--bg-sunken)}.cnt.hot{background:var(--danger-bg);color:var(--danger-fg)}
 .newbtn{border:1px solid var(--line-strong);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-2);font-weight:700;justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%}
-.aitag{display:inline-block;margin-left:var(--s-1);padding:0 var(--s-2);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);font:var(--t-caption);line-height:1.7;vertical-align:middle}
-.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--brand);color:var(--on-brand);text-decoration:none;min-height:64px}
+.aitag{display:inline-block;margin-left:var(--s-1);padding:0 var(--s-2);border-radius:var(--r-full);background:var(--bg-sunken);color:var(--text-primary);font:var(--t-caption);line-height:1.7;vertical-align:middle}
+.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--bg-surface);border:1px solid var(--line-default);color:var(--text-primary);text-decoration:none;min-height:64px}
 
-.allbox:hover{filter:brightness(1.05)}.allbox[aria-current="page"]{outline:2px solid var(--brand-ink);outline-offset:2px}
-.allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--on-brand)}.allbox .go{margin-left:auto;font-size:18px}
+.allbox:hover,.allhome:hover{background:var(--bg-subtle)}.allbox[aria-current="page"]{background:var(--bg-subtle);border-color:var(--line-strong)}
+.allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--text-secondary)}.allbox .go{margin-left:auto;font-size:18px}
 .tbx{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:64px;height:64px;padding:6px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:var(--sh-md)}
 .tbx i{display:grid;place-items:center;border-radius:5px}.tbx svg{width:12px;height:12px}
 .tbx.sm{width:44px;height:44px;padding:4px;gap:3px;border-radius:var(--r-md)}.tbx.sm i{border-radius:3px}.tbx.sm svg{width:9px;height:9px}
 .allhome:hover .tbx,.allbox:hover .tbx{transform:scale(1.04)}.tbx{transition:transform var(--d-fast,100ms) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.tbx{transition:none}}
-.allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--brand);color:var(--on-brand);text-decoration:none}
+.allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--bg-surface);border:1px solid var(--line-default);color:var(--text-primary);text-decoration:none}
 
-.allhome:hover{filter:brightness(1.05)}.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--on-brand)}
+.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--text-secondary)}
 .me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
 .av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .av.me1{background:var(--action-strong);color:var(--on-strong)}
@@ -71,7 +71,7 @@ main{flex:1;min-width:0;background:var(--bg-surface);display:flex;flex-direction
 @keyframes pulse{50%{opacity:.35}}.live{animation:pulse 2s var(--ease-inout) infinite}
 @keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
 #view{flex:1;padding:var(--s-8) var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-5)}
-.hello{display:flex;align-items:center;gap:var(--s-5);padding-top:var(--s-6)}.hello img{width:104px;height:104px;border-radius:var(--r-xl);object-fit:cover;flex:none}
+.hello{display:flex;align-items:center;gap:var(--s-5);padding-top:var(--s-6)}.hello img{width:64px;height:64px;border-radius:var(--r-xl);object-fit:cover;flex:none}
 .hello h2{font:var(--t-display);letter-spacing:var(--ls-display);margin:0}.hello p{font:var(--t-body1);color:var(--text-secondary);margin:var(--s-2) 0 0}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-3)}
 .chipb{text-align:left;border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);min-height:64px;background:var(--bg-surface)}.chipb:hover{border-color:var(--text-primary)}
@@ -95,9 +95,9 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .ck[aria-pressed="true"] i{background:var(--success-fg);border-color:var(--success-fg)}.ck svg{opacity:0}.ck[aria-pressed="true"] svg{opacity:1}
 .st{font:700 13px/1 var(--font);white-space:nowrap}.st.danger{color:var(--danger-fg)}.st.warn{color:var(--warning-fg)}.st.ok{color:var(--success-fg)}
 .form{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}.form .grow{flex:1 1 220px}
-.empty2{padding:var(--s-8) 0;text-align:center;color:var(--text-secondary)}.empty2 img{width:88px;height:88px;border-radius:var(--r-xl);object-fit:cover;display:block;margin:0 auto var(--s-3)}
+.empty2{padding:var(--s-8) 0;text-align:center;color:var(--text-secondary)}.empty2 img{width:56px;height:56px;border-radius:var(--r-xl);object-fit:cover;display:block;margin:0 auto var(--s-3)}
 .drop{border:2px dashed var(--line-strong);background:var(--sky);border-radius:var(--r-xl);padding:var(--s-6);display:flex;align-items:center;gap:var(--s-5);flex-wrap:wrap}
-.drop.over{border-color:var(--action-primary);background:var(--warning-bg)}.drop img{width:88px;height:88px;border-radius:var(--r-xl);object-fit:cover}.drop .t{flex:1 1 240px}.drop b{display:block;font:var(--t-title3)}
+.drop.over{border-color:var(--action-primary);background:var(--warning-bg)}.drop img{width:48px;height:48px;border-radius:var(--r-xl);object-fit:cover}.drop .t{flex:1 1 240px}.drop b{display:block;font:var(--t-title3)}
 .tabs{display:flex;gap:var(--s-1);border-bottom:1px solid var(--line-default);overflow-x:auto}.tabs button{min-height:var(--touch);padding:0 var(--s-3);font-weight:600;color:var(--text-secondary);border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--text-primary);border-color:var(--text-primary)}
 .acc{border:1px solid var(--line-default);border-radius:var(--r-lg);overflow:hidden}.acc>div{border-bottom:1px solid var(--line-subtle)}.acc>div:last-child{border:0}
@@ -121,13 +121,13 @@ textarea.inp{height:auto;padding:var(--s-3)}
 #dropov{position:fixed;inset:0;z-index:60;background:var(--bg-overlay);display:grid;place-items:center;padding:var(--s-5)}#dropov[hidden]{display:none}
 #dropov>div{background:var(--bg-surface);border:2px dashed var(--brand-ink);border-radius:var(--r-xl);padding:var(--s-8) var(--s-6);text-align:center;max-width:420px;display:grid;gap:var(--s-2);justify-items:center}
 #dropov img{width:96px;height:96px;border-radius:var(--r-xl)}#dropov b{font:var(--t-title2)}#dropov span{color:var(--text-secondary)}
-.fchip{display:inline-flex;align-items:center;gap:var(--s-1);padding:2px var(--s-2);border-radius:var(--r-full);background:var(--brand-weak);font:600 13px/1.6 var(--font);margin:0 var(--s-1) var(--s-1) 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fchip{display:inline-flex;align-items:center;gap:var(--s-1);padding:2px var(--s-2);border-radius:var(--r-full);background:var(--bg-subtle);font:600 13px/1.6 var(--font);margin:0 var(--s-1) var(--s-1) 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:760px){#composer .face{display:none}}
 @media (prefers-reduced-motion:reduce){#composer .mic[aria-pressed="true"]{animation:none}}
-.h.hi{display:flex;gap:var(--s-4);align-items:center}.hic{width:72px;height:72px;border-radius:var(--r-xl);flex:none;object-fit:cover}
+
 @media (max-width:760px){.hic{width:56px;height:56px;border-radius:var(--r-lg)}}
 .lrow{display:flex;align-items:center;gap:var(--s-3);min-height:44px;padding:0 var(--s-2);border-radius:var(--r-md);color:inherit;text-decoration:none}.lrow:hover{background:var(--bg-subtle)}.num{font-feature-settings:"tnum"}
-.meter2{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--brand-ink);transition:width var(--d-slow) var(--ease-out)}
+.meter2{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--text-secondary);transition:width var(--d-slow) var(--ease-out)}
 .act{display:flex;align-items:center;gap:var(--s-1);border-bottom:1px solid var(--line-subtle)}.act input[type=text]{flex:1;border:0;background:transparent;height:var(--touch);font-weight:600;min-width:0}
 .act.done input[type=text]{text-decoration:line-through;color:var(--text-secondary)}
 /* 오른쪽 */
@@ -144,7 +144,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 #composer .face{position:relative;width:40px;height:40px;flex:none}#composer .face img{width:40px;height:40px;border-radius:var(--r-full);object-fit:cover}#composer .face i{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--success-fg);border:2px solid var(--bg-surface)}
 #composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:var(--t-body1);resize:none;padding:10px 0;max-height:160px;line-height:1.5}
 #composer form{align-items:flex-end}
-#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);flex:none}
+#composer .go{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--brand);color:var(--on-brand);flex:none}
 #composer p{max-width:720px;margin:var(--s-2) auto 0;text-align:center;font:var(--t-body3);color:var(--text-secondary)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--bg-inverse);color:var(--text-inverse);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;gap:var(--s-3);align-items:center;z-index:50;max-width:calc(100% - 40px)}
 #toast button{color:var(--brand);font-weight:700;min-height:var(--touch)}
@@ -156,7 +156,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
 @media (max-width:1100px){.right{position:fixed;right:0;top:0;z-index:40;transform:translateX(100%);transition:transform var(--d-base) var(--ease-out);box-shadow:var(--sh-lg)}.right.open{transform:none}.only-m{display:inline-flex}}
 @media (max-width:760px){.only-s{display:inline-flex}.side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform var(--d-base) var(--ease-out);box-shadow:var(--sh-lg)}.side.open{transform:none}
  .right{width:100%;height:auto;max-height:80vh;top:auto;bottom:0;border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(100%)}.top{padding:var(--s-2) var(--s-3)}#view{padding:var(--s-5) var(--gutter)}#composer{padding:var(--s-2) var(--s-3) var(--s-3)}
- .l-copy h1{font-size:32px}#composer p{display:none}.hello h2{font:var(--t-title1)}.hello img{width:72px;height:72px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
+ .l-copy h1{font-size:32px}#composer p{display:none}.hello h2{font:var(--t-title1)}.hello img{width:48px;height:48px}.on b,.clock{display:none}.md .cell{min-height:88px;padding:var(--s-2)}}
 #scrim{position:fixed;inset:0;background:var(--bg-overlay);z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -215,7 +215,7 @@ textarea.inp{height:auto;padding:var(--s-3)}
       <button class="btn secondary s" data-act="go" data-to="#/help">도움 요청</button>
       <button class="btn secondary s only-m" data-act="panel">진행</button>
     </div>
-    <div id="offbar" class="callout" role="status" hidden style="display:flex;gap:var(--s-3);align-items:center;margin:var(--s-2) var(--s-4) 0"><img src="ds/gorae/act-offline.webp" alt="" style="width:40px;height:40px;border-radius:var(--r-md)"><span>인터넷이 끊겼어요. 다시 연결되면 저절로 이어서 맞춰요. 적던 내용은 지워지지 않아요.</span></div>
+    <div id="offbar" class="callout" role="status" hidden style="display:flex;gap:var(--s-3);align-items:center;margin:var(--s-2) var(--s-4) 0"><span>인터넷이 끊겼어요. 다시 연결되면 저절로 이어서 맞춰요. 적던 내용은 지워지지 않아요.</span></div>
     <div id="view"><div class="wrap"><div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div></div></div>
     <div id="composer">
       <form id="ask"><span class="plusw"><button type="button" class="tap plus" id="plusBtn" data-act="plus" aria-label="파일·사진 첨부" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="pmenu" id="pmenu" role="menu" hidden><button type="button" role="menuitem" data-act="pickFile">파일 올리기<small>엑셀·PDF·사진, 여러 개 가능</small></button><button type="button" role="menuitem" data-act="pickCam">사진 찍기<small>휴대폰 카메라</small></button></span></span><input type="file" id="cfile" multiple hidden><input type="file" id="ccam" accept="image/*" capture="environment" hidden><span class="face"><img src="ds/gorae/face2.webp" alt="고래 대기 중"><i class="live"></i></span>
@@ -388,7 +388,7 @@ function helpOne(id){const b=D.blocks.find(x=>x.id===id);if(!b)return `<div clas
    <form class="card2" data-form="hresolve" data-id="${id}" style="margin:0;padding:0 var(--s-4) var(--s-4)"><h3 style="margin:0 calc(-1 * var(--s-4))">③ 풀었어요</h3>${hTA('cause','근본 원인','왜 막혔나요')}${hTA('fix','어떻게 풀었나요','다음에 같은 일이 생기면 이대로 하면 돼요')}<label class="lbl" for="h_next" style="margin:var(--s-3) 0 var(--s-1)">이어서 할 사람 (있으면)</label><select class="inp" id="h_next" name="next_who"><option value="">없음</option>${ownerOpts('')}</select><div class="acts" style="padding:var(--s-3) 0 0"><button class="btn primary">풀었어요</button></div></form>`;
   if(st===3)h+=`<form class="card2" data-form="hretro" data-id="${id}" style="margin:0;padding:0 var(--s-4) var(--s-4)"><h3 style="margin:0 calc(-1 * var(--s-4))">④ 다시 안 막히게</h3>${hTA('why','왜 여기서 막혔나요','예: 관리자 인증이 전 대표 번호로 등록돼 있었어요')}${hTA('prevent','다시 안 막히게 할 방법','예: 인증 번호를 본사 대표번호로 바꾸고 체크리스트에 넣기')}<div class="acts" style="padding:var(--s-3) 0 0"><button class="btn primary">끝내기</button><button type="button" class="btn ghost" data-act="hreopen" data-id="${id}">아직 안 풀렸어요</button></div></form>`;
   if(st>=3)h+=`<div class="card2" style="margin:0;padding:var(--s-3) var(--s-4)"><div class="lbl">원인</div><div style="white-space:pre-wrap">${esc(b.cause||'')}</div><div class="lbl" style="margin-top:var(--s-3)">푼 방법</div><div style="white-space:pre-wrap">${esc(b.fix||'')}</div>${st>=4?`<div class="lbl" style="margin-top:var(--s-3)">왜 막혔나</div><div style="white-space:pre-wrap">${esc(b.why||'')}</div><div class="lbl" style="margin-top:var(--s-3)">다시 안 막히게</div><div style="white-space:pre-wrap">${esc(b.prevent||'')}</div>`:''}</div>`;
-  if(st>=4)h+=`<div class="card2 in" style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4)"><img src="ds/gorae/yay.webp" alt="기뻐하는 고래" style="width:56px;height:56px;border-radius:var(--r-lg)"><div><b class="status ok">다 풀었어요</b><div class="sub b3">원인과 다시 안 막히게 할 방법이 남아서, 다음에 고래가 이 기록으로 안내해요.</div></div></div><div class="acts" style="padding:0"><button class="btn ghost s" data-act="hreopen" data-id="${id}">다시 열기</button></div>`;
+  if(st>=4)h+=`<div class="card2 in" style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4)"><div><b class="status ok">다 풀었어요</b><div class="sub b3">원인과 다시 안 막히게 할 방법이 남아서, 다음에 고래가 이 기록으로 안내해요.</div></div></div><div class="acts" style="padding:0"><button class="btn ghost s" data-act="hreopen" data-id="${id}">다시 열기</button></div>`;
   if(log.length)h+=`<div><div class="lbl">확인한 기록</div>${log.map(l=>`<div class="row"><span style="padding-left:var(--s-2)">${av(l.who)}</span><div class="bd"><b style="white-space:pre-wrap;font-weight:500">${esc(l.text)}</b><small>${esc(full(l.who))} · ${when(l.at)}</small></div></div>`).join('')}</div>`;
   return h}
 async function hSave(p,msg){await rpc('gw_block_save',{p:{...p,who:ME}});await load(['blocks','log']);toast(msg)}
@@ -424,7 +424,7 @@ const ownersOf=id=>((D.owners||{})[id]||[]).filter(n=>D.members.some(m=>m.name==
 const ownerOpts=sel=>D.members.map(m=>`<option${m.name===sel?' selected':''}>${esc(m.name)}</option>`).join('');
 function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id)),late=o.filter(t=>t.due&&t.due<today()).length;return{c,n:o.length,late}}),mx=Math.max(1,...rows.map(r=>r.n));
   if(!rows.some(r=>r.n))return '';
-  return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--brand-ink)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
+  return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--text-secondary)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
   const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 부탁하면 고래가 자료를 찾아 답하고, 공지·주문 모으기·할 일·담당 넘기기는 확인 카드로 처리해요.</p></div></div>`;
@@ -436,7 +436,7 @@ home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
   const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
   const as=id==='etc'?[]:ownersOf(id),extra=[...new Set(open.map(t=>t.owner).filter(n=>n&&!as.includes(n)))],pill=n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> 남은 일 ${open.filter(t=>t.owner===n).length}개</span>`;
-  let h=`<div class="h hi">${CIMG[c.id]?`<img class="hic" src="ds/gorae/${CIMG[c.id]}.webp" alt="">`:''}<div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>
+  let h=`<div class="h">${CIMG[c.id]?``:''}<div><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div></div>
   <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span style="flex:1">담당</span>${id!=='etc'?`<button class="tap b3" data-act="ownEdit" aria-expanded="${UI.ownEdit}" style="min-height:32px;padding:0 var(--s-2);font-weight:700;color:var(--text-primary)">${UI.ownEdit?'닫기':'담당 정하기'}</button>`:''}</div>
   ${UI.ownEdit&&id!=='etc'?`<form class="form in" data-form="owners" data-cat="${id}" style="margin-bottom:var(--s-2)">${D.members.map(m=>`<label class="pill tap" style="cursor:pointer"><input type="checkbox" name="o" value="${esc(m.name)}"${as.includes(m.name)?' checked':''}> ${esc(full(m.name))}</label>`).join('')}<button class="btn primary s">담당 저장</button></form>`:''}
   ${as.length?as.map(pill).join(''):(UI.ownEdit?'':`<span class="sub">아직 정하지 않았어요. "담당 정하기"로 정하면 모두에게 같이 보여요.</span>`)}
@@ -471,7 +471,7 @@ contacts(){const q=UI.q.trim(),L=D.partners.filter(p=>!q||(p.kind+p.name+p.conta
   <div><button class="tap sub" data-act="addC" aria-expanded="${UI.addC}" style="justify-content:flex-start">연락처 넣기 ${UI.addC?'접기':''}</button>
   ${UI.addC?`<form class="form" data-form="contact"><select class="inp" name="kind" aria-label="종류" style="width:auto"><option>유통사</option><option>수입사</option><option>기타</option></select><input class="inp grow" name="name" maxlength="60" placeholder="이름·회사" aria-label="이름"><input class="inp grow" name="contact" maxlength="60" placeholder="전화번호나 메일" aria-label="연락처"><input class="inp grow" name="memo" maxlength="200" placeholder="무슨 일로 연락하나요" aria-label="메모"><label class="tap" style="gap:var(--s-2)"><input type="checkbox" name="em"> 비상</label><button class="btn primary">넣기</button></form>`:''}</div>`},
 help(x){if(x)return helpOne(+x);const L=D.blocks;
-  return `<div class="hello" style="padding:0"><img src="ds/gorae/think.webp" alt="생각하는 고래" style="width:88px;height:88px"><div class="h hi"><img class="hic" src="ds/gorae/act-help.webp" alt=""><div><h2>도움 요청</h2><p>일이 안 풀릴 때 적어 주세요. 모두에게 보이고, 풀릴 때까지 남아 있어요.</p></div></div></div>
+  return `<div><div class="h"><div><h2>도움 요청</h2><p>일이 안 풀릴 때 적어 주세요. 모두에게 보이고, 풀릴 때까지 남아 있어요.</p></div></div></div>
   <form class="form" data-form="help"><label class="sr" for="hT">무엇이 안 풀리나요</label><input class="inp grow" id="hT" name="title" maxlength="190" placeholder="무엇이 안 풀리나요"><button class="btn primary">도움 요청 보내기</button></form>
   <div><div class="lbl">도움 요청함 · ① 알리기 → ② 원인 찾기 → ③ 풀었어요 → ④ 다시 안 막히게</div>${L.length?L.map(b=>`<div class="row in"><div class="bd" style="padding-left:var(--s-2)"><b>${esc(b.title)}</b><small>${esc(full(b.who))} · ${when(b.created_at)}${b.owner&&b.owner!==b.who?' · 맡은 사람 '+esc(b.owner):''}</small></div>${hSteps(b.step,true)}<a class="btn secondary s" href="#/help/${b.id}">${b.step>=4?'보기':'열기'}</a></div>`).join(''):'<div class="empty2"><img src="ds/gorae/ok.webp" alt="">지금 안 풀리는 일이 없어요.</div>'}</div>`},
 plan(){if(!PLAN_OK)return `<div class="h"><h2>만다라트</h2><p>내 목표와 할 일을 한 장에 적고, 동료 것도 볼 수 있어요.</p></div><div class="callout">저장할 자리가 아직 서버에 없어요. 서버 추가를 승인하면 바로 열려요.</div>`;
@@ -479,7 +479,7 @@ plan(){if(!PLAN_OK)return `<div class="h"><h2>만다라트</h2><p>내 목표와 
   const pr=i=>{const x=P.areas[i].acts.filter(z=>z.t.trim());return [x.filter(z=>z.d).length,x.length]};
   const cell=i=>{const [d,n]=pr(i);return `<div class="cell${a===i?' sel':''}"><textarea ${mine?'':'readonly'} data-pl="a${i}" maxlength="40" rows="2" placeholder="${mine?'맡은 일 '+(i+1):''}" aria-label="맡은 일 ${i+1}">${esc(P.areas[i].name)}</textarea><div class="meter2"><i style="width:${n?Math.round(d/n*100):0}%;background:var(--success-fg)"></i></div><button class="tap b3 sub" data-act="area" data-i="${i}" style="justify-content:flex-start;min-height:32px" aria-expanded="${a===i}">${n?`${d}/${n} 끝`:'할 일 적기'} ›</button></div>`};
   const order=[0,1,2,3,'c',4,5,6,7];
-  let h=`<div class="h hi"><img class="hic" src="ds/gorae/act-plan.webp" alt=""><div><h2>만다라트</h2><p>가운데에 목표, 둘레에 맡은 일 8가지. 적으면 바로 저장되고 모두에게 보여요.</p></div></div>
+  let h=`<div class="h"><div><h2>만다라트</h2><p>가운데에 목표, 둘레에 맡은 일 8가지. 적으면 바로 저장되고 모두에게 보여요.</p></div></div>
   <div class="tabs" role="tablist">${D.members.map(m=>`<button role="tab" aria-selected="${m.name===who}" data-act="pwho" data-n="${esc(m.name)}">${esc(m.name)}${m.name===ME?' (나)':''}</button>`).join('')}</div>
   <div class="md">${order.map(o=>o==='c'?`<div class="cell c"><small class="b3" style="opacity:.8">${esc(full(who))}의 목표</small><textarea ${mine?'':'readonly'} data-pl="center" maxlength="60" rows="2" placeholder="${mine?'이번 달 목표':''}" aria-label="목표">${esc(P.center)}</textarea></div>`:cell(o)).join('')}</div>`;
   if(a>=0){const A=P.areas[a];h+=`<div class="in"><div class="lbl">${esc(A.name||'맡은 일 '+(a+1))} · 할 일 8칸 · 끝나면 동그라미</div>${A.acts.map((x,j)=>`<div class="act${x.d?' done':''}"><button class="ck" ${mine?'':'disabled'} data-act="pdone" data-j="${j}" aria-pressed="${!!x.d}" aria-label="끝내기"><i>${ICON_CHECK}</i></button><input type="text" ${mine?'':'readonly'} data-pl="t${j}" maxlength="80" value="${esc(x.t)}" placeholder="${mine?'할 일 '+(j+1):''}" aria-label="할 일 ${j+1}"></div>`).join('')}</div>`}
@@ -494,7 +494,7 @@ notes(){const L=D.notes||[],ed=UI.noteEdit,cur=ed&&ed!=='new'?L.find(n=>n.id==ed
   const form=`<form class="card2 in" data-form="note" data-id="${cur?cur.id:''}" style="padding:var(--s-3) var(--s-4)"><div class="g"><label for="nT">어떤 일</label><input class="inp" id="nT" name="topic" maxlength="120" value="${esc(cur?cur.topic:'')}" placeholder="예) 청도 거래처 원장 받기">
    <label for="nS">처리 순서</label><textarea class="inp" id="nS" name="steps" rows="6" maxlength="4000" placeholder="1. 누구에게\n2. 무엇을\n3. 어디에 올리기">${esc(cur?cur.steps:'')}</textarea></div>
    <div class="acts"><button class="btn primary">저장</button><button type="button" class="btn secondary" data-act="noteEdit" data-id="">닫기</button></div></form>`;
-  return `<div class="h hi"><img class="hic" src="ds/gorae/act-note.webp" alt=""><div><h2>고래 노트</h2><p>사람이 한 번 처리한 일을 순서로 적어 두면, 다음에 같은 일을 맡길 때 고래가 이 순서대로 안내해요. 고래에게 "이 일은 이렇게 해"라고 말해도 저장 카드가 떠요.</p></div></div>
+  return `<div class="h"><div><h2>고래 노트</h2><p>사람이 한 번 처리한 일을 순서로 적어 두면, 다음에 같은 일을 맡길 때 고래가 이 순서대로 안내해요. 고래에게 "이 일은 이렇게 해"라고 말해도 저장 카드가 떠요.</p></div></div>
   <div>${ed?form:`<button class="btn secondary" data-act="noteEdit" data-id="new">노트 쓰기</button>`}</div>
   <div><div class="lbl">저장된 노트 ${L.length}개</div>${L.length?L.map(n=>`<details class="card2" style="margin-bottom:var(--s-2)"><summary style="padding:var(--s-3) var(--s-4);cursor:pointer;display:flex;gap:var(--s-2);align-items:center"><b style="flex:1">${esc(n.topic)}</b><span class="sub b3">${esc(n.who||'')} · ${when(n.at)}</span></summary>
    <div style="padding:0 var(--s-4) var(--s-3);white-space:pre-wrap" class="b2">${esc(n.steps)}</div><div class="acts"><button class="btn secondary s" data-act="noteEdit" data-id="${n.id}">고치기</button><button class="btn ghost s" data-act="noteDel" data-id="${n.id}">지우기</button></div></details>`).join(''):`<div class="empty2"><img src="ds/gorae/act-note.webp" alt="공책에 적는 고래">아직 고래가 배운 일이 없어요. 자주 하는 일의 순서를 하나 적어 주세요.</div>`}</div>`},
@@ -586,17 +586,17 @@ function actField(i,j,a,f){const [key,label,kind,opt]=f,val=a.v[key],id=`ax${i}_
   return `<label for="${id}">${esc(label)}</label><div>${inp}${miss?'<div class="l-err" style="min-height:0">이 칸을 채워 주세요</div>':''}${pv?`<div class="sub b3">점주 화면에 이렇게 보여요 · ${pv.length}개: ${pv.slice(0,6).map(x=>esc([x.name,x.ml&&x.ml+'ml',x.pack&&x.pack+'입',x.price&&won(x.price)].filter(Boolean).join(' '))).join(' / ')}${pv.length>6?' …':''}</div>`:''}</div>`}
 function actCard(i,j,a){const k=ACTX[a.act];if(!k)return '';
   if(a.cancel)return `<div class="sub b3" style="margin-top:var(--s-2)">${esc(k.name)} · 그만뒀어요.</div>`;
-  if(a.done){const r=a.res||{};return `<div class="card2 in"><div style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);flex-wrap:wrap"><img src="ds/gorae/yay.webp" alt="기뻐하는 고래" style="width:56px;height:56px;border-radius:var(--r-lg)"><div style="flex:1;min-width:200px"><b class="status ok">${esc(a.undone?k.name+' · 되돌렸어요':r.msg||'했어요')}</b>${r.link&&!a.undone?`<div class="b3" style="word-break:break-all;margin-top:var(--s-1)">${esc(r.link)}</div>`:''}</div>
+  if(a.done){const r=a.res||{};return `<div class="card2 in"><div style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);flex-wrap:wrap"><div style="flex:1;min-width:200px"><b class="status ok">${esc(a.undone?k.name+' · 되돌렸어요':r.msg||'했어요')}</b>${r.link&&!a.undone?`<div class="b3" style="word-break:break-all;margin-top:var(--s-1)">${esc(r.link)}</div>`:''}</div>
    ${r.link&&!a.undone?`<button class="btn secondary s" data-act="copy" data-v="${esc(r.link)}">링크 복사</button>`:''}${r.go&&!a.undone?`<a class="btn secondary s" href="${esc(r.go)}">보기</a>`:''}${k.undo&&!a.undone?`<button class="btn ghost s" data-act="actundo" data-i="${i}" data-j="${j}">${esc(k.undoLabel||'되돌리기')}</button>`:''}</div></div>`}
-  return `<form class="card2" data-form="act" data-i="${i}" data-j="${j}" novalidate><h3 style="display:flex;align-items:center;gap:var(--s-2)"><img src="ds/gorae/${AIMG[a.act]||'ok'}.webp" alt="" style="width:40px;height:40px;border-radius:var(--r-md)">${esc(k.name)} · 이대로 할까요?</h3><div class="g">${k.f.map(f=>actField(i,j,a,f)).join('')}</div>
+  return `<form class="card2" data-form="act" data-i="${i}" data-j="${j}" novalidate><h3 style="display:flex;align-items:center;gap:var(--s-2)">${esc(k.name)} · 이대로 할까요?</h3><div class="g">${k.f.map(f=>actField(i,j,a,f)).join('')}</div>
   ${a.err?`<div class="l-err" style="padding:0 var(--s-4)">${esc(a.err)}</div>`:''}<div class="acts"><button class="btn primary">${esc(k.primary)}</button><button type="button" class="btn secondary" data-act="actno" data-i="${i}" data-j="${j}">그만두기</button></div>
   <div class="sub b3" style="padding:0 var(--s-4) var(--s-3)">누르면 ${esc(full(ME))} 이름으로 처리되고 업무 기록에 남아요.</div></form>`}
 
 function card(m,i){const c=m.action,k=KIND[c.type];
   if(c.cancel)return `<div class="sub b3" style="margin-top:var(--s-2)">그만뒀어요.</div>`;
-  if(c.done)return `<div class="card2 in"><div style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);flex-wrap:wrap"><img src="ds/gorae/yay.webp" alt="기뻐하는 고래" style="width:56px;height:56px;border-radius:var(--r-lg)"><div style="flex:1;min-width:200px"><b style="color:var(--success-fg)">${c.owner===ME?'내 할 일에 넣었어요':esc(full(c.owner))+'님께 보냈어요'}</b><div class="sub b3">${esc(c.title)}${k.done?' · '+esc(k.done):''}</div></div>${c.undone?'<span class="sub b3">되돌렸어요</span>':`<a class="btn secondary s" href="#/c/${c.cat}">보러 가기</a><button class="btn ghost s" data-act="cfundo" data-i="${i}">되돌리기</button>`}</div></div>`;
+  if(c.done)return `<div class="card2 in"><div style="display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="color:var(--success-fg)">${c.owner===ME?'내 할 일에 넣었어요':esc(full(c.owner))+'님께 보냈어요'}</b><div class="sub b3">${esc(c.title)}${k.done?' · '+esc(k.done):''}</div></div>${c.undone?'<span class="sub b3">되돌렸어요</span>':`<a class="btn secondary s" href="#/c/${c.cat}">보러 가기</a><button class="btn ghost s" data-act="cfundo" data-i="${i}">되돌리기</button>`}</div></div>`;
   const types=['task','soldout','price','money','collect','urgent'];
-  return `<form class="card2" data-form="confirm" data-i="${i}" novalidate><h3 style="display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap"><img src="ds/gorae/${KIMG[c.type]||'ok'}.webp" alt="" style="width:40px;height:40px;border-radius:var(--r-md)"><span style="flex:1">${esc(k.name)} · 이대로 보낼까요?</span><select class="inp" name="_type" aria-label="카드 종류" data-retype="${i}" style="width:auto;height:36px">${types.map(t=>`<option value="${t}"${t===c.type?' selected':''}>${KIND[t].name}</option>`).join('')}</select></h3>
+  return `<form class="card2" data-form="confirm" data-i="${i}" novalidate><h3 style="display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap"><span style="flex:1">${esc(k.name)} · 이대로 보낼까요?</span><select class="inp" name="_type" aria-label="카드 종류" data-retype="${i}" style="width:auto;height:36px">${types.map(t=>`<option value="${t}"${t===c.type?' selected':''}>${KIND[t].name}</option>`).join('')}</select></h3>
   <div class="g">${k.f.map(f=>fieldHtml(i,c,f)).join('')}
   ${c.type==='task'?`<label for="cf${i}_cat">업무</label><select class="inp" id="cf${i}_cat" name="_cat">${CATS.filter(x=>x.id!=='urgent').map(x=>`<option value="${x.id}"${x.id===c.cat?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}
   <label for="cf${i}_owner">${c.type==='urgent'?'알릴 사람':'담당'}</label><div><select class="inp" id="cf${i}_owner" name="_owner">${ownerOpts(D.members.some(x=>x.name===c.owner)?c.owner:ME)}</select>${ownersOf(c.cat).length?`<div class="sub b3">이 업무 담당: ${ownersOf(c.cat).map(full).map(esc).join(', ')}</div>`:''}</div>
@@ -625,8 +625,8 @@ function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),f
   <div class="wx"><div class="r1">${wxIcon()}<div style="flex:1"><div class="big">${WX&&WX.t!=null?`${WX.t}° ${esc(WX.k)}`:'날씨'}</div><div class="sub b3">${WX&&WX.t!=null?`지금 있는 곳 · 최고 ${WX.mx}° 최저 ${WX.mn}°`:WX&&WX.err?esc(WX.err):'불러오는 중'}</div>${WX&&WX.ask?'<button class="btn secondary s" data-act="wx" style="margin-top:var(--s-1)">위치 허용하고 날씨 보기</button>':''}</div>
   <div style="text-align:right"><div class="big">${hm(now)}</div><div class="sub b3">${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]})</div></div></div>
   <div><b class="b3">${y}년 ${m+1}월</b><div class="cal" aria-hidden="true">${cal}</div><div class="sub" style="font:var(--t-caption);margin-top:var(--s-2)">빨간 점은 할 일 기한</div></div></div>
-  ${'Notification' in window&&Notification.permission!=='granted'?`<a class="urg" href="gorae-ware.html#/notify" style="text-decoration:none;border-color:var(--line-strong);background:var(--bg-surface)"><img src="ds/gorae/act-notify.webp" alt="" style="float:right;width:44px;height:44px;border-radius:var(--r-md);margin-left:var(--s-2)"><small style="color:var(--text-primary)">휴대폰 알림 켜기</small><span class="sub b3">맡긴 일과 긴급을 휴대폰으로 바로 받아요 ›</span></a>`:''}
-  ${urg.map((t,k)=>`<a class="urg" href="#/c/urgent" style="text-decoration:none;${k?'':'display:grid;grid-template-columns:44px 1fr;column-gap:var(--s-3)'}">${k?'':'<img src="ds/gorae/wow.webp" alt="놀란 고래" style="grid-row:1/4;width:44px;height:44px;border-radius:var(--r-md)">'}<small>긴급</small><b>${esc(t.title.replace(/^\[긴급\]\s*/,''))}</b><div class="sub b3">${esc(t.owner?full(t.owner):'담당 없음')}</div></a>`).join('')}
+  ${'Notification' in window&&Notification.permission!=='granted'?`<a class="urg" href="gorae-ware.html#/notify" style="text-decoration:none;border-color:var(--line-strong);background:var(--bg-surface)"><small style="color:var(--text-primary)">휴대폰 알림 켜기</small><span class="sub b3">맡긴 일과 긴급을 휴대폰으로 바로 받아요 ›</span></a>`:''}
+  ${urg.map((t,k)=>`<a class="urg" href="#/c/urgent" style="text-decoration:none;"><small>긴급</small><b>${esc(t.title.replace(/^\[긴급\]\s*/,''))}</b><div class="sub b3">${esc(t.owner?full(t.owner):'담당 없음')}</div></a>`).join('')}
   <div><div class="lbl">오늘 마감 · 모두</div>${dueAll.length?dueAll.slice(0,5).map(t=>`<a class="row" href="#/c/${catOf(t)}" style="text-decoration:none"><span class="dot" style="background:var(--danger-fg);margin:0 var(--s-2)"></span><div class="bd"><b>${esc(t.title)}</b><small>${esc(t.owner?full(t.owner):'담당 없음')} · ${t.due<today()?'기한 지남':'오늘까지'}</small></div></a>`).join('')+(dueAll.length>5?`<div class="sub b3" style="padding:var(--s-2)">외 ${dueAll.length-5}개</div>`:''):'<div class="sub b3" style="padding:var(--s-2) 0">오늘까지인 일이 없어요.</div>'}</div>
   <div><div style="display:flex;align-items:baseline"><span class="lbl" style="flex:1">나에게 온 일</span><b class="b3" style="color:var(--success-fg)">${tot?`오늘 ${doneT} / ${tot} 끝`:''}</b></div><div class="meter2"><i style="width:${tot?Math.round(doneT/tot*100):0}%;background:var(--success-fg)"></i></div>
   ${open.length?open.slice(0,8).map(taskRow).join('')+(open.length>8?`<div class="sub b3" style="padding:var(--s-2)">외 ${open.length-8}개</div>`:''):'<div class="sub" style="padding:var(--s-3) 0">남은 내 할 일이 없어요.</div>'}</div>
