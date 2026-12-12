@@ -2116,6 +2116,8 @@ setInterval(()=>{if(!document.hidden)soft()},30000);
 
 (async()=>{
   await gwAuth();
+  /* 사람마다 자기 아이디로 로그인: 아이디에 묶인 이름이 있으면 그 이름으로 기록한다 (2026-12-12) */
+  try{const w=await rpc0('gw_whoami');if(w&&w.member){ME=w.member;store.set('me',ME)}}catch(e){}
   $('meName').textContent=ME||'아직 없음';route=parse();
   $('view').innerHTML='<div class="skeleton" style="height:120px;border-radius:var(--r-lg);margin-bottom:16px"></div><div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>';
   swReady();try{await loadAll();await notiLoad();notiBadge();render();startRealtime();if(store.get('snapday','')!==todayS()&&!store.get('showtest',false)){rpc('gw_kpi_snapshot',{p:{data_pct:dataTotal(),areas:Object.fromEntries(dataAreas().map(a=>[a.k,a.pct]))}}).then(()=>store.set('snapday',todayS())).catch(()=>{})}if(ME&&!/시험/.test(ME)&&!D.members.some(m=>m.name===ME))rpc('gw_save_member',{p:{name:ME,who:ME}}).then(()=>soft()).catch(()=>{})}catch(e){console.error('시작 실패',e);$('view').innerHTML=`<div class="empty-s" style="margin-top:var(--s-10)"><img class="mascot" src="ds/brand/m-oops.png" alt=""><b>본사 서버에 연결하지 못했어요</b>인터넷 연결을 확인한 뒤 다시 열어 주세요. 입력한 내용은 서버에 이미 저장돼 있어요.<br><br><button type="button" class="btn secondary" onclick="location.reload()">다시 열기</button>${/fetch|network|load/i.test(e.message)?'':`<br><br><small>${esc(e.message)}</small>`}</div>`}
