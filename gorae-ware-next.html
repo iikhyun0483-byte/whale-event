@@ -167,7 +167,6 @@ textarea.inp{height:auto;padding:var(--s-3)}
   <section class="l-hero"><div>
     <div class="l-copy">
       <small class="sub" style="font-weight:700">고래맥주창고 본사 업무 프로그램</small>
-      <h1>말로 부탁하면,<br>고래가 찾아 주고 담당자에게 넘겨요</h1>
       <p>발주, 행사, 상품, 정산을 한 줄로 부탁하세요. 누가 하고 있는지, 어디까지 됐는지 모두가 같은 화면으로 봐요.</p>
       <div class="l-say"><img src="ds/gorae/welcome.webp" alt="두 팔을 벌려 맞이하는 고래"><div>안녕하세요, 고래예요. 로그인하면 오늘 할 일부터 보여 드릴게요.</div></div>
     </div>
@@ -439,7 +438,7 @@ function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D
   return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--text-secondary)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
-  const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 부탁하면 고래가 자료를 찾아 답하고, 공지·주문 모으기·할 일·담당 넘기기는 확인 카드로 처리해요.</p></div></div>`;
+  const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'}</p></div></div>`;
   const tips=[['할 일',mine.length?'내 할 일 알려줘':'지금 열려 있는 할 일 알려줘'],['정산·매출','지난달 매출 순위 알려줘'],['행사','모으는 중인 주문 알려줘'],['부탁하기','할 일로 넣어줘: ']];
   const allCard=`<a class="allhome" href="#/all">${toolbox()}<span style="flex:1"><b>전체 기능 ${menuCount()}개 · 하나도 빠지지 않았어요</b><small>매출·정산·재고·가맹점·홍보 등 지금 고래웨어의 모든 기능이 여기 그대로 있어요</small></span><span aria-hidden="true" style="font-size:22px">›</span></a>`;
   if(!CHAT.length)return head+allCard+`<div class="chips">${tips.map(([a,b])=>`<button class="chipb" data-act="tip" data-q="${esc(b)}"><small>${a}</small>${esc(b)}${b.endsWith(': ')?'<span class="sub">(이어서 적기)</span>':''}</button>`).join('')}</div>`+loadBars();
