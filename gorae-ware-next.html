@@ -11,6 +11,9 @@
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md (화면 요소마다 따른 법칙과 출처) */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
+/* 고래 시그니처 색: 고래 캐릭터 뒤 하늘색에서 뽑은 값. 글자는 남색(대비 8:1 이상), 얇은 막대·선은 진한 하늘색(흰 바탕 대비 4:1 이상) */
+:root,:root[data-theme="dark"]{--brand:#36C6FC;--brand-ink:#0B7FB8;--brand-weak:#E3F6FF;--on-brand:#0E1626;--action-strong:var(--brand);--on-strong:var(--on-brand)}
+:root[data-theme="dark"]{--brand-weak:#12324A}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);word-break:keep-all;font-feature-settings:"tnum"}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}
@@ -42,23 +45,23 @@ input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:var(--s-2);height:48px}.brand img{width:32px;height:32px;border-radius:var(--r-full);object-fit:cover}.brand b{font:800 18px/1 var(--font);letter-spacing:-.02em}
 .side .grp{font:600 12px/1 var(--font);color:var(--text-secondary);padding:var(--s-4) var(--s-3) var(--s-2)}
 .nav{display:flex;align-items:center;gap:var(--s-2);min-height:var(--touch);padding:var(--s-1) var(--s-3);border-radius:var(--r-md);text-decoration:none;width:100%;text-align:left}
-.nav:hover{background:var(--bg-sunken)}.nav[aria-current="page"]{background:var(--info-bg);font-weight:700}
+.nav:hover{background:var(--bg-sunken)}.nav[aria-current="page"]{background:var(--brand-weak);font-weight:700}
 .nav span.n{flex:1;min-width:0}.nav b{display:block;font:600 15px/1.3 var(--font)}.nav small{display:block;font:var(--t-body3);color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnt{font:700 12px/1 var(--font);padding:3px 8px;border-radius:var(--r-full);background:var(--bg-sunken)}.cnt.hot{background:var(--danger-bg);color:var(--danger-fg)}
 .newbtn{border:1px solid var(--line-strong);background:var(--bg-surface);margin:var(--s-1) 0 var(--s-2);font-weight:700;justify-content:flex-start;gap:var(--s-2);padding:0 var(--s-3);width:100%}
 .aitag{display:inline-block;margin-left:var(--s-1);padding:0 var(--s-2);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);font:var(--t-caption);line-height:1.7;vertical-align:middle}
-.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--info-bg);color:var(--text-primary);border:1px solid var(--line-default);text-decoration:none;min-height:64px}
+.allbox{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 var(--s-2);padding:var(--s-3);border-radius:var(--r-lg);background:var(--brand);color:var(--on-brand);text-decoration:none;min-height:64px}
 
-.allbox:hover{border-color:var(--info-fg)}.allbox[aria-current="page"]{outline:2px solid var(--action-primary);outline-offset:2px}
-.allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--text-secondary)}.allbox .go{margin-left:auto;font-size:18px}
+.allbox:hover{filter:brightness(1.05)}.allbox[aria-current="page"]{outline:2px solid var(--brand-ink);outline-offset:2px}
+.allbox b{display:block;font:700 15px/1.3 var(--font)}.allbox small{display:block;font:var(--t-body3);color:var(--on-brand)}.allbox .go{margin-left:auto;font-size:18px}
 .tbx{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:64px;height:64px;padding:6px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:var(--sh-md)}
 .tbx i{display:grid;place-items:center;border-radius:5px;color:var(--bg-surface)}.tbx svg{width:12px;height:12px}
 .tbx.sm{width:44px;height:44px;padding:4px;gap:3px;border-radius:var(--r-md)}.tbx.sm i{border-radius:3px}.tbx.sm svg{width:9px;height:9px}
 .allhome:hover .tbx,.allbox:hover .tbx{transform:scale(1.04)}.tbx{transition:transform var(--d-fast,100ms) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.tbx{transition:none}}
-.allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--info-bg);color:var(--text-primary);border:1px solid var(--line-default);text-decoration:none}
+.allhome{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-5);border-radius:var(--r-xl);background:var(--brand);color:var(--on-brand);text-decoration:none}
 
-.allhome:hover{border-color:var(--info-fg)}.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--text-secondary)}
+.allhome:hover{filter:brightness(1.05)}.allhome b{display:block;font:var(--t-title3)}.allhome small{display:block;color:var(--on-brand)}
 .me{margin-top:auto;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-md);width:100%;text-align:left}.me:hover{background:var(--bg-sunken)}.me b,.me small{display:block}
 .av{width:32px;height:32px;border-radius:var(--r-full);background:var(--info-bg);color:var(--info-fg);font:700 13px/1 var(--font);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .av.me1{background:var(--action-strong);color:var(--on-strong)}
@@ -403,7 +406,7 @@ const ownersOf=id=>((D.owners||{})[id]||[]).filter(n=>D.members.some(m=>m.name==
 const ownerOpts=sel=>D.members.map(m=>`<option${m.name===sel?' selected':''}>${esc(m.name)}</option>`).join('');
 function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id)),late=o.filter(t=>t.due&&t.due<today()).length;return{c,n:o.length,late}}),mx=Math.max(1,...rows.map(r=>r.n));
   if(!rows.some(r=>r.n))return '';
-  return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--action-strong)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
+  return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--brand-ink)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
   const head=`<div class="hello"><img src="ds/gorae/hello.webp" alt="손을 흔드는 고래"><div><span class="aitag" style="margin:0">고래 AI 비서</span><h2>${esc(ME)}님, 무엇을 할까요?</h2><p>${mine.length?`내 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}.`:'남은 내 할 일이 없어요.'} 말로 맡기면 고래가 자료를 찾아 답하고, 공지·주문 모으기·할 일·담당 넘기기는 확인 카드로 처리해요.</p></div></div>`;
