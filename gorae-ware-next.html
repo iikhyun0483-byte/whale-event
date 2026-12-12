@@ -72,7 +72,26 @@ main{flex:1;min-width:0;background:var(--gm-bg);display:flex;flex-direction:colu
 /* Gemini 오마주: AI 생각 중 그라디언트 글로우 */
 .msg .gm-think{height:3px;border-radius:2px;background:linear-gradient(90deg,#4285F4,#A855F7,#EC4899,#4285F4);background-size:300% 100%;animation:gm-flow 2s linear infinite;margin:var(--s-2) 0}
 @keyframes gm-flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
-@media (prefers-reduced-motion:reduce){.msg .gm-think{animation:none}}.live{animation:pulse 2s var(--ease-inout) infinite}
+@media (prefers-reduced-motion:reduce){.msg .gm-think{animation:none}}
+/* ── 고래 AI 에이전트 파트 ── */
+/* 에이전트 능력 메뉴 (입력창 위) */
+.agent-skills{max-width:720px;margin:0 auto var(--s-2);display:flex;gap:var(--s-1);flex-wrap:wrap;justify-content:center}
+.agent-skills button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-default);border-radius:var(--r-full);padding:6px 14px;background:var(--bg-surface);font:400 13px/1.3 var(--font);color:var(--text-secondary);transition:all var(--d-fast)}
+.agent-skills button:hover{background:var(--bg-subtle);color:var(--text-primary);border-color:var(--line-strong)}
+.agent-skills svg{flex:none;opacity:.6}
+/* 에이전트 실행 단계 표시 */
+.agent-step{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-lg);background:var(--bg-subtle);margin:var(--s-2) 0;font:400 13px/1.4 var(--font);color:var(--text-secondary)}
+.agent-step .step-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.agent-step .step-dot.active{background:linear-gradient(135deg,#4285F4,#A855F7);animation:gm-pulse 1.5s ease-in-out infinite}
+.agent-step .step-dot.done{background:var(--success-fg)}
+.agent-step .step-dot.wait{background:var(--line-strong)}
+@keyframes gm-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+/* 에이전트 능력 카드 (홈 화면) */
+.agent-cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-2);max-width:720px;margin:var(--s-5) auto 0}
+.agent-cap button{text-align:left;border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);background:var(--bg-surface);transition:all var(--d-fast);cursor:pointer}
+.agent-cap button:hover{border-color:var(--line-strong);background:var(--bg-subtle)}
+.agent-cap b{display:block;font:500 14px/1.4 var(--font);color:var(--text-primary)}
+.agent-cap small{display:block;font:400 12px/1.4 var(--font);color:var(--text-tertiary);margin-top:2px}.live{animation:pulse 2s var(--ease-inout) infinite}
 @keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
 #view{flex:1;padding:0 var(--s-6) var(--s-4)}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-4)}
 /* Gemini 오마주: 인사 + 추천칩 */
@@ -159,7 +178,15 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .dlg{position:fixed;inset:0;background:var(--bg-overlay);z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--s-4)}
 .dlg>div{background:var(--bg-surface);border-radius:var(--r-xl);padding:var(--s-6);width:100%;max-width:400px;display:flex;flex-direction:column;gap:var(--s-3);box-shadow:var(--sh-lg)}.dlg h2{font:var(--t-title2);margin:0}
 .only-m,.only-s{display:none}
-@media (min-width:761px){body.side-off .side{display:none}body.side-off .only-s{display:inline-flex}}
+/* Gemini 오마주: PC 사이드바 접힘 → 아이콘만 세로 (Gemini 접힌 상태) */
+@media (min-width:761px){body.side-off .side{width:56px;padding:var(--s-3) var(--s-1);overflow-x:hidden}
+body.side-off .brand b,body.side-off .brand .bt,body.side-off .brand .fold,body.side-off .newbtn svg~*,body.side-off .grp,body.side-off .nav .n,body.side-off .nav .cnt,body.side-off .allbox span,body.side-off .me .n{display:none!important}
+body.side-off .brand{justify-content:center;padding:var(--s-1)}body.side-off .brand a{justify-content:center}
+body.side-off .newbtn{width:40px;min-height:40px;padding:0;justify-content:center;border-radius:var(--r-full);margin:var(--s-1) auto var(--s-2)}
+body.side-off .nav{width:40px;min-height:40px;padding:0;justify-content:center;margin:1px auto;border-radius:var(--r-md)}
+body.side-off .allbox{width:40px;min-height:40px;padding:0;justify-content:center;margin:var(--s-1) auto;border-radius:var(--r-md)}
+body.side-off .me{width:40px;padding:0;justify-content:center}
+body.side-off .only-s{display:none}}
 @media (min-width:761px){body.right-off .right{display:none}body.right-off .only-r{display:inline-flex}}
 
 .only-r{display:none}
@@ -465,18 +492,21 @@ const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-
  ['var(--text-primary)','M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5'],['var(--brand-ink)','M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6'],['var(--info-fg)','M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-.1M17.5 19a1.5 1.5 0 1 0 0-.1'],
  ['var(--brand-ink)','M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4'],['var(--info-fg)','M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01'],['var(--text-primary)','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1']];
 const toolbox=sm=>`<span class="tbx${sm?' sm':''}" aria-hidden="true">${TBX.map(([c,d],k)=>`<i style="background:var(--tool-${k%9+1}-bg);color:var(--tool-${k%9+1}-fg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`).join('')}</span>`;
+/* Gemini 오마주: 사이드바 아이콘(접혔을 때 아이콘만 보임) */
+const NAVI={order:'M3 7h11v9H3zM14 10h4l3 3v3h-7',event:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',product:'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',store:'M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16',money:'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dev:'M16 18l6-6-6-6M8 6l-6 6 6 6',notice:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',urgent:'M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z',
+  board:'M4 4h16v16H4zM4 9h16M9 4v16',files:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',contacts:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',help:'M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01',notes:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',all:'M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 12h4v4H4zM10 12h4v4h-4zM16 12h4v4h-4z',cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'};
+const nicon=(k,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${NAVI[k]||NAVI.all}"/></svg>`;
 function drawSide(){const here=location.hash||'#/home';
-  const row=(to,name,sub,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}><span class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
-  const cats=CATS.map(c=>{const open=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id));const own=ownersOf(c.id).length?ownersOf(c.id):[...new Set(open.map(t=>t.owner).filter(Boolean))];
-    const hot=open.some(t=>isUrgent(t)||(t.due&&t.due<=today()));return row('#/c/'+c.id,c.name,own.length?own.map(full).join(' · '):'',open.length,hot)}).join('');
+  const row=(to,name,ico,cnt,hot)=>`<a class="nav" href="${to}"${here===to?' aria-current="page"':''}>${nicon(ico)}<span class="n"><b>${esc(name)}</b></span>${cnt?`<span class="cnt${hot?' hot':''}">${cnt}</span>`:''}</a>`;
+  const cats=CATS.map(c=>{const open=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id));
+    const hot=open.some(t=>isUrgent(t)||(t.due&&t.due<=today()));return row('#/c/'+c.id,c.name,c.id,open.length,hot)}).join('');
   const etc=D.tasks.filter(t=>isOpen(t)&&catOf(t)==='etc'&&!isUrgent(t)).length;
   const help=D.blocks.filter(b=>b.step<3).length;
-  /* Gemini 오마주: 깔끔한 사이드바 — 로고 + 새대화 + 업무 목록 + 하단 프로필 */
   $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" data-act="newchat" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b></a><button class="tap fold" data-act="menu" aria-label="메뉴 접기" title="메뉴 접기" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
-  <a class="tap newbtn" href="#/home" data-act="newchat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새 대화</a>
-  <div class="grp">업무</div>${cats}${etc?row('#/c/etc','기타','',etc):''}
-  <div class="grp">도구</div>${row('#/board','게시판')}${row('#/files','자료보관함')}${row('#/contacts','연락처')}${row('#/help','도움 요청','',help,help>0)}${row('#/notes','고래 노트')}
-  <a class="allbox" href="#/all"${here==='#/all'?' aria-current="page"':''}><span><b>전체 기능 ${menuCount()}개</b></span></a>
+  <a class="tap newbtn" href="#/home" data-act="newchat">${nicon('all',16)}새 대화</a>
+  <div class="grp">업무</div>${cats}${etc?row('#/c/etc','기타','all',etc):''}
+  <div class="grp">도구</div>${row('#/board','게시판','board')}${row('#/files','자료보관함','files')}${row('#/contacts','연락처','contacts')}${row('#/cal','일정표','cal')}${row('#/help','도움 요청','help',help,help>0)}${row('#/notes','고래 노트','notes')}
+  <a class="allbox nav" href="#/all"${here==='#/all'?' aria-current="page"':''}>${nicon('all')}<span class="n"><b>전체 기능</b></span></a>
   <button class="me" data-act="mem">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>로그아웃</small></span></button>`}
 const dayOpts=c=>c==='매주'?'월화수목금토일'.split('').map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join(''):c==='매월'?Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join(''):'<option value="1">매일</option>';
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
@@ -499,7 +529,14 @@ home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=
   /* Gemini 오마주: 깔끔한 인사 + 추천칩만 */
   const landmark=`<div class="gw-landmark"><img src="ds/gorae/hello.webp" alt="고래"><h1>${esc(ME)}님, 무엇을 할까요?</h1><div class="sub1">${mine.length?`남은 할 일 ${mine.length}개${late?` · 오늘까지 ${late}개`:''}`:'남은 할 일이 없어요'}</div></div>`;
   const tips=[mine.length?'내 할 일 알려줘':'열려 있는 할 일 알려줘','지난달 매출 순위 알려줘','모으는 중인 주문 알려줘','할 일로 넣어줘: '];
-  if(!CHAT.length)return landmark+`<div class="chips">${tips.map(b=>`<button class="chipb" data-act="tip" data-q="${esc(b)}">${esc(b)}${b.endsWith(': ')?'<span class="sub" style="color:var(--text-tertiary);margin-left:4px">이어서 적기</span>':''}</button>`).join('')}</div>`;
+  /* 에이전트 능력 카드: Gemini 도구 메뉴처럼 고래가 할 수 있는 일 보여줌 */
+  const agentCaps=`<div class="agent-cap">
+    <button data-act="tip" data-q="오늘 할 일 정리해줘"><b>할 일 정리</b><small>오늘 해야 할 일을 정리하고 담당자별로 나눠요</small></button>
+    <button data-act="tip" data-q="공지 올려줘: "><b>공지 올리기</b><small>점주·직원에게 공지를 작성하고 올려요</small></button>
+    <button data-act="tip" data-q="주문 모으기 시작해줘: "><b>주문 모으기</b><small>점주 링크를 만들어 수량을 모아요</small></button>
+    <button data-act="tip" data-q="이번 주 일정 알려줘"><b>일정 확인</b><small>공유 일정표에서 이번 주 일정을 보여줘요</small></button>
+  </div>`;
+  if(!CHAT.length)return landmark+`<div class="chips">${tips.map(b=>`<button class="chipb" data-act="tip" data-q="${esc(b)}">${esc(b)}${b.endsWith(': ')?'<span class="sub" style="color:var(--text-tertiary);margin-left:4px">이어서 적기</span>':''}</button>`).join('')}</div>`+agentCaps;
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq"><div>${(m.files||[]).map(n=>`<span class="fchip" title="${esc(n)}">파일 · ${esc(n)}</span>`).join('')}${m.files&&m.files.length&&m.text?'<br>':''}${esc(m.text)}</div></div>`:
    `<div class="msg in"><img src="ds/gorae/${m.wait?'act-search':m.err?'think':'face'}.webp" alt="고래"><div style="flex:1;min-width:0">${m.wait?'<div class="gm-think"></div>':''}<div class="txt">${esc(m.text)}${m.wait?'<span class="dots" role="status" aria-label="고래가 답을 쓰는 중"><i></i><i></i><i></i></span>':''}</div>${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
@@ -741,6 +778,7 @@ function drawRight(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),f
   <div><div style="display:flex;align-items:baseline"><span class="lbl" style="flex:1">나에게 온 일</span><b class="b3" style="color:var(--success-fg)">${tot?`오늘 ${doneT} / ${tot} 끝`:''}</b></div><div class="meter2"><i style="width:${tot?Math.round(doneT/tot*100):0}%;background:var(--success-fg)"></i></div>
   ${open.length?open.slice(0,8).map(taskRow).join('')+(open.length>8?`<div class="sub b3" style="padding:var(--s-2)">외 ${open.length-8}개</div>`:''):'<div class="sub" style="padding:var(--s-3) 0">남은 내 할 일이 없어요.</div>'}</div>
   <div><div class="lbl">내가 요청한 일</div>${asked.length?asked.slice(0,6).map(t=>{const d=t.status==='완료';return `<a class="row${d?' done':''}" href="#/c/${catOf(t)}" style="text-decoration:none"><span class="dot" style="background:${d?'var(--success-fg)':'var(--line-strong)'};margin:0 var(--s-2)"></span><div class="bd"><b>${esc(t.title)}</b><small>${esc(full(t.owner))}${t.due?' · '+md(t.due)+'까지':''}</small></div><span class="st ${d?'ok':''}">${d?'끝':esc(t.status)}</span></a>`}).join(''):'<div class="sub b3" style="padding:var(--s-2) 0">다른 사람에게 맡긴 일이 없어요.</div>'}</div>
+  ${AGENT_LOG.length?`<div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)">${nicon('dev',14)} 고래 에이전트 실행</div>${AGENT_LOG.slice(0,6).map(e=>`<div class="agent-step"><span class="step-dot ${e.status}"></span><span style="flex:1"><b style="font-weight:500">${esc(e.desc)}</b><small style="display:block;color:var(--text-tertiary)">${e.source==='duet'?'Duet 자동':'직접 요청'} · ${when(e.at)}${e.result?.msg?' · '+esc(e.result.msg):''}</small></span></div>`).join('')}</div>`:''}
   <div><div class="lbl" style="display:flex;align-items:center;gap:var(--s-2)"><span class="dot live"></span>실시간 · 모두에게 같이 보여요</div><div class="feed">${D.log.length?D.log.slice(0,16).map(l=>{const k=kindOfLog(l.action),link=kindLink(l);const d=l.last||l.detail||'';return `${link?`<a class="in" href="${esc(link)}" style="text-decoration:none">`:'<div class="in">'}<span class="av" style="background:var(--person-${pcol(l.who)});color:var(--on-strong);flex:none" aria-hidden="true">${esc(sung(l.who))}</span><span style="flex:1;min-width:0"><b style="color:var(--text-primary)">${esc(full(l.who)||l.who||'')}</b> <span class="log-chip" style="background:${k.bg};color:${k.fg};padding:1px 8px;border-radius:999px;font:600 11px/1.6 var(--font);vertical-align:middle">${esc(k.name)}</span> <span style="color:var(--text-secondary)">${esc(l.action)}${d?' · '+esc(String(d).slice(0,60)):''}</span>${l.n>1?` <span class="sub b3" style="color:var(--text-secondary)">×${l.n}</span>`:''}<div class="sub b3" style="color:var(--text-secondary)">${when(l.at)}</div></span>${link?'</a>':'</div>'}`}).join(''):'<div class="sub">아직 기록이 없어요.</div>'}</div></div>`;
   $('clock').textContent=`${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]}) ${hm(now)}`;
   $('online').innerHTML=(RTWAS&&!RTOK)?`<span class="status warn">실시간 연결이 끊겼어요 · 1분마다 맞춰요</span>`:ONLINE.length?`${ONLINE.slice(0,4).map(n=>av(n,n===ME)).join('')}<span class="dot live"></span><b>${ONLINE.length}명 접속 중</b>`:''}
@@ -782,6 +820,47 @@ async function askCore(q,att,w){BUSY=true;
     if(j.nokey)w.text='AI 연결이 아직 없어요. 왼쪽 업무에서 할 일을 직접 넣을 수 있어요.';else if(!r.ok)throw Error(j.error||'고래 서버 '+r.status);else{w.text=(j.answer||'답을 만들지 못했어요. 다른 말로 물어봐 주세요.').replace(/주문\s*모기/g,'주문 모으기');if(j.action&&j.action.kind==='task'){const r2=parseRule(j.action.title);w.action=r2?newCard(r2.type,r2.v):newCard('task',{what:j.action.title});if(j.action.owner&&D.members.some(x=>x.name===j.action.owner))w.action.owner=j.action.owner;if(j.action.due)w.action.due=j.action.due}if(Array.isArray(j.actions))w.acts=j.actions.map(x=>{if(x&&x.act==='collect_new'&&x.args){const m=q.match(/(\S+)\s*주문\s*모으기/);const head=m&&!/^(새|이번|오늘|내일|그럼|좀|이걸로|로|으로|그|그거|이)$/.test(m[1])?m[1].replace(/[,.]$/,''):'';const th=String(x.args.title||'').replace(/\s*주문\s*모으기$/,'').trim();if(head&&!th.split(/\s+/).includes(head)){const k=q.indexOf(head);const pre=q.slice(0,k).trim().split(/\s+/).pop()||'';x.args.title=(pre&&th.split(/\s+/).includes(pre)?pre+' ':'')+head+' 주문 모으기'}}return newAct(x.act,x.args)}).filter(Boolean);if(j.gap)w.gap=j.gap;if(/카드/.test(w.text)&&!w.action&&!(w.acts||[]).length)w.text+=' (카드가 만들어지지 않았어요. 한 번 더 맡겨 주세요.)'}
   }catch(e){w.err=true;w.text=/429|quota/i.test(e.message)?'지금 질문이 많아요. 1분 뒤에 다시 물어봐 주세요.':'고래가 답하지 못했어요. '+e.message+' 왼쪽 업무에서 직접 넣을 수 있어요.'}
   w.wait=false;BUSY=false;draw()}
+
+// ══════════════════════════════════════════════════════════════
+// 고래 AI 에이전트 — MCP 호환 tool registry + 실행 라우터
+// Claude Duet 연동 준비: 모든 기능을 MCP tool_use 형식으로 정의
+// 지금: 규칙 기반 라우터 → 나중: Duet/LLM이 tool_use로 직접 호출
+// ══════════════════════════════════════════════════════════════
+const AGENT_TOOLS=[
+  {name:'gw_task_create',desc:'할 일 만들기',params:{title:'string',owner:'string',due:'string',stage:'string',memo:'string'},handler:async p=>{const r=await saveTask({title:p.title,owner:p.owner||ME,due:p.due||'',stage:p.stage||'',memo:p.memo||''});return{ok:true,id:r?.id,msg:full(p.owner||ME)+'님 할 일에 넣었어요'}}},
+  {name:'gw_task_done',desc:'할 일 끝내기',params:{task_id:'number'},handler:async p=>{await toggle(p.task_id,true);return{ok:true,msg:'끝냈어요'}}},
+  {name:'gw_task_list',desc:'할 일 목록 조회',params:{status:'string',owner:'string'},handler:async p=>{const f=D.tasks.filter(t=>(p.status?t.status===p.status:isOpen(t))&&(!p.owner||t.owner===p.owner));return{ok:true,tasks:f.slice(0,20).map(t=>({id:t.id,title:t.title,owner:t.owner,due:t.due,status:t.status})),total:f.length}}},
+  {name:'gw_notice_post',desc:'공지 올리기',params:{title:'string',body:'string'},handler:async p=>{const r=await rpc('gw_save_notice',{p:{title:p.title,body:p.body||'',author:ME,who:ME}});return{ok:true,id:r?.id,msg:'공지를 올렸어요'}}},
+  {name:'gw_message_post',desc:'게시판 글쓰기',params:{channel:'string',body:'string'},handler:async p=>{const ch=p.channel||D.chans[0]?.id;await rpc('gw_post_message',{p_channel:ch,p_who:ME,p_body:p.body});return{ok:true,msg:'게시판에 올렸어요'}}},
+  {name:'gw_campaign_create',desc:'주문 모으기 시작',params:{title:'string',deadline:'string',items:'string'},handler:async p=>{const it=parseItems(p.items);const r=await rpc('gw_create_campaign',{p:{title:p.title,period:'',deadline:p.deadline,items:it,who:ME}});return{ok:true,slug:r.slug,link:new URL('collect.html?e='+r.slug,location.href).href,msg:'주문 모으기를 시작했어요'}}},
+  {name:'gw_event_create',desc:'일정 넣기',params:{at_date:'string',title:'string',at_time:'string',end_time:'string',place:'string',owner:'string',memo:'string'},handler:async p=>{await rpc('gw_event_save',{p:{at_date:p.at_date||today(),title:p.title,at_time:p.at_time||null,end_time:p.end_time||null,place:p.place||'',owner:p.owner||ME,memo:p.memo||'',who:ME}});return{ok:true,msg:'일정을 넣었어요'}}},
+  {name:'gw_member_list',desc:'직원 목록 조회',params:{},handler:async()=>({ok:true,members:D.members.map(m=>({name:m.name,role:m.role}))})},
+  {name:'gw_sales_summary',desc:'매출 요약 조회',params:{month:'string'},handler:async p=>{try{const r=await rpc('gw_sales_summary',{p_month:p.month||''});return{ok:true,data:r}}catch{return{ok:false,msg:'매출 데이터를 가져오지 못했어요'}}}},
+  {name:'gw_doc_upload',desc:'자료보관함 파일 등록',params:{title:'string',kind:'string'},handler:async p=>({ok:true,msg:'파일 업로드는 대화창에 파일을 끌어다 놓아 주세요'})},
+  {name:'gw_contact_add',desc:'연락처 넣기',params:{kind:'string',name:'string',contact:'string',memo:'string'},handler:async p=>{await rpc('gw_partner_save',{p:{kind:p.kind||'기타',name:p.name,contact:p.contact,memo:p.memo||'',who:ME}});return{ok:true,msg:'연락처를 넣었어요'}}},
+  {name:'gw_block_create',desc:'도움 요청 등록',params:{title:'string'},handler:async p=>{const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:p.title,who:ME}});return{ok:true,id:r?.id,msg:'도움을 요청했어요'}}},
+  {name:'gw_navigate',desc:'화면 이동',params:{path:'string'},handler:async p=>{location.hash=p.path||'#/home';return{ok:true,msg:(p.path||'홈')+'(으)로 이동했어요'}}}
+];
+// MCP tool schema 내보내기 (Claude Duet 연동용)
+const AGENT_MCP_SCHEMA=AGENT_TOOLS.map(t=>({name:t.name,description:t.desc,input_schema:{type:'object',properties:Object.fromEntries(Object.entries(t.params).map(([k,v])=>[k,{type:v}])),required:Object.keys(t.params).filter(k=>['title','name','task_id','body','path'].includes(k))}}));
+// 에이전트 실행 로그 (UI 표시용)
+let AGENT_LOG=[];
+async function agentExec(toolName,params,source='user'){
+  const tool=AGENT_TOOLS.find(t=>t.name===toolName);
+  if(!tool)return{ok:false,msg:'알 수 없는 도구: '+toolName};
+  const entry={tool:toolName,desc:tool.desc,params,source,status:'running',at:new Date().toISOString(),result:null};
+  AGENT_LOG.unshift(entry);if(AGENT_LOG.length>50)AGENT_LOG.length=50;
+  draw(true);
+  try{entry.result=await tool.handler(params);entry.status='done';
+    await load(toolName.includes('task')?['tasks','log']:toolName.includes('notice')?['notices','log']:toolName.includes('campaign')?['camps','log']:toolName.includes('event')?['events','log']:['log']);
+    draw(true);return entry.result}
+  catch(e){entry.status='error';entry.result={ok:false,msg:e.message};draw(true);return entry.result}}
+// Duet webhook 수신 (Supabase Realtime으로 Duet 명령 받기)
+function agentListen(){if(!CLI)return;
+  try{CLI.channel('agent-cmd').on('broadcast',{event:'tool_use'},({payload})=>{
+    if(payload?.name&&payload?.input)agentExec(payload.name,payload.input,'duet')
+  }).subscribe()}catch{}}
+
 const FORMS={
  async task(f){const v=Object.fromEntries(new FormData(f)),c=CATS.find(c=>c.id===f.dataset.cat);if(!v.title.trim()){toast('할 일을 한 줄 적어 주세요');f.elements.title.focus();return false}
   const urgent=c.id==='urgent';await saveTask({title:(urgent&&!/^\[긴급\]/.test(v.title)?'[긴급] ':'')+v.title.trim(),owner:v.owner,due:v.due||(urgent?today():''),stage:urgent?'':c.name,memo:(v.memo||'').trim()});f.reset();const mn=f.querySelector('.memo-n');if(mn)mn.textContent='0/2000';toast(full(v.owner)+'님 할 일에 넣었어요')},
@@ -929,7 +1008,7 @@ let RTWAS=false;
 async function start(){$('landing').hidden=true;$('app').hidden=false;refreshLater();if(store.get('sideoff',false)&&innerWidth>760){document.body.classList.add('side-off');$('mbtn').setAttribute('aria-label','메뉴 펼치기')}
   if(store.get('rightoff',false)){document.body.classList.add('right-off');const t=$('rtab');if(t)t.hidden=false}
   try{await load();if(!D.members.length&&!D.tasks.length)throw Error('본사 서버가 답하지 않아요')}catch(e){$('view').innerHTML=`<div class="wrap"><div class="empty2"><img src="ds/gorae/think.webp" alt="">자료를 불러오지 못했어요. ${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">다시 불러오기</button></div></div>`;return}
-  await whoAmI();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();setInterval(drawRight,30000);loadMenu();
+  await whoAmI();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();agentListen();setInterval(drawRight,30000);loadMenu();
   setInterval(()=>{if(document.visibilityState==='visible')load(RTOK?['camps','partners']:['tasks','log','camps','partners','notices','msgs','docs','blocks','plans']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
 window.addEventListener('hashchange',()=>{UI.q='';UI.doneOpen=false;UI.ownEdit=false;ACTS.closeAll();draw();window.scrollTo(0,0)});
 document.querySelector('[data-focus=lid]').addEventListener('click',e=>{e.preventDefault();$('lid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});setTimeout(()=>$('lid').focus(),300)});
