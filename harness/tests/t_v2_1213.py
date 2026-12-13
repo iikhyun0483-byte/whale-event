@@ -63,6 +63,13 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
                     if c and c['owner'] == who: c.update({k: v for k, v in body.get('p', {}).items() if k != 'who'})
                     return await j({'ok': True})
             if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
+            if fn == 'gw_overview':
+                st['now_calls'] = st.get('now_calls', 0) + 1
+                if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
+                return await j({'stores': 63, 'event_orders': 60, 'event_orders_24h': st.get('now_24h', 2), 'messages_today': 5, 'store_approvals_pending': 1, 'pos_last': '2026-11'})
+            if fn == 'gw_ceo_metrics':
+                if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
+                return await j({'orders_30d': 4, 'pickups_30d': 0, 'leads': 3})
             if fn == 'gw_agent_inbox_list': return await j([v for v in st.setdefault('inbox', []) if v['status'] == (body.get('p_status') or '대기')])
             if fn == 'gw_agent_create':
                 lv = 'work' if (body.get('p') or {}).get('level') == 'work' else 'propose'; st.setdefault('agent_new', []).append(body.get('p'))
@@ -608,6 +615,24 @@ async def main():
         st2 = await pg.evaluate("({open:document.getElementById('right').classList.contains('open'),scrim:!document.getElementById('scrim').hidden,msgs:document.querySelectorAll('#view .msg').length,ov:OV.length})")
         sent2 = json.dumps(st['asks'][-1], ensure_ascii=False) if st['asks'] else ''
         check('R09 보통 날씨(구름 조금)에는 칩이 끼어들지 않는다. 휴대폰 오른쪽 창의 날씨 칸 링크로도 물을 수 있고, 누르면 창이 닫히고 대화가 보인다', not any('홍보 문구' in x for x in chips2) and opened and not st2['open'] and not st2['scrim'] and st2['msgs'] >= 2 and '현재 3도 구름 조금' in sent2 and not errs, {'칩': chips2, '창 열림': opened, '뒤': st2, '보낸 글': sent2[:120]}); await c.close()
+
+        # ── N 9차(12.13): 지금 현황(실시간 집계 한 장) ──
+        c, pg, errs, st = await page(b, 1440, 900); n0 = len(st['asks'])
+        await ask(pg, '현황 보여줘', 1500)
+        TILES = "(id)=>Object.fromEntries([...document.querySelectorAll('#'+id+' > *')].map(e=>[e.querySelector('span').innerText,e.querySelector('b').innerText]))"
+        hv = await pg.evaluate("({h:location.hash,h2:(document.querySelector('#view h2')||{}).innerText,open:D.tasks.filter(isOpen).length,ev:(D.events||[]).filter(e=>e.at_date===today()&&!e.hidden).length})")
+        live = await pg.evaluate(TILES, 'nowLive'); srv = await pg.evaluate(TILES, 'nowSrv')
+        check('H01 "현황 보여줘"라고 하면 AI를 부르지 않고 지금 현황이 열린다. 위 칸은 화면에 들어와 있는 자료와 같은 수, 아래 칸은 서버가 센 값', hv['h'] == '#/now' and hv['h2'] == '지금 현황' and len(st['asks']) == n0 and live.get('열린 할 일') == str(hv['open']) and live.get('오늘 일정') == str(hv['ev']) and len(live) == 6 and srv.get('영업 중 가맹점') == '63' and srv.get('최근 24시간 행사 주문') == '2' and srv.get('점주 발주 (30일)') == '4' and srv.get('가맹 문의') == '3' and srv.get('POS 판매 자료 마지막 달') == '2026-11' and not errs, {'위': live, '아래': srv})
+        st['now_24h'] = 7; k0 = st.get('now_calls', 0); await pg.evaluate("NOW.at=Date.now()-31000"); await pg.wait_for_timeout(11500)
+        srv2 = await pg.evaluate(TILES, 'nowSrv')
+        check('H02 화면을 열어 두면 30초보다 오래된 서버 집계를 스스로 다시 받아 숫자가 바뀐다', srv2.get('최근 24시간 행사 주문') == '7' and st.get('now_calls', 0) == k0 + 1, {'다시 받은 뒤': srv2.get('최근 24시간 행사 주문'), '서버 호출': st.get('now_calls', 0) - k0})
+        st['now_fail'] = True; await pg.evaluate("NOW.at=0;draw(true)"); await pg.wait_for_timeout(900)
+        f3 = await pg.evaluate("({err:(document.getElementById('nowErr')||{}).innerText||'',srv:[...document.querySelectorAll('#nowSrv b')].map(e=>e.innerText).join(''),live:document.querySelectorAll('#nowLive > *').length})")
+        check('H03 서버 집계를 못 받으면 그렇다고 적고 빈칸(–)으로 둔다(가짜 숫자 없음). 위 칸은 그대로 보인다', '받지 못했어요' in f3['err'] and set(f3['srv']) == {'–'} and f3['live'] == 6 and not errs, f3)
+        await go(pg, '#/home', 400); lk = await pg.evaluate("(()=>{const a=document.querySelector('#right a.nowlink');return a?a.getAttribute('href'):null})()"); await c.close()
+        c, pg, errs, st = await page(b, 390, 844, path='#/now'); await pg.wait_for_timeout(1200)
+        mo = await pg.evaluate("({sw:document.documentElement.scrollWidth,iw:innerWidth,n:document.querySelectorAll('#nowLive > *, #nowSrv > *').length})")
+        check('H04 오른쪽 창에 "지금 현황" 바로 가기가 있고, 휴대폰 폭에서도 옆으로 넘치지 않는다', lk == '#/now' and mo['sw'] <= mo['iw'] and mo['n'] == 14 and not errs, {'바로 가기': lk, **mo}); await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(main())
