@@ -66,7 +66,7 @@ async def main():
             op = await pg.query_selector('.top [data-act=panel]'); ov = bool(op) and await op.is_visible()
             if ov: await op.click(); await pg.wait_for_timeout(450)
             mid = await pg.evaluate(INVIEW)
-            cl = await pg.query_selector('#right [data-act=panel]')
+            cl = await pg.query_selector('#right [data-act=rhide]') or await pg.query_selector('#right [data-act=panel]')  # 12.13 4차: 좁은 화면의 닫기 단추를 '닫기 ×' 하나로 합침
             if cl and await cl.is_visible(): await cl.click(); await pg.wait_for_timeout(450)
             after = await pg.evaluate(INVIEW)
             check(f'S03 {W} 오른쪽 패널을 열고 닫는다', (not before) and ov and mid and (not after), {'처음': before, '단추': ov, '연뒤': mid, '닫은뒤': after})

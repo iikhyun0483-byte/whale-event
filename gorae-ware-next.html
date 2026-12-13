@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="64x64" href="ds/brand/gw-face-64.png"><link rel="apple-touch-icon" href="ds/brand/gw-180.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
 <title>고래웨어 · 고래맥주창고 본사 AI 통합업무 프로그램</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -272,11 +272,11 @@ body.home-empty #composer{position:static;background:none;padding-top:var(--s-6)
 /* 명령 창(Ctrl+K) — 패턴 12 */
 #pal{position:fixed;inset:0;z-index:70;background:var(--bg-overlay);display:flex;align-items:flex-start;justify-content:center;padding:12vh var(--s-4) var(--s-4)}#pal[hidden]{display:none}
 #pal>div{width:100%;max-width:640px;max-height:70vh;background:var(--bg-surface);border-radius:var(--r-xl);box-shadow:var(--sh-lg);display:flex;flex-direction:column;overflow:hidden}
-#palq{border:0;outline:0;border-bottom:1px solid var(--line-default);height:56px;padding:0 var(--s-5);font:500 17px/1 var(--font);background:transparent;width:100%}
-#pall{overflow-y:auto;padding:var(--s-2)}#pall .pg{font:600 11px/1 var(--font);color:var(--text-secondary);padding:var(--s-3) var(--s-3) var(--s-1)}
+.palh{display:flex;align-items:center;flex:none;border-bottom:1px solid var(--line-default)}#palq{border:0;outline:0;height:56px;padding:0 var(--s-5);font:500 17px/1 var(--font);background:transparent;flex:1;min-width:0}.palx{display:none;flex:none;align-items:center;min-height:var(--touch);padding:0 var(--s-4);margin-right:var(--s-1);border-radius:var(--r-md);font:600 15px/1 var(--font);color:var(--text-secondary)}.palx:hover{background:var(--bg-subtle);color:var(--text-primary)}
+#pall{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s-2)}#pall .pg{font:600 11px/1 var(--font);color:var(--text-secondary);padding:var(--s-3) var(--s-3) var(--s-1)}
 #pall button{display:flex;align-items:center;gap:var(--s-3);width:100%;text-align:left;min-height:var(--touch);padding:var(--s-1) var(--s-3);border-radius:var(--r-md);font:500 15px/1.3 var(--font)}
 #pall button[aria-selected="true"]{background:var(--bg-sunken)}#pall button small{display:block;font:500 12px/1.3 var(--font);color:var(--text-secondary)}#pall button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#palf{border-top:1px solid var(--line-subtle);padding:var(--s-2) var(--s-4);font:500 12px/1.4 var(--font);color:var(--text-secondary)}
+#palf{flex:none;border-top:1px solid var(--line-subtle);padding:var(--s-2) var(--s-4);font:500 12px/1.4 var(--font);color:var(--text-secondary)}
 /* 기능 46개를 같은 틀 안에서 — 패턴 2·4·17 */
 .fframe{flex:1;width:100%;border:0;min-height:0;display:block;background:var(--bg-page)}
 #fwrap{display:none;order:1;flex:1;min-height:0}body.route-f #fwrap{display:flex}body.route-f #view{display:none}
@@ -336,6 +336,24 @@ body.side-off .allbox .fi4{display:inline-grid!important}
 /* 빈 화면에만 작은 고래 */
 .empty2::before{content:"";display:block;width:48px;height:48px;margin:0 auto var(--s-3);border-radius:var(--r-lg);background:url(ds/gorae/ok.webp) center/cover}
 @media (max-width:760px){.l-form{order:-1}}
+
+/* ── 휴대폰 전수 점검(2026-12-13): 닫기 단추·누르는 크기 44px·손가락 화면용 말·자판에 가리지 않기 ── */
+html{touch-action:manipulation}
+.touchonly{display:none}.sidex{margin-left:auto;color:var(--text-secondary)}
+.ctx{max-width:100%;min-width:0}.ctx .ctxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlg>div{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:760px),(pointer:coarse){.kbdonly{display:none!important}.touchonly{display:inline}.palx{display:inline-flex}#palf{display:none}
+  .ctx button{position:relative}.ctx button::after{content:'';position:absolute;inset:-8px}.cmore{position:relative}.cmore::after{content:'';position:absolute;inset:-6px}}
+@media (max-width:760px){#pal{padding:0;inset:var(--vvt,0px) 0 auto 0;height:var(--vvh,100dvh)}#pal>div{max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none}#palq{padding-left:var(--s-4)}
+  .dlg{inset:var(--vvt,0px) 0 auto 0;height:var(--vvh,100dvh)}
+  .brand-link{min-height:var(--touch)}.side .grp{min-height:var(--touch);margin-top:var(--s-1)}.gedit{width:var(--touch);height:var(--touch);margin-top:var(--s-1)}
+  .right [data-act=rhide]{min-height:var(--touch)!important;min-width:var(--touch)}.wxlink{min-height:var(--touch);display:inline-flex;align-items:center}
+  .rtabs button,.chipb,.ev-chips .chip,#composer textarea,.side .nav,.side .newbtn{min-height:var(--touch)}.wx .cal{gap:2px 0;margin:0 calc(var(--s-2)*-1)}.cal .cd{min-height:var(--touch)}.mact button{position:relative}.mact button::after{content:'';position:absolute;inset:0 -7px}
+  .right{max-height:80dvh;overscroll-behavior:contain}
+
+  #bbtn{margin-left:calc(var(--s-2)*-1)}}
+.rh-pc,.rh-m{display:inline-flex;align-items:center;gap:4px}.rh-m{display:none}@media (max-width:1100px){.rh-pc{display:none}.rh-m{display:inline-flex}}
+#landing,#app,main{min-height:100dvh}body.route-f main{min-height:0} /* 휴대폰 브라우저의 주소줄·아래 단추줄을 뺀 실제 높이 */
 </style>
 </head>
 <body>
@@ -386,6 +404,7 @@ body.side-off .allbox .fi4{display:inline-grid!important}
   <main>
     <div class="top">
       <button class="tap only-s" data-act="menu" aria-label="메뉴 열기" id="mbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="tap only-s" data-act="back" aria-label="뒤로" title="뒤로" id="bbtn" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h1 id="title"></h1>
       <span class="on" id="online" aria-live="polite"></span>
       <span class="sub b3 clock" id="clock" hidden></span>
@@ -412,7 +431,7 @@ body.side-off .allbox .fi4{display:inline-grid!important}
 <div id="scrim" hidden data-act="closeAll"></div>
 <div id="toast" role="status" hidden></div>
 <div id="dlg"></div>
-<div id="pal" hidden><div role="dialog" aria-modal="true" aria-label="검색"><input id="palq" type="text" autocomplete="off" spellcheck="false" placeholder="화면·기능·할 일·자료·대화 찾기" aria-controls="pall"><div id="pall" role="listbox"></div><div id="palf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div></div>
+<div id="pal" hidden><div role="dialog" aria-modal="true" aria-label="검색"><div class="palh"><input id="palq" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="화면·기능·할 일·자료·대화 찾기" aria-controls="pall"><button type="button" class="palx" data-act="palclose" aria-label="찾기 닫기">닫기</button></div><div id="pall" role="listbox"></div><div id="palf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div></div>
 <div id="dropov" hidden><div><img src="ds/gorae/data.webp" alt=""><b>놓으면 바로 올라가요</b><span>자료보관함에 저장하고, 고래가 내용을 읽어서 할 일을 찾아 드려요</span></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -622,7 +641,7 @@ function drawSide(){const here=location.hash||'#/home',r=parse(),off=document.bo
   const help=D.blocks.filter(b=>b.step<3).length;
   const pins=Array.isArray(D.menu)?myPins().map(k=>[k,fnName(k)]).filter(p=>p[1]!=='기능'):[];
   const fAll=here==='#/all'||(r.p==='f'&&!pins.some(p=>p[0]===String(r.x).split('/')[0]));
-  $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b>${PREVIEW?'<span class="pvw" title="운영 화면에 넣기 전 미리보기예요. 자료는 실제 자료예요.">미리보기</span>':''}</a><button class="tap fold" data-act="menu" aria-label="${off?'메뉴 펴기':'메뉴 접기'}" title="${off?'메뉴 펴기':'메뉴 접기'}" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button></div>
+  $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b>${PREVIEW?'<span class="pvw" title="운영 화면에 넣기 전 미리보기예요. 자료는 실제 자료예요.">미리보기</span>':''}</a><button class="tap fold" data-act="menu" aria-label="${off?'메뉴 펴기':'메뉴 접기'}" title="${off?'메뉴 펴기':'메뉴 접기'}" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button><button class="tap only-s sidex" data-act="closeAll" aria-label="메뉴 닫기" title="메뉴 닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <a class="tap newbtn" href="#/home" data-act="newchat" title="새 대화">${nicon('newchat',16)}새 대화</a>
   <button class="nav" data-act="pal" title="검색 (Ctrl+K)">${nicon('search')}<span class="n"><b>검색</b></span><kbd>Ctrl K</kbd></button>
   <a class="nav agent" href="#/agent" title="고래 에이전트: 맡길 수 있는 일, 연결된 AI, 한 일"${here==='#/agent'?' aria-current="page"':''}>${nicon('agent')}<span class="n"><b>고래 에이전트</b></span>${waitCards().length+INBOX.length?`<span class="cnt hot" title="확인을 기다리는 카드">${waitCards().length+INBOX.length}</span>`:'<span class="atag">AI</span>'}</a>
@@ -690,7 +709,7 @@ board(){const ms=D.msgs.filter(m=>m.channel===UI.ch).slice(-60).reverse();
   <div>${ms.length?ms.map(m=>`<div class="row in"><span style="padding-left:var(--s-2)">${av(m.who,m.who===ME)}</span><div class="bd"><b style="white-space:pre-wrap">${esc(m.body)}</b><small>${esc(full(m.who))} · ${when(m.created_at)}</small></div></div>`).join(''):'<div class="empty2">아직 글이 없어요. 첫 글을 올려 보세요.</div>'}</div>`},
 files(){const q=UI.q.trim(),L=D.docs.filter(d=>!q||(d.title+' '+(d.file_name||'')+' '+(d.area||'')+' '+(d.who||'')).includes(q));
   return `<div class="h"><h2>자료보관함</h2><p>사진·파일·엑셀을 한곳에.</p></div>
-  <div class="drop" id="drop" tabindex="0"><div class="t"><b id="dropT">파일을 여기로 끌어다 놓으세요</b><span class="sub">PC는 끌어다 놓거나 Ctrl+V로 붙여 넣기. 휴대폰은 "파일 고르기"로 사진·파일을 바로 올려요.</span></div>
+  <div class="drop" id="drop" tabindex="0"><div class="t"><b id="dropT"><span class="kbdonly">파일을 여기로 끌어다 놓으세요</span><span class="touchonly">사진·파일 올리기</span></b><span class="sub"><span class="kbdonly">PC는 끌어다 놓거나 Ctrl+V로 붙여 넣기. 휴대폰은 "파일 고르기"로 사진·파일을 바로 올려요.</span><span class="touchonly">"파일 고르기"를 누르면 사진·파일을 바로 올려요. 여러 개도 돼요.</span></span></div>
   <label class="btn strong" style="cursor:pointer">파일 고르기<input type="file" id="fpick" multiple class="sr"></label></div>
   <label class="sr" for="fq">자료 찾기</label><input class="inp" id="fq" data-in="q" value="${esc(UI.q)}" placeholder="제목·올린 사람으로 찾기">
   <div id="flist">${VIEW.filelist(L)}</div>`},
@@ -763,7 +782,7 @@ cal(x){const ym=/^\d{4}-\d{2}$/.test(x||'')?x:today().slice(0,7),y=+ym.slice(0,4
   ${evqForm('')}<div class="xcal" role="group" aria-label="${y}년 ${m+1}월 일정표">${'일월화수목금토'.split('').map(w=>`<b class="xw">${w}</b>`).join('')}${cells}</div><div class="sub b3">${ev?'왼쪽 색 띠는 담당자 색이에요 · 빨간 글씨(휴대폰은 빨간 점)는 할 일 기한이에요':'일정을 불러오는 중이에요…'}</div>`},
 all(){if(!D.menu)return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 그대로. 누르면 그 화면이 열려요.</p></div><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div>`;
   if(D.menu==='fail')return `<div class="h"><h2>전체 기능</h2></div><div class="empty2">기능 목록을 읽지 못했어요.<br><br><a class="btn secondary" href="gorae-ware.html#/home">지금 고래웨어 열기</a></div>`;
-  return `<div class="h"><h2>전체 기능 ${menuCount()}개</h2><p>모든 기능이 하나도 빠짐없이 여기 있어요. 색은 묶음, 그림은 하는 일이에요. Ctrl+K로 이름을 찾아 바로 열 수도 있어요.</p></div>${D.menu.map((g,gi)=>`<div><div class="lbl fgh"><i class="fdot" style="--fc:var(--person-${FN_HUE[gi%4]})"></i>${esc(g[0])} <span class="sub b3">${g[1].length}개</span></div><div class="fgrid">${g[1].map(m=>`<a class="fcard" href="#/f/${esc(m[0])}">${ficon(m[0],gi)}<span>${esc(m[1])}</span>${(D.fbadge||{})[m[0]]?`<span class="cnt" title="확인할 것">${D.fbadge[m[0]]}</span>`:''}</a>`).join('')}</div></div>`).join('')}`}
+  return `<div class="h"><h2>전체 기능 ${menuCount()}개</h2><p>모든 기능이 하나도 빠짐없이 여기 있어요. 색은 묶음, 그림은 하는 일이에요. <span class="kbdonly">Ctrl+K로 이름을 찾아 바로 열 수도 있어요.</span><span class="touchonly">위쪽 돋보기로 이름을 찾아 바로 열 수도 있어요.</span></p></div>${D.menu.map((g,gi)=>`<div><div class="lbl fgh"><i class="fdot" style="--fc:var(--person-${FN_HUE[gi%4]})"></i>${esc(g[0])} <span class="sub b3">${g[1].length}개</span></div><div class="fgrid">${g[1].map(m=>`<a class="fcard" href="#/f/${esc(m[0])}">${ficon(m[0],gi)}<span>${esc(m[1])}</span>${(D.fbadge||{})[m[0]]?`<span class="cnt" title="확인할 것">${D.fbadge[m[0]]}</span>`:''}</a>`).join('')}</div></div>`).join('')}`}
 };
 
 // ── 고래가 띄우는 실행 카드: 고래는 제안만, 사람이 누르면 그 사람 아이디로 지금 고래웨어 서버 기능을 부른다 ──
@@ -879,8 +898,8 @@ function draftRestore(){document.querySelectorAll('#view form[data-form]').forEa
 document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(e.target.dataset&&e.target.dataset.grow){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight+2,480)+'px'}if(f)draftSave(f);if(f&&f.classList.contains('qadd'))qaddSync(f);if(f&&f.dataset.form==='evq'){const pv=f.querySelector('.evq-p'),v=e.target.value.trim(),p=parseWhen(v,f.dataset.d||today());if(pv)pv.textContent=v?whenText(p)+' · '+(p.title||'무슨 일정인지도 적어 주세요')+(p.noDate&&!f.dataset.d?' (날짜가 없어 오늘로)':''):EVQ_HINT}if(e.target.classList&&e.target.classList.contains('memo-in')){const n=f&&f.querySelector('.memo-n');if(n)n.textContent=e.target.value.length+'/2000'}},true);
 document.addEventListener('change',e=>{const f=e.target&&e.target.form;if(f)draftSave(f)},true);
 document.addEventListener('submit',e=>draftClear(e.target),true);
-function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(null,'','#/home');route=parse()}if(CATS.find(c=>c.id===route.p)){history.replaceState(null,'','#/c/'+route.p);route=parse()}const p=route.p;let h;const isHome=p==='home'||!(p==='c'||p==='day'||p==='f'||(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'&&p!=='gaps'));
-  document.body.classList.toggle('route-f',p==='f');document.body.classList.toggle('route-cal',p==='cal');document.body.classList.toggle('home-empty',isHome&&!CHAT.length);
+function draw(keep){route=parse();if(route.p==='plan'&&!PLAN_ON){history.replaceState(hstate(),'','#/home');route=parse()}if(CATS.find(c=>c.id===route.p)){history.replaceState(hstate(),'','#/c/'+route.p);route=parse()}const p=route.p;let h;const isHome=p==='home'||!(p==='c'||p==='day'||p==='f'||(VIEW[p]&&p!=='cat'&&p!=='notices'&&p!=='filelist'&&p!=='gaps'));
+  document.body.classList.toggle('route-f',p==='f');document.body.classList.toggle('route-cal',p==='cal');document.body.classList.toggle('home-empty',isHome&&!CHAT.length);{const bb=$('bbtn');if(bb)bb.hidden=isHome}
   if(p==='f'){$('title').textContent=fnName(route.x);ensureFrame(route.x);drawSide();drawRight();drawBelow();syncGo();ctxSync();return}
   if(p==='c'){h=VIEW.cat(route.x);$('title').textContent=(CATS.find(c=>c.id===route.x)||{name:'나누지 않은 일'}).name}else if(p==='day'){h=VIEW.day(route.x);$('title').textContent='일정'}else{h=(VIEW[p]&&p!=='f'&&p!=='cat'&&p!=='notices'&&p!=='filelist'&&p!=='gaps'?VIEW[p]:VIEW.home)(route.x);$('title').textContent=TITLES[p]||''}
   const f=keep&&document.activeElement&&document.activeElement.closest('#view')?document.activeElement:null;
@@ -910,14 +929,14 @@ function kindLink(l){const a=l.action||'';if(/주문 모으기|취합|행사/.te
 
 function drawRight(force){const ae=document.activeElement;if(!force&&ae&&ae.closest&&ae.closest('#right form')&&String(ae.value||'').trim())return; // 오른쪽에서 적는 중이면 30초마다 다시 그리지 않는다
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dues=new Set(D.tasks.filter(t=>isOpen(t)&&t.due&&t.due.slice(0,7)===today().slice(0,7)).map(t=>+t.due.slice(8)));
-  const topBtn=`<div style='display:flex;justify-content:flex-end;margin:calc(var(--s-3)*-1) calc(var(--s-3)*-1) var(--s-1)'><button type='button' class='tap' data-act='rhide' aria-label='오른쪽 패널 접기' title='접기' style='min-height:36px;padding:0 var(--s-3);display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-md);color:var(--text-secondary);font:600 13px/1 var(--font)'>접기 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><path d='M9 6l6 6-6 6'/></svg></button></div>`;
+  const topBtn=`<div style='display:flex;justify-content:flex-end;margin:calc(var(--s-3)*-1) calc(var(--s-3)*-1) var(--s-1)'><button type='button' class='tap' data-act='rhide' aria-label='오른쪽 패널 접기' title='접기' style='min-height:36px;padding:0 var(--s-3);display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-md);color:var(--text-secondary);font:600 13px/1 var(--font)'><span class='rh-pc'>접기 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><path d='M9 6l6 6-6 6'/></svg></span><span class='rh-m'>닫기 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><path d='M6 6l12 12M18 6L6 18'/></svg></span></button></div>`;
   const evDays=new Set((D.events||[]).filter(e=>e.at_date&&e.at_date.slice(0,7)===today().slice(0,7)).map(e=>+e.at_date.slice(8)));let cal='일월화수목금토'.split('').map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat(first);for(let d=1;d<=last;d++){const ymd=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;cal+=`<button type="button" class="cd${d===now.getDate()?' td':''}${dues.has(d)?' due':''}${evDays.has(d)?' ev':''}" data-act="day" data-d="${ymd}" aria-label="${d}일">${d}</button>`}
   const td=t=>(t.updated_at||'').slice(0,10)===today(),byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');
   const mine=D.tasks.filter(t=>t.owner===ME),open=mine.filter(isOpen).sort(byDue),doneT=mine.filter(t=>t.status==='완료'&&td(t)).length,tot=open.length+doneT;
   const dueAll=D.tasks.filter(t=>isOpen(t)&&t.due&&t.due<=today()&&!isUrgent(t)).sort(byDue);
   const asked=D.tasks.filter(t=>t.requester===ME&&t.owner&&t.owner!==ME&&(isOpen(t)||td(t))).sort((a,b)=>(a.status==='완료')-(b.status==='완료')||byDue(a,b));
   const urg=D.tasks.filter(t=>isOpen(t)&&isUrgent(t));
-  $('right').innerHTML=topBtn+`<button class="tap only-m" data-act="panel" aria-label="진행 상황 닫기" style="align-self:flex-end">×</button>`+rTabs()+(UI.rtab==='gorae'?goraeLog():`<div class="wx"><div class="r1">${wxIcon()}<div style="flex:1"><div class="big">${WX&&WX.t!=null?`${WX.t}° ${esc(WX.k)}`:'날씨'}</div><div class="sub b3">${WX&&WX.t!=null?`${esc(WX.where)} · 최고 ${WX.mx}° 최저 ${WX.mn}°<br>${hm(WX.at)} 받음${WX.old?' (새로 받지 못함)':''}`:WX&&WX.err?esc(WX.err):'불러오는 중'}</div>${WX&&WX.def?'<button class="wxlink" data-act="wx">내 위치로 바꾸기</button>':''}</div>
+  $('right').innerHTML=topBtn+rTabs()+(UI.rtab==='gorae'?goraeLog():`<div class="wx"><div class="r1">${wxIcon()}<div style="flex:1"><div class="big">${WX&&WX.t!=null?`${WX.t}° ${esc(WX.k)}`:'날씨'}</div><div class="sub b3">${WX&&WX.t!=null?`${esc(WX.where)} · 최고 ${WX.mx}° 최저 ${WX.mn}°<br>${hm(WX.at)} 받음${WX.old?' (새로 받지 못함)':''}`:WX&&WX.err?esc(WX.err):'불러오는 중'}</div>${WX&&WX.def?'<button class="wxlink" data-act="wx">내 위치로 바꾸기</button>':''}</div>
   <div style="text-align:right"><div class="big">${hm(now)}</div><div class="sub b3">${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]})</div></div></div>
   <div><b class="b3">${y}년 ${m+1}월</b><div class="cal" role="group" aria-label="${y}년 ${m+1}월 달력">${cal}</div><div class="sub" style="font:var(--t-caption);margin-top:var(--s-2)">빨간 점은 할 일 기한 · 날짜를 누르면 그날 일정</div><div class="lbl" style="margin-top:var(--s-3)">일정 한 줄로 넣기</div>${evqForm('')}</div></div>
   ${'Notification' in window&&Notification.permission!=='granted'?`<a class="urg" href="gorae-ware.html#/notify" style="text-decoration:none;border-color:var(--line-strong);background:var(--bg-surface)"><img src="ds/gorae/act-notify.webp" alt="" style="float:right;width:44px;height:44px;border-radius:var(--r-md);margin-left:var(--s-2)"><small style="color:var(--text-primary)">휴대폰 알림 켜기</small><span class="sub b3">맡긴 일과 긴급을 휴대폰으로 바로 받아요 ›</span></a>`:''}
@@ -948,7 +967,7 @@ const menuCount=()=>Array.isArray(D.menu)?D.menu.reduce((a,g)=>a+g[1].length,0):
 async function loadMenu(){try{const t=await (await fetch('gorae-ware.html',{cache:'no-cache'})).text(),m=t.match(/const MENU=(\[\[[\s\S]*?\]\]\]\]);/);D.menu=m?new Function('return '+m[1])():'fail'}catch{D.menu='fail'}draw(true)}
 
 // ── 동작 ──
-let TT=null;function ask2(msg,ok,danger){return new Promise(res=>{const d=$('dlg'),prev=document.activeElement;d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="a2t"><div><p id="a2t" class="b1" style="margin:0;white-space:pre-wrap;word-break:keep-all">${esc(msg)}</p><button class="btn ${danger?'danger':'primary'}" id="a2y">${esc(ok||'확인')}</button><button class="btn secondary" id="a2n">그만두기</button></div></div>`;
+let TT=null;function ask2(msg,ok,danger){return new Promise(res=>{const d=$('dlg'),prev=document.activeElement;d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="a2t"><div><p id="a2t" class="b1" style="margin:0;white-space:pre-wrap;word-break:keep-all">${esc(msg)}</p><button class="btn ${danger?'danger':'primary'}" id="a2y">${esc(ok||'확인')}</button><button class="btn secondary" id="a2n" data-dx>그만두기</button></div></div>`;
   const end=v=>{document.removeEventListener('keydown',kd,true);d.innerHTML='';try{prev&&prev.focus()}catch{}res(v)},kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}};
   document.addEventListener('keydown',kd,true);$('a2y').onclick=()=>end(true);$('a2n').onclick=()=>end(false);setTimeout(()=>{const b=$('a2n');b&&b.focus()},30)})}
 function toast(t,undo,label,ok){clearTimeout(TT);const e=$('toast');e.innerHTML=`${ok?'<img class="tw" src="ds/gorae/ok.webp" alt="">':''}<span>${esc(t)}</span>${undo?`<button id="tundo">${esc(label||'되돌리기')}</button>`:''}`;e.hidden=false;if(undo)$('tundo').onclick=()=>{e.hidden=true;undo()};TT=setTimeout(()=>e.hidden=true,undo?5000:2500)}
@@ -965,7 +984,7 @@ let AC=null;const stopGorae=()=>{if(AC)AC.abort()};
 const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',SQUARE='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 function syncGo(){const b=$('goBtn');if(!b)return;const st=BUSY&&!!AC;if(b.classList.contains('stop')===st&&b.dataset.ok)return;b.dataset.ok='1';b.classList.toggle('stop',st);b.setAttribute('aria-label',st?'멈춤':'보내기');b.title=st?'답 멈추기':'보내기';b.innerHTML=st?SQUARE:ARROW}
 const ctxNow=()=>{if(UI.noctx)return '';const r=parse();if(['agent','all','why'].includes(r.p))return '';if(r.p==='c')return (CATS.find(c=>c.id===r.x)||{name:''}).name;if(r.p==='f')return fnName(r.x);return r.p==='home'?'':(TITLES[r.p]||'')};
-function ctxSync(){const e=$('ctx');if(!e)return;const c=ctxNow();e.hidden=!c;e.innerHTML=c?`${esc(c)} 화면에서 묻는 중<button type="button" data-act="noctx" aria-label="화면 정보 빼고 묻기" title="화면 정보 빼기"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
+function ctxSync(){const e=$('ctx');if(!e)return;const c=ctxNow();e.hidden=!c;e.innerHTML=c?`<span class="ctxt">${esc(c)} 화면에서 묻는 중</span><button type="button" data-act="noctx" aria-label="화면 정보 빼고 묻기" title="화면 정보 빼기"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
 const TOOLKO={get_tasks:'할 일',get_sales:'매출',get_billing:'정산',get_orders:'점주 발주',get_collects:'주문 모으기',get_stock:'재고',get_notices:'공지',search_items:'상품',search_knowledge:'사내 자료',get_people:'직원·담당',get_lists:'목록',get_stores:'가맹점',list_data:'자료 목록',describe_data:'자료 구조',query_data:'자료 조회',summarize_data:'자료 집계'};
 function msgFoot(m,i,last){const src=[...new Set((m.used||[]).map(t=>TOOLKO[t]).filter(Boolean).concat(m.srcs||[]))],canRe=last&&(m.ai||m.local)&&CHAT[i-1]&&CHAT[i-1].role==='user'&&!(CHAT[i-1].files||[]).length;
   return `${m.spark?`<div style="margin-top:var(--s-2)">${m.spark}</div>`:''}${m.go?`<div class="acts" style="padding:var(--s-2) 0 0"><a class="btn secondary s" href="#/f/${esc(m.go)}">${esc(fnName(m.go))} 열기</a></div>`:''}${src.length?`<div class="msrc">${m.local?'빠른 답 · ':''}읽은 자료 · ${src.map(esc).join(' · ')}</div>`:''}<div class="mact">${m.text?`<button data-act="mcopy" data-i="${i}" title="답 복사">${nicon('copy',15)}복사</button>`:''}${canRe?`<button data-act="regen" data-i="${i}" title="같은 질문으로 다시 답하기">${nicon('redo',15)}${m.local?'AI로 더 자세히':'다시 답하기'}</button>`:''}${m.text&&!m.err?`<button data-act="say" data-i="${i}" aria-label="소리로 듣기" title="소리로 듣기(다시 누르면 멈춤)">${nicon('sound',15)}</button>`:''}${m.ai&&!m.err?`<button data-act="vote" data-i="${i}" data-v="up" aria-pressed="${m.vote==='up'}" aria-label="좋아요" title="좋아요">${nicon('up',15)}</button><button data-act="vote" data-i="${i}" data-v="down" aria-pressed="${m.vote==='down'}" aria-label="아쉬워요" title="아쉬워요">${nicon('down',15)}</button>`:''}</div>`}
@@ -980,9 +999,9 @@ function openIntent(q){const Q=String(q).replace(/\s/g,'');if(!/열어|보여줘
 const voiceOn=()=>!!((store.get('os',{})||{}).voice);
 function say(t){try{if(!window.speechSynthesis){toast('이 기기는 소리로 읽어 주지 못해요');return}if(speechSynthesis.speaking){speechSynthesis.cancel();return}const u=new SpeechSynthesisUtterance(String(t||'').replace(/[·•]/g,',').slice(0,800));u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
 async function askGorae(q,opt){if(BUSY)return;const ctx=(opt&&opt.ctx)||'',from=ctx&&/^#\/[a-z]/.test(location.hash)?location.hash:'',rule=parseRule(q);
-  if(rule){CHAT.push({role:'user',text:q,ctx,from});const c=newCard(rule.type,rule.v);CHAT.push({role:'gorae',text:KIND[rule.type].name+' 요청으로 알아들었어요. 칸을 확인하고 보내 주세요.',action:c});if(parse().p!=='home')location.hash='#/home';else draw();return}
-  const mo=openIntent(q);if(mo){location.hash='#/f/'+mo;return}
-  BUSY=true;CHAT.push({role:'user',text:q,ctx,from});const w={role:'gorae',text:'',wait:true,ai:true};CHAT.push(w);if(parse().p!=='home')location.hash='#/home';else draw();
+  if(rule){CHAT.push({role:'user',text:q,ctx,from});const c=newCard(rule.type,rule.v);CHAT.push({role:'gorae',text:KIND[rule.type].name+' 요청으로 알아들었어요. 칸을 확인하고 보내 주세요.',action:c});if(parse().p!=='home')nav('#/home');else draw();return}
+  const mo=openIntent(q);if(mo){nav('#/f/'+mo);return}
+  BUSY=true;CHAT.push({role:'user',text:q,ctx,from});const w={role:'gorae',text:'',wait:true,ai:true};CHAT.push(w);if(parse().p!=='home')nav('#/home');else draw();
   if(!(opt&&opt.ai)){const loc=await localAnswer(q);if(loc){Object.assign(w,loc,{wait:false,ai:false});BUSY=false;if(voiceOn())say(w.text);draw();return}}
   return askCore(ctx?`(${ctx} 화면에서 물음) ${q}`:q,null,w)}
 async function askCore(q,att,w){BUSY=true;w.ai=true;w.wait=true;AC=new AbortController();draw();const t0=Date.now(),tm=setInterval(()=>{const e=$('wsec');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+'초'},1000);
@@ -1020,10 +1039,10 @@ function queueSave(){clearTimeout(SAVE_T);if(BUSY||!CHAT.length)return;SAVE_T=se
 async function chatFetch(id){if(isLocal(id))return lcAll().find(x=>String(x.id)===String(id))||null;return await rpc('gw_chat_get',{p_id:+id,p_who:ME})}
 async function chatOpen(id){clearTimeout(SAVE_T);await chatSave();let c=null;try{c=await chatFetch(id)}catch(e){toast('대화를 열지 못했어요. '+e.message);return}
   if(!c){toast('대화를 찾지 못했어요');return}CHAT=(c.msgs||[]).map(m=>({...m}));CHAT_ID=c.id;SAVED=JSON.stringify(chatLite());curSet(CHAT_ID);
-  if(parse().p!=='home')location.hash='#/home';else draw();ACTS.closeAll()}
+  if(parse().p!=='home')nav('#/home');else draw();ACTS.closeAll()}
 async function chatSet(id,ch){if(isLocal(id)){const L=lcAll(),c=L.find(x=>String(x.id)===String(id));if(!c)return;if(ch.hidden)L.splice(L.indexOf(c),1);else Object.assign(c,ch);store.set(lcKey(),L)}else await rpc('gw_chat_set',{p_id:+id,p:{...ch,who:ME}});
   if(ch.hidden&&String(CHAT_ID)===String(id)){CHAT=[];CHAT_ID=null;SAVED='';curSet(null)}await chatsLoad();draw()}
-async function chatNew(){clearTimeout(SAVE_T);await chatSave();CHAT=[];CHAT_ID=null;SAVED='';curSet(null);if(parse().p!=='home')location.hash='#/home';else draw();const q=$('q');if(q&&innerWidth>760)q.focus()}
+async function chatNew(){clearTimeout(SAVE_T);await chatSave();CHAT=[];CHAT_ID=null;SAVED='';curSet(null);if(parse().p!=='home')nav('#/home');else draw();const q=$('q');if(q&&innerWidth>760)q.focus()}
 async function chatsRestore(){await chatsLoad();let cur=null;try{cur=sessionStorage.getItem('gw_chat_cur')}catch(e){}if(!cur||!CHATS.some(c=>String(c.id)===cur))return;
   try{const c=await chatFetch(cur);if(c&&Array.isArray(c.msgs)){CHAT=c.msgs.map(m=>({...m}));CHAT_ID=c.id;SAVED=JSON.stringify(chatLite())}}catch(e){}}
 
@@ -1034,11 +1053,11 @@ function agentTools(){ // MCP tools/list 형식
     ...Object.entries(KIND).map(([n,k])=>({name:'gw_card_'+n,description:k.name+' 요청',risk:'write_undoable',input_schema:{type:'object',properties:props(k.f),required:k.need||[]}})),
     {name:'gw_open',description:'고래웨어 화면 열기',risk:'read',input_schema:{type:'object',properties:{path:{type:'string',description:'#/c/order 같은 화면 주소'}},required:['path']}}]}
 function agentPropose(name,args,source){const n=String(name||'').replace(/^gw_/,'');
-  if(n==='open'){const p=String((args&&args.path)||'');if(/^#\/[a-z]/.test(p)){location.hash=p;return{ok:true}}return{ok:false,msg:'주소가 맞지 않아요'}}
+  if(n==='open'){const p=String((args&&args.path)||'');if(/^#\/[a-z]/.test(p)){nav(p);return{ok:true}}return{ok:false,msg:'주소가 맞지 않아요'}}
   let m=null;
   if(n.startsWith('card_')&&KIND[n.slice(5)])m={role:'gorae',text:KIND[n.slice(5)].name+' 요청 카드를 올렸어요. 칸을 확인하고 눌러 주세요.',action:newCard(n.slice(5),args||{})};
   else if(ACTX[n]){const a=newAct(n,args||{});if(a)m={role:'gorae',text:ACTX[n].name+' 카드를 올렸어요. 확인하고 눌러 주세요.',acts:[a]}}
-  if(!m)return{ok:false,msg:'없는 도구예요: '+name};if(source!=='')m.src=source||'바깥 에이전트';CHAT.push(m);if(parse().p!=='home')location.hash='#/home';else draw();return{ok:true,card:true}}
+  if(!m)return{ok:false,msg:'없는 도구예요: '+name};if(source!=='')m.src=source||'바깥 에이전트';CHAT.push(m);if(parse().p!=='home')nav('#/home');else draw();return{ok:true,card:true}}
 function waitCards(){const L=[];CHAT.forEach((m,i)=>{if(m.action&&!m.action.done&&!m.action.cancel&&KIND[m.action.type])L.push({i,n:KIND[m.action.type].name+' 요청',t:String((m.action.v&&(m.action.v.what||m.action.v.product||m.action.v.item))||''),src:m.src||''});(m.acts||[]).forEach(a=>{if(!a.done&&!a.cancel&&ACTX[a.act])L.push({i,n:ACTX[a.act].name,t:String(Object.values(a.v||{}).find(v=>typeof v==='string'&&v)||''),src:m.src||''})})});return L}
 // 바깥 에이전트(Claude Duet 등): 서버 문(gw-mcp)으로 들어온 제안은 대기함에 쌓이고, 사람이 카드를 열어 눌러야 실행된다
 let AGENTS=[],INBOX=[],AG_OK=null,AGHIST=[],SEEN_N=0,SEEN_W=-1;
@@ -1070,25 +1089,76 @@ function palItems(q){const low=v=>String(v||'').toLowerCase(),k=low(q).trim(),hi
 function palDraw(){PAL.items=palItems($('palq').value);if(PAL.i>=PAL.items.length)PAL.i=Math.max(0,PAL.items.length-1);let g='';
   $('pall').innerHTML=PAL.items.length?PAL.items.map((it,i)=>`${it.g!==g?(g=it.g,`<div class="pg">${esc(it.g)}</div>`):''}<button type="button" role="option" id="po${i}" aria-selected="${i===PAL.i}" data-pi="${i}">${nicon(it.ico||'all')}<span>${esc(it.t)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</span></button>`).join(''):`<div class="sub" style="padding:var(--s-6);text-align:center">찾지 못했어요.</div>`;
   $('palq').setAttribute('aria-activedescendant',PAL.items.length?'po'+PAL.i:'');const s=$('po'+PAL.i);if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'})}
-function palOpen(o){PAL={i:0,items:[],only:(o&&o.only)||'',back:document.activeElement};$('pal').hidden=false;const q=$('palq');q.value='';q.placeholder=PAL.only?'대화 찾기':'화면·기능·할 일·자료·대화 찾기';palDraw();q.focus();if(!D.menu)loadMenu().then(()=>{if(!$('pal').hidden)palDraw()})}
-function palClose(){if($('pal').hidden)return;$('pal').hidden=true;try{PAL.back&&PAL.back.focus()}catch(e){}}
-function palRun(i){const it=PAL.items[i];if(!it)return;palClose();if(it.go==='#cc')openCC();else if(it.go)location.hash=it.go;else if(it.run)it.run()}
+function palOpen(o){PAL={i:0,items:[],only:(o&&o.only)||'',back:document.activeElement};$('pal').hidden=false;ovOpen('pal',palClose);const q=$('palq');q.value='';q.placeholder=PAL.only?'대화 찾기':'화면·기능·할 일·자료·대화 찾기';palDraw();q.focus();if(!D.menu)loadMenu().then(()=>{if(!$('pal').hidden)palDraw()})}
+function palClose(){if($('pal').hidden)return;$('pal').hidden=true;ovShut('pal');try{PAL.back&&PAL.back.focus()}catch(e){}}
+function palRun(i){const it=PAL.items[i];if(!it)return;palClose();if(it.go==='#cc')openCC();else if(it.go)nav(it.go);else if(it.run)it.run()}
+
+// ── 뒤로가기 (2026-12-13 휴대폰 전수 점검) ──
+// 열린 창(왼쪽 메뉴·오른쪽 패널·찾기·물음 창·+ 메뉴·예전 화면의 창)은 휴대폰 뒤로 단추 한 번에 맨 위 창 하나만 닫힌다.
+// 방법: 창이 열릴 때마다 주소 기록에 빈 칸 하나를 끼우고(주소는 그대로), 뒤로가기가 그 칸을 빼면 그 창을 닫는다. 화면에서 닫으면 그 칸도 같이 뺀다.
+const OV=[];let OV_PEND=0,OV_NAV=null,OV_T=0,OV_G=0,NAV_I=0,NAV_BASE=0;
+try{NAV_I=+(sessionStorage.getItem('gw_navi')||0);NAV_BASE=+(sessionStorage.getItem('gw_nav0')||0)}catch(e){}
+const hstate=()=>{try{return history.state||null}catch(e){return null}};
+const ovDepth=()=>{const s=hstate();return (s&&s.gwov)||0};
+const ovTop=()=>ovDepth()>0;
+const navIdx=()=>{const s=hstate();return (s&&s.i)||0};
+function navStamp(){try{const s=hstate();if(!s||s.i==null){NAV_I++;sessionStorage.setItem('gw_navi',NAV_I);history.replaceState({...(s||{}),i:NAV_I},'')}}catch(e){}}
+try{const s0=hstate();if(s0&&s0.gwov)history.replaceState(s0.i!=null?{i:s0.i}:null,'');if(!hstate()||hstate().i==null){navStamp();NAV_BASE=navIdx();sessionStorage.setItem('gw_nav0',NAV_BASE)}}catch(e){} // 새로 들어온 첫 칸이 뒤로 단추의 바닥
+function ovArm(){if(OV_PEND)return;let d=ovDepth();while(d<OV.length){d++;try{history.pushState({gwov:d,i:navIdx()},'')}catch(e){break}}}
+function ovOpen(name,close){const o=OV.find(x=>x.name===name);if(o){o.close=close;return}OV.push({name,close});ovArm()}
+function ovPend(n){OV_PEND=1;clearTimeout(OV_G);OV_G=setTimeout(()=>{if(OV_PEND)ovAfter()},800);history.go(-n)}
+function ovSettle(){if(OV_PEND)return;const d=ovDepth()-OV.length;if(d>0)ovPend(d)}
+function ovShut(name,now){const i=OV.findIndex(x=>x.name===name);if(i<0)return;OV.splice(i,1);clearTimeout(OV_T);if(now)ovSettle();else OV_T=setTimeout(ovSettle,0)}
+function ovAfter(){OV_PEND=0;clearTimeout(OV_G);if(OV_NAV){const h=OV_NAV;OV_NAV=null;nav(h);return}ovArm();ovSettle()}
+function ovCloseAll(){const L=OV.splice(0).reverse();for(const o of L){try{o.close()}catch(e){}}}
+window.addEventListener('popstate',()=>{
+  if(OV_PEND){ovAfter();return}
+  const d=ovDepth();
+  if(OV.length>d){const L=OV.splice(d).reverse();for(const o of L){try{o.close()}catch(e){}}return} // 뒤로가기: 위에 열린 창부터 닫는다
+  if(d>OV.length)ovPend(d-OV.length)}); // 주인 없는 빈 칸(앞으로 가기 등)에는 머물지 않는다
+function nav(h){h=String(h||'#/home');const cur=location.hash||'#/home';if(OV_PEND){OV_NAV=h;return}
+  const d=ovDepth();
+  if(d>0||OV.length){ovCloseAll();clearTimeout(OV_T);if(cur===h){ovSettle();return}
+    if(d===1){try{history.replaceState(null,'',h);onRoute();return}catch(e){}} // 창이 차지하던 칸을 새 화면으로 바꾼다: 뒤로 한 번이면 원래 화면
+    if(d>1){OV_NAV=h;ovPend(d);return}}
+  if(cur!==h)location.hash=h}
+const scrimSync=()=>{$('scrim').hidden=!($('side').classList.contains('open')||$('right').classList.contains('open'))};
+function ovSync(){const sd=$('side').classList.contains('open')&&innerWidth<=760,rt=$('right').classList.contains('open')&&innerWidth<=1100;
+  if(sd)ovOpen('side',()=>{$('side').classList.remove('open');scrimSync()});else ovShut('side');
+  if(rt)ovOpen('right',()=>{$('right').classList.remove('open');scrimSync()});else ovShut('right')}
+const canBack=()=>navIdx()>NAV_BASE;
+function goBack(){if(OV.length&&ovTop()){history.back();return}if(canBack())history.back();else if(parse().p!=='home')nav('#/home')} // 머리줄 뒤로 단추: 앱 안에서 온 길이 있으면 한 칸 뒤로, 없으면 처음 화면
+function frameMoved(h){if(ovDepth()>0||OV.length){nav('#/f/'+h);return}try{history.replaceState(hstate(),'','#/f/'+h)}catch(e){}route=parse();$('title').textContent=fnName(h);drawSide();ctxSync()} // 틀 안 화면이 스스로 주소를 바꿨을 때 바깥 주소를 맞춘다
 
 // ── 기능 46개 화면을 같은 틀 안에서 연다(예전 화면 코드는 그대로, 그 화면의 메뉴·아래 줄만 숨긴다) ──
 let CC_WAIT=false;
 const frameWin=()=>{try{const f=$('fframe');return f&&f.contentWindow&&f.contentWindow.location?f.contentWindow:null}catch(e){return null}};
 function openCC(){ACTS.closeAll();const w=frameWin();
-  if(parse().p!=='f'){let k='';try{k=w?w.location.hash.replace(/^#\/?/,''):''}catch(e){}location.hash='#/f/'+(k||myPins()[0]||'tasks')}
+  if(parse().p!=='f'){let k='';try{k=w?w.location.hash.replace(/^#\/?/,''):''}catch(e){}nav('#/f/'+(k||myPins()[0]||'tasks'))}
   try{if(w&&w.openCC){setTimeout(()=>{try{w.openCC()}catch(e){}},60);return}}catch(e){}CC_WAIT=true}
 function frameReady(fr){try{const w=fr.contentWindow,d=fr.contentDocument;
-    if(!/gorae-ware\.html$/.test(w.location.pathname)){const h=w.location.hash;fr.remove();location.hash=/^#\/[a-z]/.test(h)?h:'#/home';return} // 틀 안에 틀이 뜨지 않게
-    const st=d.createElement('style');st.textContent='.side,#tabbar,.tabbar,#dock,.dock,#goHead,#goraeBtn,#goraeTab{display:none!important}.bar a[href="gorae-ware-next.html"]{display:none!important}#view{padding-bottom:var(--s-8,32px)!important}#gwMenu{display:none}@media (max-width:760px){#gwMenu{display:inline-flex}input,select,textarea{font-size:16px!important}}*{-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--brand-link);outline-offset:2px}';d.head.appendChild(st);
+    if(!/gorae-ware\.html$/.test(w.location.pathname)){const h=w.location.hash;fr.remove();nav(/^#\/[a-z]/.test(h)?h:'#/home');return} // 틀 안에 틀이 뜨지 않게
+    const st=d.createElement('style');st.textContent='.side,#tabbar,.tabbar,#dock,.dock,#goHead,#goraeBtn,#goraeTab{display:none!important}.bar a[href="gorae-ware-next.html"]{display:none!important}#view{padding-bottom:var(--s-8,32px)!important}#gwMenu{display:none}html{touch-action:manipulation}@media (max-width:760px){#gwMenu{display:inline-flex}input,select,textarea,html body input:not([type=checkbox]):not([type=radio]):not(#_a):not(#_b),html body select:not(#_a):not(#_b),html body textarea:not(#_a):not(#_b){font-size:16px!important}.textbtn{min-width:44px;justify-content:center}}*{-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--brand-link);outline-offset:2px}.task b,.task .m{overflow-wrap:anywhere}';d.head.appendChild(st);
     const lq=d.getElementById('q');if(lq)lq.placeholder=lq.placeholder.replace(/\s*\(Ctrl\+K\)/,'');
     const bar=d.querySelector('header.bar');if(bar&&!d.getElementById('gwMenu')){const mb=d.createElement('button');mb.type='button';mb.className='icon-b';mb.id='gwMenu';mb.setAttribute('aria-label','메뉴 열기');mb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';mb.onclick=()=>ACTS.menu();bar.insertBefore(mb,bar.firstChild)}
     if(CC_WAIT){CC_WAIT=false;setTimeout(()=>{try{w.openCC&&w.openCC()}catch(e){}},500)}
     setTimeout(syncBadges,1500);
-    w.addEventListener('hashchange',()=>{const h=w.location.hash.replace(/^#\/?/,'');const r=parse();if(h&&r.p==='f'&&r.x!==h){history.replaceState(null,'','#/f/'+h);route=parse();$('title').textContent=fnName(h);drawSide();ctxSync()}});
-    d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const m=String(a.getAttribute('href')||'').match(/^gorae-ware-(?:next|v2)\.html(#\/.*)?$/);if(m){e.preventDefault();location.hash=m[1]||'#/home'}},true); // 예전 화면의 "새 화면으로" 링크는 바깥 틀에서 연다
+    w.addEventListener('hashchange',()=>{const h=w.location.hash.replace(/^#\/?/,'');const r=parse();if(h&&r.p==='f'&&r.x!==h)frameMoved(h)});
+    // 틀 안 화면이 주소 기록에 직접 칸을 만들지 않게 한다. 브라우저는 틀이 생기기 전 화면으로 돌아갔다 오면 틀 안 기록을 놓쳐서 뒤로가기가 헛돈다(2026-12-13 확인).
+    // 그래서 틀 안의 화면 이동·상세 창 열기를 모두 바깥 틀의 기록으로 옮긴다. 예전 화면 파일은 그대로다.
+    try{w.go=(p,x)=>nav('#/f/'+p+(x?'/'+encodeURIComponent(x):''));
+      const H=w.history,oPush=H.pushState.bind(H),oRep=H.replaceState.bind(H);
+      H.pushState=function(st,t,u){if(st&&st.dr&&u==null){ovOpen('fdr',()=>{try{w.closeDrawer()}catch(e){}});return}return oPush(st,t,u)};
+      H.back=function(){if(OV.some(o=>o.name==='fdr')){try{w.closeDrawer()}catch(e){}ovShut('fdr',true);return}goBack()};
+      H.replaceState=function(st,t,u){const r=oRep(st,t,u);try{const h=w.location.hash.replace(/^#\/?/,''),rr=parse();if(u!=null&&u!==''&&h&&rr.p==='f'&&rr.x!==h)frameMoved(h)}catch(e){}return r};
+      if(w.navigation&&w.navigation.addEventListener)w.navigation.addEventListener('navigate',e=>{try{if(e.navigationType==='push'&&e.hashChange&&e.cancelable){const h=new w.URL(e.destination.url).hash;if(/^#\/[a-z]/.test(h)){e.preventDefault();nav('#/f/'+h.slice(2))}}}catch(_){}});
+      d.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a||a.target==='_blank')return;e.preventDefault();nav('#/f/'+a.getAttribute('href').slice(2))});
+    }catch(e){}
+    const bk=d.getElementById('back');if(bk)bk.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();goBack()},true); // 예전 화면의 뒤로 단추도 같은 뒤로가기
+    const fm=()=>{const m=d.querySelector('body>.modal');if(m)ovOpen('fmodal',()=>{const L=d.querySelectorAll('body>.modal'),x=L[L.length-1];if(x)x.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))});else ovShut('fmodal',true);if(!d.querySelector('body>.drawer'))ovShut('fdr',true)};
+    new w.MutationObserver(fm).observe(d.body,{childList:true});
+    const np=d.getElementById('notiPanel');if(np)new w.MutationObserver(()=>{if(!np.hidden)ovOpen('fnoti',()=>{np.hidden=true});else ovShut('fnoti',true)}).observe(np,{attributes:true,attributeFilter:['hidden']});
+    d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const m=String(a.getAttribute('href')||'').match(/^gorae-ware-(?:next|v2)\.html(#\/.*)?$/);if(m){e.preventDefault();nav(m[1]||'#/home')}},true); // 예전 화면의 "새 화면으로" 링크는 바깥 틀에서 연다
     d.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();palOpen()}},true)}catch(e){}}
 function syncBadges(){const w=frameWin();try{if(!w||!w.badges)return;const b=w.badges()||{},js=JSON.stringify(b);if(js!==JSON.stringify(D.fbadge||{})){D.fbadge=b;drawSide();if(parse().p==='all')draw(true)}}catch(e){}}
 setInterval(syncBadges,20000);
@@ -1137,11 +1207,11 @@ const FORMS={
  async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return false}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
 async agentnew(f){const name=f.elements.name.value.trim();if(!name){toast('에이전트 이름을 적어 주세요');f.elements.name.focus();return false}
   const r=await rpc('gw_agent_create',{p:{name,who:ME}});if(!r||!r.key)throw Error('주소를 만들지 못했어요');f.reset();await agentsLoad();const url=SB+'/functions/v1/gw-mcp/'+r.key;
-  $('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="agT"><div><h2 id="agT">${esc(name)} 연결 주소</h2><p class="sub b3" style="margin:0">지금 한 번만 보여요. 복사해서 에이전트의 MCP 서버 주소 칸에 붙여 넣으세요.</p><textarea class="inp" id="agU" readonly rows="3" aria-label="연결 주소">${esc(url)}</textarea><button class="btn primary" id="ag1">주소 복사</button><p class="sub b3" style="margin:0">Claude에서는 커넥터 설정의 "맞춤 커넥터 추가"에 이 주소를 넣어요.</p><button class="btn ghost" id="ag2">닫기</button></div></div>`;
+  $('dlg').innerHTML=`<div class="dlg" data-keep="1" role="dialog" aria-modal="true" aria-labelledby="agT"><div><h2 id="agT">${esc(name)} 연결 주소</h2><p class="sub b3" style="margin:0">지금 한 번만 보여요. 복사해서 에이전트의 MCP 서버 주소 칸에 붙여 넣으세요.</p><textarea class="inp" id="agU" readonly rows="3" aria-label="연결 주소">${esc(url)}</textarea><button class="btn primary" id="ag1">주소 복사</button><p class="sub b3" style="margin:0">Claude에서는 커넥터 설정의 "맞춤 커넥터 추가"에 이 주소를 넣어요.</p><button class="btn ghost" id="ag2" data-dx>닫기</button></div></div>`;
   $('ag1').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('주소를 복사했어요')}catch(e){$('agU').select()}};$('ag2').onclick=()=>{$('dlg').innerHTML=''};$('agU').focus();$('agU').select();return false},
  async evq(f){const line=f.elements.line.value.trim(),p=parseWhen(line,f.dataset.d||today());if(!line){toast('일정을 한 줄로 적어 주세요. 예: 내일 오후 3시 회의');f.elements.line.focus();return false}if(!p.title){toast('무슨 일정인지도 적어 주세요');f.elements.line.focus();return false}
   try{await rpc('gw_event_save',{p:{at_date:p.date,at_time:p.time,end_time:p.end,title:p.title.slice(0,120),place:'',memo:'',owner:ME,who_with:[]}});f.reset();await load(['events','log']);draw();drawRight(true);toast('일정을 넣었어요 · '+whenText(p),null,'',true)}catch(e){toast('일정을 넣지 못했어요. '+e.message)}return false},
- async event(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('일정 제목을 적어 주세요');f.elements.title.focus();return false}try{await rpc('gw_event_save',{p:{at_date:v.at_date,at_time:v.at_time||null,end_time:v.end_time||null,title:v.title.trim(),place:(v.place||'').trim(),memo:(v.memo||'').trim(),owner:v.owner||ME,who_with:[]}});await load(['events','log']);draw();toast('일정을 넣었어요')}catch(e){toast('일정을 넣지 못했어요. '+e.message)}return false}, async help(f){const full=f.elements.title.value.trim();if(!full){toast('무엇이 안 풀리는지 적어 주세요');f.elements.title.focus();return false}const first=full.split('\n')[0].trim(),t=first.length>190?first.slice(0,189)+'…':first,dt=full!==t?full:'';const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,detail:dt,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요. 맡을 사람을 정해 주세요');if(r&&r.id)location.hash='#/help/'+r.id},
+ async event(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('일정 제목을 적어 주세요');f.elements.title.focus();return false}try{await rpc('gw_event_save',{p:{at_date:v.at_date,at_time:v.at_time||null,end_time:v.end_time||null,title:v.title.trim(),place:(v.place||'').trim(),memo:(v.memo||'').trim(),owner:v.owner||ME,who_with:[]}});await load(['events','log']);draw();toast('일정을 넣었어요')}catch(e){toast('일정을 넣지 못했어요. '+e.message)}return false}, async help(f){const full=f.elements.title.value.trim();if(!full){toast('무엇이 안 풀리는지 적어 주세요');f.elements.title.focus();return false}const first=full.split('\n')[0].trim(),t=first.length>190?first.slice(0,189)+'…':first,dt=full!==t?full:'';const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,detail:dt,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요. 맡을 사람을 정해 주세요');if(r&&r.id)nav('#/help/'+r.id)},
  async owners(f){const v=[...f.querySelectorAll('input[name=o]:checked')].map(x=>x.value),id=f.dataset.cat;await rpc('gw_cat_owners_save',{p:{...(D.owners||{}),[id]:v}});UI.ownEdit=false;await load(['settings','log']);toast(v.length?'담당을 정했어요':'담당을 비웠어요')},
  async hstart(f){const v=Object.fromEntries(new FormData(f));await hSave({action:'start',id:+f.dataset.id,owner:v.owner,due:v.due},'맡았어요. 원인을 찾아 주세요')},
  async hlog(f){const t=f.elements.text.value.trim();if(!t){toast('확인한 내용을 적어 주세요');f.elements.text.focus();return false}await hSave({action:'log',id:+f.dataset.id,text:t},'기록을 남겼어요')},
@@ -1155,9 +1225,9 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='ask'){e
   const k=f.dataset&&f.dataset.form;if(!k)return;e.preventDefault();const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
   let ok=true;try{ok=(await FORMS[k](f))!==false}catch(err){ok=false;toast('하지 못했어요. '+err.message+' 다시 눌러 주세요')}if(b)b.disabled=false;if(ok)draw()}); // 빈 칸·오류면 다시 그리지 않는다(적은 내용 보존)
 const ACTS={
- go:b=>{location.hash=b.dataset.to},plus:()=>pmenu($('pmenu').hidden),pickFile:()=>{pmenu(false);$('cfile').click()},pickCam:()=>{pmenu(false);$('ccam').click()},mic:()=>REC?micStop():micStart(),actno:b=>{CHAT[+b.dataset.i].acts[+b.dataset.j].cancel=true;draw()},
+ go:b=>{nav(b.dataset.to)},plus:()=>pmenu($('pmenu').hidden),pickFile:()=>{pmenu(false);$('cfile').click()},pickCam:()=>{pmenu(false);$('ccam').click()},mic:()=>REC?micStop():micStart(),actno:b=>{CHAT[+b.dataset.i].acts[+b.dataset.j].cancel=true;draw()},
  actundo:async b=>{const a=CHAT[+b.dataset.i].acts[+b.dataset.j],k=ACTX[a.act];if(k.undoAsk&&!(await ask2(k.undoAsk,k.undoLabel,true)))return;b.disabled=true;try{await k.undo(a.v,a.res||{});a.undone=true;await load(k.reload||['log']);toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요. '+e.message);b.disabled=false}draw()},
- gapdev:async b=>{const g=(D.gaps||[]).find(x=>x.id==b.dataset.id);if(!g)return;const to=ownersOf('dev').find(n=>n!==ME)||ownersOf('dev')[0];if(!to){toast('개발요청 담당을 먼저 정해 주세요');location.hash='#/c/dev';return}b.disabled=true;try{await rpc('gw_request_create',{p:{title:'고래가 하게 만들기: '+g.gap.slice(0,120),memo:'처음 요청: '+g.q+'\n요청한 사람: '+(g.who||'')+'\n(고래가 못 한 일 목록에서 보냄)',stage:'개발요청',to,who:ME,kind:'업무 요청'}});await rpc('gw_gorae_gap_done',{p_id:g.id,p_who:ME});await load(['gaps','tasks','log']);toast(full(to)+'님께 개발요청으로 보냈어요')}catch(e){toast('보내지 못했어요. '+e.message);b.disabled=false}draw()},
+ gapdev:async b=>{const g=(D.gaps||[]).find(x=>x.id==b.dataset.id);if(!g)return;const to=ownersOf('dev').find(n=>n!==ME)||ownersOf('dev')[0];if(!to){toast('개발요청 담당을 먼저 정해 주세요');nav('#/c/dev');return}b.disabled=true;try{await rpc('gw_request_create',{p:{title:'고래가 하게 만들기: '+g.gap.slice(0,120),memo:'처음 요청: '+g.q+'\n요청한 사람: '+(g.who||'')+'\n(고래가 못 한 일 목록에서 보냄)',stage:'개발요청',to,who:ME,kind:'업무 요청'}});await rpc('gw_gorae_gap_done',{p_id:g.id,p_who:ME});await load(['gaps','tasks','log']);toast(full(to)+'님께 개발요청으로 보냈어요')}catch(e){toast('보내지 못했어요. '+e.message);b.disabled=false}draw()},
  gapok:async b=>{b.disabled=true;try{await rpc('gw_gorae_gap_done',{p_id:+b.dataset.id,p_who:ME});await load(['gaps','log']);toast('처리했어요로 표시했어요')}catch(e){toast('바꾸지 못했어요. '+e.message);b.disabled=false}draw()},
  noteEdit:b=>{UI.noteEdit=b.dataset.id||'new';draw()},noteDel:async b=>{const x=(D.notes||[]).find(n=>n.id==b.dataset.id);if(!x||!(await ask2('"'+x.topic+'" 노트를 지울까요? 고래가 이 순서를 더는 안내하지 않아요.','지우기',true)))return;try{await rpc('gw_gorae_note_save',{p:{id:x.id,topic:x.topic,steps:'',hidden:true,who:ME}});await load(['notes','log']);toast('지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}draw()},tog:b=>toggle(b.dataset.id),doneOpen:()=>{UI.doneOpen=!UI.doneOpen;draw()},ch:b=>{UI.ch=b.dataset.id;draw()},addC:()=>{UI.addC=!UI.addC;draw()},
  hreopen:async b=>{if(!(await ask2('다시 열까요? 원인 찾기 단계로 돌아가요.','다시 열기')))return;try{await hSave({action:'reopen',id:+b.dataset.id},'다시 열었어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},
@@ -1176,15 +1246,15 @@ const ACTS={
  mkdaily:async b=>{const n=b.dataset.n;b.disabled=true;try{await rpc('gw_save_routine',{p:{title:n+' 발주서 보내기',owner:ownersOf('order')[0]||ME,stage:'발주',cadence:'매일',day:1,who:ME}});await rpc('gw_routine_tick');await load(['routines','tasks','log']);toast(n+' 발주서를 매일 할 일로 걸었어요')}catch(e){toast('걸지 못했어요. '+e.message)}draw()},
  rstop:async b=>{const r=D.routines.find(x=>x.id==b.dataset.id);if(!r||!(await ask2('"'+r.title+'" 반복을 그만할까요? 이미 생긴 할 일은 남아요.','그만하기',true)))return;try{await rpc('gw_save_routine',{p:{id:r.id,title:r.title,owner:r.owner,stage:r.stage,cadence:r.cadence,day:r.day,active:false,who:ME}});await load(['routines','log']);toast('반복을 그만했어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}draw()},ownEdit:()=>{UI.ownEdit=!UI.ownEdit;draw()},
  tip:b=>{const q=b.dataset.q;if(q.endsWith(': ')){$('q').value=q;$('q').focus()}else askGorae(q)},newchat:()=>{chatNew()},say:b=>{const m=CHAT[+b.dataset.i];if(m)say(m.text)},
- inboxopen:b=>{const v=INBOX.find(z=>String(z.id)===b.dataset.id);if(!v)return;if(CHAT.some(m=>String(m.inbox)===String(v.id))){location.hash='#/home';return}const r=agentPropose(v.tool,v.args||{},v.agent_name||'바깥 에이전트');if(!r.ok){toast(r.msg||'카드를 열지 못했어요');return}if(r.card)CHAT[CHAT.length-1].inbox=v.id},
+ inboxopen:b=>{const v=INBOX.find(z=>String(z.id)===b.dataset.id);if(!v)return;if(CHAT.some(m=>String(m.inbox)===String(v.id))){nav('#/home');return}const r=agentPropose(v.tool,v.args||{},v.agent_name||'바깥 에이전트');if(!r.ok){toast(r.msg||'카드를 열지 못했어요');return}if(r.card)CHAT[CHAT.length-1].inbox=v.id},
  inboxno:async b=>{b.disabled=true;try{await rpc('gw_agent_inbox_decide',{p_id:+b.dataset.id,p:{status:'거절',who:ME,result:''}});await agentsLoad();toast('거절했어요')}catch(e){b.disabled=false;toast('하지 못했어요. '+e.message)}},
  agtoggle:async b=>{b.disabled=true;try{await rpc('gw_agent_set',{p_id:+b.dataset.id,p:{active:b.dataset.on!=='1',who:ME}});await agentsLoad();toast(b.dataset.on==='1'?'껐어요. 이 주소로는 더 들어오지 못해요':'다시 켰어요')}catch(e){b.disabled=false;toast('바꾸지 못했어요. '+e.message)}},acard:b=>{const r=agentPropose('gw_'+b.dataset.n,{},'');if(!r.ok)toast(r.msg||'카드를 열지 못했어요')},cc:()=>{openCC()},sgrp:b=>{const s=store.get('sgrp',{});s[b.dataset.g]=!s[b.dataset.g];store.set('sgrp',s);drawSide();const n=document.querySelector(`#side [data-act=sgrp][data-g="${b.dataset.g}"]`);n&&n.focus()},chatopen:b=>{chatOpen(b.dataset.id)},pal:b=>{palOpen(b.dataset.pre?{only:b.dataset.pre}:null)},noctx:()=>{UI.noctx=true;ctxSync();$('q').focus()},rtabsel:b=>{UI.rtab=b.dataset.t;drawRight()},
- chip:b=>{const c=HOMECHIPS[+b.dataset.k];if(!c)return;if(c.go)location.hash=c.go;else if(c.fill){const q=$('q');q.value=c.fill;q.focus()}else askGorae(c.q,{ctx:''})},
+ chip:b=>{const c=HOMECHIPS[+b.dataset.k];if(!c)return;if(c.go)nav(c.go);else if(c.fill){const q=$('q');q.value=c.fill;q.focus()}else askGorae(c.q,{ctx:''})},
  mcopy:async b=>{const m=CHAT[+b.dataset.i];if(!m)return;try{await navigator.clipboard.writeText(m.text||'');toast('답을 복사했어요')}catch(e){toast('복사하지 못했어요. 글자를 길게 눌러 복사해 주세요')}},
  regen:b=>{if(BUSY)return;const i=+b.dataset.i,u=CHAT[i-1];if(!u||u.role!=='user'||i!==CHAT.length-1)return;CHAT.pop();const w={role:'gorae',text:'',wait:true,ai:true};CHAT.push(w);askCore(u.ctx?`(${u.ctx} 화면에서 물음) ${u.text}`:u.text,null,w)},
  vote:b=>{const m=CHAT[+b.dataset.i];if(!m)return;const v=b.dataset.v;m.vote=m.vote===v?'':v;draw();if(m.vote==='down')toast('아쉬운 점을 고래웨어 의견으로 보낼까요?',async()=>{const u=CHAT[+b.dataset.i-1];try{await rpc('gw_feedback_add',{p:{who:ME,kind:'불편해요',area:'고래 AI 답',body:'고래 답이 아쉬워요.\n질문: '+String((u&&u.text)||'').slice(0,500)+'\n답: '+String(m.text||'').slice(0,1500)}});toast('의견으로 보냈어요')}catch(e){toast('보내지 못했어요. '+e.message)}},'의견 보내기');else if(m.vote==='up')toast('고마워요. 기록해 둘게요')},
  chatmenu:b=>{const id=b.dataset.id,c=CHATS.find(v=>String(v.id)===String(id));if(!c)return;
-  $('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cmT"><div><h2 id="cmT">대화 이름과 정리</h2><label class="sr" for="cmN">대화 이름</label><input class="inp" id="cmN" maxlength="80" value="${esc(c.title||'')}"><button class="btn primary" id="cm1">이름 저장</button><button class="btn secondary" id="cm2">${c.pinned?'고정 풀기':'맨 위에 고정'}</button><button class="btn danger" id="cm3">지우기</button><button class="btn ghost" id="cm4">닫기</button></div></div>`;
+  $('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cmT"><div><h2 id="cmT">대화 이름과 정리</h2><label class="sr" for="cmN">대화 이름</label><input class="inp" id="cmN" maxlength="80" value="${esc(c.title||'')}"><button class="btn primary" id="cm1">이름 저장</button><button class="btn secondary" id="cm2">${c.pinned?'고정 풀기':'맨 위에 고정'}</button><button class="btn danger" id="cm3">지우기</button><button class="btn ghost" id="cm4" data-dx>닫기</button></div></div>`;
   const close=()=>{$('dlg').innerHTML=''};
   $('cm1').onclick=async()=>{const t=$('cmN').value.trim();if(!t){$('cmN').focus();return}close();try{await chatSet(id,{title:t});toast('이름을 바꿨어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}};
   $('cm2').onclick=async()=>{close();try{await chatSet(id,{pinned:!c.pinned});toast(c.pinned?'고정을 풀었어요':'맨 위에 고정했어요')}catch(e){toast('바꾸지 못했어요. '+e.message)}};
@@ -1192,11 +1262,12 @@ const ACTS={
   $('cm4').onclick=close;$('cmN').focus();$('cmN').select()},cfno:b=>{CHAT[+b.dataset.i].action.cancel=true;draw()},
  cfundo:async b=>{const c=CHAT[+b.dataset.i].action;b.disabled=true;try{const t=D.tasks.find(x=>x.id==c.id);if(t&&t.req_kind)await rpc('gw_request_answer',{p_id:c.id,p_action:'취소',p_reason:'보낸 사람이 되돌림',p_who:ME});else if(t)await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:'숨김',who:ME}});c.undone=true;await load(['tasks','log']);toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요. '+e.message)}draw()},
  copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='복사했어요'}catch{toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요')}},
- evdel:async b=>{if(!(await ask2('이 일정을 지울까요? 숨겨지고 기록은 남아요.','지우기',true)))return;try{await rpc('gw_event_hide',{p_id:+b.dataset.id});await load(['events','log']);draw();toast('일정을 지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}}, day:b=>{location.hash='#/day/'+b.dataset.d}, rhide:()=>{if(innerWidth<=1100){$('right').classList.remove('open');$('scrim').hidden=true;return}document.body.classList.add('right-off');store.set('rightoff',true);const t=$('rtab');if(t){t.hidden=false;t.focus()}},rshow:()=>{document.body.classList.remove('right-off');store.set('rightoff',false);const t=$('rtab');if(t)t.hidden=true;if(innerWidth<=1100){$('right').classList.add('open');$('scrim').hidden=false;$('side').classList.remove('open')}},wx:()=>weather(true),menu:()=>{if(innerWidth>760){const off=document.body.classList.toggle('side-off');store.set('sideoff',off);$('mbtn').setAttribute('aria-label',off?'메뉴 펼치기':'메뉴 열기');if(!off){const f=document.querySelector('.side .fold');f&&f.focus()}else $('mbtn').focus();return}const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{if(innerWidth>1100){ACTS.rshow&&ACTS.rshow();return}document.body.classList.remove('right-off');const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
- closeAll:()=>{$('side').classList.remove('open');$('right').classList.remove('open');$('scrim').hidden=true},
+ evdel:async b=>{if(!(await ask2('이 일정을 지울까요? 숨겨지고 기록은 남아요.','지우기',true)))return;try{await rpc('gw_event_hide',{p_id:+b.dataset.id});await load(['events','log']);draw();toast('일정을 지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}}, day:b=>{nav('#/day/'+b.dataset.d)}, rhide:()=>{if(innerWidth<=1100){$('right').classList.remove('open');$('scrim').hidden=true;return}document.body.classList.add('right-off');store.set('rightoff',true);const t=$('rtab');if(t){t.hidden=false;t.focus()}},rshow:()=>{document.body.classList.remove('right-off');store.set('rightoff',false);const t=$('rtab');if(t)t.hidden=true;if(innerWidth<=1100){$('right').classList.add('open');$('scrim').hidden=false;$('side').classList.remove('open')}},wx:()=>weather(true),menu:()=>{if(innerWidth>760){const off=document.body.classList.toggle('side-off');store.set('sideoff',off);$('mbtn').setAttribute('aria-label',off?'메뉴 펼치기':'메뉴 열기');if(!off){const f=document.querySelector('.side .fold');f&&f.focus()}else $('mbtn').focus();return}const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{if(innerWidth>1100){ACTS.rshow&&ACTS.rshow();return}document.body.classList.remove('right-off');const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
+ closeAll:()=>{$('side').classList.remove('open');$('right').classList.remove('open');$('scrim').hidden=true;ovSync()},
+ back:()=>goBack(),palclose:()=>palClose(),
  pwho:b=>{UI.planWho=b.dataset.n;UI.area=-1;draw()},area:b=>{UI.area=UI.area===+b.dataset.i?-1:+b.dataset.i;draw()},
  pdone:b=>{const P=myPlan();const x=P.areas[UI.area].acts[+b.dataset.j];if(!x.t.trim()){toast('할 일을 먼저 적어 주세요');return}x.d=!x.d;setMyPlan(P);draw();planSave(true)},
- mem:()=>{$('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mmT"><div><h2 id="mmT">${esc(full(ME))}</h2><button class="btn secondary" id="mm1">이름 바꾸기</button><button class="btn secondary" id="mm0">화면 설정 · 내 메뉴</button><button class="btn danger" id="mm2">로그아웃</button><button class="btn ghost" id="mm3">닫기</button></div></div>`;
+ mem:()=>{$('dlg').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mmT"><div><h2 id="mmT">${esc(full(ME))}</h2><button class="btn secondary" id="mm1">이름 바꾸기</button><button class="btn secondary" id="mm0">화면 설정 · 내 메뉴</button><button class="btn danger" id="mm2">로그아웃</button><button class="btn ghost" id="mm3" data-dx>닫기</button></div></div>`;
   $('mm1').onclick=async()=>{ME='';await pickMe();presence();draw()};$('mm2').onclick=()=>{sessSet(null);location.hash='';location.reload()};$('mm0').onclick=()=>{$('dlg').innerHTML='';openCC()};$('mm3').onclick=()=>$('dlg').innerHTML='';$('mm3').focus()}
 };
 // 일정 한 줄 넣기: "내일 오후 3시 수원점 미팅" → 날짜·시간·제목 (아이폰 옛 버전도 읽을 수 있는 정규식만 쓴다)
@@ -1225,7 +1296,8 @@ function fmtHm(v){if(!v)return'';const [h,m]=v.split(':').map(Number);const ap=h
 function addMin(hhmm,min){const [h,m]=hhmm.split(':').map(Number);const t=new Date(2000,0,1,h,m+min);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}
 document.addEventListener('click',function(e){const b=e.target.closest('[data-evq],[data-evd]');if(!b)return;const f=b.closest('form');if(!f||f.dataset.form!=='event')return;e.preventDefault();const si=f.querySelector('input[name="at_time"]'),ei=f.querySelector('input[name="end_time"]');if(b.dataset.evq){const v=b.dataset.evq;if(v==='all'){si.value='';ei.value=''}else{si.value=v;if(!ei.value||ei.value<=v)ei.value=addMin(v,60)}f.querySelectorAll('[data-evq]').forEach(x=>x.setAttribute('aria-pressed',x===b));f.querySelectorAll('[data-evd]').forEach(x=>x.setAttribute('aria-pressed','false'))}else if(b.dataset.evd){const s=si.value||'09:00';si.value=s;ei.value=addMin(s,+b.dataset.evd);f.querySelectorAll('[data-evd]').forEach(x=>x.setAttribute('aria-pressed',x===b))}evAdjust(f)});
 document.addEventListener('input',function(e){const t=e.target;if(t&&(t.name==='at_time'||t.name==='end_time')){const f=t.form;if(f&&f.dataset.form==='event')evAdjust(f)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a!=='go'&&b.tagName!=='A')e.preventDefault();ACTS[a]&&ACTS[a](b);if(b.closest('.side')&&a!=='menu'&&a!=='mem'&&innerWidth<=760)ACTS.closeAll()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a!=='go'&&b.tagName!=='A')e.preventDefault();ACTS[a]&&ACTS[a](b);if(b.closest('.side')&&a!=='menu'&&a!=='closeAll'&&innerWidth<=760)ACTS.closeAll();ovSync()});
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a||a.target==='_blank')return;e.preventDefault();nav(a.getAttribute('href'))}); // 화면 안 이동은 모두 nav()로: 열린 창이 있으면 그 칸을 새 화면으로 바꿔 뒤로가기가 한 번에 맞는다
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('ask').requestSubmit()}});
 $('q').addEventListener('input',()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,480)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pal').hidden){palClose();return}ACTS.closeAll();if($('dlg').querySelector('#mm3,#cm4'))$('dlg').innerHTML=''}
@@ -1267,7 +1339,7 @@ function shrink(f,max=1280){return new Promise(ok=>{if(!/^image\/(jpeg|png|webp)
 async function attachFiles(list){list=[...(list||[])].filter(f=>f&&f.size);if(!list.length)return;if(BUSY){toast('고래가 답하는 중이에요. 끝나면 다시 넣어 주세요');return}
   const big=list.find(f=>f.size>50*1024*1024);if(big){toast(big.name+': 50MB까지 올릴 수 있어요');return}if(list.length>5){toast('한 번에 5개까지 넣을 수 있어요. 앞의 5개만 올릴게요');list=list.slice(0,5)}
   const q=$('q').value.trim();$('q').value='';$('q').style.height='auto';BUSY=true;
-  CHAT.push({role:'user',text:q,files:list.map(f=>f.name||'붙여 넣은 사진')});const w={role:'gorae',text:'파일을 자료보관함에 올리는 중이에요…',wait:true};CHAT.push(w);if(parse().p!=='home')location.hash='#/home';else draw();
+  CHAT.push({role:'user',text:q,files:list.map(f=>f.name||'붙여 넣은 사진')});const w={role:'gorae',text:'파일을 자료보관함에 올리는 중이에요…',wait:true};CHAT.push(w);if(parse().p!=='home')nav('#/home');else draw();
   const files=[],images=[],fail=[];let n=0;for(const f of list){n++;w.text=`파일을 올리는 중이에요 (${n}/${list.length})`;draw();
     try{const r=await uploadOne(f);files.push({name:r.name,text:(r.body||'').slice(0,6000)});if(images.length<2){const d=await shrink(f);if(d)images.push(d)}}catch(e){fail.push((f.name||'사진')+': '+e.message)}}
   load(['docs','log']).then(()=>drawSide());
@@ -1289,7 +1361,7 @@ document.addEventListener('dragover',e=>{if(!hasFiles(e)||parse().p==='files'||$
 document.addEventListener('dragleave',e=>{if(!hasFiles(e)||parse().p==='files')return;DRAGN=Math.max(0,DRAGN-1);if(!DRAGN)$('dropov').hidden=true});
 document.addEventListener('drop',e=>{if(!hasFiles(e)||parse().p==='files'||$('app').hidden)return;e.preventDefault();DRAGN=0;$('dropov').hidden=true;attachFiles(e.dataTransfer.files)});
 // + 메뉴와 말로 입력
-const pmenu=open=>{const m=$('pmenu'),b=$('plusBtn');if(!m)return;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=m.querySelector('button');f&&f.focus()}};
+const pmenu=open=>{const m=$('pmenu'),b=$('plusBtn');if(!m)return;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){ovOpen('pmenu',()=>pmenu(false));const f=m.querySelector('button');f&&f.focus()}else ovShut('pmenu')};
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.plusw'))pmenu(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pmenu')&&!$('pmenu').hidden){pmenu(false);$('plusBtn').focus()}});
 $('cfile').onchange=e=>{attachFiles(e.target.files);e.target.value=''};$('ccam').onchange=e=>{attachFiles(e.target.files);e.target.value=''};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null;if(SR)$('micBtn').hidden=false;
@@ -1315,7 +1387,14 @@ async function start(){$('landing').hidden=true;$('app').hidden=false;refreshLat
   try{await load();if(!D.members.length&&!D.tasks.length)throw Error('본사 서버가 답하지 않아요')}catch(e){$('view').innerHTML=`<div class="wrap"><div class="empty2">자료를 불러오지 못했어요. ${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">다시 불러오기</button></div></div>`;return}
   await whoAmI();await chatsRestore();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();setInterval(drawRight,30000);loadMenu();agentsLoad();setInterval(()=>{if(document.visibilityState==='visible')agentsLoad()},60000);if(!store.get('noengine',false))setTimeout(engineUp,2500);
   setInterval(()=>{if(document.visibilityState==='visible')load(RTOK?['camps','partners']:['tasks','log','camps','partners','notices','msgs','docs','blocks','plans']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
-window.addEventListener('hashchange',()=>{UI.q='';UI.doneOpen=false;UI.ownEdit=false;UI.addOpen=false;UI.ownOpen=false;UI.noctx=false;ACTS.closeAll();draw();if(parse().p!=='f')window.scrollTo(0,0);if(parse().p==='agent')agentsLoad()});
+function onRoute(){UI.q='';UI.doneOpen=false;UI.ownEdit=false;UI.addOpen=false;UI.ownOpen=false;UI.noctx=false;if(!$('pal').hidden)palClose();ACTS.closeAll();navStamp();draw();if(parse().p!=='f')window.scrollTo(0,0);if(parse().p==='agent')agentsLoad()}
+window.addEventListener('hashchange',onRoute);
+// 물음 창(#dlg)이 뜨고 사라질 때 뒤로가기 기록을 맞춘다. 그만두기 단추가 없는 창(이름 고르기)은 뒤로가기로 닫히지 않는다
+function dlgBack(){const d=$('dlg').querySelector('.dlg');if(!d)return;const x=d.querySelector('[data-dx]');if(x)x.click();else OV.push({name:'dlg',close:dlgBack})}
+new MutationObserver(()=>{if($('dlg').querySelector('.dlg'))ovOpen('dlg',dlgBack);else ovShut('dlg')}).observe($('dlg'),{childList:true});
+$('dlg').addEventListener('click',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('dlg')&&!d.dataset.keep){const x=d.querySelector('[data-dx]');x&&x.click()}}); // 창 바깥(어두운 곳)을 누르면 그만두기
+// 자판이 올라와도 창이 가려지지 않게: 지금 보이는 화면의 높이·위치를 CSS 값으로 알려 준다(아이폰은 자판이 화면을 덮기만 해서 필요)
+(()=>{const vv=window.visualViewport;if(!vv)return;const st=document.documentElement.style,f=()=>{if(vv.scale>1.02){st.removeProperty('--vvh');st.removeProperty('--vvt');return}st.setProperty('--vvh',Math.round(vv.height)+'px');st.setProperty('--vvt',Math.max(0,Math.round(vv.offsetTop))+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 document.querySelector('[data-focus=lid]').addEventListener('click',e=>{e.preventDefault();$('lid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});setTimeout(()=>$('lid').focus(),300)});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();const id=$('lid').value.trim(),pw=$('lpw').value,er=$('lerr'),b=$('lbtn');er.textContent='';
   if(!id){er.textContent='아이디를 적어 주세요.';$('lid').focus();return}if(!pw){er.textContent='비밀번호를 적어 주세요.';$('lpw').focus();return}
