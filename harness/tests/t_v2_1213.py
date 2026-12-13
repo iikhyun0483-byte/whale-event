@@ -63,6 +63,7 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
                     if c and c['owner'] == who: c.update({k: v for k, v in body.get('p', {}).items() if k != 'who'})
                     return await j({'ok': True})
             if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
+            if fn == 'gw_photos_list': return await j({'total': 0, 'rows': []})
             if fn == 'gw_overview':
                 st['now_calls'] = st.get('now_calls', 0) + 1
                 if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
@@ -113,6 +114,7 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
             st['asks'].append(body)
             if delay: await asyncio.sleep(delay)
             if fail: return await j({'error': '[검수] 서버 오류'}, fail)
+            if '홍보 문구' in str(body.get('q', '')): return await j({'answer': '[검수] 비 오는 날 문구예요.\n1. 비 오는 날엔 따뜻한 정종 | 우산 쓰고 오시면 어묵탕이 기다려요\n2. **빗소리와 생맥주 한 잔** | 창가 자리에서 즐기는 오늘의 생맥주\n설명만 있는 줄', 'used': [], 'model': 'test'})
             return await j({'answer': '[검수] 열려 있는 할 일은 2개예요.', 'used': ['get_tasks', 'get_people'], 'model': 'test'})
         if '/auth/v1/' in u: return await j({})
         try: await route.abort()
@@ -612,7 +614,12 @@ async def main():
         sent = json.dumps(st['asks'][-1], ensure_ascii=False) if st['asks'] else ''
         wh = await pg.evaluate("location.hash")
         lk = await pg.evaluate("[...document.querySelectorAll('#view .msg a.btn')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href'))")
-        check('R08 비 오는 날: 첫 화면에 "비 오는 날 홍보 문구" 칩이 나오고(급한 일 칩 다음, 기본 칩보다 앞), 누르면 받은 날씨 값(3도·비·최고 8도·최저 -1도)을 그대로 넣어 AI에게 묻고, 답 아래에 "홍보엔진 열기"(이미지·영상 만들기)가 붙는다', '비 오는 날 홍보 문구' in chips and chips.index('비 오는 날 홍보 문구') < chips.index('오늘 브리핑') and '이 날씨로 홍보 문구 받기' in wl and len(st['asks']) == 1 and '현재 3도 비' in sent and '최고 8도' in sent and '최저 -1도' in sent and '없는 행사' in sent and wh == '#/home' and any(x.endswith('|#/f/promo') and '홍보엔진' in x for x in lk) and not errs, {'바로 가기': lk, '칩': chips, '날씨 칸 링크': wl, '보낸 글': sent[:200], '주소': wh}); await c.close()
+        check('R08 비 오는 날: 첫 화면에 "비 오는 날 홍보 문구" 칩이 나오고(급한 일 칩 다음, 기본 칩보다 앞), 누르면 받은 날씨 값(3도·비·최고 8도·최저 -1도)을 그대로 넣어 AI에게 묻고, 답 아래에 "홍보엔진 열기"(이미지·영상 만들기)가 붙는다', '비 오는 날 홍보 문구' in chips and chips.index('비 오는 날 홍보 문구') < chips.index('오늘 브리핑') and '이 날씨로 홍보 문구 받기' in wl and len(st['asks']) == 1 and '현재 3도 비' in sent and '최고 8도' in sent and '최저 -1도' in sent and '없는 행사' in sent and wh == '#/home' and any(x.endswith('|#/f/promo') and '홍보엔진' in x for x in lk) and not errs, {'바로 가기': lk, '칩': chips, '날씨 칸 링크': wl, '보낸 글': sent[:200], '주소': wh})
+        sd = await pg.evaluate("[...document.querySelectorAll('#view .msg [data-act=promoseed]')].map(b=>b.innerText.trim())")
+        await pg.click('#view .msg [data-act=promoseed]'); await pg.wait_for_timeout(1500)
+        sd2 = await pg.evaluate("({h:location.hash,seed:sessionStorage.getItem('gw_promo_seed')})")
+        fr = frame_of(pg); sd3 = await fr.evaluate("({t:(document.getElementById('prT')||{}).value,s:(document.getElementById('prS')||{}).value})") if fr else {}
+        check('R11 날씨 홍보 문구 답에서 "제목 | 설명" 줄마다 "이미지·영상 만들기" 단추가 붙고(설명만 있는 줄은 제외), 누르면 그 문구를 들고 홍보엔진이 열린다', len(sd) == 2 and '비 오는 날엔 따뜻한 정종' in sd[0] and '빗소리와 생맥주 한 잔' in sd[1] and '**' not in sd[1] and sd2['h'] == '#/f/promo' and sd2['seed'] is None and sd3.get('t') == '비 오는 날엔 따뜻한 정종' and sd3.get('s') == '우산 쓰고 오시면 어묵탕이 기다려요' and not errs, {'단추': sd, '뒤': sd2, '홍보엔진 칸': sd3, 'errs': errs[:1]}); await c.close()
         c, pg, errs, st = await page(b, 390, 844, wx=True); await pg.wait_for_timeout(900)
         chips2 = await pg.evaluate("[...document.querySelectorAll('#below .chipb')].map(e=>e.innerText.trim())")
         await pg.click('.top [data-act=panel]')

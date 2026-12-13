@@ -43,6 +43,15 @@ async def video_main():
         async with pg.expect_download(timeout=30000) as di: await f.click('#prDl')
         dl3 = await di.value
         check('V05 인쇄용(POP) 모양에서는 영상 단추가 꺼지고, 이미지 받기는 예전대로 된다. 화면 오류 없음', dis is True and dl3.suggested_filename.endswith('.png') and not errs, {'영상 단추 꺼짐': dis, '이미지': dl3.suggested_filename, 'errs': errs[:2]})
+        await c.close()
+        c, pg, errs, st = await page(b, 1440, 1000)
+        await c.route('**/rest/v1/rpc/gw_photos_list*', photos); await c.route('**/storage/v1/object/public/**', img)
+        await pg.evaluate("sessionStorage.setItem('gw_promo_seed',JSON.stringify({title:'[검수] 비 오는 날엔 정종',sub:'우산 쓰고 오시면 어묵탕이 기다려요'}))")
+        await go(pg, '#/f/promo', 2500); f = frame_of(pg); await f.wait_for_selector('#prC', timeout=20000); await f.wait_for_timeout(1500)
+        sv = await f.evaluate("({t:document.getElementById('prT').value,s:document.getElementById('prS').value,vd:document.getElementById('prVd').disabled,dl:document.getElementById('prDl').disabled,pick:[...document.querySelectorAll('[data-prp]')].map(b=>b.getAttribute('aria-pressed')).join(),w:document.getElementById('prC').width,seed:sessionStorage.getItem('gw_promo_seed'),toast:(document.getElementById('toast')||{}).innerText||''})")
+        async with pg.expect_download(timeout=30000) as di: await f.click('#prDl')
+        d7 = await di.value
+        check('V07 고래가 써 준 문구를 넘겨받으면: 제목·설명이 채워지고 가장 최근 사진이 골라져 있어 바로 이미지·영상을 받을 수 있다(넘겨받은 문구는 한 번만 쓰고 지움)', sv['t'] == '[검수] 비 오는 날엔 정종' and sv['s'] == '우산 쓰고 오시면 어묵탕이 기다려요' and not sv['vd'] and not sv['dl'] and sv['pick'] == 'true' and sv['w'] == 1080 and sv['seed'] is None and d7.suggested_filename.endswith('.png') and not errs, {k: sv[k] for k in ('t', 's', 'vd', 'pick', 'seed')})
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(video_main())

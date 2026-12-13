@@ -866,6 +866,8 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
   view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
   let L;try{L=await rpc('gw_photos_list',{p_kind:'',p_store:null,p_src:'',p_use:true,p_q:'',p_limit:120,p_offset:0})}catch(e){if(route.p!=='promo')return;view(`<div class="empty-s"><img class="mascot" src="ds/gorae/act-offline.webp" alt=""><b>사진을 불러오지 못했어요</b>(${esc(e.message)})<button type="button" class="btn s secondary" id="prRe">다시 시도</button></div>`);$('prRe').onclick=promo;return}
   if(route.p!=='promo')return;const R=L.rows.filter(r=>!r.people);if(pid){const f=R.find(r=>r.id===pid);if(f)PR.photo=f}if(PR.photo&&!R.some(r=>r.id===PR.photo.id))R.unshift(PR.photo);
+  {let seed=null;try{seed=JSON.parse(sessionStorage.getItem('gw_promo_seed')||'null');sessionStorage.removeItem('gw_promo_seed')}catch(e){}  // 고래가 써 준 날씨 홍보 문구를 넘겨받으면 문구를 넣고, 고른 사진이 없으면 가장 최근 사진을 골라 둔다
+   if(seed&&seed.title){PR.title=String(seed.title).slice(0,20);PR.sub=String(seed.sub||'').slice(0,40);if(!PR.photo&&R.length)PR.photo=R[0];setTimeout(()=>toast(PR.photo?'문구를 넣고 가장 최근 사진을 골라 두었어요. 사진과 문구는 바꿀 수 있어요':'문구를 넣었어요. 사진을 골라 주세요'),400)}}
   view(`<div class="head"><div><h1>홍보엔진</h1><p>고래 사진함 사진으로 SNS·매장 홍보 이미지를 만들어요. 홍보에 써도 되는 사진만 보여요.</p></div><div style="display:flex;gap:var(--s-2);flex-wrap:wrap"><button type="button" class="btn secondary" id="prVd"${PR.photo&&PR.fmt!=='pop'?'':' disabled'}>영상 받기</button><button type="button" class="btn primary" id="prDl"${PR.photo?'':' disabled'}>이미지 받기</button></div></div>
    ${planned('ai_copy')}${planned('auto_post')}${planned('engine_main')}
    <div class="prgrid"><div>
