@@ -869,7 +869,7 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
   if(route.p!=='promo')return;const R=L.rows.filter(r=>!r.people);if(pid){const f=R.find(r=>r.id===pid);if(f)PR.photo=f}if(PR.photo&&!R.some(r=>r.id===PR.photo.id))R.unshift(PR.photo);
   {let seed=null;try{seed=JSON.parse(sessionStorage.getItem('gw_promo_seed')||'null');sessionStorage.removeItem('gw_promo_seed')}catch(e){}  // 고래가 써 준 날씨 홍보 문구를 넘겨받으면 문구를 넣고, 고른 사진이 없으면 가장 최근 사진을 골라 둔다
    if(seed&&seed.title){PR.title=String(seed.title).slice(0,20);PR.sub=String(seed.sub||'').slice(0,40);if(!PR.photo&&R.length)PR.photo=R[0];setTimeout(()=>toast(PR.photo?'문구를 넣고 가장 최근 사진을 골라 두었어요. 사진과 문구는 바꿀 수 있어요':'문구를 넣었어요. 사진을 골라 주세요'),400)}}
-  view(`<div class="head"><div><h1>홍보엔진</h1><p>고래 사진함 사진으로 SNS·매장 홍보 이미지를 만들어요. 홍보에 써도 되는 사진만 보여요.</p></div><div style="display:flex;gap:var(--s-2);flex-wrap:wrap"><button type="button" class="btn secondary" id="prVd"${PR.photo&&PR.fmt!=='pop'?'':' disabled'}>영상 받기</button><button type="button" class="btn primary" id="prDl"${PR.photo?'':' disabled'}>이미지 받기</button></div></div>
+  view(`<div class="head"><div><h1>홍보엔진</h1><p>고래 사진함 사진으로 SNS·매장 홍보 이미지를 만들어요. 홍보에 써도 되는 사진만 보여요.</p></div><div style="display:flex;gap:var(--s-2);flex-wrap:wrap"><button type="button" class="btn secondary" id="prVd"${PR.photo&&PR.fmt!=='pop'?'':' disabled'}>영상 받기</button><button type="button" class="btn secondary" id="prAll"${PR.photo?'':' disabled'} title="정사각·스토리·매장 POP 세 모양을 한 파일(zip)로 받아요">세 모양 한꺼번에</button><button type="button" class="btn primary" id="prDl"${PR.photo?'':' disabled'}>이미지 받기</button></div></div>
    ${planned('ai_copy')}${planned('auto_post')}${planned('engine_main')}
    <div class="prgrid"><div>
     <h2 class="h" style="margin-top:0">1. 사진 고르기 <small>${fmt(L.total)}장 중</small></h2>
@@ -881,7 +881,8 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
     <h2 class="h">3. 모양</h2><div class="segmented" role="radiogroup" aria-label="모양">${Object.entries(PRF).map(([k,v])=>`<button type="button" role="radio" aria-checked="${PR.fmt===k}" aria-selected="${PR.fmt===k}" data-prf="${k}">${v[0]}</button>`).join('')}</div>
   <h2 class="h">4. 영상 (선택)</h2><p style="font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-2)">고른 사진과 문구로 움직이는 영상을 만들어요. 사진이 천천히 다가오고 문구가 떠올라요. 1번에서 여러 장을 고르면 순서대로 이어져요. 정사각·스토리 모양에서 돼요.</p>
   <div class="segmented" role="radiogroup" aria-label="영상 길이">${[6,10,15].map(n=>`<button type="button" role="radio" aria-checked="${PRV.sec===n}" aria-selected="${PRV.sec===n}" data-prs="${n}">${n}초</button>`).join('')}</div>
-  <div class="f" style="margin-top:var(--s-2)"><label style="grid-column:1/-1">배경음악 (선택)<input class="field" type="file" id="prBg" accept="audio/*"><small>쓸 권리가 있는 음악 파일만 넣어 주세요. 안 넣으면 소리 없는 영상이 돼요.</small></label></div>
+  <div style="margin-top:var(--s-3);font:var(--t-body3);color:var(--text-secondary)">배경음악</div><div class="segmented" role="radiogroup" aria-label="배경음악" style="margin-top:var(--s-1)">${[['','없음'],['calm','잔잔한 기본 음악'],['up','경쾌한 기본 음악']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${PRV.bgmKind===k}" aria-selected="${PRV.bgmKind===k}" data-prb="${k}">${t}</button>`).join('')}</div>
+  <div class="f" style="margin-top:var(--s-2)"><label style="grid-column:1/-1">내 음악 파일 (선택)<input class="field" type="file" id="prBg" accept="audio/*"><small>기본 음악은 고래웨어가 그 자리에서 만들어 내는 소리라 저작권 걱정이 없어요. 내 파일을 넣으면 그 파일이 먼저 쓰여요(쓸 권리가 있는 음악만).</small></label></div>
   <p style="font:var(--t-body3);color:var(--text-secondary)" id="prVi" role="status"></p>
   <div class="callout info" style="margin-top:var(--s-3)"><div><b>AI 영상 (유료 · 선택)</b> 사진 속 거품·김·빛이 실제로 움직이는 5초 영상을 영상 AI가 만들고, 그 위에 문구를 또렷하게 얹어요. 배경음악을 골랐으면 같이 들어가요.<div style="margin-top:var(--s-2)"><button type="button" class="btn secondary" id="prAi" disabled>AI 영상 만들기</button></div><p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 0" id="prAiI" role="status"></p></div></div></div>
   <div><h2 class="h" style="margin-top:0">미리 보기</h2><canvas id="prC" style="width:100%;max-width:420px;border-radius:var(--r-lg);background:var(--bg-sunken);display:block" aria-label="홍보 이미지 미리 보기"></canvas><p style="font:var(--t-body3);color:var(--text-secondary)" id="prInfo"></p></div></div>`);
@@ -897,19 +898,41 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
   $('prP').oninput=e=>{PR.price=e.target.value;draw()};$('prM').onchange=e=>{PR.store=e.target.value;draw()};
   document.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{PR.fmt=b.dataset.prf;document.querySelectorAll('[data-prf]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)});prVdOn();draw()});
   $('prDl').onclick=()=>{const c=$('prC');if(!PR.photo||!c.width)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`고래홍보_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 받았어요')},'image/png')};
-  PRV.bgm=null;document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{PRV.sec=+b.dataset.prs;document.querySelectorAll('[data-prs]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)})});$('prBg').onchange=e=>{PRV.bgm=e.target.files[0]||null};$('prVd').onclick=prVideo;$('prAi').onclick=prAi;prAiOn();prAiInfo();
+  PRV.bgm=null;document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{PRV.sec=+b.dataset.prs;document.querySelectorAll('[data-prs]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)})});$('prBg').onchange=e=>{PRV.bgm=e.target.files[0]||null};document.querySelectorAll('[data-prb]').forEach(b=>b.onclick=()=>{PRV.bgmKind=b.dataset.prb;document.querySelectorAll('[data-prb]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)})});$('prVd').onclick=prVideo;$('prAll').onclick=prAllGet;$('prAi').onclick=prAi;prAiOn();prAiInfo();
   draw()}
 let prImg=null,prImgSrc='';
 // 영상 받기: 완성된 홍보 이미지(글 포함)를 그대로 쓰고, 처음 2초는 사진이 다가오며 글이 떠오르고 그 뒤로는 전체가 천천히 다가온다.
 // 브라우저 안에서 그려 녹화한다(서버·AI 비용 없음). 될 수 있으면 mp4, 안 되면 webm.
-const PRV={sec:6,busy:false,bgm:null,multi:false,seq:[]},prImgs={};
+const PRV={sec:6,busy:false,bgm:null,bgmKind:'',multi:false,seq:[]},prImgs={};
 async function prLoad(p){const src=purl(p.bucket,p.path);if(!prImgs[src]){const im=new Image();im.crossOrigin='anonymous';im.src=src;await im.decode().catch(()=>{});prImgs[src]=im}return prImgs[src]}
-const prVdOn=()=>{const b=$('prVd');if(b)b.disabled=!PR.photo||PR.fmt==='pop'||PRV.busy||PRA.busy;prAiOn()};
+const prVdOn=()=>{const b=$('prVd');if(b)b.disabled=!PR.photo||PR.fmt==='pop'||PRV.busy||PRA.busy;const a=$('prAll');if(a)a.disabled=!PR.photo||PRV.busy||PRA.busy;prAiOn()};
+// 세 모양 한꺼번에: 같은 사진·문구로 정사각·스토리·POP 이미지를 차례로 그려 압축 없는 zip 한 파일로 받는다(파일 이름은 한글 그대로)
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})(),crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),n=f.data.length,h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+n}
+  const cs=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+async function prAllGet(){const c=$('prC'),b=$('prAll');if(!PR.photo||!c||PRV.busy||PRA.busy)return;const keep=PR.fmt;if(b)b.disabled=true;
+  try{const files=[];for(const k of Object.keys(PRF)){PR.fmt=k;await prDraw();const bl=await new Promise(r=>c.toBlob(r,'image/png'));if(!bl)throw Error('이미지를 만들지 못했어요');files.push({name:`고래홍보_${PRF[k][0].split(' ')[0]}_${PRF[k][1]}x${PRF[k][2]}.png`,data:new Uint8Array(await bl.arrayBuffer())})}
+    const a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));a.download=`고래홍보_세모양_${new Date().toLocaleDateString('sv')}.zip`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast('세 모양(정사각·스토리·매장 POP)을 한 파일로 받았어요')}
+  catch(e){toast('받지 못했어요. '+(e&&e.message||''))}
+  finally{PR.fmt=keep;await prDraw();prVdOn()}}
 const prMime=au=>{const M=window.MediaRecorder;if(!M)return '';const L=au?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];for(const t of L)if(M.isTypeSupported(t))return t;return ''};
+// 기본 배경음악: 파일을 받아 오지 않고 브라우저가 그 자리에서 만든다(화음 네 개를 돌려 가며 부드러운 소리 + 잔가락, 경쾌한 쪽은 가벼운 박자). 저작권이 걸린 소리가 없다.
+async function prBgmMake(kind,sec){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)return null;const sr=44100,ac=new C(2,Math.ceil(sr*(sec+0.5)),sr),out=ac.createGain();out.gain.value=0.9;out.connect(ac.destination);
+  const up=kind==='up',beat=60/(up?112:76),bar=beat*4,prog=up?[[261.63,329.63,392],[392,493.88,587.33],[220,261.63,329.63],[349.23,440,523.25]]:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
+  const tone=(f,t,d,type,g,a,r)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0.0001,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.setValueAtTime(g,Math.max(t+a,t+d-r));e.gain.linearRampToValueAtTime(0.0001,t+d);o.connect(e);e.connect(out);o.start(t);o.stop(t+d+0.05)};
+  for(let b=0,t=0;t<sec;b++,t+=bar){const ch=prog[b%4];ch.forEach(f=>{tone(f,t,bar,'sine',0.07,0.4,0.6);tone(f/2,t,bar,'triangle',0.05,0.4,0.6)});
+    for(let k=0;k<(up?8:4);k++){const tt=t+k*(up?beat/2:beat);if(tt<sec)tone(ch[k%3]*2,tt,up?beat*0.45:beat*0.9,'triangle',0.05,0.01,0.2)}
+    if(up)for(let k=0;k<4;k++){const tt=t+k*beat;if(tt<sec){const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(120,tt);o.frequency.exponentialRampToValueAtTime(45,tt+0.12);e.gain.setValueAtTime(0.22,tt);e.gain.exponentialRampToValueAtTime(0.0001,tt+0.16);o.connect(e);e.connect(out);o.start(tt);o.stop(tt+0.2)}}}
+  return await ac.startRendering()}
 // 녹화 공통: frame(ms)로 한 장씩 그리며 sec초 동안 녹화하고, 배경음악이 있으면 섞어서 파일로 받는다.
-async function prRec(o){const{canvas:v,W,H,sec,frame,name,say}=o,T=sec*1000,mime=prMime(!!PRV.bgm);let ac=null,node=null,stream=null;
+async function prRec(o){const{canvas:v,W,H,sec,frame,name,say}=o,T=sec*1000,wantA=!!(PRV.bgm||PRV.bgmKind),mime=prMime(wantA);let ac=null,node=null,stream=null;
   try{stream=v.captureStream(30);
-    if(PRV.bgm){try{ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await PRV.bgm.arrayBuffer()),dst=ac.createMediaStreamDestination(),gn=ac.createGain();node=ac.createBufferSource();node.buffer=buf;node.loop=buf.duration<sec;node.connect(gn);gn.connect(dst);gn.gain.setValueAtTime(0.9,ac.currentTime);gn.gain.setValueAtTime(0.9,ac.currentTime+Math.max(0.1,sec-0.8));gn.gain.linearRampToValueAtTime(0.0001,ac.currentTime+sec);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){if(ac)try{ac.close()}catch(_){}ac=null;node=null;toast('이 음악 파일은 읽지 못했어요. 소리 없이 만들어요')}}
+    if(wantA){try{ac=new (window.AudioContext||window.webkitAudioContext)();const buf=PRV.bgm?await ac.decodeAudioData(await PRV.bgm.arrayBuffer()):await prBgmMake(PRV.bgmKind,sec);if(!buf)throw Error('소리를 만들지 못했어요');const dst=ac.createMediaStreamDestination(),gn=ac.createGain();node=ac.createBufferSource();node.buffer=buf;node.loop=buf.duration<sec;node.connect(gn);gn.connect(dst);gn.gain.setValueAtTime(0.9,ac.currentTime);gn.gain.setValueAtTime(0.9,ac.currentTime+Math.max(0.1,sec-0.8));gn.gain.linearRampToValueAtTime(0.0001,ac.currentTime+sec);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){if(ac)try{ac.close()}catch(_){}ac=null;node=null;toast(PRV.bgm?'이 음악 파일은 읽지 못했어요. 소리 없이 만들어요':'기본 음악을 만들지 못했어요. 소리 없이 만들어요')}}
     const use=ac?mime:prMime(false),rec=new MediaRecorder(stream,{mimeType:use,videoBitsPerSecond:W*H>1300000?6000000:4000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>{rec.onstop=r});
     if(o.onStart)await o.onStart();frame(0);rec.start(250);if(node)node.start();const t0=performance.now();
     await new Promise(res=>{const tick=()=>{const ms=performance.now()-t0;frame(Math.min(ms,T));say(`${o.label||'영상 만드는 중'} ${Math.min(sec,Math.ceil(ms/1000))}/${sec}초 · 이 화면을 그대로 두세요`);if(ms>=T)res();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});
@@ -920,7 +943,7 @@ async function prRec(o){const{canvas:v,W,H,sec,frame,name,say}=o,T=sec*1000,mime
   finally{if(node)try{node.stop()}catch(_){}if(ac)try{ac.close()}catch(_){}if(stream)stream.getTracks().forEach(t=>t.stop())}}
 async function prVideo(){const c=$('prC'),say=t=>{const e=$('prVi');if(e)e.textContent=t};if(PRV.busy||PRA.busy||!PR.photo||!c)return;
   if(PR.fmt==='pop'){toast('인쇄용 모양은 영상으로 만들 수 없어요. 정사각이나 스토리 모양을 골라 주세요');return}
-  if(!prMime(!!PRV.bgm)||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
+  if(!prMime(!!(PRV.bgm||PRV.bgmKind))||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
   PRV.busy=true;prVdOn();
   try{await prDraw();if(!prImg||!prImg.naturalWidth||!c.width)throw Error('사진을 불러오지 못했어요');
     const W=c.width,H=c.height,fin=document.createElement('canvas');fin.width=W;fin.height=H;fin.getContext('2d').drawImage(c,0,0);
@@ -949,7 +972,7 @@ function prAiOn(){const b=$('prAi'),i=$('prAiI'),n=PRA.info;if(!b||!i)return;con
 async function prAiInfo(){try{const j=await prAiCall({do:'info'});PRA.info=j&&j.ok?j:{err:(j&&(j.why||j.error))||''}}catch(e){PRA.info={err:''}}prAiOn()}
 async function prAi(){const c=$('prC'),n=PRA.info,say=t=>{const e=$('prAiI');if(e)e.textContent=t};if(PRA.busy||PRV.busy||!PR.photo||!c||!n||!n.ready)return;
   if(PR.fmt==='pop'){toast('인쇄용 모양은 영상으로 만들 수 없어요. 정사각이나 스토리 모양을 골라 주세요');return}
-  if(!prMime(!!PRV.bgm)||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
+  if(!prMime(!!(PRV.bgm||PRV.bgmKind))||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
   const cost=n.per*5,ans=await modal(`<h3>AI 영상을 만들까요?</h3><p>고른 사진을 영상 AI에 보내 5초 동안 실제로 움직이게 만들어요. 1개에 약 ${cost}크레딧(약 ${(cost/100).toFixed(2)}달러)이 들고 1~3분쯤 걸려요. 오늘 ${n.used}/${n.max}개 썼어요.</p><label style="display:block;margin-top:var(--s-3)">어떻게 움직일지 (선택)<input class="field" maxlength="120" placeholder="예: 맥주 거품이 천천히 올라오고 김이 피어오른다"></label><div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn ghost" data-r="no">취소</button><button type="button" class="btn strong" data-r="ok">${cost}크레딧 쓰고 만들기</button></div>`);
   if(ans===null)return;const hint=typeof ans==='string'?ans:'';
   PRA.busy=true;PRA.msg='';prVdOn();let url='';

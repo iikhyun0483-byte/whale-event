@@ -120,6 +120,26 @@ async def video_main():
         await f.click('[data-prp="2"]'); await f.wait_for_timeout(300); mk2 = await f.evaluate("[...document.querySelectorAll('[data-prp]')].map(b=>b.getAttribute('aria-pressed')+':'+(b.querySelector('[data-prn]').hidden?'':b.querySelector('[data-prn]').textContent)).join(' ')")
         await f.uncheck('#prMulti'); await f.wait_for_timeout(300); mk3 = await f.evaluate("[...document.querySelectorAll('[data-prp]')].map(b=>b.getAttribute('aria-pressed')+':'+(b.querySelector('[data-prn]').hidden?'':b.querySelector('[data-prn]').textContent)).join(' ')")
         check('V15 고른 사진을 다시 누르면 빠지고 번호가 당겨진다. "여러 장 고르기"를 끄면 첫 장 하나만 남는다(예전처럼 한 장 영상)', mk2 == 'true:1 false: true:2' and mk3 == 'true: false: false:' and not errs, {'하나 뺀 뒤': mk2, '끈 뒤': mk3})
+        # ── 세 모양 한꺼번에(zip) ──
+        await f.fill('#prS', '세 모양을 한 번에 받아요'); await f.wait_for_timeout(400)
+        async with pg.expect_download(timeout=60000) as di: await f.click('#prAll')
+        dZ = await di.value; fZ = OUT + '/' + dZ.suggested_filename; await dZ.save_as(fZ)
+        import zipfile, struct
+        zf = zipfile.ZipFile(fZ); bad = zf.testzip(); names = zf.namelist(); dims = {}
+        for nm in names:
+            d = zf.read(nm); dims[nm] = struct.unpack('>II', d[16:24]) if d[:8] == b'\x89PNG\r\n\x1a\n' else None
+        keepfmt = await f.evaluate("[PR.fmt,document.getElementById('prC').width,document.getElementById('prAll').disabled]")
+        check('V16 "세 모양 한꺼번에": 정사각(1080×1080)·스토리(1080×1920)·매장 POP(1240×1754) PNG 세 장이 든 zip 한 파일을 받는다. 파일이 깨지지 않았고(검사값 일치) 한글 이름 그대로이며, 받은 뒤 화면은 고르던 모양 그대로다', dZ.suggested_filename.startswith('고래홍보_세모양_') and dZ.suggested_filename.endswith('.zip') and bad is None and sorted(dims.values()) == [(1080, 1080), (1080, 1920), (1240, 1754)] and all(n.startswith('고래홍보_') and n.endswith('.png') for n in names) and keepfmt[2] is False and not errs, {'파일': dZ.suggested_filename, '안에 든 것': {k: list(v) if v else None for k, v in dims.items()}, '깨진 파일': bad, '받은 뒤': keepfmt, 'errs': errs[:2]})
+        # ── 기본 배경음악(고래웨어가 그 자리에서 만드는 소리) ──
+        b0 = await f.evaluate("[...document.querySelectorAll('[data-prb]')].map(b=>b.innerText.trim()+':'+b.getAttribute('aria-checked')).join(' | ')")
+        await f.click('[data-prf=sq]'); await f.click('[data-prs="6"]'); await f.click('[data-prb=up]'); await f.wait_for_timeout(400)
+        async with pg.expect_download(timeout=60000) as di: await f.click('#prVd')
+        dB = await di.value; fB = OUT + '/bgm_' + dB.suggested_filename; await dB.save_as(fB); iB = await f.evaluate("document.getElementById('prVi').innerText"); prB = probe(fB)
+        vol = subprocess.run(['ffmpeg', '-v', 'info', '-i', fB, '-af', 'volumedetect', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        import re as _re
+        mv = _re.search(r'mean_volume:\s*(-?[\d.]+) dB', vol); mx = _re.search(r'max_volume:\s*(-?[\d.]+) dB', vol); mean = float(mv.group(1)) if mv else -99.0; peak = float(mx.group(1)) if mx else -99.0
+        await f.click('[data-prb=""]'); await f.wait_for_timeout(200)
+        check('V17 기본 배경음악: "없음·잔잔한·경쾌한"에서 고르면 파일 없이도 소리가 든 영상을 받는다(소리 줄기가 있고 조용하지 않음: 평균 -45dB보다 큼, 최대 0dB 이하로 깨지지 않음)', b0 == '없음:true | 잔잔한 기본 음악:false | 경쾌한 기본 음악:false' and prB['v'] and prB['a'] is not None and 5.5 <= prB['dur'] <= 7.2 and mean > -45 and peak <= 0.0 and '배경음악 포함' in iB and not errs, {'고르기': b0, **prB, '평균 dB': mean, '최대 dB': peak, '화면': iB, 'errs': errs[:2]})
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(video_main())

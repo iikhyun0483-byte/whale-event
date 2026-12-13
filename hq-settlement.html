@@ -287,7 +287,7 @@ function shopRows(S){
 function shopTable(S){
   const rows=shopRows(S);
   return `<section class="card section"><div class="between"><div><h2>매장별 산정 근거 · ${month}</h2><small>매장 이름을 누르면 계산식이 열립니다.</small></div>${chip(S.hold?'보류 '+S.hold+'곳':'전 매장 확정',S.hold?'hold':'ok')}</div>
-  <div class="filters"><input class="ctrl" id="query" placeholder="매장명·POS·코드 검색" value="${esc(search)}"><select id="filter" class="ctrl"><option value="all">전체 매장</option><option value="hold">보류 매장</option><option value="ready">확정 매장</option></select></div>
+  <div class="filters"><input class="ctrl" id="query" aria-label="매장 찾기" placeholder="매장명·POS·코드 검색" value="${esc(search)}"><select id="filter" class="ctrl" aria-label="보기"><option value="all">전체 매장</option><option value="hold">보류 매장</option><option value="ready">확정 매장</option></select></div>
   <div class="scroll"><table><thead><tr><th>가맹점</th><th class="r">POS 순매출</th><th>로열티 기준</th><th class="r">로열티</th><th class="r">부가세</th><th class="r">광선비 공제</th><th class="r">상계 결과</th><th>상태</th></tr></thead><tbody>
   ${rows.map(r=>`<tr data-k="${esc(r.src+'|'+r.code)}" class="${chosen===r.src+'|'+r.code?'sel':''}"><td><button type="button" class="link" data-shop="${esc(r.src+'|'+r.code)}" style="border:0;background:none;padding:0;min-height:0;color:var(--blue);text-align:left">${esc(r.name)}</button><br><small>${SRC[r.src]} ${esc(r.code)}${r.through?' · '+esc(r.through)+'까지':''}</small></td><td class="r">${r.net==null?'매출 없음':fmt(r.net)}</td><td><small>${esc(ruleText(r.rule))}</small></td><td class="r">${fmt(r.roy)}</td><td class="r">${fmt(r.vat)}</td><td class="r">${r.creditPending?'미수집':fmt(r.credit)}</td><td class="r">${r.diff==null?'미산정':r.charge?'청구 '+fmt(r.charge):r.payout?'<span class="good">지급 '+fmt(r.payout)+'</span>':'차액 없음'}</td><td>${chip(r.status,r.status==='확정'?'ok':'hold')}</td></tr>`+(chosen===r.src+'|'+r.code?`<tr class="sel"><td colspan="8">${detail(r)}</td></tr>`:'')).join('')||'<tr><td colspan="8" class="sub">조건에 맞는 매장이 없습니다.</td></tr>'}
   </tbody></table></div></section>`;
@@ -310,7 +310,7 @@ function royalty(S){
    <label class="w2">메모(계약서 근거 등)<input id="rMemo" class="ctrl" maxlength="300"></label>
    <label>&nbsp;<button type="button" class="navy" id="rApply">체크한 매장에 적용 (<span id="rCnt">${selRules.size}</span>곳)</button></label>
   </div><p class="helper" id="rMsg"></p></section>
-  <section class="card section"><div class="filters"><input class="ctrl" id="query" placeholder="매장명·POS·코드 검색" value="${esc(search)}"><select id="filter" class="ctrl"><option value="all">전체 매장</option><option value="hold">기준 미입력</option><option value="ready">기준 있음</option></select><button type="button" id="rAll">보이는 매장 모두 체크</button><button type="button" id="rNone">체크 해제</button><button type="button" id="rDel">체크한 매장 기준 삭제</button></div>
+  <section class="card section"><div class="filters"><input class="ctrl" id="query" aria-label="매장 찾기" placeholder="매장명·POS·코드 검색" value="${esc(search)}"><select id="filter" class="ctrl" aria-label="보기"><option value="all">전체 매장</option><option value="hold">기준 미입력</option><option value="ready">기준 있음</option></select><button type="button" id="rAll">보이는 매장 모두 체크</button><button type="button" id="rNone">체크 해제</button><button type="button" id="rDel">체크한 매장 기준 삭제</button></div>
   <div class="scroll"><table><thead><tr><th></th><th>가맹점</th><th class="r">${month} 순매출</th><th>현재 기준</th><th class="r">로열티</th><th>메모</th></tr></thead><tbody>
   ${all.filter(r=>(filter==='all'||(filter==='hold'&&!r.rule)||(filter==='ready'&&r.rule))&&(r.name+' '+SRC[r.src]+' '+r.code).toLowerCase().includes(search.toLowerCase())).map(r=>{const k=r.src+'|'+r.code;return`<tr><td><input type="checkbox" data-rk="${esc(k)}" data-nm="${esc(r.name)}" ${selRules.has(k)?'checked':''} style="width:20px;height:20px"></td><td>${esc(r.name)}<br><small>${SRC[r.src]} ${esc(r.code)}</small></td><td class="r">${r.net==null?'—':fmt(r.net)}</td><td>${r.rule?esc(ruleText(r.rule)):chip('기준 미입력','hold')}</td><td class="r">${fmt(r.roy)}</td><td><small>${esc(r.rule?.memo||'')}</small></td></tr>`}).join('')}
   </tbody></table></div></section>`;
@@ -548,7 +548,7 @@ $('btnXlsx').onclick=()=>exportXlsx(settle(month),false);
 (async()=>{try{await loadAll();const ms=months();const c=curM();
   month=ms.includes(prevMonth(c))?prevMonth(c):ms[ms.length-1];
   $('fMonth').innerHTML=ms.slice().reverse().map(m=>`<option value="${m}">${m}${m===c?' (진행 중)':''}</option>`).join('');$('fMonth').value=month;
-  $('conn').className='chip ok';$('conn').textContent='본사 서버 연결됨 · 매장 매출 '+ms[0]+'~'+ms[ms.length-1];render();
+  $('conn').className='chip ok';$('conn').textContent='본사 서버 연결됨'+(ms.length?' · 매장 매출 '+ms[0]+'~'+ms[ms.length-1]:' · 매장 매출 자료 없음');render();
 }catch(e){$('conn').className='chip bad';$('conn').textContent='서버 연결 실패';$('notice').className='notice err';$('notice').innerHTML='본사 서버에 연결하지 못했습니다: '+esc(e.message)+' <button type="button" onclick="location.reload()">다시 시도</button>'}})();
 </script>
 </body></html>

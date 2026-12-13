@@ -295,6 +295,12 @@ async def main():
         await back(pg); d4 = await S(pg)
         check('D01 PC: 찾기 창은 가운데 상자 그대로(닫기 단추 없음, 키보드 안내 있음, Esc로 닫힘), 뒤로·메뉴 닫기 단추 안 보임, 오른쪽 패널 접기는 기록에 칸을 만들지 않음, 뒤로 한 번에 이전 화면', g['x'] == 'none' and g['f'] != 'none' and 'Esc' in g['ft'] and g['box'] <= 640 and g['qh'] == 56 and not d1['pal'] and not d1['top'] and not d2['ov'] and not d3['ov'] and hl1 == hl0 + 1 and bx == ['none', 'none'] and d4['h'] == '#/home' and not errs, {'찾기 창': g, 'Esc 뒤': d1, '기록 길이': [hl0, hl1], '단추': bx, '뒤로': d4['h'], 'errs': errs[:2]})
         await c.close()
+        # 휴대폰에서 "/" 메뉴: 화면 안에 뜨고, 입력 칸을 가리지 않고, 줄마다 손가락으로 누를 만큼 크다
+        c, pg, errs, st = await mpage(b, '#/home'); await pg.tap('#q'); await pg.keyboard.type('/'); await pg.wait_for_timeout(400)
+        sm = await pg.evaluate("(()=>{const e=document.getElementById('slash'),r=e.getBoundingClientRect(),a=document.getElementById('ask').getBoundingClientRect(),bs=[...e.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().height));return {hid:e.hidden,in:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,cover:!(r.bottom<=a.top+1||r.top>=a.bottom-1),n:bs.length,minH:Math.min(...bs)}})()")
+        await pg.tap('#slash button >> nth=3'); await pg.wait_for_timeout(700); sm2 = await pg.evaluate("({h:location.hash,hid:document.getElementById('slash').hidden,q:document.getElementById('q').value})")
+        check('M01 휴대폰에서 입력 칸에 / 를 치면 바로 하기 목록이 화면 안에(입력 칸을 가리지 않고) 뜨고 줄 높이가 44px 이상이다. 눌러서 고르면 그 일이 된다(지금 현황 열림)', sm['hid'] is False and sm['in'] and not sm['cover'] and sm['n'] == 7 and sm['minH'] >= 44 and sm2 == {'h': '#/now', 'hid': True, 'q': ''} and not errs, {'목록': sm, '고른 뒤': sm2, 'errs': errs[:2]})
+        await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(main())
