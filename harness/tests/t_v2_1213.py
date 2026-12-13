@@ -64,6 +64,7 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
                     return await j({'ok': True})
             if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
             if fn == 'gw_photos_list': return await j({'total': 0, 'rows': []})
+            if fn in st.get('rpc', {}): st.setdefault('rpcb', []).append([fn, body]); return await j(st['rpc'][fn])  # 16차: 시험마다 서버 답을 넣어 본다
             if fn == 'gw_know_search':
                 st.setdefault('know', []).append(body)
                 return await j({'mode': 'meaning', 'rows': [{'src': 'note', 'ref': 1, 'label': '고래 노트', 'title': '[검수] 영수증 용지 교체', 'body': '[검수] 영수증 용지 교체\n포스 프린터 뚜껑을 열고 감열지 롤을 갈아 끼운다', 'score': 0.74}]} if '종이' in str(body.get('p_q')) else {'mode': 'meaning', 'rows': [{'src': 'doc', 'ref': 7, 'label': '자료보관함', 'title': '[검수] 10월 정산 안내', 'body': '[검수] 10월 정산 안내\n로열티와 행사비를 상계해요', 'score': 0.73}]} if '정산' in str(body.get('p_q')) else {'mode': 'word', 'rows': []})
@@ -580,7 +581,7 @@ async def main():
         w1 = await pg.evaluate("({hid:document.getElementById('slash').hidden,it:[...document.querySelectorAll('#slash button')].map(b=>b.innerText.replace(/\\s+/g,' ').trim()),box:(()=>{const r=document.getElementById('slash').getBoundingClientRect(),a=document.getElementById('ask').getBoundingClientRect();return {in:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,cover:!(r.bottom<=a.top+1||r.top>=a.bottom-1)}})()})")
         await pg.keyboard.type('현'); await pg.wait_for_timeout(300); w2 = await pg.evaluate("[...document.querySelectorAll('#slash button')].map(b=>b.querySelector('b').innerText)")
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(700); w3 = await pg.evaluate("({h:location.hash,q:document.getElementById('q').value,hid:document.getElementById('slash').hidden})")
-        check('W01 입력 칸 맨 앞에 / 를 치면 자주 쓰는 말(★)과 바로 하기 목록이 화면 안에(입력 칸을 가리지 않고) 뜬다. 글자를 더 치면 걸러지고 Enter로 고르면 그 일이 된다(/현 → 지금 현황 열림). 고른 뒤 입력 칸은 비워진다', w1['hid'] is False and w1['box'] == {'in': True, 'cover': False} and w1['it'][0].startswith('★') and '[검수] 오늘 들어온 발주 정리해줘' in w1['it'][0] and len(w1['it']) == 8 and w2 == ['/현황'] and w3['h'] == '#/now' and w3['q'] == '' and w3['hid'] is True and len(st.get('asks', [])) == 0 and not errs, {'목록': w1['it'], '걸러진 뒤': w2, '고른 뒤': w3})
+        check('W01 입력 칸 맨 앞에 / 를 치면 자주 쓰는 말(★)과 바로 하기 목록이 화면 안에(입력 칸을 가리지 않고) 뜬다. 글자를 더 치면 걸러지고 Enter로 고르면 그 일이 된다(/현 → 지금 현황 열림). 고른 뒤 입력 칸은 비워진다', w1['hid'] is False and w1['box'] == {'in': True, 'cover': False} and w1['it'][0].startswith('★') and '[검수] 오늘 들어온 발주 정리해줘' in w1['it'][0] and len(w1['it']) == 9 and '/아침 아침 한 장 열기' in w1['it'] and w2 == ['/현황'] and w3['h'] == '#/now' and w3['q'] == '' and w3['hid'] is True and len(st.get('asks', [])) == 0 and not errs, {'목록': w1['it'], '걸러진 뒤': w2, '고른 뒤': w3})
         await go(pg, '#/home', 600); await pg.focus('#q'); await pg.keyboard.type('/'); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         w4 = await pg.evaluate("({hid:document.getElementById('slash').hidden,q:document.getElementById('q').value})"); await pg.fill('#q', ''); await pg.keyboard.type('/'); await pg.wait_for_timeout(300)
         await pg.click('#slash button >> nth=0'); await pg.wait_for_timeout(1300); w5 = (st.get('asks') or [{}])[-1].get('q')
@@ -687,7 +688,7 @@ async def main():
         wh = await pg.evaluate("location.hash")
         lk = await pg.evaluate("[...document.querySelectorAll('#view .msg a.btn')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href'))")
         check('R08 비 오는 날: 첫 화면에 "비 오는 날 홍보 문구" 칩이 나오고(급한 일 칩 다음, 기본 칩보다 앞), 누르면 받은 날씨 값(3도·비·최고 8도·최저 -1도)을 그대로 넣어 AI에게 묻고, 답 아래에 "홍보엔진 열기"(이미지·영상 만들기)가 붙는다', '비 오는 날 홍보 문구' in chips and chips.index('비 오는 날 홍보 문구') < chips.index('오늘 브리핑') and '이 날씨로 홍보 문구 받기' in wl and len(st['asks']) == 1 and '현재 3도 비' in sent and '최고 8도' in sent and '최저 -1도' in sent and '없는 행사' in sent and wh == '#/home' and any(x.endswith('|#/f/promo') and '홍보엔진' in x for x in lk) and not errs, {'바로 가기': lk, '칩': chips, '날씨 칸 링크': wl, '보낸 글': sent[:200], '주소': wh})
-        sd = await pg.evaluate("[...document.querySelectorAll('#view .msg [data-act=promoseed]')].map(b=>b.innerText.trim())")
+        sd = await pg.evaluate("[...document.querySelectorAll('#view .msg [data-act=promoseed]:not([data-auto])')].map(b=>b.innerText.trim())")
         await pg.click('#view .msg [data-act=promoseed]'); await pg.wait_for_timeout(1500)
         sd2 = await pg.evaluate("({h:location.hash,seed:sessionStorage.getItem('gw_promo_seed')})")
         fr = frame_of(pg); sd3 = await fr.evaluate("({t:(document.getElementById('prT')||{}).value,s:(document.getElementById('prS')||{}).value})") if fr else {}

@@ -158,6 +158,28 @@ async def video_main():
         wx1 = await f.evaluate("document.getElementById('prWx').hidden"); await f.click('#prWx'); await f.wait_for_timeout(300); sit = await f.input_value('#prSit')
         await f.click('#prAiC'); await f.wait_for_selector('[data-prc]', timeout=15000); nchoice = await f.evaluate("document.querySelectorAll('[data-prc]').length")
         check('V19 "오늘 날씨 넣기": 날씨를 못 받은 때는 단추가 안 보이고, 받은 때는 누르면 상황 칸에 오늘 날씨(기온·날씨)가 들어가 바로 AI 문구를 받을 수 있다', wx0 is True and wx1 is False and '날씨:' in sit and '도' in sit and '비' in sit and nchoice >= 2 and not errs, {'날씨 없을 때 숨김': wx0, '있을 때 숨김': wx1, '상황 칸': sit, '고르는 단추': nchoice, 'errs': errs[:2]})
+        # ── 목소리 넣기(AI 목소리): 서버 함수 gw-tts 를 흉내 낸 답(1.5초 소리)으로 화면 쪽 흐름을 끝까지 확인한다 ──
+        import math, base64, struct
+        pcm = b''.join(struct.pack('<h', int(12000 * math.sin(2 * math.pi * 440 * i / 24000))) for i in range(36000)); ttsq = []
+        async def tts(route):
+            ttsq.append(json.loads(route.request.post_data or '{}'))
+            await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'ok': True, 'rate': 24000, 'pcm16': base64.b64encode(pcm).decode(), 'seconds': 1.5, 'voice': 'Kore', 'used': 1, 'max': 30}))
+        await c.route('**/functions/v1/gw-tts', tts)
+        await f.click('[data-prp]'); await f.fill('#prT', '[검수] 목소리 시험'); await f.fill('#prS', '비 오는 날 한 잔'); await f.click('[data-prf=sq]'); await f.click('[data-prs="6"]'); await f.click('[data-prb=""]'); await f.wait_for_timeout(500)
+        v0 = await f.evaluate("document.getElementById('prVo').innerText+'|'+document.getElementById('prVoS').innerText")
+        await f.click('#prVo'); await f.wait_for_function("document.getElementById('prVo')&&document.getElementById('prVo').innerText.includes('빼기')", timeout=15000)
+        v1 = await f.evaluate("document.getElementById('prVoS').innerText")
+        async with pg.expect_download(timeout=60000) as di: await f.click('#prVd')
+        dV = await di.value; fV = OUT + '/voice_' + dV.suggested_filename; await dV.save_as(fV); prV = probe(fV)
+        volv = subprocess.run(['ffmpeg', '-v', 'info', '-i', fV, '-af', 'volumedetect', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        mvv = _re.search(r'mean_volume:\s*(-?[\d.]+) dB', volv); meanv = float(mvv.group(1)) if mvv else -99.0
+        await f.click('#prVo'); await f.wait_for_timeout(600); v2 = await f.evaluate("document.getElementById('prVo').innerText")
+        check('V20 "문구를 목소리로 넣기": 문구를 서버에 보내 받은 목소리가 영상의 소리 줄기로 들어간다(배경음악 없이도 소리가 있고 조용하지 않음). 다시 누르면 빠진다', '목소리로 넣기' in v0 and len(ttsq) == 1 and ttsq[0].get('do') == 'say' and '목소리 시험' in ttsq[0].get('text', '') and '1.5초' in v1 and prV['a'] is not None and meanv > -45 and '목소리로 넣기' in v2, {'전': v0[:40], '보낸 것': ttsq[:1], '뒤': v1[:40], '영상': prV, '평균 소리': meanv, '뺀 뒤': v2})
+        # ── 날씨 문구에서 "세 모양 바로 받기"로 넘어온 경우 ──
+        await f.evaluate("sessionStorage.setItem('gw_promo_seed',JSON.stringify({title:'[검수] 바로 받기',sub:'세 모양 자동',auto:'zip'}))")
+        async with pg.expect_download(timeout=60000) as di: await f.evaluate("promo()")
+        dZ = await di.value; zt = await f.input_value('#prT')
+        check('V21 날씨 문구에서 "세 모양 바로 받기"로 넘어오면 문구와 사진을 넣고, 더 누르지 않아도 세 모양 zip 한 파일을 받는다', dZ.suggested_filename.startswith('고래홍보_세모양_') and dZ.suggested_filename.endswith('.zip') and zt == '[검수] 바로 받기', {'파일': dZ.suggested_filename, '제목': zt})
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(video_main())

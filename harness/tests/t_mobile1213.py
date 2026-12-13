@@ -299,7 +299,7 @@ async def main():
         c, pg, errs, st = await mpage(b, '#/home'); await pg.tap('#q'); await pg.keyboard.type('/'); await pg.wait_for_timeout(400)
         sm = await pg.evaluate("(()=>{const e=document.getElementById('slash'),r=e.getBoundingClientRect(),a=document.getElementById('ask').getBoundingClientRect(),bs=[...e.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().height));return {hid:e.hidden,in:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,cover:!(r.bottom<=a.top+1||r.top>=a.bottom-1),n:bs.length,minH:Math.min(...bs)}})()")
         await pg.tap('#slash button >> nth=3'); await pg.wait_for_timeout(700); sm2 = await pg.evaluate("({h:location.hash,hid:document.getElementById('slash').hidden,q:document.getElementById('q').value})")
-        check('M01 휴대폰에서 입력 칸에 / 를 치면 바로 하기 목록이 화면 안에(입력 칸을 가리지 않고) 뜨고 줄 높이가 44px 이상이다. 눌러서 고르면 그 일이 된다(지금 현황 열림)', sm['hid'] is False and sm['in'] and not sm['cover'] and sm['n'] == 7 and sm['minH'] >= 44 and sm2 == {'h': '#/now', 'hid': True, 'q': ''} and not errs, {'목록': sm, '고른 뒤': sm2, 'errs': errs[:2]})
+        check('M01 휴대폰에서 입력 칸에 / 를 치면 바로 하기 목록이 화면 안에(입력 칸을 가리지 않고) 뜨고 줄 높이가 44px 이상이다. 눌러서 고르면 그 일이 된다(지금 현황 열림)', sm['hid'] is False and sm['in'] and not sm['cover'] and sm['n'] == 8 and sm['minH'] >= 44 and sm2 == {'h': '#/now', 'hid': True, 'q': ''} and not errs, {'목록': sm, '고른 뒤': sm2, 'errs': errs[:2]})
         await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
