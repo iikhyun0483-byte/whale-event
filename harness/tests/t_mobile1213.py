@@ -30,6 +30,7 @@ async def mpage(b, path='#/home', W=360, H=700, st=None, extra='', ua=UA_A, touc
     await c.route('**/*supabase.co/**', tv.make(st))
     await c.route('**/cdn.jsdelivr.net/**', lambda r: r.abort())
     await c.route('**/api.met.no/**', lambda r: r.abort())
+    await c.route('**/api.frankfurter.dev/**', lambda r: r.abort())
     pg = await c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     await pg.goto(ROOT + FILE + path); await pg.wait_for_selector('#app:not([hidden])', timeout=30000); await pg.wait_for_timeout(900)
     return c, pg, errs, st
