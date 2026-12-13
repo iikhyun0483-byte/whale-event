@@ -1246,7 +1246,7 @@ function openCC(){ACTS.closeAll();const w=frameWin();
   if(parse().p!=='f'){let k='';try{k=w?w.location.hash.replace(/^#\/?/,''):''}catch(e){}nav('#/f/'+(k||myPins()[0]||'tasks'))}
   try{if(w&&w.openCC){setTimeout(()=>{try{w.openCC()}catch(e){}},60);return}}catch(e){}CC_WAIT=true}
 function frameReady(fr){try{const w=fr.contentWindow,d=fr.contentDocument;
-    if(!/gorae-ware\.html$/.test(w.location.pathname)){const h=w.location.hash;fr.remove();nav(/^#\/[a-z]/.test(h)?h:'#/home');return} // 틀 안에 틀이 뜨지 않게
+    if(!/gorae-ware\.html$/.test(w.location.pathname)){const h=w.location.hash,hk=(h.match(/^#\/([a-z]+)/)||[])[1];fr.remove();nav(hk&&(VIEW[hk]||hk==='c'||hk==='f')?h:'#/home');return} // 틀 안에 틀이 뜨지 않게
     const st=d.createElement('style');st.textContent='.side,#tabbar,.tabbar,#dock,.dock,#goHead,#goraeBtn,#goraeTab{display:none!important}.bar a[href="gorae-ware-next.html"]{display:none!important}#view{padding-bottom:var(--s-8,32px)!important}#gwMenu{display:none}html{touch-action:manipulation}@media (max-width:760px){#gwMenu{display:inline-flex}input,select,textarea,html body input:not([type=checkbox]):not([type=radio]):not(#_a):not(#_b),html body select:not(#_a):not(#_b),html body textarea:not(#_a):not(#_b){font-size:16px!important}.textbtn{min-width:44px;justify-content:center}}*{-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--brand-link);outline-offset:2px}.task b,.task .m{overflow-wrap:anywhere}';d.head.appendChild(st);
     const lq=d.getElementById('q');if(lq)lq.placeholder=lq.placeholder.replace(/\s*\(Ctrl\+K\)/,'');
     const bar=d.querySelector('header.bar');if(bar&&!d.getElementById('gwMenu')){const mb=d.createElement('button');mb.type='button';mb.className='icon-b';mb.id='gwMenu';mb.setAttribute('aria-label','메뉴 열기');mb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';mb.onclick=()=>ACTS.menu();bar.insertBefore(mb,bar.firstChild)}
@@ -1273,7 +1273,7 @@ function syncBadges(){const w=frameWin();try{if(!w||!w.badges)return;const b=w.b
 setInterval(syncBadges,20000);
 function ensureFrame(x){const want='#/'+(x||'home');let fr=$('fframe');
   if(!fr){$('fwrap').innerHTML=`<iframe id="fframe" class="fframe" title="${esc(fnName(x))}" src="gorae-ware.html${esc(want)}"></iframe>`;fr=$('fframe');fr.addEventListener('load',()=>frameReady(fr));return}
-  fr.title=fnName(x);try{const w=fr.contentWindow;if(w.location.hash!==want)w.location.replace(w.location.pathname+w.location.search+want)}catch(e){fr.src='gorae-ware.html'+want}}
+  fr.title=fnName(x);try{const w=fr.contentWindow;if(!/gorae-ware\.html$/.test(w.location.pathname))fr.src='gorae-ware.html'+want;else if(w.location.hash!==want)w.location.replace(w.location.pathname+w.location.search+want)}catch(e){fr.src='gorae-ware.html'+want}}
 
 // ── 홈 단추: 뻔한 예시 대신 지금 내 일에서 뽑는다 ──
 let HOMECHIPS=[];

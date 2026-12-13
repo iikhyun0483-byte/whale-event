@@ -74,6 +74,12 @@ async def main16():
         seed = await pg.evaluate("window.__seed"); h3 = await pg.evaluate("location.hash")
         check('N11 날씨 홍보 문구 답 아래 "첫 문구로 세 모양 바로 받기": 첫 문구와 바로 받기 표시를 들고 홍보엔진으로 넘어간다', len(sb) == 1 and '세 모양 바로 받기' in sb[0] and sb[0].endswith('|zip|0') and '"auto":"zip"' in (seed or '') and '"title"' in (seed or '') and h3 == '#/f/promo', {'단추': sb, '씨앗': (seed or '')[:120], '주소': h3})
         await c.close()
+        # ── 가끔 멈추던 곳의 원인(틀이 아직 빈 문서일 때 기능 화면으로 가기)을 일부러 만들어 본다 ──
+        c, pg, errs, st = await page(b, 390, 844); await pg.wait_for_timeout(1200)
+        await pg.evaluate("(()=>{engineUp();nav('#/f/sales')})()"); await pg.wait_for_timeout(4000)
+        rs = await pg.evaluate("({h:location.hash,ff:!!document.getElementById('fframe'),fp:(()=>{try{const w=document.getElementById('fframe').contentWindow;return w.location.pathname.split('/').pop()+w.location.hash}catch(e){return ''}})()})")
+        check('N14 틀을 미리 불러오는 일과 기능 화면 열기가 겹쳐도(운영 화면 시험이 가끔 멈추던 원인) 주소가 그대로이고 그 기능 화면이 뜬다', rs['h'] == '#/f/sales' and rs['ff'] and rs['fp'] == 'gorae-ware.html#/sales', rs)
+        await c.close()
         # ── 외부 에이전트의 홍보물 제안 ──
         seedst = {'rpc': dict(RPC), 'inbox': [{'id': 9, 'agent_name': '[검수] 듀엣', 'tool': 'gw_promo', 'args': {'title': '[검수] 비 오는 날 정종', 'sub': '어묵탕이 기다려요', 'why': '강원 12시간 비 17mm'}, 'note': '', 'status': '대기', 'created_at': TD + 'T00:00:00Z'}]}
         c, pg, errs, st = await page(b, 1440, 900, path='#/agent', st=seedst); await pg.wait_for_timeout(1500)
