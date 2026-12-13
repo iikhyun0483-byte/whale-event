@@ -866,7 +866,7 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
   view('<div class="skeleton" style="height:320px;border-radius:var(--r-lg)"></div>');
   let L;try{L=await rpc('gw_photos_list',{p_kind:'',p_store:null,p_src:'',p_use:true,p_q:'',p_limit:120,p_offset:0})}catch(e){if(route.p!=='promo')return;view(`<div class="empty-s"><img class="mascot" src="ds/gorae/act-offline.webp" alt=""><b>사진을 불러오지 못했어요</b>(${esc(e.message)})<button type="button" class="btn s secondary" id="prRe">다시 시도</button></div>`);$('prRe').onclick=promo;return}
   if(route.p!=='promo')return;const R=L.rows.filter(r=>!r.people);if(pid){const f=R.find(r=>r.id===pid);if(f)PR.photo=f}if(PR.photo&&!R.some(r=>r.id===PR.photo.id))R.unshift(PR.photo);
-  view(`<div class="head"><div><h1>홍보엔진</h1><p>고래 사진함 사진으로 SNS·매장 홍보 이미지를 만들어요. 홍보에 써도 되는 사진만 보여요.</p></div><button type="button" class="btn primary" id="prDl"${PR.photo?'':' disabled'}>이미지 받기</button></div>
+  view(`<div class="head"><div><h1>홍보엔진</h1><p>고래 사진함 사진으로 SNS·매장 홍보 이미지를 만들어요. 홍보에 써도 되는 사진만 보여요.</p></div><div style="display:flex;gap:var(--s-2);flex-wrap:wrap"><button type="button" class="btn secondary" id="prVd"${PR.photo&&PR.fmt!=='pop'?'':' disabled'}>영상 받기</button><button type="button" class="btn primary" id="prDl"${PR.photo?'':' disabled'}>이미지 받기</button></div></div>
    ${planned('ai_copy')}${planned('auto_post')}${planned('engine_main')}
    <div class="prgrid"><div>
     <h2 class="h" style="margin-top:0">1. 사진 고르기 <small>${fmt(L.total)}장 중</small></h2>
@@ -874,16 +874,48 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
     <h2 class="h">2. 문구</h2><div class="f"><label style="grid-column:1/-1">큰 제목 <small id="prTc">${PR.title.length}/20</small><input class="field" id="prT" maxlength="20" value="${esc(PR.title)}" placeholder="예: 이번 주 위스키 특가"></label>
      <label style="grid-column:1/-1">한 줄 설명 <small id="prSc">${PR.sub.length}/40</small><input class="field" id="prS" maxlength="40" value="${esc(PR.sub)}" placeholder="예: 발렌타인 12년 2병 사면 잔 증정"></label>
      <label>가격·혜택 (선택)<input class="field" id="prP" maxlength="16" value="${esc(PR.price)}" placeholder="예: 39,900원"></label><label>매장<select class="field" id="prM">${stOpts(PR.store,'고래맥주창고 (전 매장)')}</select></label></div>
-    <h2 class="h">3. 모양</h2><div class="segmented" role="radiogroup" aria-label="모양">${Object.entries(PRF).map(([k,v])=>`<button type="button" role="radio" aria-checked="${PR.fmt===k}" aria-selected="${PR.fmt===k}" data-prf="${k}">${v[0]}</button>`).join('')}</div></div>
-   <div><h2 class="h" style="margin-top:0">미리 보기</h2><canvas id="prC" style="width:100%;max-width:420px;border-radius:var(--r-lg);background:var(--bg-sunken);display:block" aria-label="홍보 이미지 미리 보기"></canvas><p style="font:var(--t-body3);color:var(--text-secondary)" id="prInfo"></p></div></div>`);
+    <h2 class="h">3. 모양</h2><div class="segmented" role="radiogroup" aria-label="모양">${Object.entries(PRF).map(([k,v])=>`<button type="button" role="radio" aria-checked="${PR.fmt===k}" aria-selected="${PR.fmt===k}" data-prf="${k}">${v[0]}</button>`).join('')}</div>
+  <h2 class="h">4. 영상 (선택)</h2><p style="font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-2)">고른 사진과 문구로 움직이는 영상을 만들어요. 사진이 천천히 다가오고 문구가 떠올라요. 정사각·스토리 모양에서 돼요.</p>
+  <div class="segmented" role="radiogroup" aria-label="영상 길이">${[6,10,15].map(n=>`<button type="button" role="radio" aria-checked="${PRV.sec===n}" aria-selected="${PRV.sec===n}" data-prs="${n}">${n}초</button>`).join('')}</div>
+  <div class="f" style="margin-top:var(--s-2)"><label style="grid-column:1/-1">배경음악 (선택)<input class="field" type="file" id="prBg" accept="audio/*"><small>쓸 권리가 있는 음악 파일만 넣어 주세요. 안 넣으면 소리 없는 영상이 돼요.</small></label></div>
+  <p style="font:var(--t-body3);color:var(--text-secondary)" id="prVi" role="status"></p></div>
+  <div><h2 class="h" style="margin-top:0">미리 보기</h2><canvas id="prC" style="width:100%;max-width:420px;border-radius:var(--r-lg);background:var(--bg-sunken);display:block" aria-label="홍보 이미지 미리 보기"></canvas><p style="font:var(--t-body3);color:var(--text-secondary)" id="prInfo"></p></div></div>`);
   const draw=()=>prDraw();
-  document.querySelectorAll('[data-prp]').forEach(b=>b.onclick=()=>{PR.photo=R.find(r=>r.id==b.dataset.prp);document.querySelectorAll('[data-prp]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('prDl').disabled=false;draw()});
+  document.querySelectorAll('[data-prp]').forEach(b=>b.onclick=()=>{PR.photo=R.find(r=>r.id==b.dataset.prp);document.querySelectorAll('[data-prp]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('prDl').disabled=false;prVdOn();draw()});
   $('prT').oninput=e=>{PR.title=e.target.value;$('prTc').textContent=PR.title.length+'/20';draw()};$('prS').oninput=e=>{PR.sub=e.target.value;$('prSc').textContent=PR.sub.length+'/40';draw()};
   $('prP').oninput=e=>{PR.price=e.target.value;draw()};$('prM').onchange=e=>{PR.store=e.target.value;draw()};
-  document.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{PR.fmt=b.dataset.prf;document.querySelectorAll('[data-prf]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)});draw()});
+  document.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{PR.fmt=b.dataset.prf;document.querySelectorAll('[data-prf]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)});prVdOn();draw()});
   $('prDl').onclick=()=>{const c=$('prC');if(!PR.photo||!c.width)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`고래홍보_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 받았어요')},'image/png')};
+  PRV.bgm=null;document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{PRV.sec=+b.dataset.prs;document.querySelectorAll('[data-prs]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)})});$('prBg').onchange=e=>{PRV.bgm=e.target.files[0]||null};$('prVd').onclick=prVideo;
   draw()}
 let prImg=null,prImgSrc='';
+// 영상 받기: 완성된 홍보 이미지(글 포함)를 그대로 쓰고, 처음 2초는 사진이 다가오며 글이 떠오르고 그 뒤로는 전체가 천천히 다가온다.
+// 브라우저 안에서 그려 녹화한다(서버·AI 비용 없음). 될 수 있으면 mp4, 안 되면 webm.
+const PRV={sec:6,busy:false,bgm:null};
+const prVdOn=()=>{const b=$('prVd');if(b)b.disabled=!PR.photo||PR.fmt==='pop'||PRV.busy};
+const prMime=au=>{const M=window.MediaRecorder;if(!M)return '';const L=au?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];for(const t of L)if(M.isTypeSupported(t))return t;return ''};
+async function prVideo(){const c=$('prC'),info=$('prVi');if(PRV.busy||!PR.photo||!c)return;
+  if(PR.fmt==='pop'){toast('인쇄용 모양은 영상으로 만들 수 없어요. 정사각이나 스토리 모양을 골라 주세요');return}
+  const mime=prMime(!!PRV.bgm);if(!mime||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
+  PRV.busy=true;prVdOn();let ac=null,node=null,stream=null;
+  try{await prDraw();if(!prImg||!prImg.naturalWidth||!c.width)throw Error('사진을 불러오지 못했어요');
+    const W=c.width,H=c.height,fin=document.createElement('canvas');fin.width=W;fin.height=H;fin.getContext('2d').drawImage(c,0,0);
+    const v=document.createElement('canvas');v.width=W;v.height=H;const g=v.getContext('2d'),im=prImg,s0=Math.max(W/im.naturalWidth,H/im.naturalHeight)||1,sec=PRV.sec,T=sec*1000;
+    const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+    const frame=ms=>{g.globalAlpha=1;g.fillStyle='#0e1626';g.fillRect(0,0,W,H);
+      if(ms<2000){const z=1.08-0.08*ease(ms/2000),dw=im.naturalWidth*s0*z,dh=im.naturalHeight*s0*z;g.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);g.globalAlpha=ease((ms-700)/1300);g.drawImage(fin,0,0);g.globalAlpha=1}
+      else{const z=1+0.035*((ms-2000)/Math.max(1,T-2000));g.drawImage(fin,-(z-1)*W/2,-(z-1)*H/2,W*z,H*z)}};
+    stream=v.captureStream(30);
+    if(PRV.bgm){try{ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await PRV.bgm.arrayBuffer()),dst=ac.createMediaStreamDestination(),gn=ac.createGain();node=ac.createBufferSource();node.buffer=buf;node.loop=buf.duration<sec;node.connect(gn);gn.connect(dst);gn.gain.setValueAtTime(0.9,ac.currentTime);gn.gain.setValueAtTime(0.9,ac.currentTime+Math.max(0.1,sec-0.8));gn.gain.linearRampToValueAtTime(0.0001,ac.currentTime+sec);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){if(ac)try{ac.close()}catch(_){}ac=null;node=null;toast('이 음악 파일은 읽지 못했어요. 소리 없이 만들어요')}}
+    const use=ac?mime:prMime(false),rec=new MediaRecorder(stream,{mimeType:use,videoBitsPerSecond:W*H>1300000?6000000:4000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>{rec.onstop=r});
+    frame(0);rec.start(250);if(node)node.start();const t0=performance.now();
+    await new Promise(res=>{const tick=()=>{const ms=performance.now()-t0;frame(Math.min(ms,T));if(info)info.textContent=`영상 만드는 중 ${Math.min(sec,Math.ceil(ms/1000))}/${sec}초 · 이 화면을 그대로 두세요`;if(ms>=T)res();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+    rec.stop();await done;
+    const ext=use.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(chunks,{type:use.split(';')[0]});if(blob.size<1000)throw Error('영상이 비어 있어요');
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`고래홍보_영상_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+    if(info)info.textContent=`영상 ${sec}초 · ${W}×${H}px · ${ext} · ${(blob.size/1048576).toFixed(1)}MB${ac?' · 배경음악 포함':''}${ext==='webm'?' · 인스타그램에 안 올라가면 사파리나 최신 크롬에서 다시 만들어 주세요':''}`;toast('영상을 받았어요')}
+  catch(e){if(info)info.textContent='';toast('영상을 만들지 못했어요. '+(e&&e.message||''))}
+  finally{if(node)try{node.stop()}catch(_){}if(ac)try{ac.close()}catch(_){}if(stream)stream.getTracks().forEach(t=>t.stop());PRV.busy=false;prVdOn()}}
 async function prDraw(){const c=$('prC');if(!c)return;const[,W,Hh]=PRF[PR.fmt];c.width=W;c.height=Hh;const g=c.getContext('2d');const css=getComputedStyle(document.documentElement),cv=k=>css.getPropertyValue(k).trim();
   g.fillStyle=cv('--bg-sunken');g.fillRect(0,0,W,Hh);
   if(!PR.photo){g.fillStyle=cv('--text-secondary');g.font=`600 ${W*0.04}px Pretendard Variable, Pretendard, sans-serif`;g.textAlign='center';g.fillText('왼쪽에서 사진을 골라요',W/2,Hh/2);$('prInfo').textContent='';return}
@@ -897,7 +929,7 @@ async function prDraw(){const c=$('prC');if(!c)return;const[,W,Hh]=PRF[PR.fmt];c
   g.font=`700 ${W*0.034}px ${F}`;g.globalAlpha=.9;g.fillText('고래맥주창고'+(store?' '+store:''),pad,y);g.globalAlpha=1;y-=W*0.06;
   if(PR.sub){const ls=wrap(PR.sub,W*0.042,500,2).reverse();for(const l of ls){g.font=`500 ${W*0.042}px ${F}`;g.fillText(l,pad,y);y-=W*0.056}}
   if(PR.title){const ls=wrap(PR.title,W*0.085,800,2).reverse();for(const l of ls){g.font=`800 ${W*0.085}px ${F}`;g.fillText(l,pad,y);y-=W*0.1}}
-  if(PR.price){g.font=`800 ${W*0.05}px ${F}`;const tw=g.measureText(PR.price).width,bh=W*0.085;g.fillStyle=cv('--action-primary');const bx=pad,by=y-bh+W*0.02;g.beginPath();g.roundRect(bx,by,tw+W*0.06,bh,W*0.02);g.fill();g.fillStyle=cv('--text-primary');g.fillText(PR.price,bx+W*0.03,by+bh*0.7)}
+  if(PR.price){g.font=`800 ${W*0.05}px ${F}`;const tw=g.measureText(PR.price).width,bh=W*0.085;g.fillStyle=cv('--action-primary');const bx=pad,by=y-bh+W*0.02;g.beginPath();g.roundRect(bx,by,tw+W*0.06,bh,W*0.02);g.fill();g.fillStyle=cv('--on-primary')||'#fff';g.fillText(PR.price,bx+W*0.03,by+bh*0.7)}
   $('prInfo').textContent=`${PRF[PR.fmt][0]} · ${W}×${Hh}px`}
 
 // ── 발주·취합 ──

@@ -596,7 +596,8 @@ async def main():
         await pg.click('#below .chipb:has-text("홍보 문구")'); await pg.wait_for_timeout(1400)
         sent = json.dumps(st['asks'][-1], ensure_ascii=False) if st['asks'] else ''
         wh = await pg.evaluate("location.hash")
-        check('R08 비 오는 날: 첫 화면에 "비 오는 날 홍보 문구" 칩이 나오고(급한 일 칩 다음, 기본 칩보다 앞), 누르면 받은 날씨 값(3도·비·최고 8도·최저 -1도)을 그대로 넣어 AI에게 묻는다(홍보엔진 화면으로 튀지 않음)', '비 오는 날 홍보 문구' in chips and chips.index('비 오는 날 홍보 문구') < chips.index('오늘 브리핑') and '이 날씨로 홍보 문구 받기' in wl and len(st['asks']) == 1 and '현재 3도 비' in sent and '최고 8도' in sent and '최저 -1도' in sent and '없는 행사' in sent and wh == '#/home' and not errs, {'칩': chips, '날씨 칸 링크': wl, '보낸 글': sent[:200], '주소': wh}); await c.close()
+        lk = await pg.evaluate("[...document.querySelectorAll('#view .msg a.btn')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href'))")
+        check('R08 비 오는 날: 첫 화면에 "비 오는 날 홍보 문구" 칩이 나오고(급한 일 칩 다음, 기본 칩보다 앞), 누르면 받은 날씨 값(3도·비·최고 8도·최저 -1도)을 그대로 넣어 AI에게 묻고, 답 아래에 "홍보엔진 열기"(이미지·영상 만들기)가 붙는다', '비 오는 날 홍보 문구' in chips and chips.index('비 오는 날 홍보 문구') < chips.index('오늘 브리핑') and '이 날씨로 홍보 문구 받기' in wl and len(st['asks']) == 1 and '현재 3도 비' in sent and '최고 8도' in sent and '최저 -1도' in sent and '없는 행사' in sent and wh == '#/home' and any(x.endswith('|#/f/promo') and '홍보엔진' in x for x in lk) and not errs, {'바로 가기': lk, '칩': chips, '날씨 칸 링크': wl, '보낸 글': sent[:200], '주소': wh}); await c.close()
         c, pg, errs, st = await page(b, 390, 844, wx=True); await pg.wait_for_timeout(900)
         chips2 = await pg.evaluate("[...document.querySelectorAll('#below .chipb')].map(e=>e.innerText.trim())")
         await pg.click('.top [data-act=panel]')
