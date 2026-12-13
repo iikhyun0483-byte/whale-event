@@ -114,7 +114,7 @@ async def page(b, W, H, path='#/home', extra='', st=None, engine=False, wx=False
         st.setdefault('wx', []).append(route.request.url)
         if not wx: return await route.abort()
         one = lambda t, v, sym: {'time': TD + t, 'data': {'instant': {'details': {'air_temperature': v}}, 'next_1_hours': {'summary': {'symbol_code': sym}}}}
-        await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'properties': {'timeseries': [one('T03:00:00Z', 3.4, 'partlycloudy_day'), one('T06:00:00Z', 7.9, 'cloudy'), one('T09:00:00Z', -1.2, 'clearsky_night')]}}))
+        await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'properties': {'timeseries': [one('T03:00:00Z', 3.4, 'rain' if wx == 'rain' else 'partlycloudy_day'), one('T06:00:00Z', 7.9, 'cloudy'), one('T09:00:00Z', -1.2, 'clearsky_night')]}}))
     await c.route('**/api.met.no/**', met)
     async def fxr(route):
         st.setdefault('fx', []).append(route.request.url)
@@ -543,6 +543,62 @@ async def main():
         tm = await pg.evaluate("(()=>{const t=document.querySelector('.top'),r=t.getBoundingClientRect();const el=document.elementFromPoint(120,Math.round(r.top+r.height/2));return [getComputedStyle(t).backgroundColor,!!(el&&el.closest('.top'))]})()")
         await go(pg, '#/home', 400); th = await pg.evaluate("getComputedStyle(document.querySelector('.top')).backgroundColor")
         check('P06 내려 읽을 때 머리줄 아래로 글이 비쳐 겹치지 않는다(머리줄 바탕이 채워짐, PC·휴대폰). 빈 첫 화면만 투명', tb not in ('rgba(0, 0, 0, 0)', 'transparent') and tm[0] not in ('rgba(0, 0, 0, 0)', 'transparent') and tm[1] and th in ('rgba(0, 0, 0, 0)', 'transparent') and not errs, {'PC': tb, '휴대폰': tm, '빈 첫 화면': th}); await c.close()
+
+        # ── R 6차(12.13): 소리로 읽기·말로 주고받기 · 점검 전용 주소 · 날씨에 맞춘 홍보 문구 ──
+        VOX = """window.__utt=[];window.__srStarts=0;window.__cancel=0;
+        window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}};
+        Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,getVoices:()=>[{name:'Microsoft Heami',lang:'ko-KR'},{name:'Google 한국의',lang:'ko-KR'},{name:'English',lang:'en-US'}],cancel(){this.speaking=false;window.__cancel++},speak(u){this.speaking=true;window.__utt.push({t:u.text,v:u.voice&&u.voice.name,lang:u.lang});setTimeout(()=>{this.speaking=false;u.onend&&u.onend()},25)}}});
+        window.SpeechRecognition=class{constructor(){window.__sr=this}start(){window.__srStarts++;this.on=true}stop(){if(!this.on)return;this.on=false;setTimeout(()=>this.onend&&this.onend(),10)}};"""
+        SAYFIN = "(t)=>{window.__sr.onresult({results:[Object.assign([{transcript:t}],{isFinal:true})]})}"
+        c, pg, errs, st = await page(b, 1440, 900, extra=VOX); await pg.wait_for_timeout(300)
+        LONG = ' '.join(f'[검수] {i}번째 문장은 환율 1,325.5원처럼 소수점이 있어도 끊기지 않아야 해요.' for i in range(1, 41))
+        await pg.evaluate("t=>say(t)", LONG); await pg.wait_for_timeout(2600)
+        u = await pg.evaluate("window.__utt")
+        tot = sum(len(x['t']) for x in u)
+        check('R01 소리로 읽기: 1,700자 넘는 답을 문장 단위로 나눠 끝까지 읽는다(예전에는 800자에서 잘림). 소수점에서는 끊지 않고, 한국어 목소리를 고른다', len(u) == 40 and tot >= 1700 and all('1,325.5원' in x['t'] for x in u) and all(x['v'] == 'Google 한국의' and x['lang'] == 'ko-KR' for x in u) and max(len(x['t']) for x in u) <= 200 and not errs, {'조각': len(u), '글자': tot, '원문': len(LONG), '목소리': u[0]['v'] if u else None, '가장 긴 조각': max([len(x['t']) for x in u] or [0])})
+        await pg.evaluate("t=>{window.__utt=[];say(t);setTimeout(()=>say(t),60)}", LONG); await pg.wait_for_timeout(900)
+        u2 = await pg.evaluate("[window.__utt.length,SAYON]")
+        check('R02 읽는 중에 읽기 단추를 다시 누르면 멈춘다', 0 < u2[0] < 6 and u2[1] is False, u2)
+        m0 = await pg.evaluate("(()=>{document.getElementById('plusBtn').click();const v=document.getElementById('pmVoice');return [v.hidden,v.innerText.replace(/\\s+/g,' '),v.getAttribute('aria-pressed')]})()")
+        await pg.click('#pmVoice'); await pg.wait_for_timeout(300)
+        m1 = await pg.evaluate("(()=>{const on=(JSON.parse(localStorage.getItem('gw_os')||'{}')).voice;document.getElementById('plusBtn').click();const v=document.getElementById('pmVoice');const r=[on,v.innerText.replace(/\\s+/g,' '),v.getAttribute('aria-pressed'),document.getElementById('toast').innerText];document.getElementById('plusBtn').click();return r})()")
+        check('R03 입력창 + 메뉴에 "말로 주고받기" 켜기/끄기가 있고, 누르면 이 기기에 저장된다', m0[0] is False and '말로 주고받기 켜기' in m0[1] and m0[2] == 'false' and m1[0] is True and '말로 주고받기 끄기' in m1[1] and m1[2] == 'true' and '켰어요' in m1[3], {'전': m0, '후': m1})
+        await pg.evaluate("window.__utt=[];window.__srStarts=0"); await pg.click('#micBtn'); await pg.wait_for_timeout(150)
+        await pg.evaluate(SAYFIN, '할 일 알려줘'); await pg.wait_for_timeout(700)
+        early = len(st['asks'])
+        await pg.wait_for_timeout(3600)
+        v = await pg.evaluate("({utt:window.__utt.map(x=>x.t),starts:window.__srStarts,q:document.getElementById('q').value,msgs:[...document.querySelectorAll('#view .msg')].length,rec:!!REC})")
+        check('R04 말로 주고받기 켬: 말이 끝나고 1.6초 조용하면 저절로 보내고(그 전에는 안 보냄), 답을 소리로 읽은 뒤 마이크를 다시 연다', early == 0 and len(st['asks']) == 1 and st['asks'][0].get('q', st['asks'][0].get('question', '')) != None and any('할 일은 2개' in x for x in v['utt']) and v['starts'] == 2 and v['q'] == '' and v['rec'] and not errs, {'1.6초 전 보낸 수': early, 'AI 호출': len(st['asks']), '읽은 말': v['utt'][:2], '마이크 연 횟수': v['starts'], '입력칸': v['q']})
+        await pg.evaluate("window.__sr.stop()"); await pg.wait_for_timeout(200)
+        tq = await pg.evaluate("document.getElementById('toast').innerText")
+        check('R05 다시 열린 마이크에 말이 없어 닫혀도 알림을 띄우지 않고, 다시 보내지도 않는다', len(st['asks']) == 1 and not any(x in tq for x in ('허용', '들리지 않았어요', '켜지지 않았어요', '입력하지 못했어요')) and not await pg.evaluate("!!REC"), {'AI 호출': len(st['asks']), '알림': tq[:40]}); await c.close()
+        c, pg, errs, st = await page(b, 390, 844, extra=VOX); await pg.wait_for_timeout(300)
+        await pg.click('#micBtn'); await pg.wait_for_timeout(150); await pg.evaluate(SAYFIN, '할 일 알려줘'); await pg.wait_for_timeout(2600)
+        v0 = await pg.evaluate("({q:document.getElementById('q').value,utt:window.__utt.length,rec:!!REC})")
+        check('R06 말로 주고받기 끔(기본): 말해도 저절로 보내지 않고 입력칸에 글만 들어간다. 답을 저절로 읽지도 않는다', len(st['asks']) == 0 and v0['q'].strip() == '할 일 알려줘' and v0['utt'] == 0 and v0['rec'] and not errs, {'AI 호출': len(st['asks']), **v0}); await c.close()
+        # 점검 전용 주소
+        c, pg, errs, st = await page(b, 1440, 900, path='#/agent'); await pg.wait_for_timeout(500)
+        await pg.fill('#agN', '[검수] 밤 점검'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agW')
+        ad = await pg.evaluate("({u:document.getElementById('agU').value,w:document.getElementById('agW').value,t:document.querySelector('#dlg .dlg').innerText.replace(/\\s+/g,' ')})")
+        check('R07 연결 주소 창에 점검 전용 주소(주소 끝 /watch)가 같이 나오고 복사 단추가 있다', ad['w'] == ad['u'] + '/watch' and '/functions/v1/gw-mcp/gwa_' in ad['u'] and '점검 전용 주소 복사' in ad['t'] and not errs, {'주소 끝': ad['w'][-12:], '글': ad['t'][:120]}); await c.close()
+        # 날씨에 맞춘 홍보 문구
+        c, pg, errs, st = await page(b, 1512, 945, wx='rain'); await pg.wait_for_timeout(900)
+        chips = await pg.evaluate("[...document.querySelectorAll('#below .chipb')].map(e=>e.innerText.trim())")
+        wl = await pg.evaluate("[...document.querySelectorAll('#right .wxlink')].map(e=>e.innerText.trim())")
+        await pg.click('#below .chipb:has-text("홍보 문구")'); await pg.wait_for_timeout(1400)
+        sent = json.dumps(st['asks'][-1], ensure_ascii=False) if st['asks'] else ''
+        wh = await pg.evaluate("location.hash")
+        check('R08 비 오는 날: 첫 화면에 "비 오는 날 홍보 문구" 칩이 나오고(급한 일 칩 다음, 기본 칩보다 앞), 누르면 받은 날씨 값(3도·비·최고 8도·최저 -1도)을 그대로 넣어 AI에게 묻는다(홍보엔진 화면으로 튀지 않음)', '비 오는 날 홍보 문구' in chips and chips.index('비 오는 날 홍보 문구') < chips.index('오늘 브리핑') and '이 날씨로 홍보 문구 받기' in wl and len(st['asks']) == 1 and '현재 3도 비' in sent and '최고 8도' in sent and '최저 -1도' in sent and '없는 행사' in sent and wh == '#/home' and not errs, {'칩': chips, '날씨 칸 링크': wl, '보낸 글': sent[:200], '주소': wh}); await c.close()
+        c, pg, errs, st = await page(b, 390, 844, wx=True); await pg.wait_for_timeout(900)
+        chips2 = await pg.evaluate("[...document.querySelectorAll('#below .chipb')].map(e=>e.innerText.trim())")
+        await pg.click('.top [data-act=panel]')
+        await pg.wait_for_timeout(500)
+        opened = await pg.evaluate("document.getElementById('right').classList.contains('open')")
+        if opened:
+            await pg.click('#right .wxlink[data-act=wxpromo]'); await pg.wait_for_timeout(1500)
+        st2 = await pg.evaluate("({open:document.getElementById('right').classList.contains('open'),scrim:!document.getElementById('scrim').hidden,msgs:document.querySelectorAll('#view .msg').length,ov:OV.length})")
+        sent2 = json.dumps(st['asks'][-1], ensure_ascii=False) if st['asks'] else ''
+        check('R09 보통 날씨(구름 조금)에는 칩이 끼어들지 않는다. 휴대폰 오른쪽 창의 날씨 칸 링크로도 물을 수 있고, 누르면 창이 닫히고 대화가 보인다', not any('홍보 문구' in x for x in chips2) and opened and not st2['open'] and not st2['scrim'] and st2['msgs'] >= 2 and '현재 3도 구름 조금' in sent2 and not errs, {'칩': chips2, '창 열림': opened, '뒤': st2, '보낸 글': sent2[:120]}); await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(main())

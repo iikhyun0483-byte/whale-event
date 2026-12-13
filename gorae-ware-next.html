@@ -312,7 +312,7 @@ body.side-off .allbox .fi4{display:inline-grid!important}
 /* 첫 화면 브리핑 한 줄 · 새로 온 말 · 날씨 글자 단추 */
 .sub1 a{color:inherit;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}.sub1 a:hover{text-decoration-color:currentColor}.sub1 a.hot{color:var(--danger-fg)}
 @keyframes msgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.msg.new{animation:msgin .22s ease-out both}
-.wx .big{white-space:nowrap}.wxlink{white-space:nowrap;font:500 12px/1.4 var(--font);color:var(--text-secondary);text-decoration:underline;text-underline-offset:2px;min-height:28px;margin-top:2px}.wxlink:hover{color:var(--text-primary)}
+.wx .big{white-space:nowrap}.wxl{display:flex;flex-wrap:wrap;gap:0 var(--s-3)}.wxlink{white-space:nowrap;font:500 12px/1.4 var(--font);color:var(--text-secondary);text-decoration:underline;text-underline-offset:2px;min-height:28px;margin-top:2px}.wxlink:hover{color:var(--text-primary)}
 /* 에이전트 메뉴는 따로 눈에 띄게 */
 .side .nav.agent{background:var(--brand-weak);color:var(--brand-ink)}.nav.agent>svg{fill:currentColor;stroke-linejoin:round}.side .nav.agent:hover,.side .nav.agent[aria-current]{background:var(--brand-subtle)}.atag{margin-left:auto;font:700 10px/1 var(--font);letter-spacing:.04em;border:1px solid currentColor;border-radius:var(--r-full);padding:2px 6px;opacity:.7}body.side-off .atag{display:none}
 /* 일정 한 줄 넣기 */
@@ -421,7 +421,7 @@ body:not(.home-empty) .top{background:var(--bg-surface)}
     <div id="view"><div class="wrap"><div class="skeleton" style="height:240px;border-radius:var(--r-lg)"></div></div></div>
     <div id="fwrap"></div>
     <div id="composer">
-      <form id="ask"><span class="plusw"><button type="button" class="tap plus" id="plusBtn" data-act="plus" aria-label="파일·사진 첨부" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="pmenu" id="pmenu" role="menu" hidden><button type="button" role="menuitem" data-act="pickFile">파일 올리기<small>엑셀·PDF·사진, 여러 개 가능</small></button><button type="button" role="menuitem" data-act="pickCam">사진 찍기<small>휴대폰 카메라</small></button></span></span><input type="file" id="cfile" multiple hidden><input type="file" id="ccam" accept="image/*" capture="environment" hidden><span class="face"><img src="ds/gorae/face2.webp" alt="고래 대기 중"><i class="live"></i></span>
+      <form id="ask"><span class="plusw"><button type="button" class="tap plus" id="plusBtn" data-act="plus" aria-label="파일·사진 첨부" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="pmenu" id="pmenu" role="menu" hidden><button type="button" role="menuitem" data-act="pickFile">파일 올리기<small>엑셀·PDF·사진, 여러 개 가능</small></button><button type="button" role="menuitem" data-act="pickCam">사진 찍기<small>휴대폰 카메라</small></button><button type="button" role="menuitem" data-act="voiceTog" id="pmVoice" aria-pressed="false" hidden>말로 주고받기 켜기<small>답을 소리로 읽고, 말이 끝나면 바로 보내요</small></button></span></span><input type="file" id="cfile" multiple hidden><input type="file" id="ccam" accept="image/*" capture="environment" hidden><span class="face"><img src="ds/gorae/face2.webp" alt="고래 대기 중"><i class="live"></i></span>
         <div class="qcol"><span class="ctx" id="ctx" hidden></span><label class="sr" for="q">고래에게 물어보기</label><textarea id="q" rows="1" maxlength="2000" autocomplete="off" placeholder="고래에게 물어보기"></textarea></div>
         <button type="button" class="tap mic" id="micBtn" data-act="mic" aria-label="말로 입력" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="go tap" id="goBtn" aria-label="보내기" title="보내기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -942,7 +942,7 @@ function drawRight(force){const ae=document.activeElement;if(!force&&ae&&ae.clos
   const dueAll=D.tasks.filter(t=>isOpen(t)&&t.due&&t.due<=today()&&!isUrgent(t)).sort(byDue);
   const asked=D.tasks.filter(t=>t.requester===ME&&t.owner&&t.owner!==ME&&(isOpen(t)||td(t))).sort((a,b)=>(a.status==='완료')-(b.status==='완료')||byDue(a,b));
   const urg=D.tasks.filter(t=>isOpen(t)&&isUrgent(t));
-  $('right').innerHTML=topBtn+rTabs()+(UI.rtab==='gorae'?goraeLog():`<div class="wx"><div class="r1">${wxIcon()}<div style="flex:1"><div class="big">${WX&&WX.t!=null?`${WX.t}° ${esc(WX.k)}`:'날씨'}</div><div class="sub b3">${WX&&WX.t!=null?`${esc(WX.where)} · 최고 ${WX.mx}° 최저 ${WX.mn}°<br>${hm(WX.at)} 받음${WX.old?' (새로 받지 못함)':''}`:WX&&WX.err?esc(WX.err):'불러오는 중'}</div>${WX&&WX.def?'<button class="wxlink" data-act="wx">내 위치로 바꾸기</button>':''}</div>
+  $('right').innerHTML=topBtn+rTabs()+(UI.rtab==='gorae'?goraeLog():`<div class="wx"><div class="r1">${wxIcon()}<div style="flex:1"><div class="big">${WX&&WX.t!=null?`${WX.t}° ${esc(WX.k)}`:'날씨'}</div><div class="sub b3">${WX&&WX.t!=null?`${esc(WX.where)} · 최고 ${WX.mx}° 최저 ${WX.mn}°<br>${hm(WX.at)} 받음${WX.old?' (새로 받지 못함)':''}`:WX&&WX.err?esc(WX.err):'불러오는 중'}</div><div class="wxl">${WX&&WX.def?'<button class="wxlink" data-act="wx">내 위치로 바꾸기</button>':''}${WX&&WX.t!=null?'<button class="wxlink" data-act="wxpromo">이 날씨로 홍보 문구 받기</button>':''}</div></div>
   <div style="text-align:right"><div class="big">${hm(now)}</div><div class="sub b3">${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')} (${'일월화수목금토'[now.getDay()]})</div></div></div>
   <div><b class="b3">${y}년 ${m+1}월</b><div class="cal" role="group" aria-label="${y}년 ${m+1}월 달력">${cal}</div><div class="sub" style="font:var(--t-caption);margin-top:var(--s-2)">빨간 점은 할 일 기한 · 날짜를 누르면 그날 일정</div><div class="lbl" style="margin-top:var(--s-3)">일정 한 줄로 넣기</div>${evqForm('')}</div></div>
   ${fxCard()}
@@ -965,7 +965,7 @@ async function weather(askNow){const pos=store.get('wxpos',null),use=pos||WX_DEF
   try{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${use[0].toFixed(2)}&lon=${use[1].toFixed(2)}`);if(!r.ok)throw Error('날씨 '+r.status);const ts=(await r.json()).properties.timeseries,n=ts[0].data,d0=today(),day=ts.filter(x=>new Date(new Date(x.time).getTime()+9*36e5).toISOString().slice(0,10)===d0).map(x=>x.data.instant.details.air_temperature);
     const c=(n.next_1_hours||n.next_6_hours||{summary:{}}).summary.symbol_code||'';WX={t:Math.round(n.instant.details.air_temperature),k:WXK(c),mx:Math.round(Math.max(...day)),mn:Math.round(Math.min(...day)),where:pos?'지금 있는 곳':WX_DEF[2]+' 기준',def:!pos,at:Date.now()};WX_AT=Date.now()}
   catch(e){if(WX&&WX.t!=null)WX.old=true;else WX={err:'날씨를 받지 못했어요. 20분 뒤 다시 받아요',def:!pos}}
-  drawRight()}
+  drawRight();drawBelow()}
 // 환율: 달러·유로·엔·파운드·위안 → 원. 은행 살 때·팔 때 값이 아니라 기준환율이고, 하루 한 번(유럽 시각 오후) 바뀐다
 let FX=null,FX_AT=0;const FX_CUR=[['usd','미국 달러','1달러'],['eur','유로','1유로'],['jpy','일본 엔','100엔'],['gbp','영국 파운드','1파운드'],['cny','중국 위안','1위안']];
 async function fxLoad(){try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,EUR,JPY,GBP,CNY');if(!r.ok)throw Error('환율 '+r.status);const j=await r.json(),R=j.rates||{},k=+R.KRW;if(!(k>0)||!j.date)throw Error('환율 자료가 비어 있어요');
@@ -1019,13 +1019,23 @@ async function localAnswer(q){const w=frameWin();try{if(!w||typeof w.goraeLocal!
     return m}catch(e){return null}}
 function openIntent(q){const Q=String(q).replace(/\s/g,'');if(!/열어|보여줘|가자|이동|띄워/.test(Q)||!Array.isArray(D.menu))return '';for(const g of D.menu)for(const it of g[1])if(Q.includes(it[1].replace(/\s/g,'')))return it[0];return ''}
 const voiceOn=()=>!!((store.get('os',{})||{}).voice);
-function say(t){try{if(!window.speechSynthesis){toast('이 기기는 소리로 읽어 주지 못해요');return}if(speechSynthesis.speaking){speechSynthesis.cancel();return}const u=new SpeechSynthesisUtterance(String(t||'').replace(/[·•]/g,',').slice(0,800));u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
+// 소리로 읽기: 문장 단위로 끊어 차례로 읽는다(긴 답이 중간에 끊기지 않게). 기기에 있는 한국어 목소리 가운데 가장 자연스러운 것을 고른다
+let SAYQ=[],SAYON=false;
+const sayVoice=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang||''));if(!v.length)return null;const f=re=>v.find(x=>re.test(x.name||''));return f(/Natural|Neural|Online/i)||f(/Google/i)||f(/Yuna|유나/i)||v[0]}catch(e){return null}};
+const sayClean=t=>String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/https?:\/\/\S+/g,' 링크 ').replace(/[*_#`>|~]/g,' ').replace(/[·•]/g,', ').replace(/[ \t]+/g,' ').trim();
+function sayParts(t){const x=sayClean(t).slice(0,4000),out=[];let cur='';for(let i=0;i<x.length;i++){const ch=x[i];cur+=ch;if(ch==='\n'||(/[.!?…]/.test(ch)&&(i+1>=x.length||/\s/.test(x[i+1])))||(cur.length>=180&&ch===' ')){if(cur.trim())out.push(cur.trim());cur=''}}if(cur.trim())out.push(cur.trim());return out}
+function sayStop(){SAYQ=[];SAYON=false;try{speechSynthesis.cancel()}catch(e){}}
+function say(t,after){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast('이 기기는 소리로 읽어 주지 못해요');return}if(SAYON||speechSynthesis.speaking){sayStop();return}
+  SAYQ=sayParts(t);if(!SAYQ.length)return;SAYON=true;const v=sayVoice();
+  const next=()=>{if(!SAYON)return;const one=SAYQ.shift();if(one==null){SAYON=false;if(after)after();return}const u=new SpeechSynthesisUtterance(one);u.lang='ko-KR';if(v)u.voice=v;u.onend=next;u.onerror=()=>{SAYON=false;SAYQ=[]};speechSynthesis.speak(u)};next()}catch(e){SAYON=false}}
+// 말로 주고받기를 켰을 때: 답을 소리로 읽고, 말로 물은 질문이었다면 다 읽은 뒤 마이크를 다시 연다(말이 없으면 조용히 닫힘)
+function sayAuto(t){const v=VOICED;VOICED=false;if(!window.speechSynthesis)return;sayStop();say(t,()=>{if(v&&voiceOn()&&SR&&!REC&&!BUSY)micStart(true)})}
 async function askGorae(q,opt){if(BUSY)return;const ctx=(opt&&opt.ctx)||'',from=ctx&&/^#\/[a-z]/.test(location.hash)?location.hash:'',rule=parseRule(q);
   if(rule){CHAT.push({role:'user',text:q,ctx,from});const c=newCard(rule.type,rule.v);CHAT.push({role:'gorae',text:KIND[rule.type].name+' 요청으로 알아들었어요. 칸을 확인하고 보내 주세요.',action:c});if(parse().p!=='home')nav('#/home');else draw();return}
   {const fa=fxAnswer(q);if(fa){CHAT.push({role:'user',text:q,ctx,from});CHAT.push({role:'gorae',text:fa,local:true,used:['환율']});if(parse().p!=='home')nav('#/home');else draw();queueSave();return}}
   const mo=openIntent(q);if(mo){nav('#/f/'+mo);return}
   BUSY=true;CHAT.push({role:'user',text:q,ctx,from});const w={role:'gorae',text:'',wait:true,ai:true};CHAT.push(w);if(parse().p!=='home')nav('#/home');else draw();
-  if(!(opt&&opt.ai)){const loc=await localAnswer(q);if(loc){Object.assign(w,loc,{wait:false,ai:false});BUSY=false;if(voiceOn())say(w.text);draw();return}}
+  if(!(opt&&opt.ai)){const loc=await localAnswer(q);if(loc){Object.assign(w,loc,{wait:false,ai:false});BUSY=false;if(voiceOn())sayAuto(w.text);draw();return}}
   return askCore(ctx?`(${ctx} 화면에서 물음) ${q}`:q,null,w)}
 // 고래 AI 부르기: Claude 판(gw-gorae2)에 먼저 묻는다. 그 함수가 {useOld:true}(키 없음·하루 한도·Claude 실패)를 주거나 응답이 없으면 예전 함수(gw-gorae)에 같은 질문을 다시 묻는다.
 // 키가 없다는 답을 받으면 10분, Claude가 실패했다는 답을 받으면 2분 동안은 예전 함수로 바로 간다(헛걸음 줄이기)
@@ -1047,7 +1057,7 @@ async function askCore(q,att,w){BUSY=true;w.ai=true;w.wait=true;AC=new AbortCont
     else if(e.status===429||/429|quota/i.test(msg))w.text='지금 질문이 몰려 잠시 막혔어요. 1분 뒤에 "다시 답하기"를 눌러 주세요.';
     else if(e.status>=500||/timeout|시간 초과/i.test(msg))w.text='고래 서버가 응답하지 않았어요. 잠시 뒤 "다시 답하기"를 눌러 주세요. 급하면 왼쪽 업무에서 직접 넣을 수 있어요.';
     else w.text='고래가 답하지 못했어요. 이유: '+msg+' · "다시 답하기"를 누르거나 왼쪽 업무에서 직접 넣을 수 있어요.'}
-  clearInterval(tm);AC=null;w.wait=false;BUSY=false;if(!w.err&&voiceOn())say(w.text);draw()}
+  clearInterval(tm);AC=null;w.wait=false;BUSY=false;if(!w.err&&voiceOn())sayAuto(w.text);draw()}
 
 // ── 대화 기록: 서버 기능(gw_chat_*)이 있으면 서버에, 없으면 이 기기에 보관한다. 새로고침해도 이어진다 ──
 let CHAT_ID=null,CHATS=[],CHAT_SRV=null,SAVE_T=null,SAVED='',SAVING=false;
@@ -1201,11 +1211,14 @@ function ensureFrame(x){const want='#/'+(x||'home');let fr=$('fframe');
 
 // ── 홈 단추: 뻔한 예시 대신 지금 내 일에서 뽑는다 ──
 let HOMECHIPS=[];
+// 날씨가 눈에 띄는 날(비·눈·천둥, 최고 30도 이상, 최저 영하 5도 이하)에는 첫 화면에 홍보 문구 칩을 먼저 내놓는다
+const wxMood=()=>!WX||WX.t==null?'':/천둥|비/.test(WX.k)?'비 오는 날':/눈/.test(WX.k)?'눈 오는 날':WX.mx>=30?'더운 날':WX.mn<=-5?'추운 날':'';
 function homeChips(){const td=today(),mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),due=mine.filter(t=>t.due&&t.due<=td),urg=D.tasks.filter(t=>isOpen(t)&&isUrgent(t)),asked=mine.filter(t=>t.requester&&t.requester!==ME),camps=(D.camps||[]).filter(c=>c.open),c=[];
   if(urg.length)c.push({t:`긴급 ${urg.length}건 보기`,go:'#/c/urgent',hot:1});
   if(due.length)c.push({t:`오늘까지 할 일 ${due.length}건`,q:'오늘까지인 내 할 일 알려줘'});
   if(asked.length)c.push({t:`나에게 온 요청 ${asked.length}건`,q:'나에게 온 요청 알려줘'});
   if(camps.length)c.push({t:`모으는 중인 주문 ${camps.length}건`,go:'#/c/event'});
+  {const w=wxMood();if(w&&c.length<4)c.push({t:w+' 홍보 문구',wx:1})}
   for(const b of [{t:'오늘 브리핑',q:'오늘 브리핑'},{t:'내 할 일 알려줘',q:'내 할 일 알려줘'},{t:'지난달 매출 순위',q:'지난달 매출 순위 알려줘'},{t:'할 일 넣기',fill:'할 일로 넣어줘: '},{t:'공지 올리기',fill:'공지 올려줘: '}]){if(c.length>=4)break;c.push(b)}
   return c.slice(0,4)}
 function briefLine(mine,late){const td=today(),ev=(D.events||[]).filter(e=>e.at_date===td&&!e.hidden).length,urg=D.tasks.filter(t=>isOpen(t)&&isUrgent(t)).length,prop=INBOX.length+waitCards().length;
@@ -1240,8 +1253,8 @@ const FORMS={
  async post(f){const b=f.elements.body.value.trim();if(!b){toast('글을 적어 주세요');return false}await rpc('gw_post_message',{p_channel:UI.ch,p_who:ME,p_body:b});f.reset();await load(['msgs']);toast('글을 올렸어요')},
 async agentnew(f){const name=f.elements.name.value.trim();if(!name){toast('에이전트 이름을 적어 주세요');f.elements.name.focus();return false}
   const r=await rpc('gw_agent_create',{p:{name,who:ME}});if(!r||!r.key)throw Error('주소를 만들지 못했어요');f.reset();await agentsLoad();const url=SB+'/functions/v1/gw-mcp/'+r.key;
-  $('dlg').innerHTML=`<div class="dlg" data-keep="1" role="dialog" aria-modal="true" aria-labelledby="agT"><div><h2 id="agT">${esc(name)} 연결 주소</h2><p class="sub b3" style="margin:0">지금 한 번만 보여요. 복사해서 에이전트의 MCP 서버 주소 칸에 붙여 넣으세요.</p><textarea class="inp" id="agU" readonly rows="3" aria-label="연결 주소">${esc(url)}</textarea><button class="btn primary" id="ag1">주소 복사</button><p class="sub b3" style="margin:0">Claude에서는 커넥터 설정의 "맞춤 커넥터 추가"에 이 주소를 넣어요.</p><button class="btn ghost" id="ag2" data-dx>닫기</button></div></div>`;
-  $('ag1').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('주소를 복사했어요')}catch(e){$('agU').select()}};$('ag2').onclick=()=>{$('dlg').innerHTML=''};$('agU').focus();$('agU').select();return false},
+  $('dlg').innerHTML=`<div class="dlg" data-keep="1" role="dialog" aria-modal="true" aria-labelledby="agT"><div><h2 id="agT">${esc(name)} 연결 주소</h2><p class="sub b3" style="margin:0">지금 한 번만 보여요. 복사해서 에이전트의 MCP 서버 주소 칸에 붙여 넣으세요.</p><textarea class="inp" id="agU" readonly rows="3" aria-label="연결 주소">${esc(url)}</textarea><button class="btn primary" id="ag1">주소 복사</button><p class="sub b3" style="margin:0">Claude에서는 커넥터 설정의 "맞춤 커넥터 추가"에 이 주소를 넣어요.</p><div class="lbl" style="margin-top:var(--s-2)">점검 전용 주소</div><p class="sub b3" style="margin:0">정해진 시간마다 점검만 시킬 때 쓰세요. 점검·할 일 제안·제안 결과 보기 세 가지만 열려서, 매번 읽는 양이 줄어요.</p><textarea class="inp" id="agW" readonly rows="3" aria-label="점검 전용 주소">${esc(url)}/watch</textarea><button class="btn secondary" id="ag3">점검 전용 주소 복사</button><button class="btn ghost" id="ag2" data-dx>닫기</button></div></div>`;
+  $('ag1').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('주소를 복사했어요')}catch(e){$('agU').select()}};$('ag3').onclick=async()=>{try{await navigator.clipboard.writeText(url+'/watch');toast('점검 전용 주소를 복사했어요')}catch(e){$('agW').select()}};$('ag2').onclick=()=>{$('dlg').innerHTML=''};$('agU').focus();$('agU').select();return false},
  async evq(f){const line=f.elements.line.value.trim(),p=parseWhen(line,f.dataset.d||today());if(!line){toast('일정을 한 줄로 적어 주세요. 예: 내일 오후 3시 회의');f.elements.line.focus();return false}if(!p.title){toast('무슨 일정인지도 적어 주세요');f.elements.line.focus();return false}
   try{await rpc('gw_event_save',{p:{at_date:p.date,at_time:p.time,end_time:p.end,title:p.title.slice(0,120),place:'',memo:'',owner:ME,who_with:[]}});f.reset();await load(['events','log']);draw();drawRight(true);toast('일정을 넣었어요 · '+whenText(p),null,'',true)}catch(e){toast('일정을 넣지 못했어요. '+e.message)}return false},
  async event(f){const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('일정 제목을 적어 주세요');f.elements.title.focus();return false}try{await rpc('gw_event_save',{p:{at_date:v.at_date,at_time:v.at_time||null,end_time:v.end_time||null,title:v.title.trim(),place:(v.place||'').trim(),memo:(v.memo||'').trim(),owner:v.owner||ME,who_with:[]}});await load(['events','log']);draw();toast('일정을 넣었어요')}catch(e){toast('일정을 넣지 못했어요. '+e.message)}return false}, async help(f){const full=f.elements.title.value.trim();if(!full){toast('무엇이 안 풀리는지 적어 주세요');f.elements.title.focus();return false}const first=full.split('\n')[0].trim(),t=first.length>190?first.slice(0,189)+'…':first,dt=full!==t?full:'';const r=await rpc('gw_block_save',{p:{action:'create',kind:'업무',title:t,detail:dt,who:ME}});f.reset();await load(['blocks','log']);toast('도움을 요청했어요. 맡을 사람을 정해 주세요');if(r&&r.id)nav('#/help/'+r.id)},
@@ -1258,7 +1271,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='ask'){e
   const k=f.dataset&&f.dataset.form;if(!k)return;e.preventDefault();const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
   let ok=true;try{ok=(await FORMS[k](f))!==false}catch(err){ok=false;toast('하지 못했어요. '+err.message+' 다시 눌러 주세요')}if(b)b.disabled=false;if(ok)draw()}); // 빈 칸·오류면 다시 그리지 않는다(적은 내용 보존)
 const ACTS={
- go:b=>{nav(b.dataset.to)},plus:()=>pmenu($('pmenu').hidden),pickFile:()=>{pmenu(false);$('cfile').click()},pickCam:()=>{pmenu(false);$('ccam').click()},mic:()=>REC?micStop():micStart(),actno:b=>{CHAT[+b.dataset.i].acts[+b.dataset.j].cancel=true;draw()},
+ go:b=>{nav(b.dataset.to)},plus:()=>pmenu($('pmenu').hidden),pickFile:()=>{pmenu(false);$('cfile').click()},pickCam:()=>{pmenu(false);$('ccam').click()},voiceTog:()=>{const o=store.get('os',{})||{};o.voice=!o.voice;store.set('os',o);pmenu(false);if(!o.voice){sayStop();VOICED=false}toast(o.voice?'말로 주고받기를 켰어요. 답을 소리로 읽고, 마이크로 말하면 말이 끝날 때 바로 보내요':'말로 주고받기를 껐어요')},mic:()=>{VOICED=false;REC?micStop():micStart()},actno:b=>{CHAT[+b.dataset.i].acts[+b.dataset.j].cancel=true;draw()},
  actundo:async b=>{const a=CHAT[+b.dataset.i].acts[+b.dataset.j],k=ACTX[a.act];if(k.undoAsk&&!(await ask2(k.undoAsk,k.undoLabel,true)))return;b.disabled=true;try{await k.undo(a.v,a.res||{});a.undone=true;await load(k.reload||['log']);toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요. '+e.message);b.disabled=false}draw()},
  gapdev:async b=>{const g=(D.gaps||[]).find(x=>x.id==b.dataset.id);if(!g)return;const to=ownersOf('dev').find(n=>n!==ME)||ownersOf('dev')[0];if(!to){toast('개발요청 담당을 먼저 정해 주세요');nav('#/c/dev');return}b.disabled=true;try{await rpc('gw_request_create',{p:{title:'고래가 하게 만들기: '+g.gap.slice(0,120),memo:'처음 요청: '+g.q+'\n요청한 사람: '+(g.who||'')+'\n(고래가 못 한 일 목록에서 보냄)',stage:'개발요청',to,who:ME,kind:'업무 요청'}});await rpc('gw_gorae_gap_done',{p_id:g.id,p_who:ME});await load(['gaps','tasks','log']);toast(full(to)+'님께 개발요청으로 보냈어요')}catch(e){toast('보내지 못했어요. '+e.message);b.disabled=false}draw()},
  gapok:async b=>{b.disabled=true;try{await rpc('gw_gorae_gap_done',{p_id:+b.dataset.id,p_who:ME});await load(['gaps','log']);toast('처리했어요로 표시했어요')}catch(e){toast('바꾸지 못했어요. '+e.message);b.disabled=false}draw()},
@@ -1282,7 +1295,7 @@ const ACTS={
  inboxopen:b=>{const v=INBOX.find(z=>String(z.id)===b.dataset.id);if(!v)return;if(CHAT.some(m=>String(m.inbox)===String(v.id))){nav('#/home');return}const r=agentPropose(v.tool,v.args||{},v.agent_name||'외부 에이전트');if(!r.ok){toast(r.msg||'카드를 열지 못했어요');return}if(r.card)CHAT[CHAT.length-1].inbox=v.id},
  inboxno:async b=>{b.disabled=true;try{await rpc('gw_agent_inbox_decide',{p_id:+b.dataset.id,p:{status:'거절',who:ME,result:''}});await agentsLoad();toast('거절했어요')}catch(e){b.disabled=false;toast('하지 못했어요. '+e.message)}},
  agtoggle:async b=>{b.disabled=true;try{await rpc('gw_agent_set',{p_id:+b.dataset.id,p:{active:b.dataset.on!=='1',who:ME}});await agentsLoad();toast(b.dataset.on==='1'?'껐어요. 이 주소로는 더 들어오지 못해요':'다시 켰어요')}catch(e){b.disabled=false;toast('바꾸지 못했어요. '+e.message)}},acard:b=>{const r=agentPropose('gw_'+b.dataset.n,{},'');if(!r.ok)toast(r.msg||'카드를 열지 못했어요')},cc:()=>{openCC()},sgrp:b=>{const s=store.get('sgrp',{});s[b.dataset.g]=!s[b.dataset.g];store.set('sgrp',s);drawSide();const n=document.querySelector(`#side [data-act=sgrp][data-g="${b.dataset.g}"]`);n&&n.focus()},chatopen:b=>{chatOpen(b.dataset.id)},pal:b=>{palOpen(b.dataset.pre?{only:b.dataset.pre}:null)},noctx:()=>{UI.noctx=true;ctxSync();$('q').focus()},rtabsel:b=>{UI.rtab=b.dataset.t;drawRight()},
- chip:b=>{const c=HOMECHIPS[+b.dataset.k];if(!c)return;if(c.go)nav(c.go);else if(c.fill){const q=$('q');q.value=c.fill;q.focus()}else askGorae(c.q,{ctx:''})},
+ chip:b=>{const c=HOMECHIPS[+b.dataset.k];if(!c)return;if(c.wx)ACTS.wxpromo();else if(c.go)nav(c.go);else if(c.fill){const q=$('q');q.value=c.fill;q.focus()}else askGorae(c.q,{ctx:''})},
  mcopy:async b=>{const m=CHAT[+b.dataset.i];if(!m)return;try{await navigator.clipboard.writeText(m.text||'');toast('답을 복사했어요')}catch(e){toast('복사하지 못했어요. 글자를 길게 눌러 복사해 주세요')}},
  regen:b=>{if(BUSY)return;const i=+b.dataset.i,u=CHAT[i-1];if(!u||u.role!=='user'||i!==CHAT.length-1)return;CHAT.pop();const w={role:'gorae',text:'',wait:true,ai:true};CHAT.push(w);askCore(u.ctx?`(${u.ctx} 화면에서 물음) ${u.text}`:u.text,null,w)},
  vote:b=>{const m=CHAT[+b.dataset.i];if(!m)return;const v=b.dataset.v;m.vote=m.vote===v?'':v;draw();if(m.vote==='down')toast('아쉬운 점을 고래웨어 의견으로 보낼까요?',async()=>{const u=CHAT[+b.dataset.i-1];try{await rpc('gw_feedback_add',{p:{who:ME,kind:'불편해요',area:'고래 AI 답',body:'고래 답이 아쉬워요.\n질문: '+String((u&&u.text)||'').slice(0,500)+'\n답: '+String(m.text||'').slice(0,1500)}});toast('의견으로 보냈어요')}catch(e){toast('보내지 못했어요. '+e.message)}},'의견 보내기');else if(m.vote==='up')toast('고마워요. 기록해 둘게요')},
@@ -1296,6 +1309,7 @@ const ACTS={
  cfundo:async b=>{const c=CHAT[+b.dataset.i].action;b.disabled=true;try{const t=D.tasks.find(x=>x.id==c.id);if(t&&t.req_kind)await rpc('gw_request_answer',{p_id:c.id,p_action:'취소',p_reason:'보낸 사람이 되돌림',p_who:ME});else if(t)await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:'숨김',who:ME}});c.undone=true;await load(['tasks','log']);toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요. '+e.message)}draw()},
  copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='복사했어요'}catch{toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요')}},
  evdel:async b=>{if(!(await ask2('이 일정을 지울까요? 숨겨지고 기록은 남아요.','지우기',true)))return;try{await rpc('gw_event_hide',{p_id:+b.dataset.id});await load(['events','log']);draw();toast('일정을 지웠어요')}catch(e){toast('지우지 못했어요. '+e.message)}}, day:b=>{nav('#/day/'+b.dataset.d)}, rhide:()=>{if(innerWidth<=1100){$('right').classList.remove('open');$('scrim').hidden=true;return}document.body.classList.add('right-off');store.set('rightoff',true);const t=$('rtab');if(t){t.hidden=false;t.focus()}},rshow:()=>{document.body.classList.remove('right-off');store.set('rightoff',false);const t=$('rtab');if(t)t.hidden=true;if(innerWidth<=1100){$('right').classList.add('open');$('scrim').hidden=false;$('side').classList.remove('open')}},wx:()=>weather(true),menu:()=>{if(innerWidth>760){const off=document.body.classList.toggle('side-off');store.set('sideoff',off);$('mbtn').setAttribute('aria-label',off?'메뉴 펼치기':'메뉴 열기');if(!off){const f=document.querySelector('.side .fold');f&&f.focus()}else $('mbtn').focus();return}const o=$('side').classList.toggle('open');$('scrim').hidden=!o;$('right').classList.remove('open')},panel:()=>{if(innerWidth>1100){ACTS.rshow&&ACTS.rshow();return}document.body.classList.remove('right-off');const o=$('right').classList.toggle('open');$('scrim').hidden=!o;$('side').classList.remove('open')},
+ wxpromo:()=>{if(!WX||WX.t==null){toast('날씨를 아직 받지 못했어요');return}ACTS.closeAll();askGorae(`지금 날씨에 맞춘 매장 홍보 문구 3개를 써 줘. 날씨: ${WX.where} 현재 ${WX.t}도 ${WX.k}, 오늘 최고 ${WX.mx}도·최저 ${WX.mn}도(${hm(WX.at)} 받음). 조건: 문자나 인스타그램에 바로 올릴 수 있게 각각 두 줄 이내, 날씨와 어울리는 주류·안주를 권하는 내용, 실제로 없는 행사·가격·할인은 쓰지 말 것.`,{ai:true})},
  closeAll:()=>{$('side').classList.remove('open');$('right').classList.remove('open');$('scrim').hidden=true;ovSync()},
  back:()=>goBack(),palclose:()=>palClose(),
  pwho:b=>{UI.planWho=b.dataset.n;UI.area=-1;draw()},area:b=>{UI.area=UI.area===+b.dataset.i?-1:+b.dataset.i;draw()},
@@ -1394,16 +1408,18 @@ document.addEventListener('dragover',e=>{if(!hasFiles(e)||parse().p==='files'||$
 document.addEventListener('dragleave',e=>{if(!hasFiles(e)||parse().p==='files')return;DRAGN=Math.max(0,DRAGN-1);if(!DRAGN)$('dropov').hidden=true});
 document.addEventListener('drop',e=>{if(!hasFiles(e)||parse().p==='files'||$('app').hidden)return;e.preventDefault();DRAGN=0;$('dropov').hidden=true;attachFiles(e.dataTransfer.files)});
 // + 메뉴와 말로 입력
-const pmenu=open=>{const m=$('pmenu'),b=$('plusBtn');if(!m)return;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){ovOpen('pmenu',()=>pmenu(false));const f=m.querySelector('button');f&&f.focus()}else ovShut('pmenu')};
+const voiceLabel=()=>{const v=$('pmVoice');if(!v)return;v.hidden=!window.speechSynthesis;const on=voiceOn();v.setAttribute('aria-pressed',String(on));v.firstChild.nodeValue=on?'말로 주고받기 끄기':'말로 주고받기 켜기'};
+const pmenu=open=>{const m=$('pmenu'),b=$('plusBtn');if(!m)return;if(open)voiceLabel();m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){ovOpen('pmenu',()=>pmenu(false));const f=m.querySelector('button');f&&f.focus()}else ovShut('pmenu')};
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.plusw'))pmenu(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pmenu')&&!$('pmenu').hidden){pmenu(false);$('plusBtn').focus()}});
 $('cfile').onchange=e=>{attachFiles(e.target.files);e.target.value=''};$('ccam').onchange=e=>{attachFiles(e.target.files);e.target.value=''};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null;if(SR)$('micBtn').hidden=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null,VT=0,VSEND=false,VOICED=false;if(SR)$('micBtn').hidden=false;
 function micStop(){if(REC){try{REC.stop()}catch{}}}
-function micStart(){if(!SR)return;const b=$('micBtn'),q=$('q'),base=q.value?q.value.replace(/\s*$/,' '):'';const t0=Date.now();let got=false,bad=false;REC=new SR();REC.lang='ko-KR';REC.interimResults=true;REC.continuous=true;
-  REC.onresult=e=>{got=true;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q.value=base+t;q.dispatchEvent(new Event('input'))};
-  REC.onerror=e=>{bad=true;toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크를 쓸 수 있게 허용해 주세요. 주소창 왼쪽 자물쇠 → 마이크 허용':e.error==='no-speech'?'목소리가 들리지 않았어요. 다시 눌러 말해 주세요':'말로 입력하지 못했어요. 다시 눌러 주세요')};
-  REC.onend=()=>{if(!got&&!bad&&Date.now()-t0<1500)toast('마이크가 켜지지 않았어요. 마이크 허용을 확인하고 다시 눌러 주세요');b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','말로 입력');REC=null;q.focus()};
-  try{REC.start();b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','듣는 중 · 누르면 멈춰요')}catch(e){toast('말로 입력하지 못했어요. 다시 눌러 주세요')}}
+// quiet: 답을 다 읽은 뒤 저절로 다시 연 마이크. 말이 없거나 허용이 안 돼도 알림을 띄우지 않는다
+function micStart(quiet){if(!SR||REC)return;if(SAYON)sayStop();const b=$('micBtn'),q=$('q'),base=q.value?q.value.replace(/\s*$/,' '):'';const t0=Date.now();let got=false,bad=false;REC=new SR();REC.lang='ko-KR';REC.interimResults=true;REC.continuous=true;
+  REC.onresult=e=>{got=true;let t='',fin=true;for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false}q.value=base+t;q.dispatchEvent(new Event('input'));clearTimeout(VT);if(voiceOn()&&fin&&t.trim())VT=setTimeout(()=>{VSEND=true;micStop()},1600)};
+  REC.onerror=e=>{bad=true;if(quiet)return;toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크를 쓸 수 있게 허용해 주세요. 주소창 왼쪽 자물쇠 → 마이크 허용':e.error==='no-speech'?'목소리가 들리지 않았어요. 다시 눌러 말해 주세요':'말로 입력하지 못했어요. 다시 눌러 주세요')};
+  REC.onend=()=>{clearTimeout(VT);if(!got&&!bad&&!quiet&&Date.now()-t0<1500)toast('마이크가 켜지지 않았어요. 마이크 허용을 확인하고 다시 눌러 주세요');b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','말로 입력');REC=null;if(VSEND){VSEND=false;if(q.value.trim()&&!BUSY){VOICED=true;$('ask').requestSubmit();return}}if(!quiet)q.focus()};
+  try{REC.start();b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','듣는 중 · 누르면 멈춰요')}catch(e){REC=null;if(!quiet)toast('말로 입력하지 못했어요. 다시 눌러 주세요')}}
 // ── 실시간: 표가 바뀌면 그 자료만 다시 읽어 모두의 화면을 바꾼다 ──
 let PRES=null;function presence(){if(!CLI)return;if(PRES)CLI.removeChannel(PRES);PRES=CLI.channel('gwn-online',{config:{presence:{key:ME}}});PRES.on('presence',{event:'sync'},()=>{ONLINE=Object.keys(PRES.presenceState()).filter(n=>!/시험/.test(n));drawRight()}).subscribe(s=>{if(s==='SUBSCRIBED')PRES.track({at:Date.now()})})}
 window.addEventListener('offline',()=>{const b=$('offbar');if(b)b.hidden=false});window.addEventListener('online',()=>{const b=$('offbar');if(b)b.hidden=true;load().then(()=>draw(true))});
