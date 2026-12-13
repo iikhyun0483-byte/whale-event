@@ -63,7 +63,7 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME):
                     if c and c['owner'] == who: c.update({k: v for k, v in body.get('p', {}).items() if k != 'who'})
                     return await j({'ok': True})
             if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
-            if fn == 'gw_agent_inbox_list': return await j([v for v in st.setdefault('inbox', []) if v['status'] == '대기'])
+            if fn == 'gw_agent_inbox_list': return await j([v for v in st.setdefault('inbox', []) if v['status'] == (body.get('p_status') or '대기')])
             if fn == 'gw_agent_create':
                 a = {'id': len(st.setdefault('agents', [])) + 1, 'name': (body.get('p') or {}).get('name'), 'key_tail': 'abcd', 'active': True, 'calls': 0, 'last_seen_at': None}
                 st['agents'].append(a); return await j({'id': a['id'], 'key': 'gwa_' + 'a' * 64, 'tail': 'abcd'})
@@ -168,6 +168,8 @@ async def main():
         c, pg, errs, st = await page(b, 1440, 900)
         r = await pg.evaluate("(()=>{const g=document.querySelector('.gw-landmark h1').getBoundingClientRect(),a=document.querySelector('#ask').getBoundingClientRect(),ch=[...document.querySelectorAll('#below .chipb')];return{he:document.body.classList.contains('home-empty'),greet:document.querySelector('.gw-landmark h1').innerText,gap:Math.round(a.top-g.bottom),chips:ch.map(e=>e.innerText),chipsBelow:ch.every(e=>e.getBoundingClientRect().top>a.bottom-1),imgs:document.querySelectorAll('#view img').length,title:document.querySelector('#title').innerText}})()")
         check('B01 1440 첫 화면은 인사 + 바로 아래 입력창 + 단추(최대 4개)뿐이고 고래 그림이 없다', r['he'] and '무엇을 할까요' in r['greet'] and 0 < r['gap'] < 140 and 1 <= len(r['chips']) <= 4 and r['chipsBelow'] and r['imgs'] == 0, r)
+        bl = await pg.evaluate("(()=>{const e=document.querySelector('.sub1');return{txt:e.innerText,links:[...e.querySelectorAll('a')].map(a=>a.getAttribute('href'))}})()")
+        check('B01b 인사 아래 한 줄 브리핑: 오늘 일정·오늘까지 할 일·남은 내 할 일(누르면 그 화면으로)', '오늘 일정 4개' in bl['txt'] and '오늘까지 할 일 1개' in bl['txt'] and '남은 내 할 일' in bl['txt'] and '#/day/' + TD in bl['links'], bl)
         check('B02 1440 단추가 내 일에서 나온다(오늘까지 1건·나에게 온 요청 1건)', '오늘까지 할 일 1건' in r['chips'] and '나에게 온 요청 1건' in r['chips'], r['chips'])
         import re
         css = re.sub(r'url\("data:[^"]*"\)', '', html[html.find('<style>'):html.find('</style>')])
@@ -326,6 +328,29 @@ async def main():
         opened = await pg.evaluate("document.querySelector('#side').classList.contains('open')")
         check('F09 390 기능 화면은 머리줄이 하나이고 그 머리줄의 메뉴 단추로 왼쪽 메뉴가 열린다', r['top'] == 0 and mv and opened and r['sw'] <= r['w'] + 1 and not errs, {'r': r, '단추': mv, '열림': opened, 'errs': errs[:2]}); await c.close()
 
+        # ── S 기능 46개 전부 열어 보기(틀 안 / 예전 화면 그대로 비교) ──
+        for W, H in ((1440, 900), (390, 844)):
+            c, pg, errs, st = await page(b, W, H, path='#/f/tasks'); await pg.wait_for_selector('#fframe'); await pg.wait_for_function("Array.isArray(D.menu)", timeout=20000); await pg.wait_for_timeout(2600)
+            keys = await pg.evaluate("D.menu.flatMap(g=>g[1].map(m=>m[0]))"); blank = []; wide = []; outer = []
+            for k in keys:
+                await go(pg, '#/f/' + k, 420); f = frame_of(pg)
+                r = await f.evaluate("({n:(document.querySelector('#view')||{innerText:''}).innerText.trim().length,sw:document.documentElement.scrollWidth,w:innerWidth})") if f else {'n': 0, 'sw': 0, 'w': 0}
+                o = await pg.evaluate(OVER)
+                if r['n'] < 4: blank.append(k)
+                if r['sw'] > r['w'] + 1: wide.append(k)
+                if o[0] > o[1] + 1: outer.append(k)
+            seam = await pg.evaluate("(()=>{try{const a=getComputedStyle(document.querySelector('#composer')).backgroundColor,d=document.querySelector('#fframe').contentDocument;return a===getComputedStyle(d.body).backgroundColor||a===getComputedStyle(d.querySelector('.main')).backgroundColor}catch(e){return false}})()")
+            # 같은 가짜 자료로 예전 화면을 그대로(틀 없이) 열었을 때와 비교: 틀에 넣어서 새로 생긴 빈 화면·오류가 없어야 한다
+            p2 = await pg.context.new_page(); e2 = []; p2.on('pageerror', lambda e: e2.append(str(e)[:200]))
+            await p2.goto(ROOT + 'gorae-ware.html#/tasks'); await p2.wait_for_timeout(2600); blank0 = []
+            for k in keys:
+                await p2.evaluate("h=>{location.hash=h}", '#/' + k); await p2.wait_for_timeout(420)
+                if await p2.evaluate("(document.querySelector('#view')||{innerText:''}).innerText.trim().length") < 4: blank0.append(k)
+            newblank = [k for k in blank if k not in blank0]; newerr = sorted(set(errs) - set(e2))
+            print(f'INFO {W} 가짜 자료로는 그려지지 않는 기능(틀과 무관, 예전 화면 그대로도 같음):', blank0, '· 같은 조건의 화면 오류', len(set(e2)), '종', flush=True)
+            print(f'INFO {W} 예전 화면 안쪽이 옆으로 넘치는 기능(시험 자료의 띄어쓰기 없는 180자 제목 포함):', wide, flush=True)
+            check(f'S01 {W} 기능 {len(keys)}개를 하나씩 모두 틀 안에서 열어 봄: 틀에 넣어서 새로 생긴 빈 화면 0 · 새 오류 0 · 바깥 틀 넘침 0 · 이음매 없음', len(keys) >= 40 and not newblank and not newerr and not outer and seam is True, {'연 수': len(keys), '틀에서만 빈 화면': newblank, '틀에서만 난 오류': newerr[:3], '바깥넘침': outer, '같은 바탕': seam, '그려진 수': len(keys) - len(blank)}); await c.close()
+
         # ── G 업무 화면 ──
         c, pg, errs, st = await page(b, 1440, 900, path='#/c/order')
         r = await pg.evaluate("(()=>{const t=document.querySelector('#tT'),f=document.querySelector('#view form.qadd'),li=document.querySelector('#view [data-act=tog]'),hid=s=>{const e=f.querySelector(s);return !e||e.getBoundingClientRect().height===0},d=[...document.querySelectorAll('#view details.fd')];return{title:!!t&&t.getBoundingClientRect().height>0,btn:f.querySelector('button').innerText,extraHidden:hid('select')&&hid('textarea')&&hid('.dlab'),formAboveList:!!li&&(f.compareDocumentPosition(li)&4)>0,own:d.map(x=>x.querySelector('summary').innerText.trim().split('\\n')[0]),ownOpen:d.map(x=>x.open),txt:document.querySelector('#view').innerText.includes('[검수] 발주서 보내기')}})()")
@@ -389,7 +414,7 @@ async def main():
         await pg.wait_for_timeout(800)
         w = await pg.evaluate("({txt:document.querySelector('#right .wx').innerText,btn:[...document.querySelectorAll('#right .wx button')].map(x=>x.innerText)})")
         n1 = len(st['wx']); await pg.evaluate("weather()"); await pg.wait_for_timeout(500)
-        check('M01 위치를 허용하지 않아도 날씨가 보이고(서울 기준, 받은 시각 표시) 다시 받을 수 있다', '3°' in w['txt'] and '서울 기준' in w['txt'] and '받음' in w['txt'] and '최고 8°' in w['txt'] and '내 위치 날씨로 바꾸기' in w['btn'] and len(st['wx']) == n1 + 1 and not errs, w); await c.close()
+        check('M01 위치를 허용하지 않아도 날씨가 보이고(서울 기준, 받은 시각 표시) 다시 받을 수 있다', '3°' in w['txt'] and '서울 기준' in w['txt'] and '받음' in w['txt'] and '최고 8°' in w['txt'] and '내 위치로 바꾸기' in w['btn'] and len(st['wx']) == n1 + 1 and not errs, w); await c.close()
 
         # ── N 기능 아이콘 ──
         c, pg, errs, st = await page(b, 1440, 900, path='#/all')
@@ -412,6 +437,9 @@ async def main():
         early = [v for v in st['calls'][n0:] if v.startswith(WRITES) or v == 'gw_agent_inbox_decide']
         await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop(),f=m.querySelector('form');const b=f.querySelector('button.primary,button:not([type=button])');b.click()})()"); await pg.wait_for_timeout(1200)
         dec = st.get('decided', []); wr = [v for v in st['calls'][n0:] if v in ('gw_save_task', 'gw_request_create')]
+        await go(pg, '#/agent', 900)
+        hs = await pg.evaluate("(()=>{const e=document.querySelector('#agh');return e?e.innerText:''})()")
+        check('O03 처리한 제안은 에이전트 화면에 시간순 기록으로 남는다(누가·무엇을·완료)', '제안 처리 기록' in hs and '[검수] 듀엣' in hs and '완료' in hs, hs[:90])
         check('O02 에이전트 제안은 카드로 열릴 뿐이고(그 전에는 서버에 쓰지 않음), 사람이 누르면 실행되고 제안은 "완료"로 돌려준다', cd['hash'] == '#/home' and cd['form'] and '에이전트가 올린 일' in cd['val'] and cd['src'] == '[검수] 듀엣' and cd['inbox'] == 7 and not early and len(wr) == 1 and len(dec) == 1 and dec[0]['p']['status'] == '완료' and dec[0]['p_id'] == 7 and not errs, {'카드': cd, '먼저쓴것': early, '실행': wr, '돌려줌': dec[:1], 'errs': errs[:2]}); await c.close()
 
         # ── W 고래 하나로 ──

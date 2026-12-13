@@ -1,0 +1,27 @@
+/* 점주·본사 링크 화면 공통 옷(2026-12-13): 고래웨어와 같은 글꼴·색 이름·초점 표시·작은 고래 표시.
+   화면 구조와 동작(스크립트)은 건드리지 않는다. 색 값은 ds/tokens.css 의 이름만 쓴다. */
+:root{--font-pretendard:"Pretendard Variable",Pretendard}
+html,body{font-family:var(--font)!important;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font-family:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--brand-link);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 아래는 주문·수량 모으기 화면(같은 틀을 쓰는 9개)에만 */
+.gw-owner{background:var(--bg-page);color:var(--text-primary)}
+.gw-owner .head{background:var(--bg-surface);color:var(--text-primary);border-bottom:1px solid var(--line-default)}
+.gw-owner .head::before{content:"";display:block;width:32px;height:32px;border-radius:50%;background:url(gorae/face.webp) center/cover no-repeat;margin-bottom:var(--s-3)}
+.gw-owner .head h1{font-weight:700;letter-spacing:-.01em}.gw-owner .head p{color:var(--text-secondary)}
+.gw-owner .sec{background:var(--bg-surface)}.gw-owner .sec h2{font-weight:700}
+.gw-owner label{color:var(--text-secondary);font-weight:600}
+.gw-owner select,.gw-owner input.f{border-color:var(--line-strong);border-radius:var(--r-md);background:var(--bg-surface);color:var(--text-primary)}
+.gw-owner .note,.gw-owner .info span,.gw-owner .sum span,.gw-owner .oh span,.gw-owner .who{color:var(--text-secondary)}
+.gw-owner .row,.gw-owner .ord{border-top-color:var(--line-default)}
+.gw-owner .st button{background:var(--bg-subtle);color:var(--text-primary);border-radius:var(--r-md);transition:transform .12s}.gw-owner .st button:active{transform:scale(.94)}
+.gw-owner .st input{border-color:var(--line-strong);border-radius:var(--r-md);background:var(--bg-surface);color:var(--text-primary)}
+.gw-owner .bar{background:var(--bg-surface);border-top-color:var(--line-default)}
+.gw-owner .btn{background:var(--action-primary);color:var(--gray-0);border-radius:var(--r-md);font-weight:700;transition:transform .12s}.gw-owner .btn:active{transform:scale(.98)}
+.gw-owner .btn2{background:var(--bg-subtle);color:var(--text-primary);border-radius:var(--r-md)}
+.gw-owner .info2{background:var(--bg-subtle);color:var(--text-secondary)}
+.gw-owner th,.gw-owner td{border-bottom-color:var(--line-default)}
+.gw-owner .opinion{border-color:var(--line-strong);border-radius:var(--r-md);background:var(--bg-surface);color:var(--text-primary)}
+.gw-owner .opinion:focus,.gw-owner :focus-visible{outline:2px solid var(--brand-link);outline-offset:2px}
+@media (min-width:760px){.gw-owner #app{max-width:720px;margin:0 auto;padding-top:var(--s-4)}.gw-owner .head,.gw-owner .sec{border:1px solid var(--line-default);border-radius:var(--r-lg)}.gw-owner .bar{padding-left:max(20px,calc(50vw - 340px));padding-right:max(20px,calc(50vw - 340px))}}
