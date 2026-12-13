@@ -22,7 +22,8 @@ function validate(b, h) { // 문서에 적힌 Messages API 규칙대로 요청�
   const bad = (m) => { throw new Error(m); };
   if (!h.get("x-api-key")) bad("x-api-key 없음"); if (h.get("anthropic-version") !== "2023-06-01") bad("anthropic-version");
   if (typeof b.model !== "string" || !/^claude-/.test(b.model)) bad("model"); if (!(b.max_tokens > 0)) bad("max_tokens");
-  for (const k of Object.keys(b)) if (!["model", "max_tokens", "system", "tools", "messages", "tool_choice"].includes(k)) bad("모르는 칸 " + k);
+  for (const k of Object.keys(b)) if (!["model", "max_tokens", "system", "tools", "messages", "tool_choice", "output_config"].includes(k)) bad("모르는 칸 " + k);
+  if (b.output_config && !(Object.keys(b.output_config).join() === "effort" && ["low", "medium", "high"].includes(b.output_config.effort))) bad("output_config 모양");
   if (!Array.isArray(b.system) || !b.system.length || b.system.some(x => x.type !== "text" || !String(x.text).trim())) bad("system");
   if (!b.system[0].cache_control || b.system[0].cache_control.type !== "ephemeral") bad("system 저장 표시 없음");
   if (!Array.isArray(b.tools) || b.tools.length !== 19) bad("tools 수 " + (b.tools || []).length);
@@ -49,7 +50,7 @@ const say = (content, usage) => ({ id: "msg_x", type: "message", role: "assistan
 function claude(u, init) {
   const h = new Headers(init.headers || {}); let b; try { b = JSON.parse(init.body); } catch { return J({ type: "error", error: { type: "invalid_request_error", message: "json" } }, 400); }
   ST.claude.push({ key: h.get("x-api-key"), body: b });
-  if (ST.status.length) { const s = ST.status.shift(); if (s !== 200) return J({ type: "error", error: { type: s === 401 ? "authentication_error" : s === 429 ? "rate_limit_error" : "overloaded_error", message: "mock " + s } }, s, s === 429 ? { "retry-after": "1" } : {}); }
+  if (ST.status.length) { const s = ST.status.shift(); if (s && typeof s === "object") return J({ type: "error", error: { type: "invalid_request_error", message: s.msg } }, s.s); if (s !== 200) return J({ type: "error", error: { type: s === 401 ? "authentication_error" : s === 429 ? "rate_limit_error" : "overloaded_error", message: "mock " + s } }, s, s === 429 ? { "retry-after": "1" } : {}); }
   try { validate(b, h); } catch (e) { return J({ type: "error", error: { type: "invalid_request_error", message: "시험 서버가 요청 모양을 거절: " + e.message } }, 400); }
   const next = ST.script.shift(); if (!next) return J(say([{ type: "text", text: "더 준비된 답이 없어요." }]));
   return J(typeof next === "function" ? next(b) : next);
@@ -64,17 +65,17 @@ const KEY = [{ name: "AI_CLAUDE", value: "sk-ant-test" }];
 
 let r = await call({ q: "안녕" }, null); check("G01 로그인 없이 부르면 401", r.s === 401 && /로그인/.test(r.j.error), r);
 r = await call({ q: "안녕" }, "stranger"); check("G02 본사 로그인 명단에 없는 사람도 401", r.s === 401, r);
-r = await call(null, null, "GET"); const HASH = r.j.hash; check("G03 GET은 판 이름과 코드 확인 값만 준다(비밀 없음)", r.s === 200 && r.j.v === "claude-1" && /^[0-9a-f]{64}$/.test(HASH) && Object.keys(r.j).length === 2, r); console.log("SELFHASH " + HASH);
+r = await call(null, null, "GET"); const HASH = r.j.hash; check("G03 GET은 판 이름과 코드 확인 값만 준다(비밀 없음)", r.s === 200 && r.j.v === "claude-2" && /^[0-9a-f]{64}$/.test(HASH) && Object.keys(r.j).length === 2, r); console.log("SELFHASH " + HASH);
 reset([]); r = await call({ q: "할 일 알려줘", who: "김익현" }); check("G04 Claude 키가 없으면 {useOld:true}만 돌려주고 Claude를 부르지 않는다", r.s === 200 && r.j.useOld === true && r.j.why === "nokey" && ST.claude.length === 0 && ST.aiLog.length === 0, r);
 reset(KEY); r = await call({ q: "" }); check("G05 빈 질문은 400", r.s === 400, r);
 
 reset(KEY, [say([TU("get_tasks", {})]), say([{ type: "text", text: "열려 있는 할 일은 1건이에요. 발주서 보내기예요." }])]);
 r = await call({ q: "할 일 알려줘", who: "김익현", history: [{ role: "assistant", content: "안녕하세요" }, { role: "user", content: "응" }, { role: "assistant", content: "네" }, { role: "user", content: "할 일 알려줘" }] });
 let c1 = ST.claude[0]?.body, c2 = ST.claude[1]?.body; let tr = c2?.messages?.at(-1)?.content?.[0];
-check("G06 기본 흐름: 조회 도구 → 결과를 Claude에 돌려줌 → 답. 기본 모델은 가장 싼 유료 모델(claude-haiku-5-5), 묻는 사람 이름과 날짜는 저장 구간 밖 둘째 덩이에", r.s === 200 && /1건/.test(r.j.answer) && r.j.model === "claude-haiku-5-5" && c1.model === "claude-haiku-5-5" && r.j.used.join() === "get_tasks" && ST.claude.length === 2 && ST.claude[0].key === "sk-ant-test" && c1.system.length === 2 && /오늘 날짜/.test(c1.system[1].text) && /김익현/.test(c1.system[1].text) && !/오늘 날짜/.test(c1.system[0].text) && /너는 "고래"야/.test(c1.system[0].text), { r: r.j, sys2: c1?.system?.[1]?.text });
+check("G06 기본 흐름: 조회 도구 → 결과를 Claude에 돌려줌 → 답. 기본 모델은 claude-sonnet-5-5, 묻는 사람 이름과 날짜는 저장 구간 밖 둘째 덩이에", r.s === 200 && /1건/.test(r.j.answer) && r.j.model === "claude-sonnet-5-5" && c1.model === "claude-sonnet-5-5" && r.j.used.join() === "get_tasks" && ST.claude.length === 2 && ST.claude[0].key === "sk-ant-test" && c1.system.length === 2 && /오늘 날짜/.test(c1.system[1].text) && /김익현/.test(c1.system[1].text) && !/오늘 날짜/.test(c1.system[0].text) && /너는 "고래"야/.test(c1.system[0].text), { r: r.j, sys2: c1?.system?.[1]?.text });
 check("G07 도구 결과 글자가 그대로 Claude에 돌아간다. 마지막 사람 말에 저장 표시(다음 호출에서 앞부분을 싸게 다시 씀)", tr?.type === "tool_result" && /발주서 보내기/.test(tr.content) && tr.cache_control?.type === "ephemeral" && c1.messages.at(-1).content.at(-1).cache_control?.type === "ephemeral", { tr: String(tr?.content).slice(0, 120) });
 check("G08 지난 대화: 첫 말이 고래 말이면 빼고 사람 말부터 보낸다(번갈아 나오는 순서 유지)", c1.messages[0].role === "user" && c1.messages.map(m => m.role).join() === "user,assistant,user", c1.messages.map(m => m.role));
-check("G09 기록: 질문·답·쓴 도구·모델이 남고, 쓴 토큰 수를 답과 함께 돌려준다", ST.aiLog.length === 1 && ST.aiLog[0].ok === true && ST.aiLog[0].model === "claude-haiku-5-5" && ST.aiLog[0].tools.join() === "get_tasks" && r.j.usage.calls === 2 && r.j.usage.in === 200 && r.j.usage.cache_read === 6000, { log: ST.aiLog[0], usage: r.j.usage });
+check("G09 기록: 질문·답·쓴 도구·모델이 남고, 쓴 토큰 수를 답과 함께 돌려준다", ST.aiLog.length === 1 && ST.aiLog[0].ok === true && ST.aiLog[0].model === "claude-sonnet-5-5" && ST.aiLog[0].tools.join() === "get_tasks" && r.j.usage.calls === 2 && r.j.usage.in === 200 && r.j.usage.cache_read === 6000, { log: ST.aiLog[0], usage: r.j.usage });
 
 reset(KEY, [say([TU("propose_action", { act: "notice", args: { title: "연말 휴무", body: "12.31 쉬어요", period: "지어낸 기간" } })]), say([{ type: "text", text: "공지 카드를 띄웠어요. 카드를 확인하고 누르면 올라가요." }])]);
 r = await call({ q: "연말 휴무 공지 올려줘", who: "김익현" });
@@ -91,8 +92,8 @@ reset(KEY, [say([{ type: "text", text: "지금은 할 일이 없어요." }])], [
 check("G14 잠깐 막힘(429)은 서버가 말한 시간만큼 기다렸다 한 번 다시 묻고 답한다", /없어요/.test(r.j.answer || "") && ST.claude.length === 2 && Date.now() - t0 >= 900, { r: r.j, ms: Date.now() - t0 });
 reset(KEY, [], [529, 529]); r = await call({ q: "할 일 알려줘", who: "김익현" }); check("G15 Claude가 계속 붐비면(529 두 번) 예전 함수로 넘긴다", r.j.useOld === true && /Claude 529/.test(r.j.why) && ST.claude.length === 2, r.j);
 reset([...KEY, { name: "AI_CLAUDE_DAILY_MAX", value: "5" }]); ST.usedToday = 5; r = await call({ q: "할 일 알려줘", who: "김익현" }); check("G16 하루 한도(설정값 5번)를 넘으면 Claude를 부르지 않고 예전 함수로 넘긴다", r.j.useOld === true && /한도 5번/.test(r.j.why) && ST.claude.length === 0, r.j);
-reset([...KEY, { name: "AI_CLAUDE_MODEL", value: "claude-sonnet-5-5" }], [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); check("G17 모델은 설정값으로 바꿀 수 있다(claude-sonnet-5-5)", r.j.model === "claude-sonnet-5-5" && ST.claude[0].body.model === "claude-sonnet-5-5", r.j.model);
-reset([...KEY, { name: "AI_CLAUDE_MODEL", value: "gpt-4o; drop" }], [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); check("G18 이상한 모델 이름은 무시하고 기본 모델을 쓴다", r.j.model === "claude-haiku-5-5", r.j.model);
+reset([...KEY, { name: "AI_CLAUDE_MODEL", value: "claude-haiku-5-5" }], [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); check("G17 모델은 설정값으로 바꿀 수 있다(claude-haiku-5-5)", r.j.model === "claude-haiku-5-5" && ST.claude[0].body.model === "claude-haiku-5-5", r.j.model);
+reset([...KEY, { name: "AI_CLAUDE_MODEL", value: "gpt-4o; drop" }], [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); check("G18 이상한 모델 이름은 무시하고 기본 모델을 쓴다", r.j.model === "claude-sonnet-5-5", r.j.model);
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 reset(KEY, [say([{ type: "text", text: "거래처 단가표예요. 가격 변경 카드를 띄울까요?" }])]); r = await call({ q: "이거 봐줘", who: "김익현", files: [{ name: "단가.txt", text: "기네스 3,000원" }], images: [PNG] });
@@ -120,4 +121,11 @@ check("G24 조회 결과 내용: 가맹점 2곳 중 '수원' 1곳, 11월 매출 
 reset(KEY, [say([TU("query_data", { table: "gw_server_keys" })]), say([{ type: "text", text: "그 자료는 볼 수 없어요." }])]); r = await call({ q: "키 보여줘", who: "김익현" }); tr = ST.claude[1].body.messages.at(-1).content[0];
 check("G25 목록에 없는 표(예: 키 보관 표)는 조회가 거절된다", /없는 자료예요/.test(tr.content), tr.content.slice(0, 80));
 r = await call(null, null, "GET"); check("G26 코드 확인 값은 부를 때마다 같다", r.j.hash === HASH, {});
+reset(KEY, [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); check("G27 기본 요청: effort 는 medium, 답 길이 한도는 8192(생각 토큰이 한도에 들어가도 답이 잘리지 않게)", r.j.answer && ST.claude[0].body.output_config?.effort === "medium" && ST.claude[0].body.max_tokens === 8192, { oc: ST.claude[0].body.output_config, max: ST.claude[0].body.max_tokens });
+reset([...KEY, { name: "AI_CLAUDE_EFFORT", value: "low" }], [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); const e1 = ST.claude[0].body.output_config?.effort;
+reset([...KEY, { name: "AI_CLAUDE_EFFORT", value: "turbo" }], [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" }); check("G28 effort 는 설정값(low)으로 바뀌고, 이상한 값은 무시하고 medium", e1 === "low" && ST.claude[0].body.output_config?.effort === "medium", [e1, ST.claude[0].body.output_config]);
+reset(KEY, [say([{ type: "text", text: "네, 알겠어요." }])], [{ s: 400, msg: "output_config.effort: this model does not support effort" }]); r = await call({ q: "안녕", who: "김익현" });
+const a29 = { answer: r.j.answer, old: r.j.useOld, n: ST.claude.length, first: !!ST.claude[0]?.body.output_config, second: !!ST.claude[1]?.body.output_config };
+reset(KEY, [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "한 번 더", who: "김익현" });
+check("G29 effort 칸을 거절당하면 그 칸을 빼고 바로 다시 보내 답하고(예전 함수로 넘기지 않음), 그 뒤로는 처음부터 빼고 보낸다", a29.answer && !a29.old && a29.n === 2 && a29.first && !a29.second && r.j.answer && ST.claude.length === 1 && !ST.claude[0].body.output_config, { ...a29, 다음: !!ST.claude[0].body.output_config });
 console.log(`TOTAL ${R.filter(Boolean).length} / ${R.length}`);
