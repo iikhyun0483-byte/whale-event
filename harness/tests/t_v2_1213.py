@@ -67,6 +67,14 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
                 st['now_calls'] = st.get('now_calls', 0) + 1
                 if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
                 return await j({'stores': 63, 'event_orders': 60, 'event_orders_24h': st.get('now_24h', 2), 'messages_today': 5, 'store_approvals_pending': 1, 'pos_last': '2026-11'})
+            if fn == 'gw_event_rates':
+                it = st.setdefault('rate_items', [{'id': 'b28-1', 'event': '[검수] 12월 행사 발주', 'name': '[검수] 한정판 와인', 'unit_price': 67200, 'ad_fee': 0}])
+                return await j({'items': it, 'history': st.get('rate_hist', [])})
+            if fn == 'gw_event_item_rate_set':
+                pp = body.get('p') or {}; st.setdefault('rate_set', []).append(pp)
+                if st.get('rate_fail'): return await j({'message': '[검수] 금액이 맞지 않아요'}, 400)
+                x = st['rate_items'][0]; st.setdefault('rate_hist', []).insert(0, {'at': '12.13 15:00', 'who': pp.get('who'), 'kind': '행사 단가', 'target': x['event'] + ' · ' + x['name'], 'field': '광선비', 'old': str(x['ad_fee']), 'new': str(pp.get('ad_fee'))})
+                x['unit_price'] = int(pp.get('unit_price')); x['ad_fee'] = int(pp.get('ad_fee')); return await j({'ok': True})
             if fn == 'gw_ceo_metrics':
                 if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
                 return await j({'orders_30d': 4, 'pickups_30d': 0, 'leads': 3})
@@ -633,6 +641,18 @@ async def main():
         c, pg, errs, st = await page(b, 390, 844, path='#/now'); await pg.wait_for_timeout(1200)
         mo = await pg.evaluate("({sw:document.documentElement.scrollWidth,iw:innerWidth,n:document.querySelectorAll('#nowLive > *, #nowSrv > *').length})")
         check('H04 오른쪽 창에 "지금 현황" 바로 가기가 있고, 휴대폰 폭에서도 옆으로 넘치지 않는다', lk == '#/now' and mo['sw'] <= mo['iw'] and mo['n'] == 14 and not errs, {'바로 가기': lk, **mo}); await c.close()
+
+        # ── 10차(12.13): 행사 단가·광선비 바꾸기(지금 현황) ──
+        c, pg, errs, st = await page(b, 1440, 900, path='#/now'); await pg.wait_for_timeout(1500)
+        r0 = await pg.evaluate("document.getElementById('nowRate').innerText.replace(/\\s+/g,' ')")
+        await pg.click('#nowRate [data-act=rateedit]'); await pg.wait_for_selector('#rtU'); v0 = await pg.evaluate("[document.getElementById('rtU').value,document.getElementById('rtA').value]")
+        await pg.click('#rtS'); await pg.wait_for_timeout(300); same = (await pg.evaluate("document.getElementById('toast').innerText"), len(st.get('rate_set', [])))
+        await pg.fill('#rtA', '5,000'); await pg.fill('#rtU', '67300'); await pg.click('#rtS'); await pg.wait_for_timeout(1500)
+        r1 = await pg.evaluate("document.getElementById('nowRate').innerText.replace(/\\s+/g,' ')"); sent = (st.get('rate_set') or [{}])[-1]
+        check('H05 지금 현황에서 모으는 중인 행사의 단가·광선비를 바꾼다: 바뀐 값이 없으면 보내지 않고, 바꾸면 서버에 숫자만 보내고(누가 바꿨는지 포함) 화면 값과 "최근 변경"이 바로 바뀐다', '단가 67,200원 · 광선비 0원' in r0 and v0 == ['67200', '0'] and '바뀐 값이 없어요' in same[0] and same[1] == 0 and sent.get('unit_price') == '67300' and sent.get('ad_fee') == '5000' and sent.get('who') == ME and sent.get('id') == 'b28-1' and '단가 67,300원 · 광선비 5,000원' in r1 and '최근 변경' in r1 and '0 → 5,000' in r1 and not await pg.locator('#rtU').count() and not errs, {'전': r0[:70], '보낸 값': sent, '후': r1[:150]})
+        st['rate_fail'] = True; await pg.click('#nowRate [data-act=rateedit]'); await pg.wait_for_selector('#rtU'); await pg.fill('#rtU', '1'); await pg.click('#rtS'); await pg.wait_for_timeout(700)
+        f2 = await pg.evaluate("[document.getElementById('toast').innerText,!!document.getElementById('rtU'),document.getElementById('rtS').disabled]")
+        check('H06 서버가 거절하면 이유를 알리고 창을 닫지 않는다(다시 고칠 수 있음)', '바꾸지 못했어요' in f2[0] and '금액이 맞지 않아요' in f2[0] and f2[1] and not f2[2] and not errs, f2); await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(main())
