@@ -99,6 +99,27 @@ async def video_main():
         iM = await f.evaluate("({t:document.getElementById('prAiI').innerText,dis:document.getElementById('prAi').disabled})")
         await f.click('[data-prf=pop]'); await f.wait_for_timeout(400); AIV['used'] = 0; await f.evaluate("prAiInfo()"); await f.wait_for_timeout(800); iP = await f.evaluate("document.getElementById('prAi').disabled")
         check('V13 하루 한도를 다 쓰면 단추가 꺼지고 그렇게 적는다. 인쇄용(POP) 모양에서도 꺼진다', iM['dis'] is True and '한도 5개를 다 썼어요' in iM['t'] and iP is True and not errs, {**iM, 'POP에서 꺼짐': iP, 'errs': errs[:2]})
+        await c.close()
+        # ── 사진 여러 장 영상 ──
+        c, pg, errs, st = await page(b, 1440, 1000)
+        rows3 = [{'id': i, 'kind': '매장', 'store': None, 'item': '', 'bucket': 'gw-photos', 'path': f'qa/m{i}.jpg', 'thumb': f'qa/m{i}.jpg', 'people': False, 'use_ok': True, 'at': '2026-12-13T00:00:00Z'} for i in (1, 2, 3)]
+        async def photos3(route): await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'total': 3, 'rows': rows3}))
+        async def img3(route):
+            u = route.request.url; fpath = OUT + ('/p2.jpg' if 'm2.jpg' in u else '/p3.jpg' if 'm3.jpg' in u else '/photo.jpg')
+            await route.fulfill(status=200, content_type='image/jpeg', headers={'access-control-allow-origin': '*'}, body=open(fpath, 'rb').read())
+        await c.route('**/rest/v1/rpc/gw_photos_list*', photos3); await c.route('**/storage/v1/object/public/**', img3)
+        await go(pg, '#/f/promo', 2500); f = frame_of(pg); await f.wait_for_selector('[data-prp]', timeout=20000)
+        await f.click('[data-prp="1"]'); await f.check('#prMulti'); await f.click('[data-prp="2"]'); await f.click('[data-prp="3"]'); await f.fill('#prT', '[검수] 세 장 이어 붙이기'); await f.wait_for_timeout(900)
+        mk = await f.evaluate("[...document.querySelectorAll('[data-prp]')].map(b=>b.getAttribute('aria-pressed')+':'+(b.querySelector('[data-prn]').hidden?'':b.querySelector('[data-prn]').textContent)).join(' ')")
+        async with pg.expect_download(timeout=60000) as di: await f.click('#prVd')
+        dM = await di.value; fM = OUT + '/multi_' + dM.suggested_filename; await dM.save_as(fM); iM2 = await f.evaluate("document.getElementById('prVi').innerText"); prM = probe(fM)
+        def rgbm(fpath, t): return subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', fpath, '-frames:v', '1', '-vf', 'scale=54:54', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], capture_output=True).stdout
+        def topc(d): return tuple(d[(8 * 54 + 27) * 3:(8 * 54 + 27) * 3 + 3]) if len(d) == 54 * 54 * 3 else (0, 0, 0)
+        c1, c2, c3 = topc(rgbm(fM, 0.8)), topc(rgbm(fM, 3.0)), topc(rgbm(fM, 5.2))
+        check('V14 사진 여러 장 영상: 1번에서 "여러 장 고르기"를 켜고 3장을 누르면 순서 번호(1·2·3)가 붙고, 6초 영상에 고른 순서대로 이어진다(가운데는 빨강 사진, 끝은 초록 사진). 화면에 "사진 3장"을 적는다', mk == 'true:1 true:2 true:3' and prM['v'] and prM['v'][1:] == (1080, 1080) and 5.5 <= prM['dur'] <= 7.0 and c2[0] > 140 and c2[1] < 90 and c3[1] > 110 and c3[0] < 90 and c1 != c2 and '사진 3장' in iM2 and not errs, {'표시': mk, **prM, '0.8초': c1, '3초': c2, '5.2초': c3, '화면': iM2, 'errs': errs[:2]})
+        await f.click('[data-prp="2"]'); await f.wait_for_timeout(300); mk2 = await f.evaluate("[...document.querySelectorAll('[data-prp]')].map(b=>b.getAttribute('aria-pressed')+':'+(b.querySelector('[data-prn]').hidden?'':b.querySelector('[data-prn]').textContent)).join(' ')")
+        await f.uncheck('#prMulti'); await f.wait_for_timeout(300); mk3 = await f.evaluate("[...document.querySelectorAll('[data-prp]')].map(b=>b.getAttribute('aria-pressed')+':'+(b.querySelector('[data-prn]').hidden?'':b.querySelector('[data-prn]').textContent)).join(' ')")
+        check('V15 고른 사진을 다시 누르면 빠지고 번호가 당겨진다. "여러 장 고르기"를 끄면 첫 장 하나만 남는다(예전처럼 한 장 영상)', mk2 == 'true:1 false: true:2' and mk3 == 'true: false: false:' and not errs, {'하나 뺀 뒤': mk2, '끈 뒤': mk3})
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(video_main())

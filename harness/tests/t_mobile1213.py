@@ -1,3 +1,4 @@
+import json
 """2026-12-13 휴대폰 전수 점검 — 뒤로가기·닫기 단추·누르는 크기·손가락 화면용 말·자판에 가리지 않기.
 가짜 서버 응답만 쓰고 운영 서버에는 아무것도 보내지 않는다. 휴대폰 크기 + 터치 + 휴대폰 브라우저 이름표(안드로이드 삼성 인터넷 / 아이폰 사파리)로 연다.
 사용: python3 harness/tests/t_mobile1213.py http://127.0.0.1:8790/
@@ -49,7 +50,12 @@ async def nav(pg, h, ms=450): await pg.evaluate("h=>nav(h)", h); await pg.wait_f
 async def tap(pg, sel, ms=350): await pg.tap(sel); await pg.wait_for_timeout(ms)
 def frame_of(pg): return tv.frame_of(pg)
 async def wait_frame(pg, ms=2600):
-    await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(ms); return frame_of(pg)
+    try: await pg.wait_for_selector('#fframe')
+    except Exception:  # 기능 화면이 안 뜨면 그때 화면 상태를 적어 두고 멈춘다(원인 찾기용)
+        try: d = await pg.evaluate("({h:location.hash,cls:document.body.className,app:document.getElementById('app').hidden,land:document.getElementById('landing').hidden,view:document.getElementById('view').innerText.slice(0,200),dlg:document.getElementById('dlg').innerText.slice(0,160),ff:!!document.getElementById('fframe'),rs:document.readyState,sess:!!sessionStorage.getItem('gw_sess'),me:localStorage.getItem('gw_me'),members:(typeof D!=='undefined'&&D.members?D.members.length:-1),tasks:(typeof D!=='undefined'&&D.tasks?D.tasks.length:-1)})")
+        except Exception as e2: d = 'evaluate 실패: ' + str(e2)[:200]
+        print('STALL ' + json.dumps(d, ensure_ascii=False)); raise
+    await pg.wait_for_timeout(ms); return frame_of(pg)
 FH = "(()=>{try{return document.querySelector('#fframe').contentWindow.location.hash}catch(e){return 'x'}})()"
 # 누르는 곳 크기(가짜 요소로 넓힌 누르는 영역 포함)·키보드 전용 말·보내기 없는 칸·작은 글자 칸·넘침
 SCAN = r"""(min)=>{const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>0.05&&r.bottom>0&&r.top<innerHeight*8&&r.right>1&&r.left<innerWidth-1&&!e.closest('#right:not(.open),#side:not(.open)')};
@@ -266,7 +272,7 @@ async def main():
             hb = await f.evaluate("(()=>{const b=document.querySelector('#back'),m=document.querySelector('#gwMenu');const v=e=>e&&e.getBoundingClientRect().width>=44;return [v(b),v(m)]})()")
             if not (hb[0] and hb[1]): noback.append(k)
             if await pg.evaluate("(()=>{const t=document.querySelector('.top');return t&&getComputedStyle(t).display!=='none'&&t.getBoundingClientRect().height>0})()"): twohead.append(k)
-        ns = sum(len(v) for v in small.values())
+        ns = sum(len([x for x in v if x[3] != 'button.md-c']) for v in small.values())  # 경영 현황의 9×9 목표판 칸(36×77)은 사용자가 정한 설계라 세지 않는다(누르는 높이는 77px)
         print('INFO 예전 화면 안의 40px보다 작은 누르는 곳:', json.dumps(small, ensure_ascii=False)[:700], flush=True)
         print('INFO 예전 화면 안에 남은 키보드·마우스 말(손대지 않음):', json.dumps(hints, ensure_ascii=False)[:400], flush=True)
         check(f'L01 틀 안 기능 {n}개: 입력 칸 글자 16px 이상(작은 칸 0), 머리줄에 메뉴·뒤로 단추(44px)가 있고 머리줄은 하나, 40px보다 작은 누르는 곳은 4개 이하', n >= 40 and not tiny and not noback and not twohead and ns <= 4, {'연 수': n, '작은 글자 칸': tiny, '단추 없는 화면': noback, '머리줄 둘': twohead, '작은 누르는 곳': ns})
