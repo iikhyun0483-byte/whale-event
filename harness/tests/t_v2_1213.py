@@ -65,8 +65,9 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
             if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
             if fn == 'gw_agent_inbox_list': return await j([v for v in st.setdefault('inbox', []) if v['status'] == (body.get('p_status') or '대기')])
             if fn == 'gw_agent_create':
-                a = {'id': len(st.setdefault('agents', [])) + 1, 'name': (body.get('p') or {}).get('name'), 'key_tail': 'abcd', 'active': True, 'calls': 0, 'last_seen_at': None}
-                st['agents'].append(a); return await j({'id': a['id'], 'key': 'gwa_' + 'a' * 64, 'tail': 'abcd'})
+                lv = 'work' if (body.get('p') or {}).get('level') == 'work' else 'propose'; st.setdefault('agent_new', []).append(body.get('p'))
+                a = {'id': len(st.setdefault('agents', [])) + 1, 'name': (body.get('p') or {}).get('name'), 'key_tail': 'abcd', 'active': True, 'calls': 0, 'last_seen_at': None, 'level': lv}
+                st['agents'].append(a); return await j({'id': a['id'], 'key': 'gwa_' + 'a' * 64, 'tail': 'abcd', 'level': lv})
             if fn == 'gw_agent_set':
                 for a in st.setdefault('agents', []):
                     if a['id'] == body.get('p_id'): a['active'] = bool((body.get('p') or {}).get('active'))
@@ -442,7 +443,7 @@ async def main():
         rows = await pg.evaluate("[...document.querySelectorAll('#agc .arow b')].map(e=>e.innerText)")
         await pg.click('#agc [data-act=agtoggle]'); await pg.wait_for_timeout(500)
         offtxt = await pg.evaluate("document.querySelector('#agc .arow small').innerText")
-        check('O01 에이전트 메뉴는 따로 눈에 띄고, 연결 주소를 만들면 한 번 보여 주며(MCP 주소), 끄고 켤 수 있다', a['side'] == '1' and a['special'] and '외부 에이전트가 올린 제안 1건' in a['txt'] and '/functions/v1/gw-mcp/gwa_' in url and rows == ['[검수] 새 에이전트'] and offtxt.startswith('꺼짐'), {'a': {k: v for k, v in a.items() if k != 'txt'}, 'url': url[-30:], 'rows': rows, 'off': offtxt[:12]})
+        check('O01 에이전트 메뉴는 따로 눈에 띄고, 연결 주소를 만들면 한 번 보여 주며(MCP 주소), 끄고 켤 수 있다', a['side'] == '1' and a['special'] and '외부 에이전트가 올린 제안 1건' in a['txt'] and '/functions/v1/gw-mcp/gwa_' in url and rows == ['[검수] 새 에이전트'] and '· 꺼짐 ·' in offtxt[:30], {'a': {k: v for k, v in a.items() if k != 'txt'}, 'url': url[-30:], 'rows': rows, 'off': offtxt[:12]})
         n0 = len(st['calls']); await pg.click('#view [data-act=inboxopen]'); await pg.wait_for_timeout(600)
         cd = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{hash:location.hash,form:!!m&&!!m.querySelector('form'),val:m?[...m.querySelectorAll('input,textarea')].map(e=>e.value).join('|'):'',src:(CHAT[CHAT.length-1]||{}).src,inbox:(CHAT[CHAT.length-1]||{}).inbox}})()")
         early = [v for v in st['calls'][n0:] if v.startswith(WRITES) or v == 'gw_agent_inbox_decide']
@@ -578,9 +579,16 @@ async def main():
         check('R06 말로 주고받기 끔(기본): 말해도 저절로 보내지 않고 입력칸에 글만 들어간다. 답을 저절로 읽지도 않는다', len(st['asks']) == 0 and v0['q'].strip() == '할 일 알려줘' and v0['utt'] == 0 and v0['rec'] and not errs, {'AI 호출': len(st['asks']), **v0}); await c.close()
         # 점검 전용 주소
         c, pg, errs, st = await page(b, 1440, 900, path='#/agent'); await pg.wait_for_timeout(500)
-        await pg.fill('#agN', '[검수] 밤 점검'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agW')
+        await pg.fill('#agN', '[검수] 밤 점검'); await pg.select_option('#agL', 'propose'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agW')
         ad = await pg.evaluate("({u:document.getElementById('agU').value,w:document.getElementById('agW').value,t:document.querySelector('#dlg .dlg').innerText.replace(/\\s+/g,' ')})")
-        check('R07 연결 주소 창에 점검 전용 주소(주소 끝 /watch)가 같이 나오고 복사 단추가 있다', ad['w'] == ad['u'] + '/watch' and '/functions/v1/gw-mcp/gwa_' in ad['u'] and '점검 전용 주소 복사' in ad['t'] and not errs, {'주소 끝': ad['w'][-12:], '글': ad['t'][:120]}); await c.close()
+        check('R07 "제안만"으로 만들면 연결 주소 창에 점검 전용 주소(주소 끝 /watch)가 같이 나오고 복사 단추가 있다', ad['w'] == ad['u'] + '/watch' and st['agent_new'][-1].get('level') == 'propose' and '/functions/v1/gw-mcp/gwa_' in ad['u'] and '점검 전용 주소 복사' in ad['t'] and not errs, {'주소 끝': ad['w'][-12:], '글': ad['t'][:120]})
+        await pg.click('#ag2'); await pg.wait_for_timeout(300)
+        dflt = await pg.evaluate("document.getElementById('agL').value")
+        await pg.fill('#agN', '[검수] Claude Duet'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agK')
+        wk = await pg.evaluate("({k:document.getElementById('agK').value,u:document.getElementById('agU').value,w:!!document.getElementById('agW'),t:document.querySelector('#dlg .dlg').innerText.replace(/\\s+/g,' '),foc:document.activeElement.id})")
+        await pg.click('#ag2'); await pg.wait_for_timeout(300)
+        rows = await pg.evaluate("[...document.querySelectorAll('#view .arow small')].map(e=>e.innerText).filter(t=>/주소 끝/.test(t))")
+        check('R10 기본은 "같이 일하는 동료": 서버에 등급 work 로 만들고, 창에 일하는 주소(주소 끝 /work)가 먼저 나오며, 목록에 등급이 보인다', dflt == 'work' and st['agent_new'][-1].get('level') == 'work' and wk['k'] == wk['u'] + '/work' and not wk['w'] and '일하는 주소 복사' in wk['t'] and wk['foc'] == 'agK' and any('같이 일하는 동료' in x for x in rows) and any('제안만' in x for x in rows) and not errs, {'기본': dflt, '보낸 등급': st['agent_new'][-1].get('level'), '주소 끝': wk['k'][-10:], '목록': [x[:14] for x in rows]}); await c.close()
         # 날씨에 맞춘 홍보 문구
         c, pg, errs, st = await page(b, 1512, 945, wx='rain'); await pg.wait_for_timeout(900)
         chips = await pg.evaluate("[...document.querySelectorAll('#below .chipb')].map(e=>e.innerText.trim())")
