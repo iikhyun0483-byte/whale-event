@@ -66,7 +66,7 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
             if fn == 'gw_photos_list': return await j({'total': 0, 'rows': []})
             if fn == 'gw_know_search':
                 st.setdefault('know', []).append(body)
-                return await j({'mode': 'meaning', 'rows': [{'src': 'note', 'ref': 1, 'label': '고래 노트', 'title': '[검수] 영수증 용지 교체', 'body': '[검수] 영수증 용지 교체\n포스 프린터 뚜껑을 열고 감열지 롤을 갈아 끼운다', 'score': 0.74}]} if '종이' in str(body.get('p_q')) else {'mode': 'word', 'rows': []})
+                return await j({'mode': 'meaning', 'rows': [{'src': 'note', 'ref': 1, 'label': '고래 노트', 'title': '[검수] 영수증 용지 교체', 'body': '[검수] 영수증 용지 교체\n포스 프린터 뚜껑을 열고 감열지 롤을 갈아 끼운다', 'score': 0.74}]} if '종이' in str(body.get('p_q')) else {'mode': 'meaning', 'rows': [{'src': 'doc', 'ref': 7, 'label': '자료보관함', 'title': '[검수] 10월 정산 안내', 'body': '[검수] 10월 정산 안내\n로열티와 행사비를 상계해요', 'score': 0.73}]} if '정산' in str(body.get('p_q')) else {'mode': 'word', 'rows': []})
             if fn == 'gw_overview':
                 st['now_calls'] = st.get('now_calls', 0) + 1
                 if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
@@ -125,6 +125,12 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
     return h
 SESS = "sessionStorage.setItem('gw_sess',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Date.now()+36e5,email:'qa@goraeware.kr'}))"
 FXJ = {'amount': 1.0, 'base': 'USD', 'date': '2026-12-11', 'rates': {'CNY': 6.6806, 'EUR': 0.92421, 'JPY': 161.2, 'KRW': 1325.5, 'GBP': 0.7812}}
+async def wait_ff(pg):
+    try: await pg.wait_for_selector('#fframe')
+    except Exception:  # 기능 화면이 안 뜨면 그때 화면 상태를 적어 두고 멈춘다(원인 찾기용)
+        try: d = await pg.evaluate("({h:location.hash,cls:document.body.className,app:document.getElementById('app').hidden,land:document.getElementById('landing').hidden,skel:!!document.querySelector('#view .skeleton'),view:document.getElementById('view').innerText.slice(0,200),dlg:document.getElementById('dlg').innerText.slice(0,160),ff:!!document.getElementById('fframe'),sess:!!sessionStorage.getItem('gw_sess'),me:localStorage.getItem('gw_me'),members:(typeof D!=='undefined'&&D.members?D.members.length:-1),tasks:(typeof D!=='undefined'&&D.tasks?D.tasks.length:-1),route:(typeof route!=='undefined'?JSON.stringify(route):'?'),ov:(typeof OV!=='undefined'?OV.length:-1),pend:(typeof OV_PEND!=='undefined'?OV_PEND:-1),hl:history.length})")
+        except Exception as e2: d = 'evaluate 실패: ' + str(e2)[:200]
+        print('STALL ' + json.dumps(d, ensure_ascii=False), flush=True); raise
 async def page(b, W, H, path='#/home', extra='', st=None, engine=False, wx=False, fx=False, **kw):
     st = {} if st is None else st
     c = await b.new_context(viewport={'width': W, 'height': H})
@@ -317,7 +323,7 @@ async def main():
         await pg.evaluate("document.querySelectorAll('#view details').forEach(d=>d.open=true)")
         r = await pg.evaluate("(()=>{const a=[...document.querySelectorAll('#view a[href]')].map(e=>e.getAttribute('href'));return{n:a.filter(h=>h.startsWith('#/f/')).length,out:a.filter(h=>h.includes('gorae-ware.html')).length,total:D.menu.reduce((s,g)=>s+g[1].length,0)}})()")
         check('F01 전체 기능의 모든 항목이 같은 틀 안에서 열리는 주소다(밖으로 나가는 링크 0개)', r['n'] == r['total'] and r['total'] >= 40 and r['out'] == 0, r)
-        await go(pg, '#/f/sales', 400); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(2500)
+        await go(pg, '#/f/sales', 400); await wait_ff(pg); await pg.wait_for_timeout(2500)
         f = frame_of(pg)
         r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:off('#goHead'),home:off('.bar a[href=\"gorae-ware-next.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
         o = await pg.evaluate("(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0};return{side:v('#side'),ask:v('#ask'),top:v('.top'),right:v('#right'),ctx:document.querySelector('#ctx').innerText,frameH:Math.round(document.querySelector('#fframe').getBoundingClientRect().height),doc:document.documentElement.scrollHeight,vh:innerHeight}})()")
@@ -345,12 +351,12 @@ async def main():
         await go(pg, '#/c/order'); await pg.click('#ctx [data-act=noctx]'); await ask(pg, '[검수] 화면 정보 없이 묻기')
         sent = json.dumps(st['asks'][-1], ensure_ascii=False)
         check('F06 화면 정보(×)를 빼면 질문만 간다', '화면에서 물음' not in sent and '화면 정보 없이 묻기' in sent, sent[:120])
-        await pg.click('#side .me'); await pg.wait_for_timeout(300); await pg.click('#mm0'); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(3200)
+        await pg.click('#side .me'); await pg.wait_for_timeout(300); await pg.click('#mm0'); await wait_ff(pg); await pg.wait_for_timeout(3200)
         f = frame_of(pg); cc = await f.evaluate("!!document.querySelector('[aria-label=\"제어 센터\"]')") if f else False
         check('F07 내 이름 → "화면 설정 · 내 메뉴"로 예전 설정(글자 크게·금액 단위·알림·내 메뉴)이 열린다', cc and (await pg.evaluate("location.hash")).startswith('#/f/'), {'hash': await pg.evaluate("location.hash")})
         fe = [e for e in errs]
         check('F08 1440 기능 화면 오류 없음', not fe, fe[:3]); await c.close()
-        c, pg, errs, st = await page(b, 390, 844, path='#/f/tasks'); await pg.wait_for_selector('#fframe'); await pg.wait_for_timeout(2800)
+        c, pg, errs, st = await page(b, 390, 844, path='#/f/tasks'); await wait_ff(pg); await pg.wait_for_timeout(2800)
         f = frame_of(pg)
         r = await pg.evaluate("({top:document.querySelector('.top').getBoundingClientRect().height,sw:document.documentElement.scrollWidth,w:innerWidth})")
         mv = await f.evaluate("(()=>{const m=document.querySelector('#gwMenu'),g=document.querySelector('#goHead'),v=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right<=innerWidth+1;return v(m)})()") if f else False
@@ -362,7 +368,7 @@ async def main():
 
         # ── S 기능 46개 전부 열어 보기(틀 안 / 예전 화면 그대로 비교) ──
         for W, H in ((1440, 900), (390, 844)):
-            c, pg, errs, st = await page(b, W, H, path='#/f/tasks'); await pg.wait_for_selector('#fframe'); await pg.wait_for_function("Array.isArray(D.menu)", timeout=20000); await pg.wait_for_timeout(2600)
+            c, pg, errs, st = await page(b, W, H, path='#/f/tasks'); await wait_ff(pg); await pg.wait_for_function("Array.isArray(D.menu)", timeout=20000); await pg.wait_for_timeout(2600)
             keys = await pg.evaluate("D.menu.flatMap(g=>g[1].map(m=>m[0]))"); blank = []; wide = []; outer = []
             for k in keys:
                 await go(pg, '#/f/' + k, 420); f = frame_of(pg)
@@ -580,6 +586,15 @@ async def main():
         await pg.click('#slash button >> nth=0'); await pg.wait_for_timeout(1300); w5 = (st.get('asks') or [{}])[-1].get('q')
         await pg.fill('#q', '/할일'); await pg.wait_for_timeout(300); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); w6 = await pg.input_value('#q'); await pg.fill('#q', '할 일 / 공지'); await pg.wait_for_timeout(300); w7 = await pg.evaluate("document.getElementById('slash').hidden")
         check('W02 Esc로 닫으면 적던 글은 그대로 남는다. 자주 쓰는 말을 누르면 그 말이 고래에게 가고, /할일은 "할 일로 넣어줘: "를 입력 칸에 준비한다. 글 가운데의 / 에는 목록이 안 뜬다', w4 == {'hid': True, 'q': '/'} and w5 == '[검수] 오늘 들어온 발주 정리해줘' and w6 == '할 일로 넣어줘: ' and w7 is True and not errs, {'Esc 뒤': w4, '보낸 말': w5, '/할일': w6, '글 가운데 /': w7, 'errs': errs[:2]}); await c.close()
+        # ── X 고래 자료함: 낱말로 못 찾아도 뜻이 비슷한 글을 보여 준다 ──
+        c, pg, errs, st = await page(b, 1440, 900); await go(pg, '#/f/kb', 2600); f = frame_of(pg); await f.wait_for_selector('#kbq', timeout=20000)
+        x0 = await f.evaluate("document.body.innerText.includes('자료함 AI 답변')")
+        await f.fill('#kbq', '계산대 종이가 떨어졌어요'); await f.click('#kbGo'); await f.wait_for_timeout(900)
+        x1 = await f.evaluate("({t:document.getElementById('kbRes').innerText.replace(/\\s+/g,' '),rows:document.querySelectorAll('#kbSem .row').length,links:document.querySelectorAll('#kbSem a.row').length})")
+        await f.fill('#kbq', '정산은 어떻게 하나요'); await f.click('#kbGo'); await f.wait_for_timeout(900)
+        x2 = await f.evaluate("({t:document.getElementById('kbRes').innerText.replace(/\\s+/g,' '),href:[...document.querySelectorAll('#kbSem a.row')].map(a=>a.getAttribute('href'))})")
+        await f.fill('#kbq', '오늘 점심'); await f.click('#kbGo'); await f.wait_for_timeout(900); x3 = await f.evaluate("document.getElementById('kbRes').innerText.replace(/\\s+/g,' ')")
+        check('X01 고래 자료함 찾기: 낱말로는 0건이어도 뜻이 비슷한 글이 있으면 "뜻이 비슷한 글"로 보여 준다(자료는 눌러서 열림, 노트는 글만). 비슷한 글도 없으면 "찾은 게 없어요". 낡은 "개발 예정 · 자료함 AI 답변" 안내는 없어졌다', x0 is False and '뜻이 비슷한 글' in x1['t'] and '[검수] 영수증 용지 교체' in x1['t'] and '찾은 게 없어요' not in x1['t'] and x1['rows'] == 1 and x1['links'] == 0 and x2['href'] == ['#/kb/7'] and '[검수] 10월 정산 안내' in x2['t'] and '찾은 게 없어요' in x3 and not errs, {'종이': x1, '정산': x2, '점심': x3[:60], 'errs': errs[:2]}); await c.close()
         # ── Q Claude 판 함수(gw-gorae2)와 예전 함수(gw-gorae) 사이 넘겨 주기 ──
         c, pg, errs, st = await page(b, 1440, 900, ai2='claude'); await ask(pg, '할 일 알려줘', 1300)
         t1 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")

@@ -52,7 +52,7 @@ def frame_of(pg): return tv.frame_of(pg)
 async def wait_frame(pg, ms=2600):
     try: await pg.wait_for_selector('#fframe')
     except Exception:  # 기능 화면이 안 뜨면 그때 화면 상태를 적어 두고 멈춘다(원인 찾기용)
-        try: d = await pg.evaluate("({h:location.hash,cls:document.body.className,app:document.getElementById('app').hidden,land:document.getElementById('landing').hidden,view:document.getElementById('view').innerText.slice(0,200),dlg:document.getElementById('dlg').innerText.slice(0,160),ff:!!document.getElementById('fframe'),rs:document.readyState,sess:!!sessionStorage.getItem('gw_sess'),me:localStorage.getItem('gw_me'),members:(typeof D!=='undefined'&&D.members?D.members.length:-1),tasks:(typeof D!=='undefined'&&D.tasks?D.tasks.length:-1)})")
+        try: d = await pg.evaluate("({h:location.hash,cls:document.body.className,app:document.getElementById('app').hidden,land:document.getElementById('landing').hidden,view:document.getElementById('view').innerText.slice(0,200),dlg:document.getElementById('dlg').innerText.slice(0,160),ff:!!document.getElementById('fframe'),rs:document.readyState,sess:!!sessionStorage.getItem('gw_sess'),me:localStorage.getItem('gw_me'),members:(typeof D!=='undefined'&&D.members?D.members.length:-1),tasks:(typeof D!=='undefined'&&D.tasks?D.tasks.length:-1),skel:!!document.querySelector('#view .skeleton'),route:(typeof route!=='undefined'?JSON.stringify(route):'?'),ov:(typeof OV!=='undefined'?OV.length:-1),pend:(typeof OV_PEND!=='undefined'?OV_PEND:-1),hl:history.length})")
         except Exception as e2: d = 'evaluate 실패: ' + str(e2)[:200]
         print('STALL ' + json.dumps(d, ensure_ascii=False)); raise
     await pg.wait_for_timeout(ms); return frame_of(pg)
