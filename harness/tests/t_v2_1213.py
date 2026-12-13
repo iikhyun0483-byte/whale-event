@@ -64,6 +64,9 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
                     return await j({'ok': True})
             if fn == 'gw_agent_list': return await j(st.setdefault('agents', []))
             if fn == 'gw_photos_list': return await j({'total': 0, 'rows': []})
+            if fn == 'gw_know_search':
+                st.setdefault('know', []).append(body)
+                return await j({'mode': 'meaning', 'rows': [{'src': 'note', 'ref': 1, 'label': '고래 노트', 'title': '[검수] 영수증 용지 교체', 'body': '[검수] 영수증 용지 교체\n포스 프린터 뚜껑을 열고 감열지 롤을 갈아 끼운다', 'score': 0.74}]} if '종이' in str(body.get('p_q')) else {'mode': 'word', 'rows': []})
             if fn == 'gw_overview':
                 st['now_calls'] = st.get('now_calls', 0) + 1
                 if st.get('now_fail'): return await j({'message': '[검수] 집계 오류'}, 500)
@@ -210,7 +213,7 @@ async def main():
 
         # ── C 대화 ──
         r = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{src:(m.querySelector('.msrc')||{}).innerText||'',acts:[...m.querySelectorAll('.mact button')].map(b=>(b.innerText.trim()||b.getAttribute('aria-label')))}})()")
-        check('C01 답 아래에 읽은 자료와 복사·다시 답하기·소리로 듣기·좋아요·아쉬워요가 있다', '할 일' in r['src'] and '직원·담당' in r['src'] and r['acts'] == ['복사', '다시 답하기', '소리로 듣기', '좋아요', '아쉬워요'], r)
+        check('C01 답 아래에 읽은 자료와 복사·다시 답하기·소리로 듣기·좋아요·아쉬워요가 있다', '할 일' in r['src'] and '직원·담당' in r['src'] and r['acts'] == ['복사', '다시 답하기', '더 짧게', '더 자세히', '소리로 듣기', '좋아요', '아쉬워요'], r)
         n0 = len(st['asks']); await pg.click('[data-act=regen]'); await pg.wait_for_timeout(1300)
         check('C02 다시 답하기: 같은 질문을 다시 보내고 대화 줄 수는 그대로', len(st['asks']) == n0 + 1 and await pg.evaluate(NMSG) == 2, {'보낸수': len(st['asks']) - n0})
         await pg.click('[data-act=vote][data-v=down]'); await pg.wait_for_timeout(300)
@@ -523,6 +526,28 @@ async def main():
         check('I05 에이전트 화면에서 일을 고르면 대화에 확인 카드가 열리고, 누르기 전에는 서버에 쓰지 않는다', a2['hash'] == '#/home' and a2['form'] and a2['src'] == '' and not wrote2, {'a': a2, '쓴요청': wrote2})
         nm = await pg.evaluate("[...document.querySelectorAll('#side button,#side a,.top button,#composer button,#view button,#right button')].filter(e=>e.getBoundingClientRect().width>0&&!(e.innerText.trim()||e.getAttribute('aria-label')||e.title)).length")
         check('I03 보이는 단추·링크에 모두 이름이 있다(읽어 주는 프로그램용)', nm == 0 and not errs, {'이름없음': nm, 'errs': errs[:2]}); await c.close()
+        # ── S 뜻으로 찾기: 질문과 뜻이 비슷한 사내 글을 찾아 AI에게 참고 자료로 같이 보낸다 ──
+        c, pg, errs, st = await page(b, 1440, 900, ai2='claude'); await ask(pg, '계산대 종이가 다 떨어졌어요 어떻게 해요', 1500)
+        s1 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')"); b1 = (st['asks'] or [{}])[-1]; f1 = b1.get('files') or []
+        check('S01 질문과 낱말은 달라도 뜻이 비슷한 고래 노트가 있으면: 그 글을 참고 자료로 AI에게 같이 보내고, 답 아래 "읽은 자료"에 어느 글인지 적는다', len(st.get('know', [])) == 1 and st['know'][0].get('p_q') == '계산대 종이가 다 떨어졌어요 어떻게 해요' and len(f1) == 1 and '뜻이 비슷한 글' in f1[0]['name'] and '감열지 롤을 갈아 끼운다' in f1[0]['text'] and '[고래 노트]' in f1[0]['text'] and '읽은 자료' in s1 and '고래 노트 "[검수] 영수증 용지 교체"' in s1 and not errs, {'찾기 요청': st.get('know'), '같이 보낸 자료': [x['name'] for x in f1], '답 아래': s1[-120:]})
+        await ask(pg, '오늘 점심 뭐 먹을까요', 1500); s2 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')"); b2 = st['asks'][-1]
+        check('S02 비슷한 글이 없으면: 아무것도 덧붙이지 않고 그대로 묻는다(꾸며낸 참고 자료 없음)', len(st['know']) == 2 and not b2.get('files') and '고래 노트 "' not in s2 and not errs, {'같이 보낸 자료': b2.get('files'), '답 아래': s2[-100:]}); await c.close()
+        # ── T 작은 편의 기능: 답 다듬기, ↑로 방금 질문, 단축키 안내, 맨 아래로 ──
+        c, pg, errs, st = await page(b, 1440, 900, ai2='claude'); await ask(pg, '할 일 알려줘', 1300)
+        tb = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().querySelectorAll('[data-act=refine]').length")
+        await pg.click('[data-act=refine][data-k=short]'); await pg.wait_for_timeout(1300)
+        t1 = await pg.evaluate("({n:document.querySelectorAll('#view .msg.meq').length,u:[...document.querySelectorAll('#view .msg.meq')].pop().innerText.trim(),old:[...document.querySelectorAll('#view .msg')].slice(0,-1).reduce((a,m)=>a+m.querySelectorAll('[data-act=refine]').length,0)})"); a1 = st['asks'][-1]
+        check('T01 마지막 AI 답 아래에 "더 짧게·더 자세히"가 있고, 누르면 방금 답을 줄여 달라는 말이 앞 대화와 함께 AI에게 간다(예전 답에는 단추가 안 남음)', tb == 2 and t1['n'] == 2 and t1['u'] == '방금 답을 핵심만 남겨 절반 길이로 줄여 줘' and a1.get('q') == t1['u'] and any('Claude가 답했어요' in str(h.get('content')) for h in a1.get('history') or []) and t1['old'] == 0 and not errs, {'단추': tb, '보낸 말': a1.get('q'), '앞 대화 수': len(a1.get('history') or []), '예전 답 단추': t1['old']})
+        await pg.focus('#q'); await pg.keyboard.press('ArrowUp'); v1 = await pg.input_value('#q'); await pg.fill('#q', '적는 중'); await pg.keyboard.press('ArrowUp'); v2 = await pg.input_value('#q'); await pg.fill('#q', '')
+        check('T02 빈 입력 칸에서 ↑를 누르면 방금 보낸 질문이 다시 들어오고, 적는 중일 때는 건드리지 않는다', v1 == '방금 답을 핵심만 남겨 절반 길이로 줄여 줘' and v2 == '적는 중', {'빈 칸에서': v1, '적는 중': v2})
+        await pg.keyboard.press('Control+/'); await pg.wait_for_timeout(300); k1 = await pg.evaluate("({n:document.querySelectorAll('#dlg .kys div').length,t:(document.querySelector('#dlg h2')||{}).innerText||''})"); await pg.click('#kyX'); k2 = await pg.evaluate("document.getElementById('dlg').innerHTML.length")
+        await pg.keyboard.press('Control+k'); await pg.wait_for_timeout(300); await pg.fill('#palq', '단축키'); await pg.wait_for_timeout(300); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); k3 = await pg.evaluate("document.querySelectorAll('#dlg .kys div').length"); await pg.click('#kyX')
+        check('T03 Ctrl+/ 를 누르면 단축키 안내(6줄)가 뜨고 닫기로 닫힌다. 찾기 창에서 "단축키"로도 열린다', k1['n'] == 6 and '자판으로 빨리 하기' in k1['t'] and k2 == 0 and k3 == 6 and not errs, {**k1, '닫은 뒤': k2, '찾기 창에서': k3})
+        await pg.evaluate("(()=>{for(let i=0;i<40;i++){CHAT.push({role:'user',text:'[검수] 긴 대화 '+i});CHAT.push({role:'gorae',text:'[검수] 답 '+i+' 입니다. 줄을 채우는 글입니다.',ai:true})}draw()})()"); await pg.wait_for_timeout(500)
+        await pg.evaluate("window.scrollTo(0,0)"); await pg.wait_for_timeout(500); b1 = await pg.evaluate("({hid:document.getElementById('tobtm').hidden,left:document.documentElement.scrollHeight-innerHeight-scrollY})")
+        await pg.click('#tobtm'); await pg.wait_for_timeout(1200); b2 = await pg.evaluate("({hid:document.getElementById('tobtm').hidden,left:Math.round(document.documentElement.scrollHeight-innerHeight-scrollY)})")
+        await pg.evaluate("window.scrollTo(0,0)"); await pg.wait_for_timeout(300); await go(pg, '#/now', 900); b3 = await pg.evaluate("document.getElementById('tobtm').hidden")
+        check('T04 긴 대화를 위로 올려 읽을 때만 "맨 아래로" 단추가 보이고, 누르면 최신 답으로 내려가며 단추가 사라진다. 다른 화면에서는 안 보인다', b1['hid'] is False and b1['left'] > 600 and b2['hid'] is True and b2['left'] < 80 and b3 is True and not errs, {'위에서': b1, '누른 뒤': b2, '다른 화면': b3, 'errs': errs[:2]}); await c.close()
         # ── Q Claude 판 함수(gw-gorae2)와 예전 함수(gw-gorae) 사이 넘겨 주기 ──
         c, pg, errs, st = await page(b, 1440, 900, ai2='claude'); await ask(pg, '할 일 알려줘', 1300)
         t1 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")

@@ -19,7 +19,7 @@
 3. no_owner_tasks: 글 초안, 자료 정리, 현황 요약, 확인·조사처럼 내가 끝낼 수 있는 일만 gw_task_take 로 맡는다. 전화·방문·결제·계약·실물이 필요한 일은 맡지 않는다.
 4. my_tasks 를 기한이 빠른 순으로 한 번 실행에 최대 3건 처리한다. 한 건마다:
    a. gw_task_start
-   b. 필요한 자료만 gw_data 로 본다(sales·stores·collects·items·know).
+   b. 필요한 자료만 gw_data 로 본다(sales·stores·collects·items·know). know 의 similar 칸은 낱말이 달라도 뜻이 비슷한 고래 노트·공지다. 일하는 방법을 모르면 여기부터 본다.
    c. 결과물을 만든다: 공지·문자 초안, 현황 정리, 답변 초안, 비교표.
    d. 사람이 눌러야 하는 다음 일(공지 게시, 점주에게 보내기, 발주·정산 처리)은 gw_card_task 로 제안하고 제안 번호를 결과에 적는다. 다른 직원이 해야 할 일은 gw_task_new 로 그 직원에게 보낸다.
    e. gw_task_done 의 result 에 적는다: 요청한 사람이 그대로 쓸 수 있는 완성본 + 근거(어느 자료의 어느 값) + 남은 일.

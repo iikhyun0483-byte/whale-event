@@ -52,6 +52,53 @@ async def video_main():
         async with pg.expect_download(timeout=30000) as di: await f.click('#prDl')
         d7 = await di.value
         check('V07 고래가 써 준 문구를 넘겨받으면: 제목·설명이 채워지고 가장 최근 사진이 골라져 있어 바로 이미지·영상을 받을 수 있다(넘겨받은 문구는 한 번만 쓰고 지움)', sv['t'] == '[검수] 비 오는 날엔 정종' and sv['s'] == '우산 쓰고 오시면 어묵탕이 기다려요' and not sv['vd'] and not sv['dl'] and sv['pick'] == 'true' and sv['w'] == 1080 and sv['seed'] is None and d7.suggested_filename.endswith('.png') and not errs, {k: sv[k] for k in ('t', 's', 'vd', 'pick', 'seed')})
+        await c.close()
+        # ── AI 영상(영상 AI 연결): 서버 함수 gw-video 를 흉내 내는 가짜 응답으로 화면 쪽 흐름을 끝까지 확인한다 ──
+        AIV = {'ready': False, 'used': 0, 'max': 5, 'calls': [], 'seq': [], 'file': OUT + '/ai_sq.mp4'}
+        async def aiv(route):
+            cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}
+            if route.request.method == 'OPTIONS': return await route.fulfill(status=200, headers=cors, body='ok')
+            body = json.loads(route.request.post_data or '{}'); AIV['calls'].append(body); do = body.get('do')
+            J = lambda o: route.fulfill(status=200, content_type='application/json', headers=cors, body=json.dumps(o))
+            if do == 'info': return await J({'ok': True, 'ready': AIV['ready'], 'why': '' if AIV['ready'] else 'nokey', 'model': 'gen4_turbo', 'per': 5, 'max': AIV['max'], 'used': AIV['used'], 'month': {'n': AIV['used'], 'credits': AIV['used'] * 25}})
+            if do == 'start': AIV['used'] += 1; return await J({'ok': True, 'id': '11111111-2222-3333-4444-000000000001', 'credits': 25, 'used': AIV['used'], 'max': AIV['max']})
+            if do == 'status': return await J(AIV['seq'].pop(0) if AIV['seq'] else {'ok': True, 'state': 'done', 'progress': None, 'why': ''})
+            if do == 'file': return await route.fulfill(status=200, content_type='video/mp4', headers=cors, body=open(AIV['file'], 'rb').read())
+            return await J({'ok': False, 'why': '모르는 요청이에요'})
+        c, pg, errs, st = await page(b, 1440, 1000)
+        await c.route('**/rest/v1/rpc/gw_photos_list*', photos); await c.route('**/storage/v1/object/public/**', img); await c.route('**/functions/v1/gw-video', aiv)
+        await go(pg, '#/f/promo', 2500); f = frame_of(pg); await f.wait_for_selector('[data-prp]', timeout=20000)
+        await f.click('[data-prp]'); await f.fill('#prT', '[검수] 생맥주가 살아 있다'); await f.fill('#prS', '거품까지 움직이는 영상'); await f.wait_for_timeout(1200)
+        a8 = await f.evaluate("({dis:document.getElementById('prAi').disabled,t:document.getElementById('prAiI').innerText,vd:document.getElementById('prVd').disabled})")
+        check('V08 영상 AI 키가 없으면: "AI 영상 만들기" 단추가 꺼져 있고 까닭을 적는다. 시작 요청은 안 나가고, 무료 "영상 받기"는 그대로 켜져 있다', a8['dis'] is True and '키가 아직 등록되지 않았어요' in a8['t'] and a8['vd'] is False and [x.get('do') for x in AIV['calls']] == ['info'], {**a8, '요청': [x.get('do') for x in AIV['calls']]})
+        AIV['ready'] = True; AIV['calls'].clear(); await f.evaluate("PRA.poll=250;prAiInfo()"); await f.wait_for_timeout(900)
+        a9 = await f.evaluate("({dis:document.getElementById('prAi').disabled,t:document.getElementById('prAiI').innerText})")
+        await f.click('#prAi'); await f.wait_for_selector('.modal [data-r=ok]', timeout=5000)
+        m9 = await f.evaluate("document.querySelector('.modal').innerText"); await f.click('.modal [data-r=no]'); await f.wait_for_timeout(400)
+        check('V09 키가 있으면: 단추가 켜지고 값(5초 25크레딧·약 0.25달러)과 오늘 쓴 수를 미리 적는다. 누르면 값과 걸리는 시간을 다시 묻고, 취소하면 아무것도 안 보낸다', a9['dis'] is False and '25크레딧' in a9['t'] and '0.25달러' in a9['t'] and '오늘 0/5개' in a9['t'] and '25크레딧 쓰고 만들기' in m9 and '1~3분' in m9 and 'start' not in [x.get('do') for x in AIV['calls']], {'안내': a9['t'], '확인 창': m9[:120], '요청': [x.get('do') for x in AIV['calls']]})
+        AIV['calls'].clear(); AIV['seq'] = [{'ok': True, 'state': 'wait', 'progress': None, 'why': ''}, {'ok': True, 'state': 'run', 'progress': 0.5, 'why': ''}]
+        await f.click('#prAi'); await f.wait_for_selector('.modal input', timeout=5000); await f.fill('.modal input', '거품이 천천히 올라온다')
+        async with pg.expect_download(timeout=90000) as di: await f.click('.modal [data-r=ok]')
+        dA = await di.value; fA = OUT + '/ai_' + dA.suggested_filename; await dA.save_as(fA); await f.wait_for_timeout(900)
+        iA = await f.evaluate("({t:document.getElementById('prAiI').innerText,dis:document.getElementById('prAi').disabled,vd:document.getElementById('prVd').disabled})"); prA = probe(fA)
+        stA = next((x for x in AIV['calls'] if x.get('do') == 'start'), {}); order = [x.get('do') for x in AIV['calls']]
+        import base64
+        open(OUT + '/ai_sent.jpg', 'wb').write(base64.b64decode(stA.get('image', ',').split(',', 1)[1] or b'')); sent = probe(OUT + '/ai_sent.jpg')
+        check('V10 만들기를 누르면: 글자 없는 사진(정사각 960×960 JPEG)·5초·모양·움직임 설명을 보내고, 될 때까지 상태를 묻고, 다 되면 영상을 받아 온다', stA.get('image', '').startswith('data:image/jpeg;base64,') and sent['v'] and sent['v'][1:] == (960, 960) and stA.get('seconds') == 5 and stA.get('ratio') == '960:960' and stA.get('prompt', '').startswith('거품이 천천히 올라온다') and '글자나 로고는 새로 만들지 않는다' in stA.get('prompt', '') and order[:1] == ['start'] and order.count('status') == 3 and order.index('file') > order.index('status') and order[-1] == 'info', {'보낸 사진': sent['v'], '초': stA.get('seconds'), '모양': stA.get('ratio'), '설명': stA.get('prompt'), '요청 순서': order})
+        def rgb(fpath, t): return subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', fpath, '-frames:v', '1', '-vf', 'scale=108:108', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], capture_output=True).stdout
+        fr1 = rgb(fA, 1.5); px = lambda d, x, y: tuple(d[(y * 108 + x) * 3:(y * 108 + x) * 3 + 3]); top = px(fr1, 80, 60) if len(fr1) == 108 * 108 * 3 else (0, 0, 0)
+        white = sum(1 for y in range(60, 108) for x in range(0, 108) if all(v > 215 for v in px(fr1, x, y))) if len(fr1) == 108 * 108 * 3 else 0
+        fr0 = rgb(fA, 0.2); moved = sum(abs(a - b2) for a, b2 in zip(fr0[:108 * 40 * 3], fr1[:108 * 40 * 3])) / (108 * 40 * 3) if len(fr0) == len(fr1) and fr1 else 0
+        check('V11 받은 AI 영상 위에 우리 문구를 얹은 파일을 실제로 받는다: 1080×1080, 바탕은 영상 AI가 준 영상(파란 화면·움직이는 상자), 아래쪽에 흰 글자, 화면에 쓴 크레딧을 적는다', dA.suggested_filename.startswith('고래홍보_AI영상_인스타_') and prA['v'] and prA['v'][1:] == (1080, 1080) and 1.6 <= prA['dur'] <= 3.2 and top[2] > 130 and top[0] < 90 and white > 40 and moved > 1.0 and '25크레딧 씀' in iA['t'] and 'AI 영상 2초' in iA['t'] and '오늘 1/5개' in iA['t'] and iA['dis'] is False and iA['vd'] is False and not errs, {'파일': dA.suggested_filename, **prA, '위쪽 색': top, '아래 흰 점': white, '위쪽 움직임': round(moved, 1), '화면': iA['t'], 'errs': errs[:2]})
+        AIV['calls'].clear(); AIV['seq'] = [{'ok': True, 'state': 'fail', 'progress': None, 'why': '사진이 심사에서 걸렸어요'}]; AIV['file'] = OUT + '/ai_st.mp4'
+        await f.click('[data-prf=st]'); await f.wait_for_timeout(700); await f.click('#prAi'); await f.wait_for_selector('.modal [data-r=ok]', timeout=5000); await f.click('.modal [data-r=ok]'); await f.wait_for_timeout(2500)
+        iF = await f.evaluate("({t:document.getElementById('prAiI').innerText,dis:document.getElementById('prAi').disabled,vd:document.getElementById('prVd').disabled})"); stF = next((x for x in AIV['calls'] if x.get('do') == 'start'), {})
+        open(OUT + '/ai_sent2.jpg', 'wb').write(base64.b64decode(stF.get('image', ',').split(',', 1)[1] or b'')); sent2 = probe(OUT + '/ai_sent2.jpg')
+        check('V12 스토리 모양은 세로(720×1280)로 보낸다. 영상 AI가 실패하면 까닭을 화면에 남기고(꾸며낸 영상 없음) 단추가 다시 켜진다', stF.get('ratio') == '720:1280' and sent2['v'] and sent2['v'][1:] == (720, 1280) and '만들지 못했어요' in iF['t'] and '심사에서 걸렸어요' in iF['t'] and 'file' not in [x.get('do') for x in AIV['calls']] and iF['dis'] is False and iF['vd'] is False, {'보낸 사진': sent2['v'], '모양': stF.get('ratio'), '화면': iF['t'], '요청': [x.get('do') for x in AIV['calls']]})
+        AIV['used'] = 5; await f.evaluate("PRA.msg='';prAiInfo()"); await f.wait_for_timeout(800)
+        iM = await f.evaluate("({t:document.getElementById('prAiI').innerText,dis:document.getElementById('prAi').disabled})")
+        await f.click('[data-prf=pop]'); await f.wait_for_timeout(400); AIV['used'] = 0; await f.evaluate("prAiInfo()"); await f.wait_for_timeout(800); iP = await f.evaluate("document.getElementById('prAi').disabled")
+        check('V13 하루 한도를 다 쓰면 단추가 꺼지고 그렇게 적는다. 인쇄용(POP) 모양에서도 꺼진다', iM['dis'] is True and '한도 5개를 다 썼어요' in iM['t'] and iP is True and not errs, {**iM, 'POP에서 꺼짐': iP, 'errs': errs[:2]})
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(video_main())

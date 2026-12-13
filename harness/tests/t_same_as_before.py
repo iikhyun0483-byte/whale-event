@@ -15,7 +15,7 @@ src=open(os.path.join(HERE,'t_v2_1213.py'),encoding='utf-8').read().replace("asy
 g={'__name__':'t'};sys.argv=['x',ROOT];exec(compile(src,'t','exec'),g)
 from playwright.async_api import async_playwright
 TD=g['TD'];ME=g['ME']
-SKIP=re.compile(r'^(gw_whoami|gw_routine_tick|gw_blocks_list|gw_partner_inbox|gw_campaign_list|gw_gorae_gaps|gw_chat_|gw_agent_|gw_feedback_add$|gw_orders_list|gw_owner)')
+SKIP=re.compile(r'^(gw_whoami|gw_routine_tick|gw_blocks_list|gw_partner_inbox|gw_campaign_list|gw_gorae_gaps|gw_know_search$|gw_chat_|gw_agent_|gw_feedback_add$|gw_orders_list|gw_owner)')
 FILL="""(f)=>{if(!f)return 'noform';for(const e of f.elements){if(!e.name||e.type==='hidden'||e.type==='file'||e.readOnly||e.disabled||e.type==='submit'||e.tagName==='BUTTON')continue;if(e.tagName==='SELECT'){const o=[...e.options].find(o=>o.value);if(o&&!e.value)e.value=o.value}else if(e.type==='checkbox'||e.type==='radio'){e.checked=true}else if(e.type==='date'){if(!e.value)e.value='%s'}else if(e.type==='time'){if(!e.value)e.value='10:00'}else if(e.type==='number'){if(!e.value)e.value='1'}else if(!e.value){e.value='[검수] 값'}e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return 'ok'}"""%TD
 async def run(b,file):
     g['FILE']=file

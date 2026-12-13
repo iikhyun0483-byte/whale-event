@@ -880,7 +880,8 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
   <h2 class="h">4. 영상 (선택)</h2><p style="font:var(--t-body3);color:var(--text-secondary);margin:0 0 var(--s-2)">고른 사진과 문구로 움직이는 영상을 만들어요. 사진이 천천히 다가오고 문구가 떠올라요. 정사각·스토리 모양에서 돼요.</p>
   <div class="segmented" role="radiogroup" aria-label="영상 길이">${[6,10,15].map(n=>`<button type="button" role="radio" aria-checked="${PRV.sec===n}" aria-selected="${PRV.sec===n}" data-prs="${n}">${n}초</button>`).join('')}</div>
   <div class="f" style="margin-top:var(--s-2)"><label style="grid-column:1/-1">배경음악 (선택)<input class="field" type="file" id="prBg" accept="audio/*"><small>쓸 권리가 있는 음악 파일만 넣어 주세요. 안 넣으면 소리 없는 영상이 돼요.</small></label></div>
-  <p style="font:var(--t-body3);color:var(--text-secondary)" id="prVi" role="status"></p></div>
+  <p style="font:var(--t-body3);color:var(--text-secondary)" id="prVi" role="status"></p>
+  <div class="callout info" style="margin-top:var(--s-3)"><div><b>AI 영상 (유료 · 선택)</b> 사진 속 거품·김·빛이 실제로 움직이는 5초 영상을 영상 AI가 만들고, 그 위에 문구를 또렷하게 얹어요. 배경음악을 골랐으면 같이 들어가요.<div style="margin-top:var(--s-2)"><button type="button" class="btn secondary" id="prAi" disabled>AI 영상 만들기</button></div><p style="font:var(--t-body3);color:var(--text-secondary);margin:var(--s-2) 0 0" id="prAiI" role="status"></p></div></div></div>
   <div><h2 class="h" style="margin-top:0">미리 보기</h2><canvas id="prC" style="width:100%;max-width:420px;border-radius:var(--r-lg);background:var(--bg-sunken);display:block" aria-label="홍보 이미지 미리 보기"></canvas><p style="font:var(--t-body3);color:var(--text-secondary)" id="prInfo"></p></div></div>`);
   const draw=()=>prDraw();
   document.querySelectorAll('[data-prp]').forEach(b=>b.onclick=()=>{PR.photo=R.find(r=>r.id==b.dataset.prp);document.querySelectorAll('[data-prp]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('prDl').disabled=false;prVdOn();draw()});
@@ -888,18 +889,30 @@ async function promo(){setCrumb('홍보엔진');const pid=route.x&&/^\d+$/.test(
   $('prP').oninput=e=>{PR.price=e.target.value;draw()};$('prM').onchange=e=>{PR.store=e.target.value;draw()};
   document.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{PR.fmt=b.dataset.prf;document.querySelectorAll('[data-prf]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)});prVdOn();draw()});
   $('prDl').onclick=()=>{const c=$('prC');if(!PR.photo||!c.width)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`고래홍보_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 받았어요')},'image/png')};
-  PRV.bgm=null;document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{PRV.sec=+b.dataset.prs;document.querySelectorAll('[data-prs]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)})});$('prBg').onchange=e=>{PRV.bgm=e.target.files[0]||null};$('prVd').onclick=prVideo;
+  PRV.bgm=null;document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{PRV.sec=+b.dataset.prs;document.querySelectorAll('[data-prs]').forEach(x=>{x.setAttribute('aria-checked',x===b);x.setAttribute('aria-selected',x===b)})});$('prBg').onchange=e=>{PRV.bgm=e.target.files[0]||null};$('prVd').onclick=prVideo;$('prAi').onclick=prAi;prAiOn();prAiInfo();
   draw()}
 let prImg=null,prImgSrc='';
 // 영상 받기: 완성된 홍보 이미지(글 포함)를 그대로 쓰고, 처음 2초는 사진이 다가오며 글이 떠오르고 그 뒤로는 전체가 천천히 다가온다.
 // 브라우저 안에서 그려 녹화한다(서버·AI 비용 없음). 될 수 있으면 mp4, 안 되면 webm.
 const PRV={sec:6,busy:false,bgm:null};
-const prVdOn=()=>{const b=$('prVd');if(b)b.disabled=!PR.photo||PR.fmt==='pop'||PRV.busy};
+const prVdOn=()=>{const b=$('prVd');if(b)b.disabled=!PR.photo||PR.fmt==='pop'||PRV.busy||PRA.busy;prAiOn()};
 const prMime=au=>{const M=window.MediaRecorder;if(!M)return '';const L=au?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];for(const t of L)if(M.isTypeSupported(t))return t;return ''};
-async function prVideo(){const c=$('prC'),info=$('prVi');if(PRV.busy||!PR.photo||!c)return;
+// 녹화 공통: frame(ms)로 한 장씩 그리며 sec초 동안 녹화하고, 배경음악이 있으면 섞어서 파일로 받는다.
+async function prRec(o){const{canvas:v,W,H,sec,frame,name,say}=o,T=sec*1000,mime=prMime(!!PRV.bgm);let ac=null,node=null,stream=null;
+  try{stream=v.captureStream(30);
+    if(PRV.bgm){try{ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await PRV.bgm.arrayBuffer()),dst=ac.createMediaStreamDestination(),gn=ac.createGain();node=ac.createBufferSource();node.buffer=buf;node.loop=buf.duration<sec;node.connect(gn);gn.connect(dst);gn.gain.setValueAtTime(0.9,ac.currentTime);gn.gain.setValueAtTime(0.9,ac.currentTime+Math.max(0.1,sec-0.8));gn.gain.linearRampToValueAtTime(0.0001,ac.currentTime+sec);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){if(ac)try{ac.close()}catch(_){}ac=null;node=null;toast('이 음악 파일은 읽지 못했어요. 소리 없이 만들어요')}}
+    const use=ac?mime:prMime(false),rec=new MediaRecorder(stream,{mimeType:use,videoBitsPerSecond:W*H>1300000?6000000:4000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>{rec.onstop=r});
+    if(o.onStart)await o.onStart();frame(0);rec.start(250);if(node)node.start();const t0=performance.now();
+    await new Promise(res=>{const tick=()=>{const ms=performance.now()-t0;frame(Math.min(ms,T));say(`${o.label||'영상 만드는 중'} ${Math.min(sec,Math.ceil(ms/1000))}/${sec}초 · 이 화면을 그대로 두세요`);if(ms>=T)res();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+    rec.stop();await done;
+    const ext=use.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(chunks,{type:use.split(';')[0]});if(blob.size<1000)throw Error('영상이 비어 있어요');
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${name}.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+    return{ext,size:blob.size,bgm:!!ac}}
+  finally{if(node)try{node.stop()}catch(_){}if(ac)try{ac.close()}catch(_){}if(stream)stream.getTracks().forEach(t=>t.stop())}}
+async function prVideo(){const c=$('prC'),say=t=>{const e=$('prVi');if(e)e.textContent=t};if(PRV.busy||PRA.busy||!PR.photo||!c)return;
   if(PR.fmt==='pop'){toast('인쇄용 모양은 영상으로 만들 수 없어요. 정사각이나 스토리 모양을 골라 주세요');return}
-  const mime=prMime(!!PRV.bgm);if(!mime||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
-  PRV.busy=true;prVdOn();let ac=null,node=null,stream=null;
+  if(!prMime(!!PRV.bgm)||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
+  PRV.busy=true;prVdOn();
   try{await prDraw();if(!prImg||!prImg.naturalWidth||!c.width)throw Error('사진을 불러오지 못했어요');
     const W=c.width,H=c.height,fin=document.createElement('canvas');fin.width=W;fin.height=H;fin.getContext('2d').drawImage(c,0,0);
     const v=document.createElement('canvas');v.width=W;v.height=H;const g=v.getContext('2d'),im=prImg,s0=Math.max(W/im.naturalWidth,H/im.naturalHeight)||1,sec=PRV.sec,T=sec*1000;
@@ -907,32 +920,62 @@ async function prVideo(){const c=$('prC'),info=$('prVi');if(PRV.busy||!PR.photo|
     const frame=ms=>{g.globalAlpha=1;g.fillStyle='#0e1626';g.fillRect(0,0,W,H);
       if(ms<2000){const z=1.08-0.08*ease(ms/2000),dw=im.naturalWidth*s0*z,dh=im.naturalHeight*s0*z;g.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);g.globalAlpha=ease((ms-700)/1300);g.drawImage(fin,0,0);g.globalAlpha=1}
       else{const z=1+0.035*((ms-2000)/Math.max(1,T-2000));g.drawImage(fin,-(z-1)*W/2,-(z-1)*H/2,W*z,H*z)}};
-    stream=v.captureStream(30);
-    if(PRV.bgm){try{ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await PRV.bgm.arrayBuffer()),dst=ac.createMediaStreamDestination(),gn=ac.createGain();node=ac.createBufferSource();node.buffer=buf;node.loop=buf.duration<sec;node.connect(gn);gn.connect(dst);gn.gain.setValueAtTime(0.9,ac.currentTime);gn.gain.setValueAtTime(0.9,ac.currentTime+Math.max(0.1,sec-0.8));gn.gain.linearRampToValueAtTime(0.0001,ac.currentTime+sec);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){if(ac)try{ac.close()}catch(_){}ac=null;node=null;toast('이 음악 파일은 읽지 못했어요. 소리 없이 만들어요')}}
-    const use=ac?mime:prMime(false),rec=new MediaRecorder(stream,{mimeType:use,videoBitsPerSecond:W*H>1300000?6000000:4000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>{rec.onstop=r});
-    frame(0);rec.start(250);if(node)node.start();const t0=performance.now();
-    await new Promise(res=>{const tick=()=>{const ms=performance.now()-t0;frame(Math.min(ms,T));if(info)info.textContent=`영상 만드는 중 ${Math.min(sec,Math.ceil(ms/1000))}/${sec}초 · 이 화면을 그대로 두세요`;if(ms>=T)res();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});
-    rec.stop();await done;
-    const ext=use.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(chunks,{type:use.split(';')[0]});if(blob.size<1000)throw Error('영상이 비어 있어요');
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`고래홍보_영상_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
-    if(info)info.textContent=`영상 ${sec}초 · ${W}×${H}px · ${ext} · ${(blob.size/1048576).toFixed(1)}MB${ac?' · 배경음악 포함':''}${ext==='webm'?' · 인스타그램에 안 올라가면 사파리나 최신 크롬에서 다시 만들어 주세요':''}`;toast('영상을 받았어요')}
-  catch(e){if(info)info.textContent='';toast('영상을 만들지 못했어요. '+(e&&e.message||''))}
-  finally{if(node)try{node.stop()}catch(_){}if(ac)try{ac.close()}catch(_){}if(stream)stream.getTracks().forEach(t=>t.stop());PRV.busy=false;prVdOn()}}
+    const r=await prRec({canvas:v,W,H,sec,frame,say,name:`고래홍보_영상_${PRF[PR.fmt][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}`});
+    say(`영상 ${sec}초 · ${W}×${H}px · ${r.ext} · ${(r.size/1048576).toFixed(1)}MB${r.bgm?' · 배경음악 포함':''}${r.ext==='webm'?' · 인스타그램에 안 올라가면 사파리나 최신 크롬에서 다시 만들어 주세요':''}`);toast('영상을 받았어요')}
+  catch(e){say('');toast('영상을 만들지 못했어요. '+(e&&e.message||''))}
+  finally{PRV.busy=false;prVdOn()}}
+// AI 영상: 사진(글자 없는 원본)을 영상 AI에 보내 실제로 움직이는 5초 영상을 받고, 그 위에 우리 문구 층을 또렷하게 얹어 녹화한다.
+// 서버 함수 gw-video 가 영상 AI 키를 갖고 있을 때만 켜진다. 키가 없으면 단추가 꺼진 채 까닭을 적는다(꾸며낸 결과 없음).
+const PRA={info:null,busy:false,msg:'',poll:5000,maxWait:420000},PRR={sq:'960:960',st:'720:1280'};
+async function prAiCall(body,raw){const r=await fetch(SB+'/functions/v1/gw-video',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});if(raw)return r;const j=await r.json().catch(()=>({ok:false,why:'응답을 읽지 못했어요'}));if(!r.ok&&!j.why)j.why=j.error||'요청이 안 됐어요';return j}
+function prAiOn(){const b=$('prAi'),i=$('prAiI'),n=PRA.info;if(!b||!i)return;const can=!!(n&&n.ready&&n.used<n.max);b.disabled=!can||!PR.photo||PR.fmt==='pop'||PRA.busy||PRV.busy;if(PRA.busy)return;
+  i.textContent=(PRA.msg?PRA.msg+' ':'')+(!n?'AI 영상 기능을 확인하는 중이에요.':n.err!=null?'AI 영상 기능에 연결하지 못했어요. '+n.err:!n.ready?'영상 AI 키가 아직 등록되지 않았어요. 키를 등록하면 이 단추가 켜져요. 위의 "영상 받기"는 키 없이도 돼요.':n.used>=n.max?`오늘 AI 영상 한도 ${n.max}개를 다 썼어요. 내일 다시 만들 수 있어요.`:`5초 영상 1개에 약 ${n.per*5}크레딧(약 ${(n.per*5/100).toFixed(2)}달러) · 오늘 ${n.used}/${n.max}개 · 이번 달 ${n.month.n}개 ${fmt(n.month.credits)}크레딧`)}
+async function prAiInfo(){try{const j=await prAiCall({do:'info'});PRA.info=j&&j.ok?j:{err:(j&&(j.why||j.error))||''}}catch(e){PRA.info={err:''}}prAiOn()}
+async function prAi(){const c=$('prC'),n=PRA.info,say=t=>{const e=$('prAiI');if(e)e.textContent=t};if(PRA.busy||PRV.busy||!PR.photo||!c||!n||!n.ready)return;
+  if(PR.fmt==='pop'){toast('인쇄용 모양은 영상으로 만들 수 없어요. 정사각이나 스토리 모양을 골라 주세요');return}
+  if(!prMime(!!PRV.bgm)||!c.captureStream){toast('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬이나 사파리에서 해 주세요');return}
+  const cost=n.per*5,ans=await modal(`<h3>AI 영상을 만들까요?</h3><p>고른 사진을 영상 AI에 보내 5초 동안 실제로 움직이게 만들어요. 1개에 약 ${cost}크레딧(약 ${(cost/100).toFixed(2)}달러)이 들고 1~3분쯤 걸려요. 오늘 ${n.used}/${n.max}개 썼어요.</p><label style="display:block;margin-top:var(--s-3)">어떻게 움직일지 (선택)<input class="field" maxlength="120" placeholder="예: 맥주 거품이 천천히 올라오고 김이 피어오른다"></label><div class="acts" style="justify-content:flex-end;margin-top:var(--s-4)"><button type="button" class="btn ghost" data-r="no">취소</button><button type="button" class="btn strong" data-r="ok">${cost}크레딧 쓰고 만들기</button></div>`);
+  if(ans===null)return;const hint=typeof ans==='string'?ans:'';
+  PRA.busy=true;PRA.msg='';prVdOn();let url='';
+  try{await prDraw();if(!prImg||!prImg.naturalWidth||!c.width)throw Error('사진을 불러오지 못했어요');
+    const fmtK=PR.fmt,W=c.width,Hh=c.height,[rw,rh]=PRR[fmtK].split(':').map(Number),im=prImg,s=Math.max(rw/im.naturalWidth,rh/im.naturalHeight)||1;
+    const sc=document.createElement('canvas');sc.width=rw;sc.height=rh;sc.getContext('2d').drawImage(im,(rw-im.naturalWidth*s)/2,(rh-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);
+    const css=getComputedStyle(document.documentElement),ov=document.createElement('canvas');ov.width=W;ov.height=Hh;prOver(ov.getContext('2d'),W,Hh,k=>css.getPropertyValue(k).trim());
+    say('영상 AI에 사진을 보내는 중이에요');
+    const st=await prAiCall({do:'start',image:sc.toDataURL('image/jpeg',0.9),seconds:5,ratio:PRR[fmtK],prompt:(hint||'카메라가 아주 천천히 다가가고, 음료의 거품과 김, 조명 빛이 자연스럽게 움직인다')+'. 글자나 로고는 새로 만들지 않는다.',who:ME||''});
+    if(!st.ok)throw Error(st.why==='nokey'?'영상 AI 키가 아직 등록되지 않았어요':st.why||'시작하지 못했어요');
+    const t0=Date.now();
+    for(;;){await new Promise(r=>setTimeout(r,PRA.poll));const q=await prAiCall({do:'status',id:st.id});
+      if(!q.ok)throw Error(q.why||'상태를 확인하지 못했어요');if(q.state==='fail')throw Error((q.why||'영상 AI가 만들지 못했어요')+' (크레딧이 쓰였는지는 영상 AI 사이트에서 확인해 주세요)');if(q.state==='done')break;
+      say(`영상 AI가 만드는 중이에요${q.progress!=null?' '+Math.round(q.progress*100)+'%':''} · ${Math.round((Date.now()-t0)/1000)}초 지남 · 고래웨어 안의 다른 화면에 다녀와도 돼요`);
+      if(Date.now()-t0>PRA.maxWait)throw Error('너무 오래 걸려서 멈췄어요. 크레딧은 이미 쓰였을 수 있어요')}
+    say('만든 영상을 받아 문구를 얹는 중이에요');
+    const fr=await prAiCall({do:'file',id:st.id},true);if(!fr.ok||!/video/.test(fr.headers.get('content-type')||''))throw Error('만든 영상을 가져오지 못했어요');
+    url=URL.createObjectURL(await fr.blob());const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.loop=true;
+    await new Promise((res,rej)=>{vid.onloadeddata=res;vid.onerror=()=>rej(Error('만든 영상을 열지 못했어요'));vid.src=url});
+    const sec=Math.max(2,Math.min(10,Math.round(vid.duration)||5)),v=document.createElement('canvas');v.width=W;v.height=Hh;const g=v.getContext('2d'),ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+    const frame=ms=>{g.globalAlpha=1;g.fillStyle='#0e1626';g.fillRect(0,0,W,Hh);const vw=vid.videoWidth||rw,vh=vid.videoHeight||rh,s2=Math.max(W/vw,Hh/vh);try{g.drawImage(vid,(W-vw*s2)/2,(Hh-vh*s2)/2,vw*s2,vh*s2)}catch(e){}g.globalAlpha=ease((ms-400)/1000);g.drawImage(ov,0,0);g.globalAlpha=1};
+    const r=await prRec({canvas:v,W,H:Hh,sec,frame,say,label:'문구를 얹어 녹화하는 중',onStart:()=>vid.play(),name:`고래홍보_AI영상_${PRF[fmtK][0].split(' ')[0]}_${new Date().toLocaleDateString('sv')}`});
+    try{vid.pause()}catch(_){}
+    PRA.msg=`AI 영상 ${sec}초 · ${W}×${Hh}px · ${r.ext} · ${(r.size/1048576).toFixed(1)}MB${r.bgm?' · 배경음악 포함':''} · ${st.credits}크레딧 씀.`;toast('AI 영상을 받았어요')}
+  catch(e){PRA.msg='AI 영상을 만들지 못했어요. '+(e&&e.message||'');toast(PRA.msg)}
+  finally{PRA.busy=false;if(url)setTimeout(()=>URL.revokeObjectURL(url),8000);prVdOn();prAiInfo()}}
 async function prDraw(){const c=$('prC');if(!c)return;const[,W,Hh]=PRF[PR.fmt];c.width=W;c.height=Hh;const g=c.getContext('2d');const css=getComputedStyle(document.documentElement),cv=k=>css.getPropertyValue(k).trim();
   g.fillStyle=cv('--bg-sunken');g.fillRect(0,0,W,Hh);
   if(!PR.photo){g.fillStyle=cv('--text-secondary');g.font=`600 ${W*0.04}px Pretendard Variable, Pretendard, sans-serif`;g.textAlign='center';g.fillText('왼쪽에서 사진을 골라요',W/2,Hh/2);$('prInfo').textContent='';return}
   const src=purl(PR.photo.bucket,PR.photo.path);if(prImgSrc!==src){prImgSrc=src;prImg=new Image();prImg.crossOrigin='anonymous';prImg.src=src;await prImg.decode().catch(()=>{});}
   if(prImgSrc!==src||$('prC')!==c)return;await document.fonts.ready;
   const im=prImg,s=Math.max(W/im.naturalWidth,Hh/im.naturalHeight)||1,dw=im.naturalWidth*s,dh=im.naturalHeight*s;try{g.drawImage(im,(W-dw)/2,(Hh-dh)/2,dw,dh)}catch(e){}
-  const gr=g.createLinearGradient(0,Hh*0.38,0,Hh);gr.addColorStop(0,'rgba(14,22,38,0)');gr.addColorStop(1,'rgba(14,22,38,.86)');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  prOver(g,W,Hh,cv);$('prInfo').textContent=`${PRF[PR.fmt][0]} · ${W}×${Hh}px`}
+// 사진 위에 얹는 층(아래쪽 어두운 그라데이션 + 문구 + 가격 배지). 이미지·영상·AI 영상이 같은 층을 쓴다.
+function prOver(g,W,Hh,cv){const gr=g.createLinearGradient(0,Hh*0.38,0,Hh);gr.addColorStop(0,'rgba(14,22,38,0)');gr.addColorStop(1,'rgba(14,22,38,.86)');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
   const pad=W*0.07,F='Pretendard Variable, Pretendard, sans-serif';g.textAlign='left';g.fillStyle='#fff';
   const wrap=(t,size,wt,maxLines)=>{g.font=`${wt} ${size}px ${F}`;const out=[];let line='';for(const ch of[...t]){const tst=line+ch;if(g.measureText(tst).width>W-pad*2&&line){out.push(line);line=ch}else line=tst}if(line)out.push(line);return out.slice(0,maxLines)};
   let y=Hh-pad;const store=PR.store?shortN(((D.px.partners||[]).find(p=>String(p.id)===String(PR.store))||{}).name||''):'';
   g.font=`700 ${W*0.034}px ${F}`;g.globalAlpha=.9;g.fillText('고래맥주창고'+(store?' '+store:''),pad,y);g.globalAlpha=1;y-=W*0.06;
   if(PR.sub){const ls=wrap(PR.sub,W*0.042,500,2).reverse();for(const l of ls){g.font=`500 ${W*0.042}px ${F}`;g.fillText(l,pad,y);y-=W*0.056}}
   if(PR.title){const ls=wrap(PR.title,W*0.085,800,2).reverse();for(const l of ls){g.font=`800 ${W*0.085}px ${F}`;g.fillText(l,pad,y);y-=W*0.1}}
-  if(PR.price){g.font=`800 ${W*0.05}px ${F}`;const tw=g.measureText(PR.price).width,bh=W*0.085;g.fillStyle=cv('--action-primary');const bx=pad,by=y-bh+W*0.02;g.beginPath();g.roundRect(bx,by,tw+W*0.06,bh,W*0.02);g.fill();g.fillStyle=cv('--on-primary')||'#fff';g.fillText(PR.price,bx+W*0.03,by+bh*0.7)}
-  $('prInfo').textContent=`${PRF[PR.fmt][0]} · ${W}×${Hh}px`}
+  if(PR.price){g.font=`800 ${W*0.05}px ${F}`;const tw=g.measureText(PR.price).width,bh=W*0.085;g.fillStyle=cv('--action-primary');const bx=pad,by=y-bh+W*0.02;g.beginPath();g.roundRect(bx,by,tw+W*0.06,bh,W*0.02);g.fill();g.fillStyle=cv('--on-primary')||'#fff';g.fillText(PR.price,bx+W*0.03,by+bh*0.7)}}
 
 // ── 발주·취합 ──
 const storeLink=c=>c.slug.startsWith('gw-')||['polar-tears-2026','talbot-2026'].includes(c.slug)?BASE+'collect.html?e='+c.slug:c.slug==='hwayo-preorder'?BASE+'hwayo.html':BASE+'index.html?e='+c.slug;
