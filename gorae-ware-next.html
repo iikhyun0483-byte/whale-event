@@ -103,7 +103,9 @@ body.route-agent #composer form:focus-within{border-color:var(--navy-900)}
 .ax-tabs{display:flex;gap:4px;align-self:center;padding:4px;border-radius:var(--r-full);background:color-mix(in srgb,var(--gray-0) 78%,transparent);border:1px solid var(--brand-line)}
 .ax-tabs a{min-height:var(--touch);padding:0 var(--s-4);display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-full);font:700 13px/1 var(--font);text-decoration:none;color:var(--navy-600);white-space:nowrap}
 .ax-tabs a svg{fill:var(--brand-press);stroke:none;flex:none}
-.ax-tabs a:hover{background:var(--brand-weak)}.ax-tabs a[aria-current="page"]{background:var(--gray-0);color:var(--navy-900);box-shadow:0 0 0 1.5px var(--brand),var(--sh-sm)}
+.ax-tabs a:hover{background:var(--brand-weak)}.ax-tabs a[aria-current="page"]{background:color-mix(in srgb,var(--brand) 42%,var(--gray-0));color:var(--navy-900)}
+.ax-tabs a[aria-current="page"] svg{fill:var(--brand-ink)}
+@media (max-width:760px){body.route-agent #online{display:none}}
 .ax-tabs .n{min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-full);background:var(--amber-500);color:var(--navy-900);font:800 11px/18px var(--font);text-align:center}
 .ax-hero{text-align:center;padding:var(--s-4) 0 var(--s-2)}
 .ax-crew{display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,1.5vw,14px);min-height:112px}
@@ -207,6 +209,12 @@ button.ax-cnt.need{border:1px solid var(--amber-500);background:var(--amber-100)
 /* 쓰는 법 물어보기 칩 */
 .ax-how{display:flex;flex-wrap:wrap;gap:var(--s-2);justify-content:center;align-items:center;margin-top:var(--s-4)}.ax-how>span{display:inline-flex;align-items:center;gap:var(--s-1);font:600 13px/1 var(--font);color:var(--navy-700);width:100%;justify-content:center}
 .ax-howb{min-height:var(--touch);padding:0 var(--s-4);border-radius:var(--r-full);border:1px solid var(--brand-line);background:#fff;color:var(--brand-ink);font:600 13px/1 var(--font);cursor:pointer}.ax-howb:hover{background:var(--brand-weak)}
+/* 예약해 둔 일 */
+.ax-jobs{display:flex;flex-direction:column;gap:var(--s-2)}.ax-jobl{list-style:none;margin:0;padding:0}
+.ax-jobl li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) 0;border-top:1px solid var(--line-subtle);flex-wrap:wrap}.ax-jobl li:first-child{border-top:0}
+.ax-jobl li>div{flex:1;min-width:180px;display:flex;flex-direction:column}.ax-jobl b{font-size:14px;color:var(--navy-900);overflow-wrap:anywhere}.ax-jobl span{font-size:12px;color:var(--navy-500)}
+.ax-jobf{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-1)}.ax-jobr{display:flex;gap:var(--s-2);flex-wrap:wrap}.ax-jobr .inp{flex:1 1 90px;min-height:var(--touch)}.ax-jobr .btn{flex:1 1 120px;min-height:var(--touch)}
+.ax-jobf:has(select[name=cadence] option:checked:not([value="매주"])) select[name=day]{display:none}
 /* 에이전트 능력 카드 (홈 화면) */
 .live{animation:pulse 2s var(--ease-inout) infinite}
 @keyframes in{from{opacity:0;transform:translateY(-4px)}}.in{animation:in var(--d-base) var(--ease-out)}
@@ -861,9 +869,10 @@ async function axStep(run,s,signal,helper){const id=helper?'helper':s.role;s.t0=
     const out=String(j.answer||'').trim();if(!out)throw Error('결과가 비어 있어요');
     s.out=out;s.used=Array.isArray(j.used)?j.used:[];if(j.model)run.model=String(j.model).slice(0,60);if(j.gap)s.gap=j.gap;
     const props=(Array.isArray(j.actions)?j.actions:[]).slice();if(j.action&&j.action.kind==='task'&&j.action.title)props.push({act:'todo',args:{title:j.action.title,owner:j.action.owner||'',due:j.action.due||''}});
+    if(props.length&&await axBeat(run))throw Object.assign(Error('서버가 넘겨받았어요'),{name:'AbortError'});
     if(props.length){axSet(run,id,'work','고래웨어에서 처리하는 중이에요');axPaint();const did=await axDo(run,s,props);if(did.length)s.note='[처리 결과]\n'+did.map(a=>`- ${ACTX[a.act].name}: ${a.done?((a.res&&a.res.msg)||'처리했어요')+' (바로 처리함)':'사람 확인을 기다려요 (확인 카드)'}`).join('\n');s.did=did.filter(a=>a.done).length;s.cards=did.length-s.did}
     s.st='done';s.err='';s.secs=Math.round((Date.now()-s.t0)/1000);const src=[...new Set(s.used.map(t=>TOOLKO[t]).filter(Boolean))];
-    axSet(run,id,'done',s.did?`${s.did}건 처리했어요`:s.cards?`확인 카드 ${s.cards}장`:src.length?src.slice(0,3).join(' · ')+' 확인':'끝냈어요');axLog(run,id,`${s.n}단계를 끝냈어요.${src.length?' 읽은 자료: '+src.filter(x=>x).join(', ')+'.':''}`)}
+    axSet(run,id,'done',s.did?`${s.did}건 처리했어요`:s.cards?`확인 카드 ${s.cards}장`:src.length?src.slice(0,3).join(' · ')+' 확인':'끝냈어요');axLog(run,id,`${s.n}단계를 끝냈어요.${src.length?' 읽은 자료: '+src.filter(x=>x).join(', ')+'.':''}`);axBeat(run)}
   catch(e){s.secs=Math.round((Date.now()-s.t0)/1000);
     if(e&&e.name==='AbortError'){s.st='stop';axSet(run,id,'stop','멈췄어요');return}
     s.err=String((e&&e.message)||e).slice(0,200);
@@ -878,7 +887,9 @@ async function axExec(run,signal){const fin=n=>{const s=run.steps.find(x=>x.n===
     while(ready.length&&going.size<lim){const s=ready.shift();s.st='run';going.set(s.n,axStep(run,s,signal).then(()=>{going.delete(s.n)}))}
     if(!going.size){run.steps.filter(s=>s.st==='wait').forEach(s=>{s.st='fail';s.err='앞 단계가 끝나지 않아 시작하지 못했어요'});return}
     await Promise.race(going.values())}}
-async function agentRun(goal,opt){opt=opt||{};goal=String(goal||'').replace(/\s+/g,' ').trim().slice(0,1500);if(!goal)return;if(AXX.busy){toast('고래 팀이 지금 하는 일을 끝내면 맡길 수 있어요');return}
+async function agentRun(goal,opt){opt=opt||{};goal=String(goal||'').replace(/\s+/g,' ').trim().slice(0,1500);if(!goal)return;
+  const sc=!opt.plan&&axParseSched(goal);if(sc){if(!sc.goal){toast('예약할 일을 같이 적어 주세요. 예: 매일 아침 9시에 어제 업무 정리해 줘');return}try{const j=await axJobSave({goal:sc.goal,cadence:sc.cadence,day:sc.day,hhmm:sc.hhmm});if(j&&j.error)throw Error(j.error);toast(`예약했어요 · ${axJobText(sc)}에 서버가 "${sc.goal.slice(0,30)}"을(를) 시작해요`,null,null,true);if(!axOn())nav('#/agent');else draw();setTimeout(()=>{const e=$('axjobs');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},200)}catch(e){toast('예약하지 못했어요. '+((e&&e.message)||''))}return}
+  if(AXX.busy){toast('고래 팀이 지금 하는 일을 끝내면 맡길 수 있어요');return}
   const run={id:'r'+Date.now(),goal,title:'',level:'',st:'plan',steps:[],team:[{id:'lead',role:'lead',st:'work',say:'계획을 세우는 중이에요'}],log:[],final:'',t0:Date.now(),t1:0,calls:0,model:'',cannot:'',cards:0,did:0,err:'',acts:[],cap:AX_MAX,und:'',quiet:!!opt.quiet,patrol:!!opt.patrol,ctx:AXX.ctx||(CHAT.slice().reverse().find(m=>m.role==='user'&&m.ctx)||{}).ctx||'',
    hist:CHAT.filter(m=>!m.wait&&m.text&&!m.err).slice(-6).map(m=>({role:m.role==='user'?'user':'assistant',content:String(m.text).slice(0,300)}))};
   AXX.run=run;AXX.busy=true;AXX.ac=new AbortController();const sig=AXX.ac.signal;run.sig=sig;if(!Array.isArray(D.menu))loadMenu();axLog(run,'lead',opt.plan?'정해 둔 순서로 둘러볼게요.':'일을 받았어요. 계획을 세울게요.');
@@ -893,6 +904,8 @@ async function agentRun(goal,opt){opt=opt||{};goal=String(goal||'').replace(/\s+
     if((run.level==='hard'||run.steps.length>=4)&&!run.steps.some(s=>s.role==='check')&&run.steps.length<5){ // 일이 크면 검토 고래를 스스로 더한다
       run.steps.push({n:run.steps.length+1,role:'check',title:'결과 검토',task:'앞 단계 결과들의 숫자와 이름이 서로 맞는지 살펴보고, 서로 다르거나 근거가 없는 부분을 짚어 주세요. 꼭 필요하면 한 번만 다시 조회하세요.',after:run.steps.map(s=>s.n),st:'wait',out:'',used:[],secs:0,who:'',err:'',auto:true});
       run.team.push({id:'check',role:'check',st:'wait',say:'',joined:true});axLog(run,'lead','일이 커서 검토 고래를 더 불렀어요.')}
+    try{const rg=await axCall({mode:'reg',who:ME,goal,title:run.title,ctx:run.ctx,history:run.hist,plan:{steps:run.steps.map(s=>({n:s.n}))},state:axLiteOf(run)},sig);run.srv=+(rg&&rg.rid)||0}catch(e){if(e&&e.name==='AbortError')throw e}
+    clearInterval(AXX.beatT);AXX.beatT=setInterval(()=>{if(AXX.run===run&&!run.t1)axBeat(run)},30000);
     axSet(run,'lead','done',`계획 완료 · ${run.steps.length}단계`);axLog(run,'lead',`계획을 세웠어요. ${run.steps.length}단계로 나눠서 ${run.team.length}마리가 같이 해요.`);run.st='run';axPaint();
     await axExec(run,sig);
     const ok=run.steps.filter(s=>s.st==='done');if(!ok.length)throw Error('끝낸 단계가 없어요. '+(run.steps[0].err||''));
@@ -901,16 +914,18 @@ async function agentRun(goal,opt){opt=opt||{};goal=String(goal||'').replace(/\s+
       try{if(run.calls>=run.cap+1)throw Error('호출 상한');run.calls++;const j=await axCall({mode:'final',goal,who:ME,files:run.steps.slice(0,6).map(s=>({name:`${s.n}단계 ${AXR[s.role].ko} · ${s.title}${s.st==='done'?'':' (못 끝냄)'}`,text:s.st==='done'?(String(s.out)+(s.note?'\n\n'+s.note:'')).slice(0,5500):'못 끝냄: '+(s.err||'')}))},sig);run.final=String(j.answer||'').trim();if(j.model)run.model=String(j.model).slice(0,60);if(!run.final)throw Error('빈 보고')}
       catch(e){if(e&&e.name==='AbortError')throw e;run.final=ok.map(s=>`#### ${s.n}단계 ${s.title}\n${s.out}`).join('\n\n');axLog(run,'lead','보고서 정리를 받지 못해서 단계 결과를 그대로 붙였어요.')}}
     run.st='done';axSet(run,'lead','done','보고를 마쳤어요');axLog(run,'lead','끝났어요. 보고서를 확인해 주세요.')}
-  catch(e){if(e&&e.name==='AbortError'){run.st='stopped';axLog(run,'lead','멈췄어요. 끝난 단계까지의 결과는 아래에 남아 있어요.')}
+  catch(e){if(e&&e.name==='AbortError'&&run.handed){run.st='server'}else if(e&&e.name==='AbortError'){run.st='stopped';axLog(run,'lead','멈췄어요. 끝난 단계까지의 결과는 아래에 남아 있어요.')}
     else{run.st='error';run.err=!navigator.onLine||/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'인터넷 연결이 끊겨 일을 끝내지 못했어요. 연결을 확인하고 다시 맡겨 주세요.':String((e&&e.message)||e).slice(0,240);axLog(run,'lead','끝내지 못했어요. '+run.err)}}
-  finally{run.t1=Date.now();run.team.forEach(t=>{if(t.st==='work'||t.st==='wait')t.st=run.st==='done'?'done':'stop'});run.steps.forEach(s=>{if(s.st==='run'||s.st==='wait')s.st='stop'});clearInterval(AXX.tm);AXX.tm=null;AXX.ac=null;AXX.busy=false;axFinish(run);if(axOn()||!run.quiet)draw();else{draw(true);axPill()}syncGo()}}
+  finally{clearInterval(AXX.beatT);if(run.handed){clearInterval(AXX.tm);AXX.tm=null;AXX.ac=null;AXX.busy=false;axSyncRuns();draw(true);axPill();syncGo();return}
+    run.t1=Date.now();run.team.forEach(t=>{if(t.st==='work'||t.st==='wait')t.st=run.st==='done'?'done':'stop'});run.steps.forEach(s=>{if(s.st==='run'||s.st==='wait')s.st='stop'});clearInterval(AXX.tm);AXX.tm=null;AXX.ac=null;AXX.busy=false;axFinish(run);if(axOn()||!run.quiet)draw();else{draw(true);axPill()}syncGo()}}
 function axFinish(run){const secs=Math.round((run.t1-run.t0)/1000),doneSteps=run.steps.filter(s=>s.st==='done'),acts=(run.acts||[]).slice(0,24);
   if(!run.final&&doneSteps.length&&run.st!=='done')run.final=doneSteps.map(s=>`#### ${s.n}단계 ${s.title}\n${s.out}`).join('\n\n');
   run.did=acts.filter(a=>a.done).length;run.cards=acts.length-run.did;
   if(run.final||acts.length){ // 대화 기록에 잇는다: 맡긴 말, 보고서, 처리한 일(되돌리기)과 확인 카드. 확인 카드는 사람이 눌러야 실행된다
     const w={role:'gorae',text:run.final||'여기까지 처리했어요.',agent:run.id,ai:true,model:run.model,used:[...new Set(run.steps.flatMap(s=>s.used||[]))]};
     if(acts.length)w.acts=acts;const g=run.steps.find(s=>s.gap);if(g)w.gap=g.gap;CHAT.push({role:'user',text:run.goal,agent:run.id},w)}
-  const lite={id:run.id,goal:run.goal,und:run.und||'',patrol:!!run.patrol,title:run.title,level:run.level,st:run.st,t0:run.t0,t1:run.t1,calls:run.calls,cap:run.cap,model:run.model,cannot:run.cannot,cards:run.cards,did:run.did,err:run.err,final:String(run.final||'').slice(0,6000),team:run.team.map(t=>({id:t.id,role:t.role,st:t.st,say:t.say,joined:!!t.joined})),steps:run.steps.map(s=>({n:s.n,role:s.role,title:s.title,task:s.task,after:s.after,st:s.st,secs:s.secs,who:s.who,err:s.err,used:s.used,auto:!!s.auto,out:String(s.out||'').slice(0,3000)})),log:run.log.slice(-40),
+  axBeat(run,run.st==='done'?'done':run.st==='error'?'error':'stopped');
+  const lite={id:run.id,srv:run.srv||0,goal:run.goal,und:run.und||'',patrol:!!run.patrol,title:run.title,level:run.level,st:run.st,t0:run.t0,t1:run.t1,calls:run.calls,cap:run.cap,model:run.model,cannot:run.cannot,cards:run.cards,did:run.did,err:run.err,final:String(run.final||'').slice(0,6000),team:run.team.map(t=>({id:t.id,role:t.role,st:t.st,say:t.say,joined:!!t.joined})),steps:run.steps.map(s=>({n:s.n,role:s.role,title:s.title,task:s.task,after:s.after,st:s.st,secs:s.secs,who:s.who,err:s.err,used:s.used,auto:!!s.auto,out:String(s.out||'').slice(0,3000)})),log:run.log.slice(-40),
     acts:acts.map(a=>({act:a.act,done:!!a.done,auto:!!a.auto,why:a.why||'',msg:String((a.res&&a.res.msg)||'').slice(0,200)}))};
   store.set('agruns_'+(ME||''),[lite,...axRuns().filter(r=>r.id!==run.id)].slice(0,8));
   axCall({mode:'done',goal:run.goal,title:run.title,who:ME,stats:{steps:run.steps.length,team:run.team.length,secs,did:run.did,cards:run.cards,stopped:run.st==='stopped',failed:run.st==='error'||run.steps.some(s=>s.st==='fail')}}).then(()=>load(['log']).then(()=>drawRight())).catch(()=>0);
@@ -918,14 +933,14 @@ function axFinish(run){const secs=Math.round((run.t1-run.t0)/1000),doneSteps=run
   setTimeout(queueSave,0)}
 function axTick(){clearInterval(AXX.tm);AXX.tm=setInterval(()=>{const run=AXX.run;if(!run||run.t1)return;const c=$('axclock');if(c)c.textContent=axClock(Date.now()-run.t0);document.querySelectorAll('[data-axsec]').forEach(e=>{const s=run.steps.find(x=>x.n===+e.dataset.axsec);if(s&&s.st==='run'&&s.t0)e.textContent=Math.round((Date.now()-s.t0)/1000)+'초'})},1000)}
 function axPaint(){axPill();const e=$('axrun'),run=AXX.run;if(!e||!run||!axOn()||parse().x)return;const y=window.scrollY;e.outerHTML=axRunView(run,true);window.scrollTo(0,y)}
-const AX_ST={plan:'계획 세우는 중',run:'나눠서 일하는 중',final:'보고서 쓰는 중',done:'끝냈어요',stopped:'멈췄어요',error:'끝내지 못했어요'};
+const AX_ST={server:'서버에서 일하는 중',plan:'계획 세우는 중',run:'나눠서 일하는 중',final:'보고서 쓰는 중',done:'끝냈어요',stopped:'멈췄어요',error:'끝내지 못했어요'};
 function axActsView(run){const ci=CHAT.findIndex(m=>m.role==='gorae'&&m.agent===run.id),live=ci>=0&&!!run.t1,A=live?(CHAT[ci].acts||[]):(run.acts||[]);if(!A.length)return '';
   const nm=a=>(ACTX[a.act]||{}).name||a.act,msg=a=>a.undone?'되돌렸어요':a.cancel?'그만뒀어요':a.done?(a.msg||(a.res&&a.res.msg)||'처리했어요'):(a.why||'확인을 기다려요');
   const did=A.filter(a=>a.done||a.cancel),need=A.filter(a=>!a.done&&!a.cancel);
   const row=a=>{const j=A.indexOf(a),k=ACTX[a.act]||{},r=a.res||{};return `<li class="ax-act${a.undone||a.cancel?' off':''}"><i aria-hidden="true">${a.cancel?'–':'✓'}</i><div><b>${esc(nm(a))}</b><span>${esc(msg(a))}${a.done&&!a.auto&&!a.undone?' · 사람이 확인':''}</span></div>${live&&a.done&&!a.undone?`${r.go?`<a class="btn secondary s" href="${esc(r.go)}">보기</a>`:''}${r.link?`<button class="btn secondary s" data-act="copy" data-v="${esc(r.link)}">링크 복사</button>`:''}${k.undo?`<button class="btn ghost s" data-act="actundo" data-i="${ci}" data-j="${j}">${esc(k.undoLabel||'되돌리기')}</button>`:''}`:''}</li>`};
   return `<div id="axacts" style="display:flex;flex-direction:column;gap:var(--s-3)">${need.length?`<section class="ax-card ax-need" id="axneed"><h3>확인이 필요한 일 ${need.length}건</h3><p class="ax-note">돈·점주와 거래처로 나가는 것·공지·그만두기는 한 번 확인받아요. 내용은 고래가 채워 뒀으니 보고 눌러 주세요.</p>${live?need.map(a=>actCard(ci,A.indexOf(a),a)).join(''):`<ul class="ax-actl">${need.map(a=>`<li class="ax-act wait"><i aria-hidden="true">!</i><div><b>${esc(nm(a))}</b><span>${esc(run.t1?'확인 카드는 그때 대화에 있어요':msg(a))}</span></div></li>`).join('')}</ul>`}</section>`:''}
   ${did.length?`<section class="ax-card ax-did"><h3><i aria-hidden="true">✓</i>처리한 일 ${did.filter(a=>a.done&&!a.undone).length}건</h3><ul class="ax-actl">${did.map(row).join('')}</ul><p class="ax-note">${esc(full(ME))} 이름으로 처리했고 업무 기록에 남아 있어요.</p></section>`:''}</div>`}
-function axRunView(run,live){const total=run.steps.length,dn=run.steps.filter(s=>s.st==='done'||s.st==='fail').length,going=!run.t1,pct=run.st==='done'?100:run.st==='plan'?6:Math.min(96,Math.round(10+(dn/Math.max(1,total))*(run.st==='final'?86:78)));
+function axRunView(run,live){const total=run.steps.length,dn=run.steps.filter(s=>s.st==='done'||s.st==='fail').length,going=!run.t1&&!run.server,pct=run.st==='done'?100:run.st==='plan'?6:Math.min(96,Math.round(10+(dn/Math.max(1,total))*(run.st==='final'?86:78)));
   const op=k=>AXX.open[run.id+k]?' open':'',cap=(run.cap||AX_MAX)+1,A=(()=>{const ci=CHAT.findIndex(m=>m.role==='gorae'&&m.agent===run.id);return ci>=0&&run.t1?(CHAT[ci].acts||[]):(run.acts||[])})(),nd=A.filter(a=>a.done&&!a.undone).length,nw=A.filter(a=>!a.done&&!a.cancel).length;
   const mate=t=>`<div class="ax-mate st-${t.st}${t.joined&&going?' joined':''}">${whale(t.role,60,t.st==='work'?'work':t.st)}<b>${axDot(t.role)}${esc(axName(t.role))}</b><small>${esc(t.say||(t.st==='wait'?'차례를 기다려요':AXR[t.role].job))}</small>${t.joined?'<span class="tagn">스스로 합류</span>':''}</div>`;
   const stLine=s=>s.st==='run'?`일하는 중 · <i data-axsec="${s.n}">${s.t0?Math.round((Date.now()-s.t0)/1000):0}초</i>`:s.st==='done'?`끝 · ${s.secs}초${(s.used||[]).length?' · '+esc([...new Set(s.used.map(t=>TOOLKO[t]).filter(Boolean))].slice(0,4).join(' · ')):''}${s.did?` · ${s.did}건 처리`:''}${s.cards?` · 확인 카드 ${s.cards}장`:''}`:s.st==='fail'?'못 끝냄':s.st==='stop'?'멈춤':s.after.length?`${s.after.join('·')}단계가 끝나면 시작`:'곧 시작';
@@ -956,20 +971,24 @@ function axAI(){const a=AXX.ai,P=a&&Array.isArray(a.ais)?a.ais:null,fst=P&&P.fin
    <p class="ax-note">유료 모델은 서버 열쇠 표(gw_server_keys)에 아래 이름으로 한 줄만 넣으면 다음 요청부터 자동으로 써요. 화면이나 코드는 고칠 필요가 없어요.<br>· Claude: AI_CLAUDE (모델은 AI_CLAUDE_MODEL)<br>· OpenAI: AI_OPENAI (모델은 AI_OPENAI_MODEL)<br>· 그 밖의 모델: AI_CUSTOM + AI_CUSTOM_BASE(주소) + AI_CUSTOM_MODEL<br>· 먼저 쓸 AI: AI_AGENT_FIRST · 계획·검토만 더 똑똑한 모델: AI_AGENT_SMART (예 claude:모델이름)<br>· 한도: AI_AGENT_DAILY_MAX(하루), AI_AGENT_RUN_MAX(한 번)</p>`}</details>`}
 function axView(x){const past=x&&x!=='manage'?axRuns().find(r=>r.id===x):null,run=past||AXX.run;
   if(run)return axTabs('run')+axRunView(run)+(past?`<div class="acts" style="padding:0;justify-content:center"><a class="btn secondary s" href="#/agent">고래 에이전트 처음으로</a></div>`:'');
+  if(!AXX.jobs&&!AXX.jobsAsk){AXX.jobsAsk=1;setTimeout(axJobs,0)}
   const S=axSugs(),R=axRuns();AXX.sugs=S;
   return axTabs('run')+`<section class="ax-hero"><div class="ax-crew" aria-hidden="true">${whale('act',58)}${whale('research',70)}${whale('lead',104)}${whale('analyze',70)}${whale('check',58)}</div>
    <h2>지시만 하면 고래 AI 에이전트 비서 팀이 끝까지 처리해요</h2><p>아래 입력창에 맡길 일을 한 줄로 적어 주세요. 고래들이 자료를 찾고, 할 일·요청·메모 같은 일은 바로 처리한 뒤 보고해요. 하는 과정은 그대로 보여요.</p>
    <ol class="ax-flow" aria-label="일하는 순서"><li><i>1</i>계획 세우기</li><li><i>2</i>나눠서 조사</li><li><i>3</i>바로 처리</li><li><i>4</i>보고</li></ol>
    <div class="ax-how"><span>쓰는 법을 몰라도 물어보면 알려 드려요</span>${AX_HOW.map((q,k)=>`<button type="button" class="ax-howb" data-act="axhow" data-k="${k}">${esc(q)}</button>`).join('')}</div></section>
-  ${(()=>{const F=axFind(),on=axAutoOn();return `<section class="ax-card ax-pat"><div class="ax-pat-h">${whale('patrol',56)}<div><b>${F.length?'지금 챙길 일을 찾았어요':'지금 급히 챙길 일은 안 보여요'}</b><span>${F.length?F.map(x=>`${esc(x[1])} <em>${x[2]}건</em>`).join(' · '):'그래도 둘러보면 발주·거래처 쪽까지 살펴봐요.'}</span></div><button type="button" class="btn primary" data-act="axpatrol">알아서 챙기기</button></div><label class="ax-auto"><button type="button" class="ax-sw" role="switch" aria-checked="${on}" data-act="axauto" aria-label="매일 첫 접속 때 알아서 둘러보기"><i></i></button><span><b>매일 알아서 둘러보기 ${on?'켜짐':'꺼짐'}</b><small>켜 두면 고래웨어를 여는 날마다 한 번, 시키지 않아도 내 담당 범위를 둘러보고 챙겨요.</small></span></label></section>`})()}
+  ${(()=>{const F=axFind(),on=axAutoOn();return `<section class="ax-card ax-pat"><div class="ax-pat-h">${whale('patrol',56)}<div><b>${F.length?'지금 챙길 일을 찾았어요':'지금 급히 챙길 일은 안 보여요'}</b><span>${F.length?F.map(x=>`${esc(x[1])} <em>${x[2]}건</em>`).join(' · '):'그래도 둘러보면 발주·거래처 쪽까지 살펴봐요.'}</span></div><button type="button" class="btn primary" data-act="axpatrol">알아서 챙기기</button></div><label class="ax-auto"><button type="button" class="ax-sw" role="switch" aria-checked="${on}" data-act="axauto" aria-label="매일 알아서 둘러보기"><i></i></button><span><b>매일 알아서 둘러보기 ${on?'켜짐':'꺼짐'}</b><small>켜 두면 매일 08:50에 서버가 시키지 않아도 내 담당 범위를 둘러보고 챙겨요. 창을 닫아 둬도 돼요.</small></span></label></section>`})()}
+  ${axJobsView()}
   <div><div class="ax-lbl">이런 일을 바로 맡길 수 있어요</div><div class="ax-sug" style="margin-top:var(--s-2)">${S.map((c,k)=>`<button type="button" class="ax-sugb" data-act="axsug" data-k="${k}">${whale(c.r,44,'wait')}<span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span></button>`).join('')}</div></div>
-  ${R.length?`<div><div class="ax-lbl">최근 맡긴 일</div><div class="ax-rec" style="margin-top:var(--s-2)">${R.map(r=>`<a class="ax-recb" href="#/agent/${esc(r.id)}"><b>${esc(r.title||r.goal)}</b><small>${esc(AX_ST[r.st]||'')}${r.did?` · 처리 ${r.did}건`:''}${r.cards?` · 확인 ${r.cards}건`:''} · ${when(new Date(r.t0).toISOString())}</small></a>`).join('')}</div></div>`:''}
+  ${R.length?`<div><div class="ax-lbl">최근 맡긴 일</div><div class="ax-rec" style="margin-top:var(--s-2)">${R.map(r=>`<a class="ax-recb" href="#/agent/${esc(r.id)}"><b>${esc(r.title||r.goal)}</b><small>${r.scheduled?`예약 ${esc(r.scheduled)} · `:r.server?'자리 비운 동안 · ':''}${esc(AX_ST[r.st]||'')}${r.did?` · 처리 ${r.did}건`:''}${r.cards?` · 확인 ${r.cards}건`:''} · ${when(new Date(r.t0).toISOString())}</small></a>`).join('')}</div></div>`:''}
   <div class="ax-rule"><div><b>바로 처리해요</b><span>할 일 넣기·끝내기·담당과 기한 바꾸기·메모, 일 맡기기·질문 보내기, 일정 넣기, 품절·가격 변경 요청, 반복 할 일, 고래 노트. 처리한 뒤 되돌리기가 돼요. 고래웨어 의견 올리기도 바로 해요.</span></div><div><b>한 번 확인받아요</b><span>공지·게시판 글, 주문 모으기 시작과 마감, 송금·환불 요청, 긴급 알림, 거래처 답장·점주 질문 답, 가맹 문의·픽업 단계, 그만두기.</span></div><div><b>사람에게 넘겨요</b><span>카톡·전화, 실제 송금, 고래몰 직접 수정처럼 고래웨어 밖의 일은 내용을 정리해 담당자에게 넘겨요.</span></div></div>
-  <p class="ax-note" style="text-align:center;margin:0">창을 닫으면 하던 일이 멈춰요. 자리를 비워도 계속하는 예약 실행은 개발 예정이에요(서버에서 도는 실행기가 필요해요).</p>`}
+  <p class="ax-note" style="text-align:center;margin:0">창을 닫아도 서버가 이어서 끝내요. 끝나면 알림이 가고, 다음에 열면 보고서가 와 있어요.</p>`}
 const axShown=()=>{const x=parse().x;return (axOn()&&x&&x!=='manage'&&axRuns().find(r=>r.id===x))||AXX.run};
 function axSync(){const on=axOn(),q=$('q');if(q)q.placeholder=on?(innerWidth<=760?'맡길 일 적기':'고래 에이전트에게 맡길 일 적기'):'고래에게 물어보기';const l=document.querySelector('label[for=q]');if(l)l.textContent=on?'고래 에이전트에게 맡길 일':'고래에게 물어보기';
   const h=$('chint');if(h)h.textContent=on?'맡긴 일은 계획 → 조사 → 바로 처리 → 보고 순서로 해요 · 돈·점주·공지·그만두기만 확인 카드로 한 번 확인받아요':'카톡을 그대로 붙여 넣어도 돼요 · 파일은 끌어다 놓기 · 카드에서 누르기 전에는 처리되지 않아요';
   ['agBtn','agTop'].forEach(id=>{const b=$(id);if(b){b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'대화로 돌아가기':'고래 에이전트에게 일 맡기기'}})}
+window.addEventListener('pagehide',()=>{const r=AXX.run;if(AXX.busy&&r&&r.srv&&!r.t1)axBeat(r,'leave',true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME){axSyncRuns();const r=AXX.run;if(AXX.busy&&r&&r.srv)axBeat(r)}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.axk)return;const was=!!AXX.open[d.dataset.axk];AXX.open[d.dataset.axk]=d.open;
   if(d.dataset.axk==='ai'&&d.open&&!was){draw();if(!AXX.ai||AXX.ai.err||Date.now()-(AXX.aiAt||0)>60000){AXX.aiAt=Date.now();axCall({mode:'status'}).then(j=>{AXX.ai=j}).catch(()=>{AXX.ai={err:1}}).then(()=>{if(parse().p==='agent'&&parse().x==='manage')draw()})}}},true);
 
@@ -986,12 +1005,56 @@ function axPatrolPlan(){const my=CATS.filter(c=>ownersOf(c.id).includes(ME)).map
    {n:3,role:'research',title:'거래처·점주 쪽 점검',task:'거래처 창구에서 답장하지 않은 글, 아직 답이 없는 점주 질문, 새로 들어온 가맹 문의, 처리 안 된 픽업 예약이 있는지 자료에서 찾아 건수와 내용을 정리. 자료가 없는 항목은 "자료 없음"으로.',after:[]},
    {n:4,role:'act',title:'찾은 일 처리',task:`1~3단계에서 찾은 일을 처리. 원칙: (1) ${ME}가 오늘 챙겨야 할 일은 내용을 한 줄로 정리해 ${ME} 할 일에 넣기(이미 할 일에 있는 것은 다시 넣지 않고 메모만 남기기) (2) 다른 사람이 담당인 기한 지난 일은 그 담당자에게 챙겨 달라고 일 맡기기(같은 사람에게는 한 건으로 묶기) (3) 담당이 비어 있는 일은 그 업무 담당자에게 담당 바꾸기 (4) 마감이 가까운 주문 모으기 독려 공지, 거래처·점주에게 나가는 답은 내용을 채운 확인 카드로 올리기. 처리할 것이 없으면 아무것도 요청하지 말고 "지금 챙길 일이 없어요"라고 쓰기. 범위: ${scope}.`,after:[1,2,3]}]}}
 function axPatrol(quiet){if(AXX.busy){if(!quiet)toast('고래 팀이 지금 하는 일을 끝내면 둘러볼 수 있어요');return}store.set('agautoday_'+(ME||''),today());return agentRun('고래웨어 둘러보고 알아서 챙기기',{plan:axPatrolPlan(),quiet:!!quiet,patrol:true})}
-const axAutoOn=()=>!!store.get('agauto_'+(ME||''),false);
+const axAutoOn=()=>(AXX.jobs||[]).some(j=>j.kind==='patrol'&&j.active);
 function axAuto(){if(!ME||!axAutoOn()||AXX.busy||!navigator.onLine)return;if(store.get('agautoday_'+ME,'')===today())return;if(!axFind().length){store.set('agautoday_'+ME,today());return}axPatrol(true)} // 켜 둔 사람만, 하루 한 번, 챙길 일이 있을 때만
 function axPill(){let e=$('axpill');const run=AXX.run,show=run&&!axOn()&&(AXX.busy||(run.quiet&&!run.seen&&run.t1));
   if(!show){if(e)e.remove();return}if(!e){e=document.createElement('a');e.id='axpill';e.className='axpill';e.href='#/agent';document.body.appendChild(e)}
   const dn=run.steps.filter(s=>s.st==='done'||s.st==='fail').length;e.classList.toggle('done',!AXX.busy);
   e.innerHTML=whale(AXX.busy?(run.patrol?'patrol':'act'):'lead',36,AXX.busy?'work':'done')+`<span><b>${AXX.busy?'고래 팀이 일하는 중':run.st==='done'?'고래 팀이 일을 끝냈어요':'고래 팀이 멈췄어요'}</b><small>${AXX.busy?esc(run.title||run.goal).slice(0,22)+(run.steps.length?` · ${dn}/${run.steps.length}단계`:''):`처리 ${run.did||0}건${run.cards?` · 확인 ${run.cards}건`:''} · 보기`}</small></span>`}
+
+// ── 서버 실행기와 잇기 (2026-12-14): 화면이 일하는 동안 진행을 서버에 남기고(30초마다·단계마다), 창이 닫히면 서버가 넘겨받아 끝낸다 ──
+// 서버가 넘겨받은 뒤에 화면이 다시 살아나면(휴대폰을 다시 켬) 손을 떼고 서버 진행을 보여 준다. 같은 일을 두 번 처리하지 않게 처리 직전에 한 번 더 묻는다.
+function axLiteOf(run){return{id:run.id,srv:run.srv||0,goal:run.goal,und:run.und||'',patrol:!!run.patrol,title:run.title,level:run.level,st:run.st,t0:run.t0,t1:run.t1,calls:run.calls,cap:run.cap,model:run.model,cannot:run.cannot,cards:run.cards,did:run.did,err:run.err,final:String(run.final||'').slice(0,6000),
+  team:run.team.map(t=>({id:t.id,role:t.role,st:t.st,say:t.say,joined:!!t.joined})),steps:run.steps.map(s=>({n:s.n,role:s.role,title:s.title,task:s.task,after:s.after,st:s.st,secs:s.secs,who:s.who,err:s.err,used:s.used,auto:!!s.auto,did:s.did||0,cards:s.cards||0,note:s.note||'',out:String(s.out||'').slice(0,3000)})),log:run.log.slice(-40),
+  acts:(run.acts||[]).slice(0,24).map(a=>({act:a.act,done:!!a.done,auto:!!a.auto,why:a.why||'',msg:String((a.res&&a.res.msg)||'').slice(0,200)}))}}
+async function axBeat(run,status,keep){if(!run||!run.srv||run.handed)return false; // 진행 남기기. 서버가 넘겨받았으면 true
+  try{const body={mode:'save',rid:run.srv,who:ME,status:status||'client',title:run.title,plan:run.steps.length?{steps:run.steps.map(s=>({n:s.n}))}:null,state:axLiteOf(run)};
+    if(keep){fetch(SB+'/functions/v1/gw-gorae2',{method:'POST',keepalive:true,headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>0);return false}
+    const j=await axCall(body);if(j&&j.takeover){run.handed=true;axLog(run,'lead','창이 잠든 사이 서버가 이어서 맡았어요. 서버 진행을 보여 드릴게요.');if(AXX.ac)AXX.ac.abort();return true}}catch(e){}
+  return false}
+// 서버에서 끝난(또는 하는 중인) 일을 받아 온다: 최근 맡긴 일·대화에 넣고, 확인 카드는 대화에서 누르게 한다
+function axFromSrv(x){const s=x.state&&typeof x.state==='object'?x.state:{},st=x.status==='done'?'done':x.status==='error'?'error':x.status==='stopped'?'stopped':'server';
+  return{id:'srv'+x.id,srv:x.id,server:true,goal:x.goal,und:s.und||'',patrol:!!s.patrol,scheduled:s.scheduled||'',title:s.title||x.title||x.goal,level:s.level||'',st,t0:s.t0||Date.parse(x.created_at)||Date.now(),t1:st==='server'?0:(s.t1||Date.parse(x.updated_at)||Date.now()),calls:s.calls||0,cap:s.cap||AX_MAX,model:s.model||'',cannot:s.cannot||'',
+    did:(s.acts||[]).filter(a=>a.done).length,cards:(s.acts||[]).filter(a=>!a.done).length,err:s.err||'',final:String(s.final||'').slice(0,6000),team:Array.isArray(s.team)?s.team:[{id:'lead',role:'lead',st:'work',say:''}],steps:Array.isArray(s.steps)?s.steps:[],log:Array.isArray(s.log)?s.log:[],
+    acts:(s.acts||[]).map(a=>({act:a.act,done:!!a.done,auto:!!a.auto,why:a.why||'',msg:a.msg||''}))}}
+function axImportActs(s){const out=[];for(const a of (s.acts||[]).slice(0,24)){const k=newAct(a.act,a.args||{});if(!k)continue;if(a.done)Object.assign(k,{done:true,auto:true,res:{...(a.res||{}),msg:a.msg||(a.res&&a.res.msg)||''}});else{k.why=a.why||'사람 확인이 필요한 일이에요';const K=ACTX[a.act];if(K&&K.need.some(f=>!String(k.v[f]||'').trim())){k.tried=true;k.err='빈 칸을 채워 주세요'}}out.push(k)}return out}
+async function axSyncRuns(){if(!ME||AXX.syncing)return;AXX.syncing=true;
+  try{const j=await axCall({mode:'runs',who:ME});const L=Array.isArray(j&&j.runs)?j.runs:[];let changed=false,news=0,cards=0;
+    for(const x of L){if(x.owner!=='server')continue;const lite=axFromSrv(x);
+      store.set('agruns_'+ME,[lite,...axRuns().filter(r=>r.id!==lite.id&&!(r.srv&&r.srv===x.id))].slice(0,10));changed=true;
+      if(AXX.run&&AXX.run.handed&&AXX.run.srv===x.id){AXX.run=null;if(axOn()&&!parse().x)nav('#/agent/'+lite.id)}
+      if(lite.st!=='server'&&!x.seen){const s=x.state||{},acts=axImportActs(s);
+        CHAT.push({role:'user',text:x.goal,agent:lite.id},{role:'gorae',text:lite.final||(lite.st==='done'?'여기까지 처리했어요.':'끝내지 못했어요. '+(lite.err||'')),agent:lite.id,ai:true,model:lite.model,...(acts.length?{acts}:{})});
+        news++;cards+=acts.filter(a=>!a.done).length;axCall({mode:'seen',rid:x.id,who:ME}).catch(()=>0)}}
+    AXX.srvBusy=L.some(x=>x.owner==='server'&&(x.status==='server'||x.status==='queued'));
+    if(news){setTimeout(queueSave,0);toast(`자리 비운 동안 고래 팀이 일 ${news}건을 끝냈어요${cards?` · 확인할 일 ${cards}건`:''}`,null,null,true)}
+    if(changed&&(axOn()||news))draw(true)}
+  catch(e){}finally{AXX.syncing=false}
+  clearTimeout(AXX.syncT);if(AXX.srvBusy||(AXX.run&&AXX.run.handed))AXX.syncT=setTimeout(axSyncRuns,15000)}
+async function axJobs(){try{const j=await axCall({mode:'jobs',who:ME});AXX.jobs=Array.isArray(j&&j.jobs)?j.jobs:[];if(axOn()&&!parse().x)draw(true)}catch(e){AXX.jobs=AXX.jobs||[]}}
+async function axJobSave(p){const j=await axCall({mode:'job_save',who:ME,...p});await axJobs();return j}
+const AX_DAY='월화수목금토일';
+function axJobText(j){return(j.cadence==='매주'?'매주 '+AX_DAY[(j.day||1)-1]+'요일':j.cadence)+' '+j.hhmm}
+// "매일 아침 9시에 ~해 줘" 같은 말이면 지금 하지 않고 예약으로 건다
+function axParseSched(g){const m=g.match(/(매일|날마다|평일|주중|매주\s*([월화수목금토일])(?:요일)?|([월화수목금토일])요일마다)\s*(?:마다)?\s*(아침|오전|오후|저녁|밤|낮)?\s*(\d{1,2})\s*시\s*(?:(\d{1,2})\s*분|(반))?\s*(?:마다|에|쯤|부터)?/);if(!m)return null;
+  let h=+m[5];const ap=m[4]||'';if(/오후|저녁|밤/.test(ap)&&h<12)h+=12;if(ap==='낮'&&h<7)h+=12;if(h>23)return null;const mi=m[7]?30:Math.min(59,+(m[6]||0));
+  const dw=m[2]||m[3],cadence=/평일|주중/.test(m[1])?'평일':dw?'매주':'매일',rest=(g.slice(0,m.index)+' '+g.slice(m.index+m[0].length)).replace(/예약(해\s*(줘|주세요|둬|두세요))?|자동으로|알아서\s*$/g,' ').replace(/\s+/g,' ').trim();
+  return{cadence,day:dw?AX_DAY.indexOf(dw)+1:1,hhmm:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),goal:rest}}
+function axJobsView(){const J=(AXX.jobs||[]).filter(j=>j.kind!=='patrol'&&j.active);
+  return `<section class="ax-card ax-jobs" id="axjobs"><div class="ax-lbl" style="margin:0">예약해 둔 일 <span class="ax-note" style="font-weight:500">· 정해 둔 시각에 서버가 스스로 시작해요. 창을 닫아 둬도 돼요</span></div>
+   ${J.length?`<ul class="ax-jobl">${J.map(j=>`<li><div><b>${esc(j.goal)}</b><span>${esc(axJobText(j))}${j.last_run?` · 마지막 ${esc(String(j.last_run).slice(5).replace('-','.'))}`:''}</span></div><button type="button" class="btn ghost s" data-act="axjoboff" data-id="${j.id}">예약 지우기</button></li>`).join('')}</ul>`:`<p class="ax-note" style="margin:var(--s-2) 0 0">아직 없어요. 입력창에 "매일 아침 9시에 어제 업무 정리해 줘"처럼 적어도 예약돼요.</p>`}
+   <form class="ax-jobf" data-form="axjob" novalidate><input class="inp" name="goal" maxlength="300" placeholder="예약할 일 (예: 기한 지난 일 담당자에게 챙겨 달라고 맡기기)" aria-label="예약할 일">
+    <div class="ax-jobr"><select class="inp" name="cadence" aria-label="반복"><option value="매일">매일</option><option value="평일">평일</option><option value="매주">매주</option></select><select class="inp" name="day" aria-label="요일">${[...AX_DAY].map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join('')}</select><input class="inp" type="time" name="hhmm" value="09:00" aria-label="시각"><button class="btn primary">예약하기</button></div></form></section>`}
 
 const VIEW={
 home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=>t.due&&t.due<=today()).length;
@@ -1421,7 +1484,7 @@ const ctxNow=()=>{if(UI.noctx)return '';const r=parse();if(['agent','all','why']
 function ctxSync(){const e=$('ctx');if(!e)return;const c=ctxNow();e.hidden=!c;e.innerHTML=c?`<span class="ctxt">${esc(c)} 화면에서 묻는 중</span><button type="button" data-act="noctx" aria-label="화면 정보 빼고 묻기" title="화면 정보 빼기"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
 const TOOLKO={get_tasks:'할 일',get_sales:'매출',get_billing:'정산',get_orders:'점주 발주',get_collects:'주문 모으기',get_stock:'재고',get_notices:'공지',search_items:'상품',search_knowledge:'사내 자료',get_people:'직원·담당',get_lists:'목록',get_stores:'가맹점',list_data:'자료 목록',describe_data:'자료 구조',query_data:'자료 조회',summarize_data:'자료 집계',get_product_sales:'품목별 판매',get_work_log:'업무 기록',get_contacts:'연락처',how_to:'사용 안내'};
 function msgFoot(m,i,last){const refs=(m.refs||[]).filter(r=>r&&r.t),src=[...new Set((m.used||[]).map(t=>TOOLKO[t]).filter(Boolean).concat(m.srcs||[]))].filter(t=>!refs.some(r=>r.t===t)),srcH=[...src.map(esc),...refs.map(r=>r.go?`<a href="${esc(r.go)}" title="이 자료가 있는 화면 열기">${esc(r.t)}</a>`:esc(r.t))],canRe=last&&(m.ai||m.local)&&!m.agent&&CHAT[i-1]&&CHAT[i-1].role==='user'&&!(CHAT[i-1].files||[]).length;
-  return `${m.spark?`<div style="margin-top:var(--s-2)">${m.spark}</div>`:''}${m.go?`<div class="acts" style="padding:var(--s-2) 0 0;flex-wrap:wrap">${(m.seeds||[]).map((x,j)=>`<button class="btn secondary s" data-act="promoseed" data-i="${i}" data-j="${j}">"${esc(x.title)}" 이미지·영상 만들기</button>`).join('')}${(m.seeds||[]).length?`<button class="btn secondary s" data-act="promoseed" data-i="${i}" data-j="0" data-auto="zip">첫 문구로 세 모양 바로 받기</button>`:''}<a class="btn secondary s" href="#/f/${esc(m.go)}">${esc(fnName(m.go))} 열기</a></div>`:''}${srcH.length||(m.ai&&aiName(m.model))?`<div class="msrc">${m.local?'빠른 답 · ':''}${srcH.length?'읽은 자료 · '+srcH.join(' · '):''}${m.ai&&aiName(m.model)?(srcH.length?' · ':'')+'답한 AI '+esc(aiName(m.model)):''}</div>`:''}<div class="mact">${m.text?`<button data-act="mcopy" data-i="${i}" title="답 복사">${nicon('copy',15)}복사</button>`:''}${canRe?`<button data-act="regen" data-i="${i}" title="같은 질문으로 다시 답하기">${nicon('redo',15)}${m.local?'AI로 더 자세히':'다시 답하기'}</button>`:''}${last&&m.ai&&!m.agent&&!m.err&&!m.wait&&m.text?`<button data-act="refine" data-k="short" title="방금 답을 핵심만 짧게 다시">더 짧게</button><button data-act="refine" data-k="long" title="방금 답을 더 자세히 다시">더 자세히</button>`:''}${m.text&&!m.err?`<button data-act="say" data-i="${i}" aria-label="소리로 듣기" title="소리로 듣기(다시 누르면 멈춤)">${nicon('sound',15)}</button>`:''}${m.ai&&!m.err?`<button data-act="vote" data-i="${i}" data-v="up" aria-pressed="${m.vote==='up'}" aria-label="좋아요" title="좋아요">${nicon('up',15)}</button><button data-act="vote" data-i="${i}" data-v="down" aria-pressed="${m.vote==='down'}" aria-label="아쉬워요" title="아쉬워요">${nicon('down',15)}</button>`:''}</div>`}
+  return `${m.spark?`<div style="margin-top:var(--s-2)">${m.spark}</div>`:''}${m.go?`<div class="acts" style="padding:var(--s-2) 0 0;flex-wrap:wrap">${(m.seeds||[]).map((x,j)=>`<button class="btn secondary s" data-act="promoseed" data-i="${i}" data-j="${j}">"${esc(x.title)}" 이미지·영상 만들기</button>`).join('')}${(m.seeds||[]).length?`<button class="btn secondary s" data-act="promoseed" data-i="${i}" data-j="0" data-auto="zip">첫 문구로 세 모양 바로 받기</button>`:''}<a class="btn secondary s" href="#/f/${esc(m.go)}">${esc(fnName(m.go))} 열기</a></div>`:''}<div class="mact">${m.text?`<button data-act="mcopy" data-i="${i}" title="답 복사">${nicon('copy',15)}복사</button>`:''}${canRe?`<button data-act="regen" data-i="${i}" title="같은 질문으로 다시 답하기">${nicon('redo',15)}${m.local?'AI로 더 자세히':'다시 답하기'}</button>`:''}${last&&m.ai&&!m.agent&&!m.err&&!m.wait&&m.text?`<button data-act="refine" data-k="short" title="방금 답을 핵심만 짧게 다시">더 짧게</button><button data-act="refine" data-k="long" title="방금 답을 더 자세히 다시">더 자세히</button>`:''}${m.text&&!m.err?`<button data-act="say" data-i="${i}" aria-label="소리로 듣기" title="소리로 듣기(다시 누르면 멈춤)">${nicon('sound',15)}</button>`:''}${m.ai&&!m.err?`<button data-act="vote" data-i="${i}" data-v="up" aria-pressed="${m.vote==='up'}" aria-label="좋아요" title="좋아요">${nicon('up',15)}</button><button data-act="vote" data-i="${i}" data-v="down" aria-pressed="${m.vote==='down'}" aria-label="아쉬워요" title="아쉬워요">${nicon('down',15)}</button>`:''}</div>`}
 // 고래 하나로: 예전 화면을 뒤에서 한 번 불러 두고, 그 화면의 빠른 답(브리핑·할 일·발주·매출 등)을 그대로 불러 쓴다. 답이 없으면 AI에게 묻는다
 function engineUp(){if($('fframe')||!sess())return;$('fwrap').innerHTML=`<iframe id="fframe" class="fframe" title="기능 화면" src="gorae-ware.html#/tasks"></iframe>`;const fr=$('fframe');fr.addEventListener('load',()=>frameReady(fr))}
 async function localAnswer(q){const w=frameWin();try{if(!w||typeof w.goraeLocal!=='function')return null;const r=await Promise.race([w.goraeLocal(q,true),new Promise(res=>setTimeout(()=>res(null),6000))]);if(!r||!r.a)return null;
@@ -1679,6 +1742,8 @@ const FORMS={
  async act(f){const a=CHAT[+f.dataset.i].acts[+f.dataset.j],k=ACTX[a.act],fd=new FormData(f);k.f.forEach(([key,,kind])=>{a.v[key]=kind==='chk'?fd.has(key):String(fd.get(key)||'').trim()});a.tried=true;
   const miss=k.need.filter(key=>!String(a.v[key]||'').trim()),bad=miss.length?'':(k.check?k.check(a.v):'');if(miss.length||bad){a.err=bad||'빈 칸을 채워 주세요';draw();const e=f.querySelector('[name="'+(miss[0]||k.need[0])+'"]');e&&e.focus();return false}
   if(k.ask&&!(await ask2(k.ask(a.v),k.primary,!!k.danger)))return false;a.err='';try{a.res=await k.run(a.v)}catch(e){a.err='하지 못했어요. '+e.message+' 고쳐서 다시 눌러 주세요';draw();return false}a.done=true;runLog(k.name,a.res&&a.res.msg,(CHAT[+f.dataset.i]||{}).src?(CHAT[+f.dataset.i].src+' 제안 · 사람이 확인'):'');inboxDone(CHAT[+f.dataset.i],a.res&&a.res.msg);await load(k.reload||['log']);toast(a.res.msg||'했어요',null,'',true)},
+ async axjob(f){const v=Object.fromEntries(new FormData(f));if(!String(v.goal||'').trim()){toast('예약할 일을 적어 주세요');f.elements.goal.focus();return false}if(!/^\d{2}:\d{2}$/.test(v.hhmm||'')){toast('시각을 골라 주세요');return false}
+  const j=await axJobSave({goal:v.goal.trim(),cadence:v.cadence,day:+v.day,hhmm:v.hhmm});if(j&&j.error)throw Error(j.error);toast(`예약했어요 · ${axJobText({cadence:v.cadence,day:+v.day,hhmm:v.hhmm})}`,null,null,true)},
  async note(f){const v=Object.fromEntries(new FormData(f));if(!v.topic.trim()||!v.steps.trim()){toast('어떤 일인지와 처리 순서를 적어 주세요');return false}await rpc('gw_gorae_note_save',{p:{id:f.dataset.id||'',topic:v.topic.trim(),steps:v.steps,who:ME}});UI.noteEdit=null;f.reset();await load(['notes','log']);toast('고래 노트에 저장했어요')},
  async tedit(f){const t=D.tasks.find(x=>x.id==f.dataset.id);if(!t)return false;const v=Object.fromEntries(new FormData(f));if(!v.title.trim()){toast('할 일을 적어 주세요');f.elements.title.focus();return false}
   await saveTask({id:t.id,title:v.title.trim(),owner:v.owner,due:v.due,memo:v.memo,status:t.status,stage:t.stage});UI.tedit=null;toast('할 일을 고쳤어요')},
@@ -1706,7 +1771,8 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='ask'){e
   const k=f.dataset&&f.dataset.form;if(!k)return;e.preventDefault();const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
   let ok=true;try{ok=(await FORMS[k](f))!==false}catch(err){ok=false;toast('하지 못했어요. '+err.message+' 다시 눌러 주세요')}if(b)b.disabled=false;if(ok)draw()}); // 빈 칸·오류면 다시 그리지 않는다(적은 내용 보존)
 const ACTS={
- agmode:()=>{nav(axOn()?'#/home':'#/agent');setTimeout(()=>{if(innerWidth>760)$('q').focus()},60)},axstop:()=>{if(AXX.ac)AXX.ac.abort()},axpatrol:()=>axPatrol(false),axauto:b=>{const on=!axAutoOn();store.set('agauto_'+(ME||''),on);toast(on?'켰어요. 고래웨어를 열면 하루 한 번 알아서 둘러보고 챙겨요':'껐어요. 이제 맡길 때만 일해요');draw()},
+ agmode:()=>{nav(axOn()?'#/home':'#/agent');setTimeout(()=>{if(innerWidth>760)$('q').focus()},60)},axstop:()=>{if(AXX.ac)AXX.ac.abort()},axpatrol:()=>axPatrol(false),axauto:async b=>{const on=!axAutoOn();b.disabled=true;try{const j=await axJobSave({kind:'patrol',goal:'고래웨어 둘러보고 알아서 챙기기',cadence:'매일',hhmm:'08:50',active:on});if(j&&j.error)throw Error(j.error);toast(on?'켰어요. 매일 08:50에 서버가 알아서 둘러보고 챙겨요. 창을 닫아 둬도 돼요':'껐어요. 이제 맡길 때만 일해요')}catch(e){toast('바꾸지 못했어요. '+((e&&e.message)||''));b.disabled=false}draw()},
+ axjoboff:async b=>{b.disabled=true;try{await axJobSave({id:+b.dataset.id,active:false});toast('예약을 지웠어요')}catch(e){toast('지우지 못했어요');b.disabled=false}},
  axhow:b=>{const q=AX_HOW[+b.dataset.k];if(q)agentRun(q)},
  axsug:b=>{const c=(AXX.sugs||[])[+b.dataset.k];if(c)agentRun(c.q)},
  axagain:()=>{const r=axShown();if(!r)return;if(AXX.busy){toast('고래 팀이 지금 하는 일을 끝내면 맡길 수 있어요');return}AXX.run=null;if(r.patrol)axPatrol(false);else agentRun(r.goal)},
@@ -1926,9 +1992,9 @@ let RTWAS=false;
 async function start(){$('landing').hidden=true;$('app').hidden=false;refreshLater();if(store.get('sideoff',false)&&innerWidth>760){document.body.classList.add('side-off');$('mbtn').setAttribute('aria-label','메뉴 펼치기')}
   if(store.get('rightoff',false)){document.body.classList.add('right-off');const t=$('rtab');if(t)t.hidden=false}
   try{await load();if(!D.members.length&&!D.tasks.length)throw Error('본사 서버가 답하지 않아요')}catch(e){$('view').innerHTML=`<div class="wrap"><div class="empty2">자료를 불러오지 못했어요. ${esc(e.message)}<br><br><button class="btn primary" onclick="location.reload()">다시 불러오기</button></div></div>`;return}
-  await whoAmI();await chatsRestore();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();fxLoad();fxLive();setInterval(fxLive,600000);setInterval(drawRight,30000);loadMenu();agentsLoad();setTimeout(axAuto,4000);setInterval(()=>{if(document.visibilityState==='visible')agentsLoad()},60000);if(!store.get('noengine',false))setTimeout(engineUp,2500);
+  await whoAmI();await chatsRestore();rpc('gw_routine_tick').then(n=>{if(n)load(['tasks']).then(()=>draw(true))}).catch(()=>0);draw();realtime();weather();fxLoad();fxLive();setInterval(fxLive,600000);setInterval(drawRight,30000);loadMenu();agentsLoad();setTimeout(axSyncRuns,2500);setInterval(()=>{if(document.visibilityState==='visible')agentsLoad()},60000);if(!store.get('noengine',false))setTimeout(engineUp,2500);
   setInterval(()=>{if(document.visibilityState==='visible')load(RTOK?['camps','partners']:['tasks','log','camps','partners','notices','msgs','docs','blocks','plans']).then(()=>draw(true))},60000)} // 실시간이 끊겨도 1분마다 맞춘다
-function onRoute(){UI.q='';UI.doneOpen=false;UI.ownEdit=false;UI.addOpen=false;UI.ownOpen=false;UI.noctx=false;if(!$('pal').hidden)palClose();ACTS.closeAll();navStamp();draw();if(parse().p!=='f')window.scrollTo(0,0);if(parse().p==='agent')agentsLoad()}
+function onRoute(){UI.q='';UI.doneOpen=false;UI.ownEdit=false;UI.addOpen=false;UI.ownOpen=false;UI.noctx=false;if(!$('pal').hidden)palClose();ACTS.closeAll();navStamp();draw();if(parse().p!=='f')window.scrollTo(0,0);if(parse().p==='agent'){agentsLoad();axSyncRuns();if(!AXX.jobs)axJobs()}}
 window.addEventListener('hashchange',onRoute);
 // 물음 창(#dlg)이 뜨고 사라질 때 뒤로가기 기록을 맞춘다. 그만두기 단추가 없는 창(이름 고르기)은 뒤로가기로 닫히지 않는다
 function dlgBack(){const d=$('dlg').querySelector('.dlg');if(!d)return;const x=d.querySelector('[data-dx]');if(x)x.click();else OV.push({name:'dlg',close:dlgBack})}

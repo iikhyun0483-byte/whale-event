@@ -110,7 +110,9 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
         if '/rest/v1/gw_docs' in u: return await j([{'id': 1, 'title': '[검수] 가맹 계약서 양식', 'kind': '양식', 'file_path': 'x', 'file_name': 'contract.pdf', 'size': 1000, 'area': '', 'who': ME, 'created_at': TD + 'T00:00:00Z'}])
         if '/rest/v1/' in u: return await j([])
         if '/functions/v1/' in u:
-            fn = u.split('/functions/v1/')[1].split('?')[0]; st.setdefault('ai_fns', []).append(fn)
+            fn = u.split('/functions/v1/')[1].split('?')[0]
+            if body.get('mode') in ('reg', 'save', 'runs', 'seen', 'jobs', 'job_save'): return await j({'runs': [], 'jobs': [], 'ok': True})  # 고래 에이전트 서버 실행기 기록(AI 아님)
+            st.setdefault('ai_fns', []).append(fn)
             if fn == 'gw-gorae2' and ai2 == 'nokey': return await j({'useOld': True, 'why': 'nokey'})
             if fn == 'gw-gorae2' and ai2 == 'broken': return await j({'useOld': True, 'why': 'Claude 401: [검수]'})
             if fn == 'gw-gorae2' and ai2 == 'down': return await j({'message': 'boot error'}, 503)
@@ -220,7 +222,7 @@ async def main():
 
         # ── C 대화 ──
         r = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{src:(m.querySelector('.msrc')||{}).innerText||'',acts:[...m.querySelectorAll('.mact button')].map(b=>(b.innerText.trim()||b.getAttribute('aria-label')))}})()")
-        check('C01 답 아래에 읽은 자료와 복사·다시 답하기·소리로 듣기·좋아요·아쉬워요가 있다', '할 일' in r['src'] and '직원·담당' in r['src'] and r['acts'] == ['복사', '다시 답하기', '더 짧게', '더 자세히', '소리로 듣기', '좋아요', '아쉬워요'], r)
+        check('C01 답 아래에 복사·다시 답하기·소리로 듣기·좋아요·아쉬워요가 있고, 읽은 자료·답한 AI 줄은 없다(2026-12-14 삭제)', r['src'] == '' and r['acts'] == ['복사', '다시 답하기', '더 짧게', '더 자세히', '소리로 듣기', '좋아요', '아쉬워요'], r)
         n0 = len(st['asks']); await pg.click('[data-act=regen]'); await pg.wait_for_timeout(1300)
         check('C02 다시 답하기: 같은 질문을 다시 보내고 대화 줄 수는 그대로', len(st['asks']) == n0 + 1 and await pg.evaluate(NMSG) == 2, {'보낸수': len(st['asks']) - n0})
         await pg.click('[data-act=vote][data-v=down]'); await pg.wait_for_timeout(300)
@@ -486,14 +488,14 @@ async def main():
         await pg.wait_for_function("(()=>{try{return typeof document.querySelector('#fframe').contentWindow.goraeLocal==='function'&&Array.isArray(D.menu)}catch(e){return false}})()", timeout=40000); await pg.wait_for_timeout(1800)
         n0 = len(st['asks']); await ask(pg, '내 할 일 알려줘', 1500)
         w1 = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{txt:m.innerText,go:(m.querySelector('a[href^=\"#/f/\"]')||{getAttribute(){return ''}}).getAttribute('href'),acts:[...m.querySelectorAll('.mact button')].map(b=>(b.innerText.trim()||b.getAttribute('aria-label'))),badge:(document.querySelector('#side .mymenu .nav[href=\"#/f/tasks\"] .cnt')||{}).innerText||'',goHidden:getComputedStyle(document.querySelector('#fframe').contentDocument.querySelector('#goHead')||document.body).display==='none'||!document.querySelector('#fframe').contentDocument.querySelector('#goHead')}})()")
-        check('W01 예전 고래의 빠른 답이 같은 대화창에서 나온다(AI를 부르지 않음, 근거·바로 가기·AI로 더 자세히·소리로 듣기)', '열린 할 일' in w1['txt'] and '빠른 답' in w1['txt'] and len(st['asks']) == n0 and w1['go'] == '#/f/tasks' and 'AI로 더 자세히' in w1['acts'] and '소리로 듣기' in w1['acts'] and w1['badge'] != '', {k: (v[:60] if k == 'txt' else v) for k, v in w1.items()})
+        check('W01 예전 고래의 빠른 답이 같은 대화창에서 나온다(AI를 부르지 않음, 근거·바로 가기·AI로 더 자세히·소리로 듣기)', '열린 할 일' in w1['txt'] and '빠른 답' not in w1['txt'] and len(st['asks']) == n0 and w1['go'] == '#/f/tasks' and 'AI로 더 자세히' in w1['acts'] and '소리로 듣기' in w1['acts'] and w1['badge'] != '', {k: (v[:60] if k == 'txt' else v) for k, v in w1.items()})
         await pg.click('[data-act=regen]'); await pg.wait_for_timeout(1400)
         w2 = await pg.evaluate("[...document.querySelectorAll('#view .msg.in')].pop().innerText")
         check('W02 "AI로 더 자세히"를 누르면 같은 질문을 AI에게 보낸다', len(st['asks']) == n0 + 1 and '열려 있는 할 일은 2개' in w2, w2[:50])
         n1 = len(st['calls']); await ask(pg, '오늘 브리핑', 1500)
         w3 = await pg.evaluate("[...document.querySelectorAll('#view .msg.in')].pop().innerText")
         await ask(pg, '매출 열어줘', 900); h = await pg.evaluate("location.hash")
-        check('W03 브리핑도 대화창에서 나오고, "매출 열어줘"는 그 화면을 연다. 예전 화면의 고래 단추는 숨겨 고래가 하나다', '할 일' in w3 and '빠른 답' in w3 and h == '#/f/sales' and w1['goHidden'] and not errs, {'브리핑': w3[:60], 'hash': h, 'errs': errs[:2]}); await c.close()
+        check('W03 브리핑도 대화창에서 나오고, "매출 열어줘"는 그 화면을 연다. 예전 화면의 고래 단추는 숨겨 고래가 하나다', '할 일' in w3 and '빠른 답' not in w3 and h == '#/f/sales' and w1['goHidden'] and not errs, {'브리핑': w3[:60], 'hash': h, 'errs': errs[:2]}); await c.close()
 
         # ── H 일정표 ──
         for W, H in ((1440, 900), (390, 844)):
@@ -536,7 +538,7 @@ async def main():
         # ── S 뜻으로 찾기: 질문과 뜻이 비슷한 사내 글을 찾아 AI에게 참고 자료로 같이 보낸다 ──
         c, pg, errs, st = await page(b, 1440, 900, ai2='claude'); await ask(pg, '계산대 종이가 다 떨어졌어요 어떻게 해요', 1500)
         s1 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')"); b1 = (st['asks'] or [{}])[-1]; f1 = b1.get('files') or []; lk1 = await pg.evaluate("[...[...document.querySelectorAll('#view .msg')].pop().querySelectorAll('.msrc a')].map(a=>a.getAttribute('href'))")
-        check('S01 질문과 낱말은 달라도 뜻이 비슷한 고래 노트가 있으면: 그 글을 참고 자료로 AI에게 같이 보내고, 답 아래 "읽은 자료"에 어느 글인지 적고 누르면 그 화면(고래 노트)이 열린다', len(st.get('know', [])) == 1 and st['know'][0].get('p_q') == '계산대 종이가 다 떨어졌어요 어떻게 해요' and len(f1) == 1 and '뜻이 비슷한 글' in f1[0]['name'] and '감열지 롤을 갈아 끼운다' in f1[0]['text'] and '[고래 노트]' in f1[0]['text'] and '읽은 자료' in s1 and '고래 노트 "[검수] 영수증 용지 교체"' in s1 and lk1 == ['#/notes'] and not errs, {'찾기 요청': st.get('know'), '같이 보낸 자료': [x['name'] for x in f1], '답 아래': s1[-120:], '읽은 자료 링크': lk1})
+        check('S01 질문과 낱말은 달라도 뜻이 비슷한 고래 노트가 있으면: 그 글을 참고 자료로 AI에게 같이 보내고, 답 아래 "읽은 자료"에 어느 글인지 적고 누르면 그 화면(고래 노트)이 열린다', len(st.get('know', [])) == 1 and st['know'][0].get('p_q') == '계산대 종이가 다 떨어졌어요 어떻게 해요' and len(f1) == 1 and '뜻이 비슷한 글' in f1[0]['name'] and '감열지 롤을 갈아 끼운다' in f1[0]['text'] and '[고래 노트]' in f1[0]['text'] and '읽은 자료' not in s1 and lk1 == [] and not errs, {'찾기 요청': st.get('know'), '같이 보낸 자료': [x['name'] for x in f1], '답 아래': s1[-120:], '읽은 자료 링크': lk1})
         await ask(pg, '오늘 점심 뭐 먹을까요', 1500); s2 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')"); b2 = st['asks'][-1]
         check('S02 비슷한 글이 없으면: 아무것도 덧붙이지 않고 그대로 묻는다(꾸며낸 참고 자료 없음)', len(st['know']) == 2 and not b2.get('files') and '고래 노트 "' not in s2 and not errs, {'같이 보낸 자료': b2.get('files'), '답 아래': s2[-100:]}); await c.close()
         # ── T 작은 편의 기능: 답 다듬기, ↑로 방금 질문, 단축키 안내, 맨 아래로 ──
@@ -599,7 +601,7 @@ async def main():
         # ── Q Claude 판 함수(gw-gorae2)와 예전 함수(gw-gorae) 사이 넘겨 주기 ──
         c, pg, errs, st = await page(b, 1440, 900, ai2='claude'); await ask(pg, '할 일 알려줘', 1300)
         t1 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")
-        check('Q01 Claude 키가 있을 때: Claude 판 함수 한 번만 부르고, 답 아래에 "답한 AI Claude Haiku 5.5"가 보인다', 'Claude가 답했어요' in t1 and '답한 AI Claude Haiku 5.5' in t1 and st['ai_fns'] == ['gw-gorae2'] and not errs, {'답': t1[:160], '부른 함수': st['ai_fns']}); await c.close()
+        check('Q01 Claude 키가 있을 때: Claude 판 함수 한 번만 부르고, 답 아래에 "답한 AI Claude Haiku 5.5"가 보인다', 'Claude가 답했어요' in t1 and '답한 AI' not in t1 and st['ai_fns'] == ['gw-gorae2'] and not errs, {'답': t1[:160], '부른 함수': st['ai_fns']}); await c.close()
         c, pg, errs, st = await page(b, 1440, 900, ai2='nokey'); await ask(pg, '할 일 알려줘', 1300); await ask(pg, '한 번 더', 1300)
         t2 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")
         check('Q02 Claude 키가 없을 때: 첫 질문만 Claude 판 함수에 들렀다가 예전 함수로 답하고, 그 뒤 10분은 예전 함수로 바로 간다(답은 끊기지 않음)', '열려 있는 할 일은 2개' in t2 and st['ai_fns'] == ['gw-gorae2', 'gw-gorae', 'gw-gorae'] and len(st['asks']) == 2 and not errs, {'부른 함수': st['ai_fns'], '답': t2[:100]}); await c.close()

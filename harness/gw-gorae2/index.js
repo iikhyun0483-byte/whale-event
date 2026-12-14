@@ -4,7 +4,7 @@
 // 규칙·도구·조회 방식은 예전 함수 v10.3과 같다(같은 말투, 같은 확인 카드, 읽기 전용 조회, 실행은 사람이 눌러야 함).
 // 기본 모델은 claude-sonnet-5-5 (2026-12-13 사용자 승인). 선택 설정(gw_server_keys): AI_CLAUDE_MODEL(다른 모델), AI_CLAUDE_EFFORT(low·medium·high, 기본 medium: 생각 단계를 줄여 출력 토큰을 아낌), AI_CLAUDE_DAILY_MAX(하루 질문 수 한도, 기본 300)
 import { createClient } from "jsr:@supabase/supabase-js@2";
-const VERSION = "claude-6-agent-guide";
+const VERSION = "claude-7-agent-runner";
 const H = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Content-Type": "application/json" };
 const db = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
@@ -520,9 +520,137 @@ async function agentHandle(b) {
   }
 }
 
+// ── 서버 실행기 (2026-12-14): 창을 닫아도 서버가 맡은 일을 이어서 끝내고, 정해 둔 시각에 스스로 시작한다 ──
+// 1분마다 pg_cron 이 {mode:"tick"} 을 보낸다(x-tick-key 문지기). 한 번에 약 100초까지 일하고, 남으면 다음 번에 잇는다.
+// 바로 처리는 화면과 같은 18가지만, 같은 서버 기능(gw_save_task 등)으로, 맡긴 사람 이름으로 한다. 그 밖(돈·점주·공지·그만두기)은 확인 카드로 남겨 사람이 다음에 열었을 때 누른다.
+const RUN_MODES = ["reg", "save", "runs", "seen", "jobs", "job_save"];
+const SRV_AUTO = ["todo", "memo", "done", "reopen", "reassign", "due", "request", "ask", "handoff", "help", "note", "routine_add", "collect_stage", "soldout", "price", "open", "cal_add", "feedback"];
+const SRV_ACT_NAME = { todo: "할 일 넣기", memo: "할 일에 메모 남기기", done: "할 일 끝내기", reopen: "끝난 일 다시 열기", reassign: "담당 바꾸기", due: "기한 바꾸기", request: "일 맡기기", ask: "담당자에게 질문", handoff: "사람에게 넘기기", help: "도움 요청", note: "고래 노트 저장", routine_add: "반복 할 일", collect_stage: "주문 모으기 단계 바꾸기", soldout: "품절 걸기·풀기 요청", price: "가격 변경 요청", open: "화면 열어 두기", cal_add: "일정 넣기", feedback: "고래웨어 의견 올리기" };
+const CAT_KO = { order: "발주", event: "행사·광선비", product: "상품", store: "가맹점관리", money: "정산·입출금", dev: "개발요청", notice: "공지" };
+const guessCatKo = (s) => /취합|주문\s*모으|행사|광선비/.test(s) ? "행사·광선비" : /발주|출고|배송/.test(s) ? "발주" : /품절|단가|가격|재고|상품/.test(s) ? "상품" : /점주|매장|가맹|채권/.test(s) ? "가맹점관리" : /입금|송금|환불|세금계산서|정산|로열티/.test(s) ? "정산·입출금" : /개발|오류|버그|화면/.test(s) ? "개발요청" : /공지/.test(s) ? "공지" : "";
+const wonS = (n) => { const x = +String(n || "").replace(/[^\d]/g, ""); return x ? x.toLocaleString("ko-KR") + "원" : ""; };
+const SRV_MARK = "\n(고래 에이전트가 자리 비운 동안 처리)";
+async function srvRpc(fn, args) { const { data, error } = await db.rpc(fn, args); if (error) throw Error(error.message || String(error)); return data; }
+async function srvOwners() { const { data } = await db.from("gw_settings").select("value").eq("key", "cat_owners").maybeSingle(); try { return JSON.parse(data?.value || "{}") || {}; } catch { return {}; } }
+async function srvTask(id) { const { data } = await db.from("gw_tasks").select("id,title,owner,due,memo,status,stage,req_kind,req_status").eq("id", +id).maybeSingle(); return data; }
+const srvTSave = (t, ch, who) => srvRpc("gw_save_task", { p: { id: t.id, title: t.title, owner: t.owner, due: t.due, memo: t.memo, status: t.status, stage: t.stage, ...ch, who } });
+async function srvSend(who, owner, p) { // 내 일이면 할 일, 남의 일이면 업무 요청
+  if (!owner || owner === who) { const r = await srvRpc("gw_save_task", { p: { ...p, owner: who, who, src: "고래" } }); return { id: r?.id ?? r, req: false }; }
+  const r = await srvRpc("gw_request_create", { p: { ...p, to: owner, who, kind: "업무 요청" } }); return { id: r?.id ?? r, req: true };
+}
+async function srvDo(act, a, who) { // 바로 처리 하나. 돌려주는 res 모양은 화면의 되돌리기와 같다
+  const S2 = (v, n = 200) => S(v, n), memo = (x) => (x ? String(x).slice(0, 2000) + "\n" : "") + SRV_MARK.trim();
+  if (act === "todo") { const own = S2(a.owner, 30) || who, stage = Object.values(CAT_KO).includes(a.cat) ? a.cat : guessCatKo(a.title || ""); const r = await srvSend(who, own, { title: S2(a.title, 190), due: /^\d{4}-\d{2}-\d{2}$/.test(a.due || "") ? a.due : "", memo: memo(a.memo), stage }); return { ...r, msg: (own === who ? "내 할 일에 넣었어요" : own + "님께 맡겼어요") + " · " + S2(a.title, 80) }; }
+  if (["memo", "done", "reopen", "reassign", "due"].includes(act)) { const t = await srvTask(a.task_id); if (!t) throw Error("그 할 일을 찾지 못했어요");
+    if (act === "memo") { const prev = t.memo || ""; await srvTSave(t, { memo: (prev ? prev + "\n" : "") + S2(a.memo, 2000) }, who); return { prev, msg: "메모를 남겼어요 · " + t.title }; }
+    if (act === "done") { const prev = t.status; if (t.req_kind && t.req_status === "요청됨" && t.owner === who) await srvRpc("gw_request_answer", { p_id: t.id, p_action: "수락", p_reason: "", p_who: who }).catch(() => 0); await srvTSave(t, { status: "완료" }, who); return { prev, msg: "끝냈어요 · " + t.title }; }
+    if (act === "reopen") { await srvTSave(t, { status: "할 일" }, who); return { msg: "다시 열었어요 · " + t.title }; }
+    if (act === "reassign") { const prev = t.owner; if (!S2(a.owner, 30)) throw Error("새 담당이 비어 있어요"); await srvTSave(t, { owner: S2(a.owner, 30) }, who); return { prev, msg: S2(a.owner, 30) + "님께 넘겼어요 · " + t.title }; }
+    const prev = t.due || ""; if (!/^\d{4}-\d{2}-\d{2}$/.test(a.due || "")) throw Error("기한 날짜가 이상해요"); await srvTSave(t, { due: a.due }, who); return { prev, msg: "기한을 " + a.due.slice(5).replace("-", ".") + "로 바꿨어요" }; }
+  if (act === "request" || act === "ask" || act === "handoff") { let to = S2(a.to, 30); const text = act === "ask" ? S2(a.question, 2000) : S2(a.title, 190);
+    if (!to) { const o = await srvOwners(); const k = Object.entries(CAT_KO).find(([, v]) => v === guessCatKo(text + " " + (a.detail || "")))?.[0]; to = ((k && o[k]) || []).find((n) => n !== who) || ""; }
+    if (!to || to === who) throw Error("받는 사람을 정하지 못했어요");
+    const title = act === "ask" ? "[질문] " + text.replace(/\s+/g, " ").slice(0, 80) : text, body = act === "ask" ? text : S2(a.detail, 2000);
+    const r = await srvRpc("gw_request_create", { p: { title, memo: memo(body), due: /^\d{4}-\d{2}-\d{2}$/.test(a.due || "") ? a.due : "", stage: guessCatKo(text), to, who, kind: "업무 요청" } });
+    return { id: r?.id ?? r, msg: to + "님께 " + (act === "ask" ? "물어봤어요" : act === "handoff" ? "넘겼어요" : "맡겼어요") }; }
+  if (act === "help") { const r = await srvRpc("gw_block_save", { p: { action: "create", kind: "업무", title: S2(a.title, 190), who } }); return { id: r?.id, msg: "도움을 요청했어요", go: r?.id ? "#/help/" + r.id : "#/help" }; }
+  if (act === "note") { const r = await srvRpc("gw_gorae_note_save", { p: { topic: S2(a.topic, 120), steps: S2(a.steps, 3000), who } }); return { id: r?.id, msg: "고래 노트에 저장했어요", go: "#/notes" }; }
+  if (act === "routine_add") { const cad = ["매일", "매주", "매월"].includes(a.cadence) ? a.cadence : "매주"; const r = await srvRpc("gw_save_routine", { p: { title: S2(a.title, 190), owner: S2(a.owner, 30) || who, stage: a.cat || guessCatKo(a.title || ""), cadence: cad, day: +String(a.day || "").replace(/[^\d]/g, "") || 1, who } }); await srvRpc("gw_routine_tick", {}).catch(() => 0); return { id: r?.id, msg: "반복 할 일을 걸었어요 · " + cad }; }
+  if (act === "collect_stage") { const st = a.stage === "끝" ? "끝" : "거래처 전달"; await srvRpc("gw_campaign_stage_save", { p_slug: S2(a.slug, 80), p_stage: st }); return { msg: "주문 모으기 단계를 바꿨어요 · " + st }; }
+  if (act === "soldout" || act === "price") { const o = await srvOwners(); const to = S2(a.to, 30) || (o.product || [])[0] || who;
+    const v = act === "soldout" ? { mode: a.mode === "풀기" ? "풀기" : "걸기", product: S2(a.product, 120), store: S2(a.store, 60) } : { product: S2(a.product, 120), before: String(a.before || "").replace(/[^\d]/g, ""), after: String(a.after || "").replace(/[^\d]/g, ""), from: S2(a.from, 20) };
+    if (!v.product || (act === "price" && !v.after)) throw Error("빈 칸이 있어요");
+    const title = act === "soldout" ? `품절 ${v.mode} · ${v.product}` : `가격 변경 · ${v.product} ${v.before ? wonS(v.before) + " → " : ""}${wonS(v.after)}`;
+    const lines = act === "soldout" ? [`걸기·풀기: ${v.mode}`, `상품: ${v.product}`, v.store && `매장: ${v.store}`] : [`상품: ${v.product}`, v.before && `바뀌기 전: ${wonS(v.before)}`, `바뀐 뒤: ${wonS(v.after)}`, v.from && `적용일: ${v.from}`];
+    const r = await srvSend(who, to, { title: title.slice(0, 190), due: "", memo: memo(lines.filter(Boolean).join("\n")), stage: "상품" }); return { ...r, msg: (to === who ? "내 할 일에 넣었어요" : to + "님께 보냈어요") + " · " + title, go: "#/c/product" }; }
+  if (act === "cal_add") { const hm = (x) => { const m = String(x || "").match(/^(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, "0") + ":" + m[2] : null; };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || "") || !S2(a.title)) throw Error("일정 날짜나 이름이 비어 있어요");
+    const r = await srvRpc("gw_event_save", { p: { at_date: a.date, at_time: hm(a.time), end_time: hm(a.end), title: S2(a.title, 120), place: S2(a.place, 80), memo: S2(a.memo, 500), owner: who, who_with: [] } }); return { id: r?.id ?? r, msg: "일정에 넣었어요 · " + a.date.slice(5).replace("-", ".") + (hm(a.time) ? " " + hm(a.time) : "") + " " + S2(a.title, 60), go: "#/cal" }; }
+  if (act === "feedback") { const k = ["불편해요", "이런 기능이 필요해요", "아이디어", "좋아요"].includes(a.kind) ? a.kind : "아이디어"; await srvRpc("gw_feedback_add", { p: { who, kind: k, area: "고래 에이전트", body: S2(a.body, 2000) } }); return { msg: "의견을 올렸어요 · " + k, go: "#/f/fb" }; }
+  if (act === "open") return { msg: "이어서 볼 화면을 열어 두었어요", go: String(a.screen || "").startsWith("n:") ? "#/" + String(a.screen).slice(2) : "#/f/" + S2(a.screen, 30) };
+  throw Error("서버에서 할 수 없는 처리예요");
+}
+const SRV_STEP_ROLES = ["research", "analyze", "write", "act", "guide", "check"];
+function srvLog(st, who, text) { const d = new Date(Date.now() + 9 * 3600_000); st.log = (st.log || []).concat({ t: d.toISOString().slice(11, 19), who, text }).slice(-40); }
+const callAgent = async (body) => { const r = await agentHandle(body); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+async function srvAdvance(run, deadline) { // 한 일을 할 수 있는 만큼 진행한다. 돌려준 값을 그대로 표에 남긴다
+  const who = run.who, st = run.state && typeof run.state === "object" ? { ...run.state } : {}; const hist = Array.isArray(run.history) ? run.history : [];
+  st.id = "srv" + run.id; st.goal = run.goal; st.t0 = st.t0 || Date.parse(run.created_at) || Date.now(); st.server = true; st.calls = st.calls || 0; st.cap = st.cap || 10; st.acts = st.acts || []; st.team = st.team || [{ id: "lead", role: "lead", st: "work", say: "" }];
+  if (!st.serverSince) { st.serverSince = Date.now(); srvLog(st, "lead", run.job_id ? `예약(${st.scheduled || ""})대로 서버에서 시작했어요.` : "창이 닫혀서 서버가 이어서 맡았어요."); }
+  let plan = run.plan && Array.isArray(run.plan.steps) ? run.plan : null;
+  if (!plan || !Array.isArray(st.steps) || !st.steps.length) {
+    st.calls++; const g = st.patrol ? `내 담당 범위(${who})에서 지금 챙겨야 할 일을 찾아 처리해 줘. 기한 지난 일, 오늘·내일 기한인 일, 나에게 온 요청, 담당 없는 일, 마감 가까운 주문 모으기, 답장 안 한 거래처 글을 살펴서 바로 할 수 있는 것은 처리하고, 나머지는 확인 카드로 올려 줘.` : run.goal;
+    const r = await callAgent({ mode: "plan", goal: g, who, history: hist, ctx: run.ctx });
+    if (r.j.nokey || r.j.limit || r.s === 429) return { status: r.j.limit ? "error" : "server", state: { ...st, err: r.j.error || "AI 연결이 없어요" }, release: true, stop: !!(r.j.limit || r.j.nokey) };
+    plan = r.j.plan || { title: run.goal.slice(0, 20), level: "easy", steps: [{ n: 1, role: /해\s*줘|보내|올려|넣어|바꿔|맡겨|처리/.test(run.goal) ? "act" : "research", title: "바로 처리", task: g, after: [] }], cannot: "" };
+    st.title = S(plan.title || run.title || run.goal, 40); st.und = S(plan.understood, 200); st.cannot = S(plan.cannot, 300); st.level = plan.level || "normal"; if (r.j.cap) st.cap = r.j.cap;
+    st.steps = plan.steps.slice(0, 5).map((x, i) => ({ n: i + 1, role: SRV_STEP_ROLES.includes(x.role) ? x.role : "research", title: S(x.title, 30), task: S(x.task, 700), after: (x.after || []).filter((v) => Number.isInteger(v) && v >= 1 && v <= i), st: "wait", out: "", used: [], secs: 0, who: "", err: "" }));
+    if ((st.level === "hard" || st.steps.length >= 4) && !st.steps.some((x) => x.role === "check") && st.steps.length < 5) st.steps.push({ n: st.steps.length + 1, role: "check", title: "결과 검토", task: "앞 단계 결과들의 숫자와 이름이 서로 맞는지 살펴보고, 다르거나 근거가 없는 부분을 짚어 주세요.", after: st.steps.map((x) => x.n), st: "wait", out: "", used: [], secs: 0, who: "", err: "", auto: true });
+    [...new Set(st.steps.map((x) => x.role))].forEach((ro) => { if (!st.team.some((t) => t.id === ro)) st.team.push({ id: ro, role: ro, st: "wait", say: "" }); });
+    srvLog(st, "lead", `계획을 세웠어요. ${st.steps.length}단계예요.`);
+  }
+  st.steps.forEach((x) => { if (x.st === "run") x.st = "wait"; }); // 화면이 하다 만 단계는 처음부터 다시
+  const fin = (n) => { const x = st.steps.find((y) => y.n === n); return !x || x.st === "done" || x.st === "fail"; };
+  for (;;) {
+    if (Date.now() > deadline) return { status: "server", state: st, plan, title: st.title, release: true };
+    const s = st.steps.find((x) => x.st === "wait" && x.after.every(fin)); if (!s) break;
+    if (st.calls >= st.cap) { s.st = "fail"; s.err = "한 번에 쓸 수 있는 AI 호출을 다 썼어요"; continue; }
+    st.calls++; s.st = "run"; s.who = s.role; const t0 = Date.now();
+    const prev = st.steps.filter((x) => x.st === "done" && (s.after.includes(x.n) || ["check", "write", "act"].includes(s.role))).slice(-5).map((x) => ({ name: `${x.n}단계 ${ROLE_KO[x.role]} · ${x.title}`, text: (String(x.out) + (x.note ? "\n\n" + x.note : "")).slice(0, 5000) }));
+    const r = await callAgent({ mode: "step", role: s.role, goal: run.goal, q: s.task, who, history: hist, ctx: run.ctx, files: prev.length ? prev : undefined });
+    s.secs = Math.round((Date.now() - t0) / 1000);
+    if (r.s !== 200 || !r.j.answer) { if (r.j.busy) { s.st = "wait"; return { status: "server", state: st, plan, title: st.title, release: true }; } s.st = "fail"; s.err = S(r.j.error || "결과가 비어 있어요", 200); srvLog(st, s.role, `${s.n}단계를 끝내지 못했어요. ${s.err}`); continue; }
+    s.out = String(r.j.answer).slice(0, 3000); s.used = r.j.used || []; st.model = r.j.model || st.model;
+    const did = [];
+    for (const x of (r.j.actions || []).slice(0, 6)) { if (!x || !x.act) continue; const key = x.act + JSON.stringify(x.args || {}); if (st.acts.some((y) => y.key === key)) continue;
+      const a = { key, act: x.act, args: x.args || {}, step: s.n, done: false, auto: false, why: "", msg: "" };
+      if (SRV_AUTO.includes(x.act) && st.acts.filter((y) => y.done).length < 12) { try { const res = await srvDo(x.act, a.args, who); a.done = true; a.auto = true; a.res = res; a.msg = res.msg || ""; srvLog(st, s.role, "바로 처리했어요: " + SRV_ACT_NAME[x.act] + " · " + a.msg); } catch (e) { a.why = "바로 처리하지 못했어요. " + S(e.message, 140); } }
+      else a.why = "사람 확인이 필요한 일이에요";
+      st.acts.push(a); did.push(a); }
+    if (did.length) s.note = "[처리 결과]\n" + did.map((a) => `- ${SRV_ACT_NAME[a.act] || a.act}: ${a.done ? a.msg + " (바로 처리함)" : "사람 확인을 기다려요 (확인 카드)"}`).join("\n");
+    s.did = did.filter((a) => a.done).length; s.cards = did.length - s.did; s.st = "done"; srvLog(st, s.role, `${s.n}단계를 끝냈어요.`);
+    const tm = st.team.find((t) => t.id === s.role); if (tm) { tm.st = "done"; tm.say = s.did ? `${s.did}건 처리했어요` : "끝냈어요"; }
+  }
+  const ok = st.steps.filter((x) => x.st === "done");
+  if (!ok.length) { st.st = "error"; st.err = "끝낸 단계가 없어요"; }
+  else if (st.steps.length === 1) st.final = ok[0].out;
+  else { st.calls++; const r = await callAgent({ mode: "final", goal: run.goal, who, files: st.steps.map((x) => ({ name: `${x.n}단계 ${ROLE_KO[x.role]} · ${x.title}${x.st === "done" ? "" : " (못 끝냄)"}`, text: x.st === "done" ? (String(x.out) + (x.note ? "\n\n" + x.note : "")).slice(0, 5500) : "못 끝냄: " + (x.err || "") })) });
+    st.final = r.j.answer || ok.map((x) => `#### ${x.n}단계 ${x.title}\n${x.out}`).join("\n\n"); }
+  st.st = st.st === "error" ? "error" : "done"; st.t1 = Date.now(); st.did = st.acts.filter((a) => a.done).length; st.cards = st.acts.length - st.did;
+  st.team.forEach((t) => { if (t.st !== "done") t.st = "done"; }); srvLog(st, "lead", "끝났어요. 다음에 고래웨어를 열면 보고서가 와 있어요.");
+  await callAgent({ mode: "done", goal: run.goal, title: st.title, who, stats: { steps: st.steps.length, team: st.team.length, secs: Math.round((st.t1 - st.t0) / 1000), did: st.did, cards: st.cards, failed: st.st === "error" } });
+  await db.from("gw_notifications").insert({ to_who: who, kind: "고래 에이전트", title: st.st === "done" ? "고래 에이전트가 맡긴 일을 끝냈어요" : "고래 에이전트가 일을 끝내지 못했어요", body: `${st.title || run.goal.slice(0, 40)} · 바로 처리 ${st.did}건${st.cards ? ` · 확인할 일 ${st.cards}건` : ""}`, link: "gorae-ware-next.html#/agent/srv" + run.id, mascot: "cheer", actor: "고래 에이전트" }).then(() => 0, () => 0);
+  return { status: st.st, state: st, plan, title: st.title, release: true };
+}
+async function tickHandle() { // 서버 실행기 한 바퀴. 한 번에 100초까지, 할 일이 없으면 바로 끝
+  const deadline = Date.now() + 100_000, out = { made: 0, taken: 0, ran: [] };
+  for (let k = 0; k < 4 && Date.now() < deadline - 15_000; k++) {
+    const c = await srvRpc("gw_agent_tick_claim", { p_stale_sec: 150, p_lease_sec: 170 }); out.made += c?.made || 0; out.taken += c?.taken || 0;
+    const run = c?.run; if (!run) break;
+    let res; try { res = await srvAdvance(run, deadline); } catch (e) { res = { status: "server", state: { ...(run.state || {}), err: S(e.message, 200) }, release: true }; }
+    await srvRpc("gw_agent_run_put", { p_id: run.id, p: { state: res.state, plan: res.plan, title: res.title || "", status: res.status, release: true } });
+    out.ran.push({ id: run.id, status: res.status });
+    if (res.status === "server") break; // 다 못 끝낸 일은 다음 바퀴에
+  }
+  return out;
+}
+async function runHandle(b) { // 화면과 서버 실행기 사이의 기록
+  const who = S(b.who, 30); if (!who) return J({ error: "이름이 없어요" }, 400);
+  const lite = (x) => (x && typeof x === "object" ? JSON.parse(JSON.stringify(x).slice(0, 60000)) : {});
+  if (b.mode === "reg") return J({ rid: await srvRpc("gw_agent_run_reg", { p: { who, goal: S(b.goal, 1500), title: S(b.title, 60), ctx: S(b.ctx, 40), history: Array.isArray(b.history) ? b.history.slice(-6) : [], plan: b.plan || null, state: lite(b.state) } }) });
+  if (b.mode === "save") { const sv = ["client", "done", "stopped", "error", "leave"].includes(b.status) ? b.status : "client"; return J(await srvRpc("gw_agent_run_save", { p: { id: +b.rid, who, status: sv, title: S(b.title, 60), plan: b.plan || null, state: lite(b.state) } })); }
+  if (b.mode === "runs") return J({ runs: await srvRpc("gw_agent_run_list", { p_who: who }) });
+  if (b.mode === "seen") { await srvRpc("gw_agent_run_seen", { p_id: +b.rid, p_who: who }); return J({ ok: true }); }
+  if (b.mode === "jobs") return J({ jobs: await srvRpc("gw_agent_job_list", { p_who: who }) });
+  if (b.mode === "job_save") { const cad = ["매일", "평일", "매주"].includes(b.cadence) ? b.cadence : undefined; const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/.test(b.hhmm || "") ? b.hhmm : undefined;
+    try { return J({ job: await srvRpc("gw_agent_job_save", { p: { id: b.id || "", who, goal: S(b.goal, 500), kind: b.kind === "patrol" ? "patrol" : "task", cadence: cad, day: Number.isInteger(+b.day) && +b.day >= 1 && +b.day <= 7 ? String(+b.day) : undefined, hhmm, active: typeof b.active === "boolean" ? b.active : undefined } }) }); }
+    catch (e) { return J({ error: S(e.message, 200) }, 400); } }
+  return J({ error: "모르는 요청이에요" }, 400);
+}
+
 async function selfHash() { // 올라간 코드가 시험한 코드와 같은지 확인하는 값(비밀 정보 없음)
-  const parts = [VERSION, hqOk, cat, SYS, tbl, applyF, isTest, noTest, tidy, banmal, nk, run, S, mkAction, toClaude, fromClaude, claudeChat, handle, clean, J, today, PLAN_SYS, WORK_SYS, FINAL_SYS, runX, parsePlan, oaiChat, agentHandle, agentAIs, mkDo].map(f => typeof f === "function" ? f.toString() : String(f));
-  parts.push(JSON.stringify(HINT), JSON.stringify(F), JSON.stringify(ACTS), JSON.stringify(TOOLS), JSON.stringify(H), JSON.stringify(XTOOLS), DO_HELP, JSON.stringify(DO_TOOL), JSON.stringify(AI_KEYS), WORDS, dayKo.toString(), JSON.stringify(GUIDE), GUIDE_START, howTo.toString(), SCREENS);
+  const parts = [VERSION, hqOk, cat, SYS, tbl, applyF, isTest, noTest, tidy, banmal, nk, run, S, mkAction, toClaude, fromClaude, claudeChat, handle, clean, J, today, PLAN_SYS, WORK_SYS, FINAL_SYS, runX, parsePlan, oaiChat, agentHandle, agentAIs, mkDo, srvDo, srvAdvance, tickHandle, runHandle, srvSend, srvTSave, guessCatKo].map(f => typeof f === "function" ? f.toString() : String(f));
+  parts.push(JSON.stringify(HINT), JSON.stringify(F), JSON.stringify(ACTS), JSON.stringify(TOOLS), JSON.stringify(H), JSON.stringify(XTOOLS), DO_HELP, JSON.stringify(DO_TOOL), JSON.stringify(AI_KEYS), WORDS, dayKo.toString(), JSON.stringify(GUIDE), GUIDE_START, howTo.toString(), SCREENS, JSON.stringify(SRV_AUTO), JSON.stringify(RUN_MODES));
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("\n")));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -530,8 +658,16 @@ async function selfHash() { // 올라간 코드가 시험한 코드와 같은지
 async function handle(req) {
   if (req.method === "OPTIONS") return new Response("ok", { headers: H });
   if (req.method === "GET") return J({ v: VERSION, hash: await selfHash() });
-  if (!(await hqOk(req))) return J({ error: "고래웨어에 로그인해야 해요" }, 401);
   const b = await req.json().catch(() => ({}));
+  if (b.mode === "tick") { // 서버 실행기: 1분마다 pg_cron 이 부른다. 열쇠가 맞을 때만, 답은 바로 주고 일은 뒤에서 한다
+    const { data: kr } = await db.from("gw_server_keys").select("value").eq("name", "AGENT_TICK_KEY").maybeSingle();
+    if (!kr?.value || (req.headers.get("x-tick-key") || "") !== kr.value) return J({ error: "열쇠가 맞지 않아요" }, 401);
+    const job = tickHandle().catch((e) => ({ error: String(e?.message || e) }));
+    if (globalThis.EdgeRuntime?.waitUntil && !b.wait) { globalThis.EdgeRuntime.waitUntil(job); return J({ ok: true, started: true }); }
+    return J(await job);
+  }
+  if (!(await hqOk(req))) return J({ error: "고래웨어에 로그인해야 해요" }, 401);
+  if (RUN_MODES.includes(b.mode)) return runHandle(b);
   if (AGENT_MODES.includes(b.mode)) return agentHandle(b); // 고래 에이전트(계획·단계·정리). 아래 대화 경로는 그대로다
   const q = String(b.q || "").slice(0, 500), who = String(b.who || "").slice(0, 30);
   const files = (Array.isArray(b.files) ? b.files : []).slice(0, 5).map((f) => ({ name: String(f?.name ?? "").replace(/[\u0000-\u001F]/g, " ").slice(0, 120), text: String(f?.text ?? "").slice(0, 6000) }));

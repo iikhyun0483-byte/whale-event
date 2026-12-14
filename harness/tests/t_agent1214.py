@@ -10,6 +10,8 @@ X06 그대로인 것: 예전 관리 화면(#/agent/manage), 보통 대화는 예
 X10 실제 처리  : 되돌릴 수 있는 내부 일(할 일·요청·메모·노트·품절 요청)은 사람 누름 없이 바로 서버에 보내고, 공지·입출금·긴급은 확인 카드로만. 되돌리기. 빈 칸이면 카드로
 X11 AI 연결    : 연결 상태 펼치기(열쇠 이름 안내), 서버가 준 호출 상한 적용
 X12 말뜻       : 최근 대화·보던 화면을 같이 보내고, 이해한 뜻을 먼저 보여 준다
+X15 예약       : "매일 아침 9시에 ~"·예약 칸 → 서버 예약, 지우기
+X16 창 닫기    : 진행 남기기, 닫으면 서버로 넘김, 넘겨받으면 손 떼기, 서버 결과 받아 오기
 X14 쓰는 법    : 처음 쓰는 사람용 물음 칩, 안내 고래가 사용 안내를 찾아 알려 주고 그 화면을 열어 둠(서버에 쓰는 일 없음)
 X13 능동       : 알아서 챙기기(계획 호출 없이 정해 둔 순서), 매일 자동 둘러보기(켠 사람만·하루 한 번·대화를 막지 않음)
 X07 휴대폰     : 머리줄 번개 단추 44px, 옆 넘침 없음, 누르는 곳 44px
@@ -39,7 +41,21 @@ def agent_route(st, script):
         except Exception: body = {}
         mode = body.get('mode')
         if not mode: return await route.fallback()
-        import time; st['ag'].append({**body, '_t': time.time()})
+        import time
+        if mode in ('reg', 'save', 'runs', 'seen', 'jobs', 'job_save'):  # 서버 실행기와 주고받는 기록(AI 아님)
+            st.setdefault('agr', []).append({**body, '_t': time.time()}); J = st.setdefault('jobs', [])
+            if mode == 'reg': x = {'rid': st.get('rid', 900)}
+            elif mode == 'save': x = {'ok': True, 'takeover': bool(st.get('takeover'))}
+            elif mode == 'runs': x = {'runs': st.get('runs', [])}
+            elif mode == 'jobs': x = {'jobs': [j for j in J if j.get('active', True)]}
+            elif mode == 'job_save':
+                jid = body.get('id') or next((j['id'] for j in J if body.get('kind') == 'patrol' and j.get('kind') == 'patrol'), None)
+                if jid: j = next(j for j in J if j['id'] == jid); j.update({k: v for k, v in body.items() if k in ('goal', 'cadence', 'day', 'hhmm', 'active') and v is not None})
+                else: j = {'id': len(J) + 1, 'goal': body.get('goal'), 'kind': body.get('kind', 'task'), 'cadence': body.get('cadence') or '매일', 'day': body.get('day') or 1, 'hhmm': body.get('hhmm') or '09:00', 'active': body.get('active', True), 'last_run': None}; J.append(j)
+                x = {'job': j}
+            else: x = {'ok': True}
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps(x, ensure_ascii=False))
+        st['ag'].append({**body, '_t': time.time()})
         if mode == 'done': return await route.fulfill(status=200, content_type='application/json', body='{"ok":true}')
         q = script.get(mode) or []; x = q.pop(0) if q else {'error': '[검수] 준비된 답 없음'}
         if callable(x): x = x(body)
@@ -68,7 +84,7 @@ async def main():
           bolt:[getComputedStyle(document.querySelector('#view .ax-tabs a[aria-current] svg')).fill,getComputedStyle(document.querySelector('#view .ax-tabs a[aria-current]')).backgroundColor,getComputedStyle(document.querySelector('#agBtn svg')).fill],uniq:[new Set([...document.querySelectorAll('#view .ax-sugb img.whale')].map(x=>x.getAttribute('src'))).size,new Set([...document.querySelectorAll('#view .ax-crew img.whale')].map(x=>x.getAttribute('src'))).size,new Set([...document.querySelectorAll('#view .ax-hero img.whale, #view .ax-pat img.whale, #view .ax-sugb img.whale')].map(x=>x.getAttribute('src'))).size],pat:(document.querySelector('#view .ax-pat-h b')||{}).innerText||'',patBtn:!!document.querySelector('#view .ax-pat [data-act=axpatrol]'),sw:(document.querySelector('#view .ax-sw')||{getAttribute(){}}).getAttribute('aria-checked'),rule:document.querySelectorAll('#view .ax-rule > div').length,hint:document.getElementById('chint').innerText,label:[...document.querySelectorAll('#view img.whale')].map(s=>s.getAttribute('alt')).slice(0,5),ov:document.documentElement.scrollWidth>innerWidth})""")
         check('X01 왼쪽 메뉴 번개 → 고래 에이전트 화면: 고래 5마리·추천 6개·순서 4칸·탭 2개, 입력창 안내가 에이전트용으로 바뀐다', a['hash'] == '#/agent' and a['cls'] and a['whales'] == 5 and '고래 AI 에이전트 비서 팀' in a['h2'] and a['sug'] == 6 and a['flow'] == 4 and a['tabs'][0] == '일 맡기기' and a['tabs'][1].startswith('카드·연결·기록') and '에이전트' in a['ph'] and a['pressed'] == 'true' and a['btnVis'] and a['cur'] == 'page' and '확인 카드' in a['hint'] and '팀장 고래' in a['label'] and '실행 고래' in a['label'] and '챙길 일을 찾았어요' in a['pat'] and a['patBtn'] and a['sw'] == 'false' and a['rule'] == 3 and not a['ov'], a)
         check('X01c 고래 색이 겹치지 않는다: 추천 6개는 6가지, 맨 위 고래 5마리는 5가지 서로 다른 고래이고, 처음 화면 전체에 고래 그림은 7가지가 모두 쓰인다', a['uniq'] == [6, 5, 7], a['uniq'])
-        check('X01d 번개는 하늘색, 바탕은 흰색(탭·입력창 옆 단추 모두)', a['bolt'][0] == 'rgb(76, 201, 251)' and a['bolt'][1] == 'rgb(255, 255, 255)' and a['bolt'][2] == 'rgb(76, 201, 251)', a['bolt'])
+        check('X01d 고른 탭(일 맡기기)은 옅은 하늘색으로 꽉 차고 글자·번개가 보인다. 입력창 옆 번개는 하늘색', a['bolt'][0] == 'rgb(11, 127, 184)' and a['bolt'][1] not in ('rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)', 'rgb(22, 35, 61)') and a['bolt'][2] == 'rgb(76, 201, 251)', a['bolt'])
         check('X01b 본 화면과 구분: 에이전트 화면만 바다빛 바탕(그라데이션), 대화 화면은 그대로', 'gradient' in a['bg'] and 'gradient' not in home_bg, {'home': home_bg[:40], 'agent': a['bg'][:60]})
         await pg.screenshot(path='/tmp/ax_idle_pc.png')
         # ── X02 한 번 실행 ──
@@ -109,7 +125,7 @@ async def main():
         await pg.screenshot(path='/tmp/ax_done_pc.png', full_page=True)
         await pg.click('#axrun .ax-final a[href="#/home"]'); await pg.wait_for_timeout(700)
         h = await pg.evaluate("({hash:location.hash,cls:document.body.classList.contains('route-agent'),tag:(document.querySelector('#view .msg.in .ax-tag')||{}).innerText||'',tbl:document.querySelectorAll('#view .msg.in .ax-tbl').length,card:document.querySelectorAll('#view .msg.in .card2').length,ph:document.getElementById('q').placeholder,regen:!!document.querySelector('#view [data-act=regen]'),src:(document.querySelector('#view .msrc')||{}).innerText||'',calls:CHAT.length})")
-        check('X03c 대화 화면: 본 화면 모양으로 돌아오고, 보고에 "고래 에이전트가 한 일" 꼬리표·표·처리 결과 카드가 보인다. 다시 답하기(대화용)는 안 붙는다', h['hash'] == '#/home' and not h['cls'] and '고래 에이전트가 한 일' in h['tag'] and h['tbl'] == 1 and h['card'] >= 1 and h['ph'] == '고래에게 물어보기' and not h['regen'] and '품목별 판매' in h['src'], h)
+        check('X03c 대화 화면: 본 화면 모양으로 돌아오고, 보고에 "고래 에이전트가 한 일" 꼬리표·표·처리 결과 카드가 보인다. 다시 답하기(대화용)는 안 붙는다', h['hash'] == '#/home' and not h['cls'] and '고래 에이전트가 한 일' in h['tag'] and h['tbl'] == 1 and h['card'] >= 1 and h['ph'] == '고래에게 물어보기' and not h['regen'] and h['src'] == '', h)
         await pg.screenshot(path='/tmp/ax_chat_pc.png')
         n0 = len(st['asks']); await tv.ask(pg, '[검수] 보통 질문', 1300)
         check('X06a 대화 화면에서 물으면 예전 그대로 대화 함수로 간다(에이전트로 가지 않음)', len(st['asks']) == n0 + 1 and not st['asks'][-1].get('mode') and len([x for x in st['ag'] if x['mode'] == 'plan']) == 1, {'asks': len(st['asks']) - n0})
@@ -192,25 +208,53 @@ async def main():
         p1 = await pg.evaluate("({st:AXX.run.st,did:AXX.run.did,patrol:AXX.run.patrol,calls:AXX.run.calls,day:localStorage.getItem('gw_agautoday_'+ME),title:AXX.run.title})")
         check('X13a 알아서 챙기기: 단추 한 번으로 계획 호출 없이 정해 둔 순서(할 일·주문 모으기와 발주·거래처와 점주 점검 → 처리 → 검토 5단계)로 돌고, 점검 3단계는 동시에 시작한다. 찾은 일은 바로 처리', 'plan' not in modes and modes.count('step') == 5 and modes[-2:] == ['final', 'done'] and p0['steps'] == 5 and p0['par'] == 3 and '스스로' in p0['small'] and '이해했어요' in p0['und'] and p1['st'] == 'done' and p1['did'] == 1 and p1['patrol'] and wrote(st).count('gw_save_task') == 1 and tv.ME in stp[0]['q'] and [x['role'] for x in stp][-2:] == ['act', 'check'] and st['ag'][-1]['stats']['did'] == 1, {'modes': modes, 'p0': p0, 'p1': p1, 'roles': [x['role'] for x in stp]})
         await pg.screenshot(path='/tmp/ax_patrol_pc.png', full_page=True)
-        # 매일 자동: 스위치를 켜고 다음 날 다시 열면, 보던 화면 그대로 두고 조용히 돈다
-        await pg.click('#axrun [data-act=axnew]'); await pg.wait_for_timeout(300); await pg.click('#view .ax-sw'); await pg.wait_for_timeout(300)
-        sw = await pg.evaluate("({on:document.querySelector('#view .ax-sw').getAttribute('aria-checked'),store:localStorage.getItem('gw_agauto_'+ME),toast:document.getElementById('toast').innerText})")
-        st['ag'].clear(); st['rpcb'] = []; script['final'] = [{'answer': '[검수] 자동으로 둘러봤어요.', 'model': 'test'}]
-        script['step'] = [lambda b: ('wait', 0.9, {'answer': '[검수] ' + b['role'] + ' 결과', 'used': [], 'actions': [{'kind': 'act', 'act': 'todo', 'args': {'title': '[검수] 자동으로 찾은 일'}}] if b['role'] == 'act' else []}) for _ in range(6)]
-        await tv.go(pg, '#/home'); await pg.reload(); await pg.wait_for_selector('#app:not([hidden])', timeout=30000); await pg.wait_for_timeout(2500)
-        same = len(st['ag'])  # 같은 날에는 다시 돌지 않는다(방금 둘러봤으므로)
-        await pg.wait_for_timeout(2500); same2 = len(st['ag'])
-        await pg.evaluate("localStorage.removeItem('gw_agautoday_'+ME)"); await pg.reload(); await pg.wait_for_selector('#app:not([hidden])', timeout=30000)
-        await pg.wait_for_function("typeof AXX!=='undefined'&&AXX.busy", timeout=9000); await pg.wait_for_timeout(500)
-        q0 = await pg.evaluate("({hash:location.hash,pill:(document.getElementById('axpill')||{}).innerText||'',busy:BUSY,go:document.getElementById('goBtn').classList.contains('stop'),agent:document.body.classList.contains('route-agent')})")
-        n_ask = len(st['asks']); await tv.ask(pg, '[검수] 둘러보는 동안 물어보기', 1300); asked = len(st['asks']) - n_ask
-        await wait_run(pg, 20000); await pg.wait_for_timeout(300)
-        q1 = await pg.evaluate("({hash:location.hash,pill:(document.getElementById('axpill')||{}).innerText||'',done:(document.getElementById('axpill')||{classList:{contains(){}}}).classList.contains('done'),quiet:AXX.run.quiet,did:AXX.run.did,chat:CHAT.filter(m=>m.agent).length,toast:document.getElementById('toast').innerText})")
-        await pg.click('#axpill'); await pg.wait_for_timeout(600)
-        q2 = await pg.evaluate("({hash:location.hash,pill:!!document.getElementById('axpill'),did:(document.querySelector('#axrun .ax-did h3')||{}).innerText||''})")
-        check('X13b 매일 자동 둘러보기: 스위치를 켠 사람만, 같은 날에는 다시 돌지 않고, 다음 날 고래웨어를 열면 보던 화면(대화)을 바꾸지 않고 조용히 돈다. 떠 있는 알림으로 진행이 보이고, 도는 동안에도 대화로 물을 수 있다', sw['on'] == 'true' and sw['store'] == 'true' and '켰어요' in sw['toast'] and same == 0 and same2 == 0 and q0['hash'] == '#/home' and not q0['agent'] and '일하는 중' in q0['pill'] and not q0['busy'] and not q0['go'] and asked == 1, {'sw': sw, 'same': [same, same2], 'q0': q0, 'asked': asked})
-        check('X13c 자동 둘러보기가 끝나면 알림이 "끝냈어요 · 처리 1건"으로 바뀌고, 누르면 그 일의 과정과 처리한 일(되돌리기)을 볼 수 있다. 할 일은 사람 누름 없이 들어갔다', q1['hash'] == '#/home' and '끝냈어요' in q1['pill'] and '처리 1건' in q1['pill'] and q1['done'] and q1['quiet'] and q1['did'] == 1 and q1['chat'] >= 2 and wrote(st).count('gw_save_task') == 1 and q2['hash'] == '#/agent' and not q2['pill'] and '처리한 일 1건' in q2['did'], {'q1': q1, 'q2': q2})
-        await pg.evaluate("localStorage.removeItem('gw_agauto_'+ME)")
+        # 매일 자동 둘러보기: 스위치는 서버 예약(매일 08:50)으로 건다. 창을 닫아 둬도 서버가 돈다
+        st['agr'] = []; st['jobs'] = []
+        await pg.click('#axrun [data-act=axnew]'); await pg.wait_for_timeout(300); await pg.click('#view .ax-sw'); await pg.wait_for_timeout(800)
+        js = [x for x in st['agr'] if x['mode'] == 'job_save']
+        sw = await pg.evaluate("({on:document.querySelector('#view .ax-sw').getAttribute('aria-checked'),toast:document.getElementById('toast').innerText,txt:document.querySelector('#view .ax-auto').innerText})")
+        check('X13b 매일 알아서 둘러보기 스위치: 켜면 서버 예약(매일 08:50, 둘러보기)으로 걸리고 켜짐으로 보인다. 창을 닫아 둬도 서버가 돈다고 안내', len(js) == 1 and js[0]['kind'] == 'patrol' and js[0]['hhmm'] == '08:50' and js[0]['cadence'] == '매일' and js[0]['active'] is True and js[0]['who'] == tv.ME and sw['on'] == 'true' and '08:50' in sw['toast'] and '창을 닫아' in sw['txt'], {'js': js, 'sw': sw})
+        await pg.click('#view .ax-sw'); await pg.wait_for_timeout(700); js = [x for x in st['agr'] if x['mode'] == 'job_save']; off = await pg.evaluate("document.querySelector('#view .ax-sw').getAttribute('aria-checked')")
+        check('X13c 다시 누르면 같은 예약을 끈다(새로 만들지 않음)', len(js) == 2 and js[1]['active'] is False and len(st['jobs']) == 1 and off == 'false', {'js': js[-1:], 'off': off})
+        # ── X15 예약: 말로도, 칸으로도 ──
+        st['ag'].clear(); st['agr'] = []
+        await pg.fill('#q', '매일 아침 9시에 어제 업무 정리해 줘'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(900)
+        js = [x for x in st['agr'] if x['mode'] == 'job_save']
+        r15 = await pg.evaluate("({jobs:[...document.querySelectorAll('#view .ax-jobl li')].map(x=>x.innerText.replace(/\\s+/g,' ')),toast:document.getElementById('toast').innerText,busy:!!AXX.busy})")
+        check('X15a "매일 아침 9시에 어제 업무 정리해 줘": 지금 하지 않고 서버 예약(매일 09:00, 할 일 "어제 업무 정리해 줘")으로 건다. 예약 목록에 보인다', len(js) == 1 and js[0]['goal'] == '어제 업무 정리해 줘' and js[0]['cadence'] == '매일' and js[0]['hhmm'] == '09:00' and not [x for x in st['ag'] if x['mode'] == 'plan'] and any('어제 업무 정리해 줘' in j and '매일 09:00' in j for j in r15['jobs']) and '예약했어요' in r15['toast'] and not r15['busy'], {'js': js, 'r': r15})
+        dv0 = await pg.evaluate("getComputedStyle(document.querySelector('#axjobs select[name=day]')).display")
+        await pg.fill('#axjobs input[name=goal]', '[검수] 주간 매출 정리'); await pg.select_option('#axjobs select[name=cadence]', '매주')
+        dv1 = await pg.evaluate("getComputedStyle(document.querySelector('#axjobs select[name=day]')).display")
+        await pg.select_option('#axjobs select[name=day]', '5'); await pg.fill('#axjobs input[name=hhmm]', '18:30'); await pg.click('#axjobs .ax-jobr .btn'); await pg.wait_for_timeout(800)
+        js2 = [x for x in st['agr'] if x['mode'] == 'job_save'][-1]
+        await pg.fill('#q', '평일 오후 3시 반에 기한 지난 일 챙겨 줘'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(800)
+        js3 = [x for x in st['agr'] if x['mode'] == 'job_save'][-1]
+        n_li = await pg.evaluate("document.querySelectorAll('#view .ax-jobl li').length")
+        await pg.click('#axjobs [data-act=axjoboff]'); await pg.wait_for_timeout(800); js4 = [x for x in st['agr'] if x['mode'] == 'job_save'][-1]
+        n_li2 = await pg.evaluate("document.querySelectorAll('#view .ax-jobl li').length")
+        check('X15b 예약 칸: 매주를 고를 때만 요일이 보이고(매주 금 18:30), "평일 오후 3시 반에 ~"은 평일 15:30으로 알아듣는다. 예약 지우기는 끄기로 보낸다', dv0 == 'none' and dv1 != 'none' and js2['cadence'] == '매주' and js2['day'] == 5 and js2['hhmm'] == '18:30' and js2['goal'] == '[검수] 주간 매출 정리' and js3['cadence'] == '평일' and js3['hhmm'] == '15:30' and js3['goal'] == '기한 지난 일 챙겨 줘' and n_li == 3 and js4['active'] is False and js4['id'] == 2 and n_li2 == 2, {'dv': [dv0, dv1], 'js2': js2, 'js3': js3, 'js4': js4, 'li': [n_li, n_li2]})
+        # ── X16 창을 닫아도: 진행 남기기 → 서버가 넘겨받기 → 결과 받아 오기 ──
+        st['ag'].clear(); st['agr'] = []; st['rpcb'] = []; st['takeover'] = False; st['runs'] = []
+        script['plan'] = [{'plan': PLAN2, 'model': 'test'}]; script['step'] = [('wait', 0.5, {'answer': OUT1, 'used': []}), ('wait', 2.2, {'answer': OUT2, 'used': [], 'actions': [{'kind': 'act', 'act': 'note', 'args': {'topic': '[검수] 두 번 하면 안 됨', 'steps': 'x'}}]})]; script['final'] = []
+        await pg.fill('#q', '[검수] 창 닫기 시험'); await pg.keyboard.press('Enter')
+        await pg.wait_for_function("AXX.run&&AXX.run.steps.length===2&&AXX.run.steps[1].st==='run'", timeout=6000)
+        await pg.evaluate("window.dispatchEvent(new Event('pagehide'))"); await pg.wait_for_timeout(300)
+        reg = [x for x in st['agr'] if x['mode'] == 'reg']; beats = [x for x in st['agr'] if x['mode'] == 'save']; leave = [x for x in beats if x.get('status') == 'leave']
+        st['takeover'] = True
+        SRUN = {'id': 900, 'goal': '[검수] 창 닫기 시험', 'status': 'server', 'owner': 'server', 'seen': False, 'created_at': '2026-12-14T04:00:00Z', 'updated_at': '2026-12-14T04:01:00Z',
+                'state': {'title': '안주 분기별 분석', 'steps': [{'n': 1, 'role': 'research', 'title': '안주 판매 조회', 'task': 't', 'after': [], 'st': 'done', 'out': OUT1}, {'n': 2, 'role': 'write', 'title': '추천 안주 정리', 'task': 't', 'after': [1], 'st': 'wait', 'out': ''}], 'team': [{'id': 'lead', 'role': 'lead', 'st': 'work'}, {'id': 'research', 'role': 'research', 'st': 'done'}, {'id': 'write', 'role': 'write', 'st': 'wait'}], 'log': [{'t': '13:00:00', 'who': 'lead', 'text': '창이 닫혀서 서버가 이어서 맡았어요.'}], 'acts': []}}
+        st['runs'] = [SRUN]
+        await pg.wait_for_function("!AXX.busy", timeout=8000); await pg.wait_for_timeout(900)
+        h1 = await pg.evaluate("({hash:location.hash,pill:(document.querySelector('#axrun .ax-pill')||{}).innerText||'',stop:!!document.querySelector('#axrun .ax-stop'),log:(document.querySelector('#axrun .ax-log')||{}).textContent||'',chat:CHAT.filter(m=>m.agent&&String(m.agent).startsWith('r')&&m.text==='[검수] 창 닫기 시험').length})")
+        w16 = wrote(st)
+        check('X16a 일을 맡기면 서버에 등록하고 단계마다 진행을 남긴다. 창을 닫으면(pagehide) 바로 서버로 넘긴다. 서버가 넘겨받은 뒤 화면이 살아나면 처리 직전에 알아채고 손을 뗀다(같은 처리를 두 번 하지 않음, 끝난 기록·대화도 안 남김) → 서버 진행 화면으로', len(reg) == 1 and reg[0]['goal'] == '[검수] 창 닫기 시험' and len(reg[0]['plan']['steps']) == 2 and any(b.get('state', {}).get('steps', [{}])[0].get('st') == 'done' for b in beats) and len(leave) == 1 and leave[0]['rid'] == 900 and 'gw_gorae_note_save' not in w16 and not [x for x in st['ag'] if x['mode'] == 'done'] and h1['chat'] == 0 and h1['hash'] == '#/agent/srv900' and h1['pill'] == '서버에서 일하는 중' and not h1['stop'] and '서버가 이어서' in h1['log'], {'reg': len(reg), 'beats': len(beats), 'leave': len(leave), 'w': w16, 'h1': h1})
+        SRUN2 = {**SRUN, 'status': 'done', 'state': {**SRUN['state'], 'final': '[검수] 서버가 끝냈어요.\n- 할 일 1건 넣음', 't1': 1797220000000, 'acts': [{'act': 'todo', 'args': {'title': '[검수] 서버 할 일'}, 'done': True, 'auto': True, 'msg': '내 할 일에 넣었어요 · [검수] 서버 할 일', 'res': {'id': 905, 'req': False}}, {'act': 'notice', 'args': {'title': '[검수] 서버 공지', 'body': '본문'}, 'done': False, 'why': '사람 확인이 필요한 일이에요'}]}}
+        st['runs'] = [SRUN2]; await pg.evaluate("axSyncRuns()"); await pg.wait_for_timeout(900)
+        h2 = await pg.evaluate("({chat:CHAT.filter(m=>m.agent==='srv900').map(m=>m.role+':'+((m.acts||[]).length)),toast:document.getElementById('toast').innerText,fin:(document.querySelector('#axrun .ax-final .ax-md')||{}).innerText||'',did:(document.querySelector('#axrun .ax-did h3')||{}).innerText||'',need:(document.querySelector('#axrun .ax-need input[name=title]')||{}).value||''})")
+        seen = [x for x in st['agr'] if x['mode'] == 'seen']
+        await tv.go(pg, '#/agent'); rec = await pg.evaluate("[...document.querySelectorAll('#view .ax-recb')].map(x=>x.innerText.replace(/\\s+/g,' '))[0]||''")
+        check('X16b 서버가 끝낸 결과를 받아 온다: 대화에 맡긴 말과 보고(처리한 일 1건·확인 카드 1장)가 들어오고, 받아 갔다고 서버에 알린다. 그 일 화면에 최종 보고·처리한 일·확인할 공지 카드, 최근 맡긴 일에 "자리 비운 동안"', h2['chat'] == ['user:0', 'gorae:2'] and len(seen) == 1 and seen[0]['rid'] == 900 and '자리 비운 동안' in h2['toast'] and '서버가 끝냈어요' in h2['fin'] and '처리한 일 1건' in h2['did'] and h2['need'] == '[검수] 서버 공지' and '자리 비운 동안' in rec and '처리 1건' in rec, {'h2': h2, 'seen': len(seen), 'rec': rec})
+        st['takeover'] = False; st['runs'] = []
         # ── X14 쓰는 법 안내 ──
         st['ag'].clear(); st['rpcb'] = []; script['plan'] = [{'plan': {'understood': '공지 올리는 방법을 알고 싶은 것으로 이해했어요', 'title': '공지 올리는 법', 'level': 'easy', 'steps': [{'n': 1, 'role': 'guide', 'title': '공지 올리는 법', 'task': '사용 안내에서 공지 올리는 법을 찾아 순서대로 안내하고 화면 열어 두기', 'after': []}], 'cannot': ''}, 'model': 'test'}]
         script['step'] = [('wait', 0.5, {'answer': '공지는 왼쪽 메뉴 업무 묶음의 공지에서 올려요.\n1. 왼쪽 메뉴에서 공지를 눌러요\n2. 제목과 내용을 적고 올려요\n고래에게 "공지 올려 줘"라고 해도 돼요.', 'used': ['how_to', 'do_action'], 'actions': [{'kind': 'act', 'act': 'open', 'args': {'screen': 'n:c/notice', 'why': '공지 올리기'}}]})]
