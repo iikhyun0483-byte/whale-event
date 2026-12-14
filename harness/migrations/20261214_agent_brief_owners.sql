@@ -1,0 +1,4 @@
+-- 2026-12-14 듀엣 gw_brief 에 업무별 담당(owners)·대체 담당(owner_fallback=대표)·규칙(owner_rule) 추가.
+-- 담당은 gw_settings.cat_owners(고래웨어 업무 화면 "담당 정하기")에서 읽고, 직원 명단에 없는 이름은 뺀다. 읽기 전용.
+-- 적용: Supabase migration agent_brief_owners_20261214 (gw_agent_work 의 brief 갈래 'open_collects' 줄 뒤에 이어 붙임)
+-- 시험: 빈 상태 → 8개 업무 모두 [] · fallback 손인석 / 되돌리는 트랜잭션에서 order=[김익현], money=[손인석,없는사람] → 발주 [김익현], 정산·입출금 [손인석] (없는 이름 빠짐), 끝난 뒤 cat_owners 그대로 {}
