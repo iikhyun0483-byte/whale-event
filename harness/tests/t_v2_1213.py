@@ -349,7 +349,7 @@ async def main():
         await f2.evaluate("document.querySelector('a[href=\"gorae-ware-next.html#/notes\"]').click()"); await pg.wait_for_timeout(600)
         o = await pg.evaluate("({hash:location.hash,h2:(document.querySelector('#view h2')||{}).innerText||'',nested:[...document.querySelectorAll('iframe')].length})")
         check('F05c 예전 화면 안의 "고래 노트" 같은 링크는 바깥 틀에서 열린다(틀 안에 틀이 생기지 않음)', o['hash'] == '#/notes' and '고래 노트' in o['h2'] and frame_of(pg) is not None and all('gorae-ware-next' not in x.url and 'gorae-ware-v2' not in x.url for x in pg.frames if x != pg.main_frame), o)
-        await go(pg, '#/c/order'); await pg.click('#ctx [data-act=noctx]'); await ask(pg, '[검수] 화면 정보 없이 묻기')
+        await go(pg, '#/c/order'); await pg.click('#q'); await pg.click('#ctx [data-act=noctx]'); await ask(pg, '[검수] 화면 정보 없이 묻기')  # 2026-12-14: 칩은 입력창을 눌렀을 때만 보임
         sent = json.dumps(st['asks'][-1], ensure_ascii=False)
         check('F06 화면 정보(×)를 빼면 질문만 간다', '화면에서 물음' not in sent and '화면 정보 없이 묻기' in sent, sent[:120])
         await pg.click('#side .me'); await pg.wait_for_timeout(300); await pg.click('#mm0'); await wait_ff(pg); await pg.wait_for_timeout(3200)

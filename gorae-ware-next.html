@@ -253,6 +253,8 @@ body.home-empty #composer{position:static;background:none;padding-top:var(--s-6)
 /* 입력창: 어느 화면에서 묻는지 표시 — 패턴 3 */
 #composer .qcol{flex:1;min-width:0;display:flex;flex-direction:column}
 .ctx{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--s-1);margin:2px 0 0 2px;padding:2px 4px 2px var(--s-2);border-radius:var(--r-full);background:var(--bg-subtle);font:600 12px/1.6 var(--font);color:var(--text-secondary)}
+/* 2026-12-14: 칩이 늘 떠서 입력창이 커지고 화면을 가린다는 지적 → 질문을 쓰려고 입력창을 눌렀거나 글이 있을 때만 보인다(기능은 그대로) */
+#composer form:not(:focus-within):not(:has(#q:not(:placeholder-shown))) .ctx{display:none!important}
 .ctx button{min-width:24px;min-height:24px;border-radius:var(--r-full);display:inline-flex;align-items:center;justify-content:center}.ctx button:hover{background:var(--bg-sunken)}
 /* 답 아래 단추·읽은 자료 — 패턴 5·6·8 */
 .mact{display:flex;align-items:center;gap:var(--s-1);flex-wrap:wrap;margin-top:var(--s-2)}
@@ -417,7 +419,7 @@ body:not(.home-empty) .top{background:var(--bg-surface)}
   </section>
   <section style="max-width:1120px;margin:0 auto;padding:0 var(--gutter) var(--s-14)"><div style="background:var(--bg-inverse);border-radius:var(--r-xl);padding:var(--s-8);display:flex;gap:var(--s-6);align-items:center;flex-wrap:wrap">
     <img src="ds/gorae/ok.webp" alt="엄지를 든 고래" style="width:96px;height:96px;border-radius:var(--r-xl);object-fit:cover">
-    <div style="flex:1 1 280px"><b style="display:block;font:var(--t-title2);color:var(--text-inverse)">안 풀리는 일은 "도움 요청"으로</b><span style="color:var(--text-inverse-sub)">모두에게 보이고, 풀릴 때까지 남아 있어요. 기존 기능은 "전체 기능"에 그대로 있어요.</span></div>
+    <div style="flex:1 1 280px"><b style="display:block;font:var(--t-title2);color:var(--text-inverse)">안 풀리는 일은 "도움 요청"으로</b><span style="color:var(--text-inverse-sub)">모두에게 보이고, 풀릴 때까지 남아 있어요. 기존 기능은 "모든 기능"에 그대로 있어요.</span></div>
     <a class="btn secondary" href="#lid" data-focus="lid">위에서 로그인하기</a></div></section>
   <footer style="border-top:1px solid var(--line-default)"><div style="max-width:1120px;margin:0 auto;padding:var(--s-5) var(--gutter);display:flex;gap:var(--s-4);flex-wrap:wrap" class="sub b3"><span style="flex:1">고래맥주창고 본사 임직원 전용</span></div></footer>
 </div>
@@ -670,7 +672,7 @@ function drawSide(){const here=location.hash||'#/home',r=parse(),off=document.bo
   <a class="nav agent" href="#/agent" title="고래 에이전트: 맡길 수 있는 일, 연결된 AI, 한 일"${here==='#/agent'?' aria-current="page"':''}>${nicon('agent')}<span class="n"><b>고래 에이전트</b></span>${waitCards().length+INBOX.length?`<span class="cnt hot" title="확인을 기다리는 카드">${waitCards().length+INBOX.length}</span>`:'<span class="atag">AI</span>'}</a>
   <div class="sscroll">${sgrp('work','업무',cats+(etc?row('#/c/etc','기타','all',etc):''))}
   ${sgrp('tool','도구',row('#/board','게시판','board')+row('#/files','자료보관함','files')+row('#/contacts','연락처','contacts')+row('#/cal','일정표','cal')+row('#/help','도움 요청','help',help,help>0)+row('#/notes','고래 노트','notes'))}
-  <a class="allbox nav" href="#/all" title="전체 기능 ${menuCount()}개"${fAll?' aria-current="page"':''}><em class="fi4" aria-hidden="true"><i></i><i></i><i></i><i></i></em><span class="n"><b>전체 기능</b></span>${menuCount()?`<span class="cnt">${menuCount()}</span>`:''}</a>
+  <a class="allbox nav" href="#/all" title="모든 기능"${fAll?' aria-current="page"':''}><em class="fi4" aria-hidden="true"><i></i><i></i><i></i><i></i></em><span class="n"><b>모든 기능</b></span></a>
   ${pins.length?`<div class="mymenu">${sgrp('pins','내 메뉴',pins.map(p=>{const to='#/f/'+p[0],n=(D.fbadge||{})[p[0]]||0;return `<a class="nav" href="${to}" title="${esc(p[1])}${n?' ('+n+')':''}"${here===to?' aria-current="page"':''}>${ficon(p[0])}<span class="n"><b>${esc(p[1])}</b></span>${n?`<span class="cnt">${n}</span>`:''}</a>`}).join(''),`<button class="gedit" data-act="cc" aria-label="내 메뉴와 화면 설정 고치기" title="내 메뉴·화면 설정 고치기">${nicon('notes',15)}</button>`)}</div>`:''}
   ${recentsHtml()}</div>
   <button class="me" data-act="mem" title="${esc(ME)} · 설정·로그아웃">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>설정 · 로그아웃</small></span></button>`;
@@ -833,9 +835,10 @@ cal(x){const ym=/^\d{4}-\d{2}$/.test(x||'')?x:today().slice(0,7),y=+ym.slice(0,4
   return `<div class="h"><h2>${y}년 ${m+1}월</h2><p>날짜를 누르면 그날 일정을 넣고 고칠 수 있어요. 모두에게 같이 보여요.</p></div>
   <div class="acts" style="padding:0"><a class="btn secondary s" href="#/cal/${shift(-1)}">← 지난달</a><a class="btn secondary s" href="#/cal/${td.slice(0,7)}">이번 달</a><a class="btn secondary s" href="#/cal/${shift(1)}">다음 달 →</a><a class="btn primary s" href="#/day/${td}" style="margin-left:auto">오늘 일정 넣기</a></div>
   ${evqForm('')}<div class="xcal" role="group" aria-label="${y}년 ${m+1}월 일정표">${'일월화수목금토'.split('').map(w=>`<b class="xw">${w}</b>`).join('')}${cells}</div><div class="sub b3">${ev?'왼쪽 색 띠는 담당자 색이에요 · 빨간 글씨(휴대폰은 빨간 점)는 할 일 기한이에요':'일정을 불러오는 중이에요…'}</div>`},
-all(){if(!D.menu)return `<div class="h"><h2>전체 기능</h2><p>지금 고래웨어 기능 그대로. 누르면 그 화면이 열려요.</p></div><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div>`;
-  if(D.menu==='fail')return `<div class="h"><h2>전체 기능</h2></div><div class="empty2">기능 목록을 읽지 못했어요.<br><br><a class="btn secondary" href="gorae-ware.html#/home">지금 고래웨어 열기</a></div>`;
-  return `<div class="h"><h2>전체 기능 ${menuCount()}개</h2><p>모든 기능이 하나도 빠짐없이 여기 있어요. 색은 묶음, 그림은 하는 일이에요. <span class="kbdonly">Ctrl+K로 이름을 찾아 바로 열 수도 있어요.</span><span class="touchonly">위쪽 돋보기로 이름을 찾아 바로 열 수도 있어요.</span></p></div>${D.menu.map((g,gi)=>`<div><div class="lbl fgh"><i class="fdot" style="--fc:var(--person-${FN_HUE[gi%4]})"></i>${esc(g[0])} <span class="sub b3">${g[1].length}개</span></div><div class="fgrid">${g[1].map(m=>`<a class="fcard" href="#/f/${esc(m[0])}">${ficon(m[0],gi)}<span>${esc(m[1])}</span>${(D.fbadge||{})[m[0]]?`<span class="cnt" title="확인할 것">${D.fbadge[m[0]]}</span>`:''}</a>`).join('')}</div></div>`).join('')}`}
+all(){if(!D.menu)return `<div class="h"><h2>모든 기능</h2><p>지금 고래웨어 기능 그대로. 누르면 그 화면이 열려요.</p></div><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div>`;
+  if(D.menu==='fail')return `<div class="h"><h2>모든 기능</h2></div><div class="empty2">기능 목록을 읽지 못했어요.<br><br><a class="btn secondary" href="gorae-ware.html#/home">지금 고래웨어 열기</a></div>`;
+  /* 2026-12-14: 설명 문단·개수(46개) 뺌. 왼쪽 메뉴의 숫자 배지도 뺌 — 배지는 '새로 온 것' 표시로 읽혀(제이콥의 법칙) 고정 개수에 쓰면 헷갈림 — 묶음 제목·돋보기가 이미 같은 말을 함(제이콥의 법칙: 앱 목록 화면은 제목만, 닐슨 8번 미니멀) */
+  return `<div class="h"><h2>모든 기능</h2></div>${D.menu.map((g,gi)=>`<div><div class="lbl fgh"><i class="fdot" style="--fc:var(--person-${FN_HUE[gi%4]})"></i>${esc(g[0])} <span class="sub b3">${g[1].length}개</span></div><div class="fgrid">${g[1].map(m=>`<a class="fcard" href="#/f/${esc(m[0])}">${ficon(m[0],gi)}<span>${esc(m[1])}</span>${(D.fbadge||{})[m[0]]?`<span class="cnt" title="확인할 것">${D.fbadge[m[0]]}</span>`:''}</a>`).join('')}</div></div>`).join('')}`}
 };
 
 // ── 고래가 띄우는 실행 카드: 고래는 제안만, 사람이 누르면 그 사람 아이디로 지금 고래웨어 서버 기능을 부른다 ──
@@ -936,7 +939,7 @@ function card(m,i){const c=m.action,k=KIND[c.type];
   ${c.err?`<div class="l-err" style="padding:0 var(--s-4)">${esc(c.err)}</div>`:''}
   <div class="acts"><button class="btn ${c.type==='urgent'?'danger':'primary'}">${esc(k.primary(c.v))}</button><button type="button" class="btn secondary" data-act="cfno" data-i="${i}">그만두기</button></div></form>`}
 const planOf=p=>{p=p||{};return{center:p.center||'',areas:Array.from({length:8},(_,i)=>{const a=(p.areas||[])[i]||{};return{name:a.name||'',acts:Array.from({length:8},(_,j)=>{const x=(a.acts||[])[j]||{};return{t:x.t||'',d:!!x.d}})}})}};
-const TITLES={notes:'고래 노트',why:'디자인 근거',home:'',cal:'일정표',agent:'고래 에이전트',now:'지금 현황',morning:'아침 한 장',wxpromo:'지역 날씨 홍보',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'전체 기능',plan:'만다라트'};
+const TITLES={notes:'고래 노트',why:'디자인 근거',home:'',cal:'일정표',agent:'고래 에이전트',now:'지금 현황',morning:'아침 한 장',wxpromo:'지역 날씨 홍보',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'모든 기능',plan:'만다라트'};
 /* 저장하지 않은 입력 초안: 적을 때마다 이 창(탭)에 두고 새로고침 뒤 되살린다. 사람마다 따로, 보내면 지운다 (2026-12-12 HOLD B05) */
 const DRAFT_FORMS=['task','tedit','notice','nedit','post','contact','help','routine'];
 const draftKey=f=>'gw_draft:'+(ME||'')+':'+f.dataset.form+':'+(f.dataset.cat||f.dataset.id||'');
@@ -1057,6 +1060,8 @@ let AC=null;const stopGorae=()=>{if(AC)AC.abort()};
 const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',SQUARE='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
 function syncGo(){const b=$('goBtn');if(!b)return;const st=BUSY&&!!AC;if(b.classList.contains('stop')===st&&b.dataset.ok)return;b.dataset.ok='1';b.classList.toggle('stop',st);b.setAttribute('aria-label',st?'멈춤':'보내기');b.title=st?'답 멈추기':'보내기';b.innerHTML=st?SQUARE:ARROW}
 const ctxNow=()=>{if(UI.noctx)return '';const r=parse();if(['agent','all','why'].includes(r.p))return '';if(r.p==='c')return (CATS.find(c=>c.id===r.x)||{name:''}).name;if(r.p==='f')return fnName(r.x);return r.p==='home'?'':(TITLES[r.p]||'')};
+/* 칩의 ✕를 누를 때 입력창 포커스가 빠지면 칩이 먼저 숨어 ✕가 안 눌린다(아이폰) → 누르는 순간 포커스 유지 */
+['mousedown','pointerdown'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#ctx button'))e.preventDefault()},true));
 function ctxSync(){const e=$('ctx');if(!e)return;const c=ctxNow();e.hidden=!c;e.innerHTML=c?`<span class="ctxt">${esc(c)} 화면에서 묻는 중</span><button type="button" data-act="noctx" aria-label="화면 정보 빼고 묻기" title="화면 정보 빼기"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
 const TOOLKO={get_tasks:'할 일',get_sales:'매출',get_billing:'정산',get_orders:'점주 발주',get_collects:'주문 모으기',get_stock:'재고',get_notices:'공지',search_items:'상품',search_knowledge:'사내 자료',get_people:'직원·담당',get_lists:'목록',get_stores:'가맹점',list_data:'자료 목록',describe_data:'자료 구조',query_data:'자료 조회',summarize_data:'자료 집계'};
 function msgFoot(m,i,last){const refs=(m.refs||[]).filter(r=>r&&r.t),src=[...new Set((m.used||[]).map(t=>TOOLKO[t]).filter(Boolean).concat(m.srcs||[]))].filter(t=>!refs.some(r=>r.t===t)),srcH=[...src.map(esc),...refs.map(r=>r.go?`<a href="${esc(r.go)}" title="이 자료가 있는 화면 열기">${esc(r.t)}</a>`:esc(r.t))],canRe=last&&(m.ai||m.local)&&CHAT[i-1]&&CHAT[i-1].role==='user'&&!(CHAT[i-1].files||[]).length;
@@ -1194,7 +1199,7 @@ function palItems(q){const low=v=>String(v||'').toLowerCase(),k=low(q).trim(),hi
   if(!only){if(k)out.push({g:'고래',t:'고래에게 묻기: '+q.trim(),ico:'chat',run:()=>askGorae(q.trim(),{ctx:''})});
     favList().filter(hit).forEach(t=>out.push({g:'자주 쓰는 말',t,ico:'chat',run:()=>askGorae(t,{ctx:''})}));
     [['자주 쓰는 말 정리',()=>ACTS.favs()],['대화 전체 복사',()=>ACTS.chatcopy()]].filter(v=>hit(v[0])).forEach(v=>out.push({g:'화면',t:v[0],ico:'notes',run:v[1]}));
-    [['#cc','화면 설정 · 내 메뉴 고치기','notes'],['#/home','고래와 대화','home'],['#/agent','고래 에이전트','agent'],...CATS.map(c=>['#/c/'+c.id,c.name,c.id]),['#/board','게시판','board'],['#/files','자료보관함','files'],['#/contacts','연락처','contacts'],['#/cal','일정표','cal'],['#/help','도움 요청','help'],['#/notes','고래 노트','notes'],['#/now','지금 현황','all'],['#/morning','아침 한 장','notes'],['#/wxpromo','지역 날씨 홍보','notes'],['#keys','자판으로 빨리 하기 (단축키 안내)','notes'],['#/all','전체 기능 '+menuCount()+'개','all']].filter(v=>hit(v[1])).forEach(v=>out.push({g:'화면',t:v[1],ico:v[2],go:v[0]}));
+    [['#cc','화면 설정 · 내 메뉴 고치기','notes'],['#/home','고래와 대화','home'],['#/agent','고래 에이전트','agent'],...CATS.map(c=>['#/c/'+c.id,c.name,c.id]),['#/board','게시판','board'],['#/files','자료보관함','files'],['#/contacts','연락처','contacts'],['#/cal','일정표','cal'],['#/help','도움 요청','help'],['#/notes','고래 노트','notes'],['#/now','지금 현황','all'],['#/morning','아침 한 장','notes'],['#/wxpromo','지역 날씨 홍보','notes'],['#keys','자판으로 빨리 하기 (단축키 안내)','notes'],['#/all','모든 기능 '+menuCount()+'개','all']].filter(v=>hit(v[1])).forEach(v=>out.push({g:'화면',t:v[1],ico:v[2],go:v[0]}));
     if(k&&Array.isArray(D.menu))D.menu.forEach(g=>g[1].forEach(it=>{if(hit(it[1]))out.push({g:'기능 · '+g[0],t:it[1],ico:'all',go:'#/f/'+it[0]})}));
     if(k){D.tasks.filter(t=>isOpen(t)&&hit(t.title)).slice(0,6).forEach(t=>out.push({g:'할 일',t:t.title,sub:(t.owner?full(t.owner):'담당 없음')+(t.due?' · '+md(t.due)+'까지':''),ico:'notes',go:'#/c/'+(isUrgent(t)?'urgent':catOf(t))}));
       (D.docs||[]).filter(d=>hit(d.title)||hit(d.file_name)).slice(0,5).forEach(d=>out.push({g:'자료',t:d.title||d.file_name,ico:'files',go:'#/files'}));
