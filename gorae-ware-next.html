@@ -639,7 +639,7 @@ const full=n=>(roleOf(n)?roleOf(n)+' ':'')+n;
 const guessCat=s=>/긴급/.test(s)?'urgent':/취합|주문\s*모으|행사|광선비/.test(s)?'event':/발주|출고|배송/.test(s)?'order':/품절|단가|가격|재고|상품/.test(s)?'product':/점주|매장|가맹|채권/.test(s)?'store':/입금|송금|환불|세금계산서|정산|로열티|원장/.test(s)?'money':/공지/.test(s)?'notice':/영상|상세페이지|POP|링크|프로그램|디자인|개발/i.test(s)?'dev':'dev';
 const E=encodeURIComponent;
 const LOADERS={
-  tasks:async()=>{D.tasks=(await rest('gw_tasks?select=id,title,owner,due,status,memo,stage,requester,created_by,updated_at,req_kind,req_status,routine_id&status=in.('+['할 일','진행 중','완료'].map(E).join(',')+')&order=id.desc&limit=500')).filter(x=>!TEST(x))},
+  tasks:async()=>{D.tasks=(await rest('gw_tasks?select=id,title,owner,due,status,memo,stage,requester,created_by,created_at,updated_at,req_kind,req_status,routine_id,src&status=in.('+['할 일','진행 중','완료'].map(E).join(',')+')&order=id.desc&limit=500')).filter(x=>!TEST(x))},
   members:async()=>{D.members=(await rest('gw_members?select=name,role,sort&active=is.true&order=sort')).filter(x=>!TEST(x))},
   events:async()=>{const d0=new Date();d0.setDate(d0.getDate()-7);const d1=new Date();d1.setDate(d1.getDate()+60);const toD=x=>x.toISOString().slice(0,10);D.events=await rest(`gw_events?select=*&hidden=eq.false&at_date=gte.${toD(d0)}&at_date=lte.${toD(d1)}&order=at_date.asc,at_time.asc.nullsfirst&limit=400`);D.calEv={}},
   log:async()=>{const raw=(await rest('gw_log?select=id,at,who,action,detail&order=id.desc&limit=120')).filter(x=>!TEST(x));const out=[],seen=new Map();for(const l of raw){const k=l.who+'|'+l.action;const p=seen.get(k);const t=new Date(l.at).getTime();if(p&&t-p.t<6*60*60*1000){p.n++;p.last=l.detail;continue}const row={...l,n:1,last:l.detail,t};seen.set(k,row);out.push(row);if(out.length>=24)break}D.log=out},
@@ -806,9 +806,15 @@ function drawSide(){const here=location.hash||'#/home',r=parse(),off=document.bo
   <button class="me" data-act="mem" title="${esc(ME)} · 설정·로그아웃">${av(ME,1)}<span class="n" style="flex:1"><b>${esc(ME)}</b><small>설정 · 로그아웃</small></span></button>`;
   const sc=document.querySelector('#side .sscroll');if(sc&&keep)sc.scrollTop=keep}
 const dayOpts=c=>c==='매주'?'월화수목금토일'.split('').map((d,i)=>`<option value="${i+1}">${d}요일</option>`).join(''):c==='매월'?Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join(''):'<option value="1">매일</option>';
+// 요청자·요청 경로 (2026-12-14 김익현 이사: "누가, 어느 루트로 요청했는지 보여야"). 요청한 사람은 담당과 같아도 보이고, 어디서 왔는지(src·메모 꼬리표)와 요청한 날을 쉬운 말로 붙인다
+function reqFrom(t){const s=String(t.src||''),m=String(t.memo||''),scr=(m.match(/\(([^()\n]{1,20}) 화면에서 물음\)/)||[])[1];
+  let w=/^routine:/.test(s)?'반복 업무':s==='에이전트'?'에이전트':/^kakao:/.test(s)?'카톡방':/^msg:/.test(s)?'메신저':/고래가 못 한 일 목록/.test(m)?'고래가 못 한 일 목록':/고래가 직접 처리할 수 없는 일|사람에게 넘겼어요/.test(m)?'고래 대화':s==='req'?'업무 요청':s?'':'직접 넣음';
+  return [w,scr?scr+' 화면':''].filter(Boolean).join(' · ')}
+function reqLine(t){const who=String(t.requester||t.created_by||'').trim();if(!who)return '';let w=reqFrom(t);if(w&&who.includes(w))w='';
+  return ' · 요청 '+esc(who)+(w?' · '+esc(w):'')+(t.created_at&&!isNaN(new Date(t.created_at))?' · '+(d=>(d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0'))(new Date(t.created_at)):'')}
 function taskRow(t){const done=t.status==='완료',late=!done&&t.due&&t.due<today(),td=!done&&t.due===today();
   return `<div class="row${done?' done':''}"><button class="ck" data-act="tog" data-id="${t.id}" aria-pressed="${done}" aria-label="${done?'다시 열기':'끝내기'}: ${esc(t.title)}"><i>${ICON_CHECK}</i></button>
-  <button class="bd tap tedit" data-act="tedit" data-id="${t.id}" aria-expanded="${UI.tedit==t.id}" title="눌러서 고치기"><b>${esc(t.title)}</b><small>${t.owner?esc(full(t.owner)):'담당 없음'}${t.requester&&t.requester!==t.owner?' · 요청 '+esc(t.requester):''}${t.due?' · '+md(t.due)+'까지':''}</small>${t.memo?`<span class="memo-pv">${esc(t.memo)}</span>`:''}</button>
+  <button class="bd tap tedit" data-act="tedit" data-id="${t.id}" aria-expanded="${UI.tedit==t.id}" title="눌러서 고치기"><b>${esc(t.title)}</b><small>${t.owner?esc(full(t.owner)):'담당 없음'}${reqLine(t)}${t.due?' · '+md(t.due)+'까지':''}</small>${t.memo?`<span class="memo-pv">${esc(t.memo)}</span>`:''}</button>
   <span class="st ${done?'ok':late?'danger':td?'warn':''}">${done?'끝':late?'기한 지남':td?'오늘 마감':esc(t.status)}</span></div>${UI.tedit==t.id?taskEdit(t):''}`}
 function taskEdit(t){return `<form class="card2 in tedit-f" data-form="tedit" data-id="${t.id}" style="margin:var(--s-1) 0 var(--s-3)"><div class="g">
   <label for="te_t">할 일</label><input class="inp" id="te_t" name="title" maxlength="190" value="${esc(t.title)}">
