@@ -58,6 +58,11 @@ async def main2():
         check('W02b 워드를 고르면(.DOCX 대문자도) "워드 파일이에요", 비우면 사라진다', w2.startswith('워드 파일이에요') and w3, [w2, w3])
         sent = [x for x in log if (x[0] == 'AIQ' and x[1]) or x[0] in ('DOC', 'WRITE')]
         check('W02c 파일만 골라서는 질문·파일·저장을 아무것도 보내지 않는다', not sent, sent)
+        DS = "(()=>{const i=document.querySelector('#csD'),h=document.querySelector('.dpick .dph');return{ph:!!h&&getComputedStyle(h).display!=='none'&&h.innerText,col:getComputedStyle(i).color}})()"
+        d0 = await pg.evaluate(DS)
+        await pg.fill('#csD', '2099-12-21'); await pg.wait_for_timeout(100); d1 = await pg.evaluate(DS)
+        await pg.fill('#csD', ''); await pg.wait_for_timeout(100); d2 = await pg.evaluate(DS)
+        check('W07 마감 칸이 비어 있으면 "날짜를 눌러 골라 주세요"가 보이고, 날짜를 고르면 사라지고 날짜 글자가 보인다(지우면 다시 보임)', d0['ph'] == '날짜를 눌러 골라 주세요' and d0['col'] == 'rgba(0, 0, 0, 0)' and d1['ph'] is False and d1['col'] != 'rgba(0, 0, 0, 0)' and d2['ph'] == '날짜를 눌러 골라 주세요', [d0, d1, d2])
         await pg.set_input_files('#csF', {'name': '시험 행사.docx', 'mimeType': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'buffer': D}); await pg.fill('#csD', '2099-12-21')
         await pg.click('[data-act="cstart"]'); await pg.wait_for_timeout(4000)
         q = [x[1] for x in log if x[0] == 'AIQ']; docs = [x for x in log if x[0] == 'DOC']
