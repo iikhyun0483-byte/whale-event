@@ -14,7 +14,7 @@
   function get(){ try { var v = JSON.parse(localStorage.getItem(LS) || 'null'); if (v && TOK.test(v.t) && Date.now() - v.at < DAY) return v; } catch(e){} return null; }
   function put(v){ try { if (v) { v.at = v.at || Date.now(); localStorage.setItem(LS, JSON.stringify(v)); } else localStorage.removeItem(LS); } catch(e){} }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  var path = location.pathname;
+  var path = location.pathname, BASE = (path.match(/^\/skin-skin\d+/) || [''])[0]; // 디자인 미리보기 주소에서도 같은 디자인으로 이동
   var onBasket = /\/order\/basket\.html/.test(path), onResult = /\/order\/order_result\.html/.test(path), onLogin = /\/member\/login\.html|\/intro\/member\.html/.test(path);
 
   // 1) 열쇠 찾기: 주소의 gwo, 또는 로그인 화면 returnUrl 안의 gwo
@@ -55,7 +55,7 @@
     var li = await waitFor(function(){ var v = loggedIn(); return v === null ? null : {v:v}; }, 4000);
     if (li && li.v === false) {
       bar('로그인해 주세요. 로그인하면 행사 수량이 장바구니에 이어서 담겨요.');
-      if (!onLogin) location.href = '/member/login.html?returnUrl=' + encodeURIComponent('/?gwo=' + st.t);
+      if (!onLogin) location.href = BASE + '/member/login.html?returnUrl=' + encodeURIComponent(BASE + '/?gwo=' + st.t);
       return;
     }
     bar('행사 수량을 장바구니에 담는 중이에요…');
@@ -65,7 +65,7 @@
     if (!items.length) { put(null); bar('고래몰에 담을 "바로 주문" 품목이 없어요.', 'warn'); return; }
     if (d.cart_at && !st.again) {
       var el = bar('이 주문은 ' + new Date(d.cart_at).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + '에 이미 장바구니에 담았어요. 다시 담으면 수량이 더해져요.<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-gw="go" style="flex:1;height:44px;border:0;border-radius:10px;background:#fff;color:#1F1E1D;font-weight:800">장바구니 보기</button><button type="button" data-gw="again" style="flex:1;height:44px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:800">한 번 더 담기</button></div>');
-      el.querySelector('[data-gw="go"]').onclick = function(){ put({t:st.t, step:'cart', at:st.at}); location.href = '/order/basket.html'; };
+      el.querySelector('[data-gw="go"]').onclick = function(){ put({t:st.t, step:'cart', at:st.at}); location.href = BASE + '/order/basket.html'; };
       el.querySelector('[data-gw="again"]').onclick = function(){ st.again = 1; fill(st); };
       return;
     }
@@ -85,12 +85,12 @@
       if (msg) { bad.push(it.name); why.push(it.name + ': ' + reason(msg)); }
     }
     if (bad.length === items.length) { var mix = why.some(function(w){ return /함께 주문|장바구니 상품|Failed to add/.test(w); });
-      try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} bar(mix ? '장바구니에 함께 주문할 수 없는 다른 상품(비품 등)이 있어서 담지 못했어요. 장바구니의 그 상품을 먼저 주문하거나 지운 뒤, 주문 모으기 링크에서 다시 눌러 주세요. <a href="/order/basket.html" style="color:inherit;font-weight:800;text-decoration:underline">장바구니 보기</a>' : '장바구니에 담지 못했어요(' + esc(why.join(', ')) + '). 본사에도 알렸어요.', 'warn'); return; }
+      try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} bar(mix ? '장바구니에 함께 주문할 수 없는 다른 상품(비품 등)이 있어서 담지 못했어요. 장바구니의 그 상품을 먼저 주문하거나 지운 뒤, 주문 모으기 링크에서 다시 눌러 주세요. <a href="' + BASE + '/order/basket.html" style="color:inherit;font-weight:800;text-decoration:underline">장바구니 보기</a>' : '장바구니에 담지 못했어요(' + esc(why.join(', ')) + '). 본사에도 알렸어요.', 'warn'); return; }
     try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'cart', p_ref: null}); } catch(e) {}
     if (bad.length) { try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} }
     var miss = (d.missing || []).map(function(i){ return i.name; }).concat(why);
     put({t: st.t, step: 'cart', at: st.at, miss: miss});
-    location.href = '/order/basket.html';
+    location.href = BASE + '/order/basket.html';
   }
 
   function reason(m){

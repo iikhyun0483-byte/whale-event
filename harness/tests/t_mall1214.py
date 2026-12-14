@@ -1,0 +1,250 @@
+"""2026-12-14 주문 모으기 → 고래몰 장바구니 자동 담기 시험 (가짜 서버, 운영 서버에 아무것도 보내지 않음)
+A. 점주 링크(collect.html): 바로 주문·추가 예정 두 칸, 보내기 요청 내용, 고래몰 버튼·안내, 연결 안 된/최소 수량 표시, 수량 고치기, 예전 행사(한 칸)는 예전 그대로
+B. 본사 현황(collect.html#hq=): 고래몰 주문 완료/담기만/안 넘어감/담기 실패, 품절·판매중지 경고, 상품 고르기·자동 연결·설정 저장 요청, 엑셀(CSV) 칸
+C. 고래몰 스크립트(mall/gw-cart.js): 열쇠 기억·주소에서 지우기, 로그인 안 됨 → 로그인 화면(돌아올 주소에 열쇠), 회원 안내 화면의 returnUrl 에서 열쇠 찾기,
+   하나씩 담기, {errors} 응답·거절 모두 실패 처리, 착불 상품 재시도, 일부 실패/전부 실패(비품 섞임) 안내와 본사 기록, 이미 담은 주문 다시 담기 확인,
+   장바구니 안내, 주문완료 화면 주문번호 보고, 디자인 미리보기 주소 유지
+사용: python3 harness/tests/t_mall1214.py http://127.0.0.1:8790/
+"""
+import asyncio, json, os, sys
+from playwright.async_api import async_playwright
+ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CART_JS = open(os.path.join(REPO, 'mall', 'gw-cart.js'), encoding='utf-8').read()
+R = []
+def check(name, ok, info=''):
+    R.append(bool(ok)); print(('PASS' if ok else 'FAIL'), name, json.dumps(info, ensure_ascii=False)[:400], flush=True)
+
+TOK = 'a' * 36
+E2 = {'open': True, 'title': '[검수] 연말 행사', 'period': '12/15~12/31', 'deadline': '2026-12-20', 'stores': ['[검수] 1호점', '[검수] 2호점'],
+      'qty_mode': 'two', 'mall_order': True,
+      'items': [{'id': 'i1', 'name': '[검수] 테라 캔', 'ml': 500, 'pack': 24, 'price': 46800, 'ad': 0, 'mall': True, 'mall_min': None},
+                {'id': 'i2', 'name': '[검수] 연결 안 된 상품', 'ml': 700, 'pack': 6, 'price': 10000, 'ad': 0, 'mall': False, 'mall_min': None},
+                {'id': 'i3', 'name': '[검수] 조니워커 200', 'ml': 200, 'pack': 24, 'price': 9000, 'ad': 0, 'mall': True, 'mall_min': 6}]}
+E1 = dict(E2, qty_mode='one', mall_order=False, items=[dict(i, mall=False) for i in E2['items']])
+HQ = {'ok': True, 'qty_mode': 'two', 'mall_order': True,
+      'items': [{'id': 'i1', 'name': '[검수] 테라 캔', 'mall_product_no': 3578, 'mall_variant': 'P0000FHQ000A', 'mall_name': '(W) 99-테라 500ml캔 *24EA', 'mall_state': 'ok', 'mall_min': 1},
+                {'id': 'i2', 'name': '[검수] 연결 안 된 상품', 'mall_product_no': None},
+                {'id': 'i3', 'name': '[검수] 조니워커 200', 'mall_product_no': 7148, 'mall_variant': 'P0000KOY000A', 'mall_name': '(W) 조니워커 레드 200ml', 'mall_state': 'soldout', 'mall_min': 6}],
+      'orders': [
+        {'store': '[검수] 1호점', 'name': '김', 'tail': None, 'lines': {'i1': 2}, 'est': {'i1': 5}, 'qty': 2, 'amt': 93600, 'at': '2026-12-14T05:00:00Z', 'cart_at': '2026-12-14T05:01:00Z', 'order_at': '2026-12-14T05:03:00Z', 'order_id': '20261214-0000123', 'fail': None, 'sends': 1},
+        {'store': '[검수] 2호점', 'name': '이', 'tail': '1234', 'lines': {'i1': 1, 'i3': 6}, 'est': {}, 'qty': 7, 'amt': 100800, 'at': '2026-12-14T05:10:00Z', 'cart_at': '2026-12-14T05:11:00Z', 'order_at': None, 'order_id': None, 'fail': ['[검수] 조니워커 200: 품절'], 'sends': 2},
+        {'store': '[검수] 3호점', 'name': '박', 'tail': None, 'lines': {}, 'est': {'i2': 3}, 'qty': 0, 'amt': 0, 'at': '2026-12-14T05:20:00Z', 'cart_at': None, 'order_at': None, 'order_id': None, 'fail': None, 'sends': 1}]}
+
+async def collect_page(b, path, ev, W=390):
+    c = await b.new_context(viewport={'width': W, 'height': 800}, accept_downloads=True); log = []; errs = []
+    async def h(route):
+        u = route.request.url
+        if '/rest/v1/rpc/' in u:
+            fn = u.split('/rest/v1/rpc/')[1].split('?')[0]
+            try: body = json.loads(route.request.post_data or '{}')
+            except Exception: body = {}
+            log.append([fn, body])
+            out = {'event_get': ev, 'event_submit_v2': {'r': 'ok', 'token': TOK, 'mall_items': 2}, 'event_last_v2': {'lines': {'i1': 3}, 'est': {'i1': 9}},
+                   'event_last': {}, 'event_hq_v2': HQ, 'event_hq_with_opinions': {'ok': True, 'orders': []}, 'event_mall_setup': {'ok': True, 'items': 1},
+                   'event_mall_automatch': {'ok': True, 'matched': 1, 'missing': 0},
+                   'event_mall_search': [{'product_no': 3513, 'code': 'P0000FFD', 'name': '(W) 99-카스 500ml캔 * 24EA', 'supplier': 'OB맥주', 'state': 'ok', 'min': 1},
+                                         {'product_no': 64, 'code': 'P00000CM', 'name': '자석케이스', 'supplier': '텍포유', 'state': 'soldout', 'min': 1}]}.get(fn, 'ok' if fn.startswith('event_submit') or fn == 'gw_event_submit' else None)
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps(out, ensure_ascii=False))
+        await route.fulfill(status=200, content_type='application/json', body='null')
+    await c.route('**/*supabase.co/**', h); await c.route('**/cdn.jsdelivr.net/**', lambda r: r.abort())
+    pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    await pg.goto(ROOT + path); await pg.wait_for_timeout(900)
+    return c, pg, log, errs
+
+FILL = """async (o)=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),ev=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));
+ const st=document.querySelector('#st');st.value=st.options[1].value;ev(st,'change');await w(400);
+ const nm=document.querySelector('#nm');nm.value='[검수] 점주';ev(nm,'input');
+ for(const [sel,v] of o){const e=document.querySelector(sel);e.value=String(v);ev(e,'input')}
+ await w(100);document.querySelector('.bar .btn').click();await w(900);return document.body.innerText}"""
+
+# ── 가짜 고래몰 ──
+def mall_html(path, login=True, mode='ok', body=''):
+    stub = """<script>
+window.__calls={push:function(x){var a=JSON.parse(localStorage.getItem('__calls')||'[]');a.push(x);localStorage.setItem('__calls',JSON.stringify(a))}};
+window.CAPP_ASYNC_METHODS={IS_LOGIN:%s,AppCommon:{addCart:function(bt,pf,list){window.__calls.push([bt,pf,list[0].product_no,list[0].variants_code,list[0].quantity]);var it=list[0],M='%s';
+  if(M==='mix')return Promise.reject({code:422,message:'Failed to add the product to the cart'});
+  if(it.product_no===7148)return Promise.resolve({errors:[{code:422,message:'The minimum purchase quantity is 6.'}]});
+  if(it.product_no===912&&pf==='P')return Promise.resolve({errors:[{code:422,message:'Check which shipping fee payment method is configured for this product and try again.'}]});
+  return Promise.resolve({cart:[it]})}}};
+</script>""" % ('true' if login else 'false', mode)
+    return '<!doctype html><html><head><meta charset="utf-8">' + stub + '</head><body>' + body + '<script>' + CART_JS + '</script></body></html>'
+
+async def mall(b, url, server, login=True, mode='ok', body='', ls=None, wait=1500):
+    """server: dict fn -> response; 기록은 server['_log']"""
+    c = await b.new_context(viewport={'width': 390, 'height': 800}); errs = []
+    server.setdefault('_log', [])
+    async def sb(route):
+        u = route.request.url; fn = u.split('/rest/v1/rpc/')[1].split('?')[0]
+        body_ = json.loads(route.request.post_data or '{}'); server['_log'].append([fn, body_])
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps(server.get(fn, 'ok'), ensure_ascii=False))
+    async def mp(route):
+        u = route.request.url
+        from urllib.parse import urlparse
+        await route.fulfill(status=200, content_type='text/html; charset=utf-8', body=mall_html(urlparse(u).path, login, mode, body))
+    await c.route('**/*supabase.co/**', sb); await c.route('https://mall.test/**', mp)
+    pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    if ls is not None:
+        await pg.goto('https://mall.test/blank.html'); await pg.evaluate("v=>{if(!('at' in v))v.at=Date.now();localStorage.setItem('gw_cart',JSON.stringify(v))}", ls)
+    await pg.goto(url); await pg.wait_for_timeout(wait)
+    return c, pg, errs
+
+CART = {'ok': True, 'title': 't', 'store': 's', 'cart_at': None, 'order_at': None,
+        'items': [{'product_no': 3578, 'variants_code': 'P0000FHQ000A', 'quantity': 2, 'name': '테라 캔'},
+                  {'product_no': 7148, 'variants_code': 'P0000KOY000A', 'quantity': 1, 'name': '조니워커 200'},
+                  {'product_no': 912, 'variants_code': 'P0000BJC000A', 'quantity': 1, 'name': '칵테일 도구'}],
+        'missing': [{'name': '연결 안 된 상품', 'quantity': 3}]}
+
+async def main():
+    async with async_playwright() as p:
+        P = os.environ.get('HTTPS_PROXY')
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'] + ([f'--proxy-server={P}', '--proxy-bypass-list=127.0.0.1,mall.test'] if P else []))
+
+        # ── A. 점주 화면 ──
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
+        t = await pg.evaluate('document.body.innerText')
+        check('A01 두 칸 행사: 바로 주문·추가 예정 칸과 쉬운 설명이 보인다', '바로 주문' in t and '추가 예정' in t and '주문 아님' in t and len(await pg.query_selector_all('input[id^=e]')) == 3, t[:200])
+        check('A02 초도·예상 같은 어려운 말이 없다', '초도' not in t and '예상' not in t)
+        check('A03 고래몰 연결 안 된 품목·최소 수량 안내가 품목에 붙는다', '고래몰 담기 안 됨' in t and '6병부터' in t)
+        body = await pg.evaluate(FILL, [['#qi1', 2], ['#ei1', 5], ['#ei2', 3]])
+        sub = [x for x in log if x[0] == 'event_submit_v2']
+        check('A04 보내기 요청 1번, 바로 주문/추가 예정이 따로 간다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1') == 2 and sub[0][1]['p_est'] == {'i1': 5, 'i2': 3}, sub)
+        btn = await pg.query_selector('#mallgo'); href = await btn.get_attribute('href') if btn else ''
+        check('A05 보낸 뒤 "고래몰에서 바로 주문하기" 버튼이 열쇠를 달고 고래몰로 간다', href == 'https://whalebeerfactory.cafe24.com/?gwo=' + TOK and '로그인한 상태에서 누르면' in body, href)
+        check('A06 보낸 화면 표에 바로 주문·추가 예정이 같이 나온다', '추가 예정' in body and '5병' in body, body[:300])
+        await pg.evaluate("document.querySelector('.btn2').click()"); await pg.wait_for_timeout(300)
+        v = await pg.evaluate("[document.querySelector('#qi1').value,document.querySelector('#ei1').value,document.querySelector('#nm').value]")
+        check('A07 수량 고치기를 누르면 넣었던 수량·이름이 그대로 있다', v == ['2', '5', '[검수] 점주'], v)
+        check('A08 화면 오류 없음', not errs, errs); await c.close()
+
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
+        body = await pg.evaluate(FILL, [['#qi1', 0], ['#ei1', 4]])
+        sub = [x for x in log if x[0] == 'event_submit_v2']
+        check('A09 추가 예정만 넣어도 보낼 수 있다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1', 0) == 0 and sub[0][1]['p_est'] == {'i1': 4}, sub); await c.close()
+
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
+        await pg.evaluate("(async()=>{const st=document.querySelector('#st');st.value=st.options[1].value;st.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(600)
+        v = await pg.evaluate("[document.querySelector('#qi1').value,document.querySelector('#ei1').value]")
+        check('A10 매장을 고르면 전에 보낸 바로 주문·추가 예정을 둘 다 불러온다', v == ['3', '9'] and any(x[0] == 'event_last_v2' for x in log), v); await c.close()
+
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E1)
+        t = await pg.evaluate('document.body.innerText')
+        await pg.evaluate(FILL, [['#qi1', 2]])
+        fns = [x[0] for x in log]
+        check('A11 예전 행사(한 칸)는 예전 화면·예전 보내기 그대로', '추가 예정' not in t and 'gw_event_submit' in fns and 'event_submit_v2' not in fns, fns); await c.close()
+
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2, W=360)
+        sw = await pg.evaluate('[document.documentElement.scrollWidth,innerWidth]')
+        check('A12 휴대폰 폭(360)에서 옆으로 넘치지 않는다', sw[0] <= sw[1] + 1, sw); await c.close()
+
+        # ── B. 본사 현황 ──
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test#hq=tok123', E2)
+        t = await pg.evaluate('document.body.innerText')
+        check('B01 고래몰 주문 완료/담기만/안 넘어감 숫자', '주문 완료 1곳' in t and '담기만 1곳' in t and '안 넘어감 1곳' in t, t[:300])
+        check('B02 매장별 상태·주문번호·담기 실패 이유가 보인다', '20261214-0000123' in t and '고래몰 담기 실패: [검수] 조니워커 200: 품절' in t and '담기 실패 있음 1곳' in t)
+        check('B03 품절·연결 안 됨 경고', '고래몰 품절' in t and '고래몰 연결 안 됨' in t and '최소 6개' in t)
+        check('B04 바로 주문·추가 예정 합계', '바로 주문 9병' in t and '추가 예정 8병' in t, t[:120])
+        await pg.evaluate("[...document.querySelectorAll('.mapr button')][1].click()"); await pg.wait_for_timeout(500)
+        t2 = await pg.evaluate("document.querySelector('#mpi2').innerText")
+        check('B05 상품 고르기: 고래몰 검색 결과에 공급사·코드·품절 표시', '카스' in t2 and 'P0000FFD' in t2 and '품절' in t2, t2)
+        await pg.evaluate("document.querySelector('#mri2 button').click()"); await pg.wait_for_timeout(500)
+        s = [x for x in log if x[0] == 'event_mall_setup']
+        check('B06 고른 상품을 저장하는 요청(본사 열쇠·품목·상품번호)', s and s[-1][1]['p_token'] == 'tok123' and s[-1][1]['p']['items'] == [{'id': 'i2', 'product_no': 3513}], s[-1:])
+        await pg.evaluate("document.querySelector('#automatch').click()"); await pg.wait_for_timeout(500)
+        check('B07 이름으로 자동 연결 버튼', any(x[0] == 'event_mall_automatch' for x in log))
+        await pg.evaluate("document.querySelector('#tgTwo').click()"); await pg.wait_for_timeout(500)
+        s = [x for x in log if x[0] == 'event_mall_setup']
+        check('B08 두 칸 끄기 설정 저장', s[-1][1]['p'] == {'qty_mode': 'one'}, s[-1:])
+        async with pg.expect_download() as d:
+            await pg.evaluate("csv2()")
+        dl = await d.value; csv = open(await dl.path(), encoding='utf-8-sig').read()
+        check('B09 엑셀(CSV)에 매장별 바로/추가 예정 칸과 고래몰 상태 줄', '[검수] 1호점 바로' in csv and '[검수] 1호점 추가예정' in csv and '주문 완료 20261214-0000123' in csv and '담기만' in csv, csv[:300])
+        check('B10 화면 오류 없음', not errs, errs); await c.close()
+
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test#hq=tok123', E1)
+        t = await pg.evaluate('document.body.innerText')
+        await pg.evaluate("document.querySelector('#mallon').click()"); await pg.wait_for_timeout(600)
+        fns = [x[0] for x in log]
+        check('B11 예전 행사 본사 화면: 고래몰 담기 켜기 → 설정·자동 연결 요청', '고래몰 담기 켜기' in t and 'event_mall_setup' in fns and 'event_mall_automatch' in fns, fns); await c.close()
+
+        # ── C. 고래몰 스크립트 ──
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/?gwo=' + TOK, srv, wait=2500)
+        calls = await pg.evaluate("JSON.parse(localStorage.getItem('__calls')||'[]')"); u = pg.url
+        log = srv['_log']
+        check('C01 로그인 상태: 품목을 하나씩 담는다(최소 수량 실패 품목도 시도, 착불 상품은 C로 재시도)',
+              [x[2] for x in calls] == [3578, 7148, 912, 912] and calls[3][1] == 'C' and calls[0][3] == 'P0000FHQ000A', calls)
+        check('C02 담은 뒤 장바구니 화면으로 간다', u.endswith('/order/basket.html'), u)
+        marks = [x[1] for x in log if x[0] == 'event_mall_mark']
+        check('C03 본사에 "담음"과 실패 이유(최소 6개)를 남긴다', marks and marks[0]['p_step'] == 'cart' and marks[1]['p_step'] == 'fail' and '최소 6개' in marks[1]['p_ref'], marks)
+        st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))")
+        t = await pg.evaluate('document.body.innerText')
+        check('C04 장바구니 화면 안내: 담았어요 + 안 담긴 품목(연결 안 됨·최소 수량)', '주문하기' in t and '연결 안 된 상품' in t and '최소 6개' in t, t[:300])
+        check('C05 오류 없음', not errs, errs); await c.close()
+
+        srv = {'event_mall_cart': dict(CART, cart_at='2026-12-14T05:01:00Z')}
+        c, pg, errs = await mall(b, 'https://mall.test/product/detail.html?gwo=' + TOK + '&x=1', srv, wait=800)
+        u0 = await pg.evaluate('location.search')
+        check('C06 주소창에서 열쇠를 지운다(다른 값은 남김)', 'gwo' not in u0 and 'x=1' in u0, u0); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/?gwo=' + TOK, srv, login=False, wait=2000)
+        u = pg.url
+        check('C07 로그인 안 됨: 로그인 화면으로, 돌아올 주소에 열쇠', '/member/login.html' in u and TOK in u and not [x for x in srv['_log'] if x[0] == 'event_mall_cart'], u); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/intro/member.html?returnUrl=%2F%3Fgwo%3D' + TOK, srv, login=False, wait=800)
+        st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))"); t = await pg.evaluate('document.body.innerText')
+        check('C08 회원 안내 화면(returnUrl)에서도 열쇠를 기억하고 로그인 안내', st and st['t'] == TOK and st['step'] == 'new' and '로그인하면' in t and pg.url.find('/intro/member.html') > 0, st); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/index.html', srv, ls={'t': TOK, 'step': 'new', 'at': 0}, wait=500)
+        calls = await pg.evaluate("JSON.parse(localStorage.getItem('__calls')||'[]')")
+        check('C09 열쇠가 너무 오래됐으면(하루 넘음) 아무것도 안 한다', calls == [], calls); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/index.html', srv, ls={'t': TOK, 'step': 'new'}, wait=2500)
+        calls = await pg.evaluate("JSON.parse(localStorage.getItem('__calls')||'[]')")
+        check('C10 로그인하고 돌아오면(열쇠만 기억된 상태) 이어서 담는다', len(calls) == 4, calls); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/?gwo=' + TOK, srv, mode='mix', wait=2500)
+        t = await pg.evaluate('document.body.innerText'); marks = [x[1] for x in srv['_log'] if x[0] == 'event_mall_mark']
+        check('C11 전부 실패(장바구니에 비품 섞임): 이유 안내, 장바구니로 안 넘어감, 본사에 실패 기록', '함께 주문할 수 없는' in t and '/order/basket.html' not in pg.url and marks and marks[-1]['p_step'] == 'fail', [t[:120], marks]); await c.close()
+
+        srv = {'event_mall_cart': dict(CART, cart_at='2026-12-14T05:01:00Z')}
+        c, pg, errs = await mall(b, 'https://mall.test/?gwo=' + TOK, srv, wait=1500)
+        t = await pg.evaluate('document.body.innerText'); calls = await pg.evaluate("JSON.parse(localStorage.getItem('__calls')||'[]')")
+        check('C12 이미 담은 주문: 바로 또 담지 않고 물어본다', '이미 장바구니에 담았어요' in t and calls == [], t[:150])
+        await pg.evaluate("document.querySelector('[data-gw=again]').click()"); await pg.wait_for_timeout(2000)
+        calls = await pg.evaluate("JSON.parse(localStorage.getItem('__calls')||'[]')")
+        check('C13 "한 번 더 담기"를 누르면 담는다', len(calls) == 4, calls); await c.close()
+
+        srv = {'event_mall_cart': {'ok': False}}
+        c, pg, errs = await mall(b, 'https://mall.test/?gwo=' + TOK, srv, wait=1500)
+        t = await pg.evaluate('document.body.innerText'); st = await pg.evaluate("localStorage.getItem('gw_cart')")
+        check('C14 틀린 열쇠: 안내만 하고 기억을 지운다', '찾지 못했어요' in t and st is None, t[:100]); await c.close()
+
+        srv = {}
+        c, pg, errs = await mall(b, 'https://mall.test/order/order_result.html', srv, ls={'t': TOK, 'step': 'cart', 'at': 0}, body='<p>주문번호 20261214-0001234</p>', wait=200)
+        marks = [x[1] for x in srv['_log'] if x[0] == 'event_mall_mark']
+        check('C15 오래된 기록은 주문완료 화면에서도 보고하지 않는다', not marks, marks); await c.close()
+
+        srv = {}
+        c, pg, errs = await mall(b, 'https://mall.test/order/order_result.html', srv, ls={'t': TOK, 'step': 'cart'}, body='<div>주문이 완료되었습니다. 주문번호 : 20261214-0001234</div>', wait=1200)
+        marks = [x[1] for x in srv['_log'] if x[0] == 'event_mall_mark']; st = await pg.evaluate("localStorage.getItem('gw_cart')")
+        check('C16 주문완료 화면: 주문번호를 본사에 알리고 기억을 지운다', marks == [{'p_token': TOK, 'p_step': 'order', 'p_ref': '20261214-0001234'}] and st is None, marks); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/skin-skin16/?gwo=' + TOK, srv, wait=2500)
+        check('C17 디자인 미리보기 주소(/skin-skin16)에서는 같은 미리보기 장바구니로 간다', pg.url.endswith('/skin-skin16/order/basket.html'), pg.url); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/index.html', srv, wait=500)
+        calls = await pg.evaluate("JSON.parse(localStorage.getItem('__calls')||'[]')"); n = len(srv['_log'])
+        check('C18 열쇠 없이 고래몰을 열면 아무것도 하지 않는다(서버 요청 0)', calls == [] and n == 0, [calls, n]); await c.close()
+
+        await b.close()
+    print(f'\n결과: {sum(R)}/{len(R)} 통과'); sys.exit(0 if all(R) else 1)
+
+asyncio.run(main())
