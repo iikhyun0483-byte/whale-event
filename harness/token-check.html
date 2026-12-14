@@ -12,7 +12,7 @@ const tail=t=>t?String(t).slice(-6):'-';
   else{const t=s0.access_token;s1.access_token=t.slice(0,-3)+(t.slice(-3)==='AAA'?'BBB':'AAA');s1.expires_at=Date.now()+50*60e3} // 서명이 틀린 표: 거절 후 새 표로 한 번 다시 보내야 함
   sessionStorage.setItem('gw_sess',JSON.stringify(s1));
   const before={tok:tail(s1.access_token),left:Math.round((s1.expires_at-Date.now())/1000)};
-  st('여는 중: '+P+' ('+M+')');const f=document.getElementById('f');f.src=P+(P==='gorae-ware.html'?'#/home':'');
+  st('여는 중: '+P+' ('+M+')');const f=document.getElementById('f');f.src='../'+P+(P==='gorae-ware.html'?'#/home':'');
   await new Promise(r=>setTimeout(r,20000));
   const w=f.contentWindow,es=w.performance.getEntriesByType('resource').filter(e=>/\/(rest|functions|auth)\/v1\//.test(e.name));
   const by={};es.forEach(e=>{const k=(e.name.match(/\/(rest|functions|auth)\/v1\//)||[])[1]+' '+(e.responseStatus||'?');by[k]=(by[k]||0)+1});
