@@ -41,8 +41,8 @@ async def login_main():
         try: s7b = await pg.evaluate(SEE)
         except Exception: s7b = {'app': False, 'landing': True}
         check('G07 로그아웃하면 로그인 화면으로 돌아가고 로그인 표가 지워진다. 뒤로가기를 눌러도 업무 화면이 다시 보이지 않는다', s7['landing'] and not s7['app'] and not s7['sess'] and not s7b.get('app'), {'로그아웃 뒤': {k: s7[k] for k in ('landing', 'app', 'sess')}, '뒤로가기 뒤 업무 화면': s7b.get('app')}); await c.close()
-        st = {}; c, pg, errs = await ctx(b, 1440, 900, st, init="sessionStorage.setItem('gw_sess',JSON.stringify({access_token:'old',refresh_token:'dead',expires_at:Date.now()+5000,email:'qa@goraeware.kr'}));")
-        await pg.goto(ROOT + FILE); await pg.wait_for_timeout(1500); s8 = await pg.evaluate(SEE)
+        st = {}; c, pg, errs = await ctx(b, 1440, 900, st, init="if(!sessionStorage.getItem('qa_once')){sessionStorage.setItem('qa_once','1');sessionStorage.setItem('gw_sess',JSON.stringify({access_token:'old',refresh_token:'dead',expires_at:Date.now()+5000,email:'qa@goraeware.kr'}))}")  # 2026-12-14: 연장 실패 시 화면을 새로 여는 동작(3543ad4)이 생겨, 만료된 표는 처음 한 번만 넣는다(매번 넣으면 시험만 끝없이 새로 열림)
+        await pg.goto(ROOT + FILE); await pg.wait_for_timeout(3000); s8 = await pg.evaluate(SEE)
         check('G08 로그인 표가 만료됐고 연장도 안 되면 업무 화면을 열지 않고 로그인 화면을 보여 준다', s8['landing'] and not s8['app'] and not s8['sess'] and st['auth'][-1]['grant'].startswith('refresh_token'), {'화면': {k: s8[k] for k in ('landing', 'app', 'sess')}, '연장 시도': st['auth'][-1]['grant'][:13]}); await c.close()
         st = {'refresh_ok': True}; c, pg, errs = await ctx(b, 1440, 900, st, init="if(!sessionStorage.getItem('gw_sess'))sessionStorage.setItem('gw_sess',JSON.stringify({access_token:'old',refresh_token:'r1',expires_at:Date.now()+5000,email:'qa@goraeware.kr'}));")
         await pg.goto(ROOT + FILE); await pg.wait_for_selector('#app:not([hidden])', timeout=20000); t9 = await pg.evaluate("JSON.parse(sessionStorage.getItem('gw_sess')).access_token")
