@@ -15,7 +15,7 @@
   function put(v){ try { if (v) { v.at = v.at || Date.now(); localStorage.setItem(LS, JSON.stringify(v)); } else localStorage.removeItem(LS); } catch(e){} }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   var path = location.pathname;
-  var onBasket = /\/order\/basket\.html/.test(path), onResult = /\/order\/order_result\.html/.test(path), onLogin = /\/member\/login\.html/.test(path);
+  var onBasket = /\/order\/basket\.html/.test(path), onResult = /\/order\/order_result\.html/.test(path), onLogin = /\/member\/login\.html|\/intro\/member\.html/.test(path);
 
   // 1) 열쇠 찾기: 주소의 gwo, 또는 로그인 화면 returnUrl 안의 gwo
   function findTok(){
