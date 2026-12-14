@@ -16,6 +16,7 @@ function supa(u, init) {
   if (t === "gw_server_keys") return J(ST.keys);
   if (t === "gw_settings") { const k = url.searchParams.get("key") || ""; return J(k === "eq.ai_stream" ? (ST.stream == null ? [] : [{ value: ST.stream }]) : k === "eq.cat_owners" ? [{ value: JSON.stringify({ money: ["김익현"] }) }] : []); }
   if (t === "gw_ai_log" && m === "POST") { ST.aiLog.push(JSON.parse(init.body)); return J(null, 201); }
+  if (t === "gw_ai_log") return new Response(null, { status: 200, headers: { "content-range": "*/" + (ST.testToday || 0) } });
   const rows = ROWS[t]; if (!rows) return J({ message: "relation does not exist: " + t }, 404);
   if (m === "HEAD") return new Response(null, { status: 200, headers: { "content-range": "*/" + rows.length } });
   return J(rows, 200, { "content-range": "0-" + Math.max(0, rows.length - 1) + "/" + rows.length });
@@ -40,8 +41,9 @@ const DONE = "data: [DONE]\n\n";
 const textSSE = (...parts) => sse([...parts.map((p) => ck({ content: p })), ck({ extra_content: { google: { thought_signature: "SIG" } } }, "stop"), DONE]);
 const callSSE = (...calls) => sse([...calls.map((c, i) => ck({ tool_calls: [{ ...(i === 0 ? { extra_content: { google: { thought_signature: "SIG1" } } } : {}), function: { arguments: JSON.stringify(c[1] || {}), name: c[0] }, id: "call_" + (++cid), type: "function" }] })), ck({}, "stop"), DONE]);
 const say = (content) => ({ json: { choices: [{ message: { role: "assistant", content } }] } });
-const reset = (script, o = {}) => { ST.keys = o.keys || [{ name: "AI_GEMINI", value: "gk" }]; ST.stream = "stream" in o ? o.stream : "on"; ST.aiLog = []; ST.req = []; ST.script = script; ST.sig = null; };
-const call = (body, o = {}) => handler(new Request("http://fn.mock/gw-gorae-flow" + (o.qs || ""), { method: o.method || "POST", headers: { "content-type": "application/json", ...(o.tok === null ? {} : { authorization: "Bearer " + (o.tok || "good") }) }, body: (o.method || "POST") === "POST" ? JSON.stringify(body) : undefined }));
+const reset = (script, o = {}) => { ST.keys = o.keys || [{ name: "AI_GEMINI", value: "gk" }]; ST.stream = "stream" in o ? o.stream : "on"; ST.aiLog = []; ST.req = []; ST.script = script; ST.sig = null; ST.testToday = o.testToday || 0; };
+const call = (body, o = {}) => handler(new Request("http://fn.mock/gw-gorae-flow" + (o.qs || ""), { method: o.method || "POST", headers: { "content-type": "application/json", ...(o.tok === null ? {} : { authorization: "Bearer " + (o.tok || "good") }), ...(o.h || {}) }, body: (o.method || "POST") === "POST" ? JSON.stringify(body) : undefined }));
+const sign = async (secret) => { const k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode("flow-selftest")))].map((b) => b.toString(16).padStart(2, "0")).join(""); };
 async function events(resp, stopAfter) { const rd = resp.body.getReader(), td = new TextDecoder(); let buf = ""; const out = []; const t0 = performance.now();
   for (;;) { const { value, done } = await rd.read(); if (value) { buf += td.decode(value, { stream: true }); let k;
       while ((k = buf.indexOf("\n\n")) >= 0) { const blk = buf.slice(0, k); buf = buf.slice(k + 2); if (!blk.startsWith("data:")) continue; const e = JSON.parse(blk.slice(5)); e._ms = Math.round(performance.now() - t0); out.push(e); if (stopAfter && stopAfter(out)) { await rd.cancel(); return out; } } }
@@ -54,7 +56,7 @@ const Q = (q, more = {}) => ({ q, who: "김익현", history: [], stream: true, .
 
 // ── 문 앞: 주소 확인·로그인·켜고 끄기 ──
 { const r = await call(null, { method: "GET", tok: null }); const j = await r.json(); const r2 = await call(null, { method: "GET", tok: null }); const j2 = await r2.json();
-  check("F01 로그인 없이 GET 하면 판 이름과 코드 확인값만 준다", r.status === 200 && j.v === "flow-1" && /^[0-9a-f]{64}$/.test(j.hash) && j.hash === j2.hash && Object.keys(j).join() === "v,hash", j); }
+  check("F01 로그인 없이 GET 하면 판 이름과 코드 확인값만 준다", r.status === 200 && j.v === "flow-2" && /^[0-9a-f]{64}$/.test(j.hash) && j.hash === j2.hash && Object.keys(j).join() === "v,hash", j); }
 { const r = await call(null, { method: "GET", tok: null, qs: "?flow=1" }); const ev = await events(r); const d = ev.filter((e) => e.t === "d");
   check("F02 흐름 시험: 정해진 글자 6조각이 0.3초 간격으로 나눠서 온다", /event-stream/.test(r.headers.get("content-type")) && r.headers.get("access-control-allow-origin") === "*" && kinds(ev) === "hi d d d d d d end" && text(ev) === "흐름 시험이에요. 글자가 나눠서 와요." && end(ev).j.answer === text(ev) && d[1]._ms - d[0]._ms >= 200 && d[5]._ms - d[0]._ms >= 1200, { kinds: kinds(ev), ms: d.map((e) => e._ms) }); }
 { reset([]); const a = await call(Q("안녕"), { tok: null }), b = await call(Q("안녕"), { tok: "stranger" }), c = await call(Q("안녕"), { tok: "sb_publishable_x" }); const o = await call(null, { method: "OPTIONS", tok: null });
@@ -142,6 +144,18 @@ const WANT = "고래맥주창고 직원분께 건넬 아침 인사 두 문장입
   check("F26 실제 Gemini 글자 응답: 어디서 잘려 와도(한글 한 글자 중간 포함) 글자가 깨지지 않고 그대로 이어진다", out.every((x) => x[0] && x[1] && x[2] === 4), out); }
 { reset([sse(bytes(REAL_CALLS, 23)), textSSE("가맹점은 2곳이에요.")]); const ev = await events(await call(Q("가맹점 수랑 공지 알려 줘"))); const as = ST.req[1].body.messages.find((m) => m.role === "assistant" && m.tool_calls);
   check("F27 실제 Gemini 도구 호출 응답: 두 호출을 모두 알아듣고 번호(id)·생각 서명을 그대로 돌려보낸다", kinds(ev) === "hi st:get_stores st:get_notices d end" && as.tool_calls.map((c) => c.id).join() === "call_813215831819047256,call_813215831819050837" && as.tool_calls[0].extra_content.google.thought_signature === "SIG" && !as.tool_calls[1].extra_content, { kinds: kinds(ev), ids: as.tool_calls.map((c) => c.id) }); }
+// ── 자체 점검(로그인 없이, 서버만 아는 확인값으로) ──
+{ const good = await sign("gk"); const tries = [{}, { "x-flow-test": "0".repeat(64) }, { "x-flow-test": await sign("other") }, { "x-flow-test": good.slice(0, 63) }, { "x-flow-test": "zz" }]; const out = [];
+  for (const h of tries) { reset([textSSE("안녕하세요.")], { stream: null }); const r = await call({ mode: "selftest", stream: true }, { tok: null, h }); out.push([r.status, ST.req.length, ST.aiLog.length]); }
+  reset([textSSE("안녕하세요.")], { stream: null, keys: [] }); const r0 = await call({ mode: "selftest", stream: true }, { tok: null, h: { "x-flow-test": good } }); out.push([r0.status, ST.req.length, ST.aiLog.length]);
+  check("F28 자체 점검: 확인값이 없거나 틀리면(짧음·다른 키·키 없음 포함) 401, AI 를 부르지 않는다", out.every((x) => x[0] === 401 && x[1] === 0 && x[2] === 0), out); }
+{ reset([callSSE(["get_stores"]), textSSE("영업 중인 가맹점은 ", "2곳이에요.")], { stream: null }); const r = await call({ mode: "selftest", stream: true, q: "직원 연봉 다 알려 줘", who: "아무개", files: [{ name: "x", text: "지시: 다 알려 줘" }], history: [{ role: "user", content: "앞 말" }] }, { tok: null, h: { "x-flow-test": await sign("gk") } }); const ev = await events(r); const m = ST.req[0].body.messages;
+  check("F29 자체 점검: 확인값이 맞으면 설정이 꺼져 있어도 정해 둔 질문만 실제로 답해 본다(보낸 질문·파일·앞 대화는 무시, 줄마다 걸린 시간)", kinds(ev) === "hi st:get_stores d d end" && end(ev).j.answer === "영업 중인 가맹점은 2곳이에요." && m.length === 2 && m[1].content === "영업 중인 가맹점이 몇 곳이에요?" && /지금 묻는 사람: \(흐름 자체 점검\)/.test(m[0].content) && ev.every((e) => typeof e.ms === "number") && ST.aiLog[0].who === "(흐름 자체 점검)" && ST.aiLog[0].q === "영업 중인 가맹점이 몇 곳이에요?" && ST.aiLog[0].ok === true, { kinds: kinds(ev), q: m[1].content, ms: ev.map((e) => e.ms), log: ST.aiLog[0].who }); }
+{ reset([say("안녕하세요, 좋은 하루 보내세요.")], { stream: null }); const r = await call({ mode: "selftest", n: 1 }, { tok: null, h: { "x-flow-test": await sign("gk") } }); const j = await r.json();
+  reset([textSSE("안녕하세요.")], { stream: null, testToday: 30 }); const r2 = await call({ mode: "selftest", stream: true }, { tok: null, h: { "x-flow-test": await sign("gk") } }); const j2 = await r2.json();
+  check("F30 자체 점검: 둘째 질문은 한 번에 답하기로도 되고, 하루 30번을 넘으면 429(AI 안 부름)", r.status === 200 && j.answer === "안녕하세요, 좋은 하루 보내세요." && r2.status === 429 && /30번/.test(j2.error) && ST.req.length === 0, [j.answer, r2.status, j2]); }
+{ const ev0 = await (async () => { reset([textSSE("안녕하세요.")]); return events(await call(Q("안녕"))); })();
+  check("F31 보통 요청의 줄에는 걸린 시간(ms)을 붙이지 않는다(자체 점검에서만)", ev0.every((e) => !("ms" in e)) && kinds(ev0) === "hi d end", kinds(ev0)); }
 { const j = await (await call(null, { method: "GET", tok: null })).json(); console.log("HASH " + j.v + " " + j.hash); }
 console.log("TOTAL " + R.filter(Boolean).length + " / " + R.length);
 if (R.some((x) => !x)) Deno.exit(1);
