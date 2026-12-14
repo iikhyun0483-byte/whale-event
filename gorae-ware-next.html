@@ -815,12 +815,12 @@ function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D
 // ── 고래 에이전트 (2026-12-14): 맡긴 일을 계획 → 나눠서 처리 → 정리. 서버는 gw-gorae2 의 mode(plan·step·final·done) ──
 // 근거: docs/gorae-agent-evidence.md. 되돌릴 수 있는 내부 일은 바로 처리하고, 돈·점주와 거래처로 나가는 것·공지·그만두기는 확인 카드로 한다.
 // 고래 에이전트 캐릭터: 김익현 이사가 만들어 온 "고래 AI 에이전트" 시안(2026-12-14)의 고래를 쓴다. 그림은 ds/agent/ 에 있다.
-// 지시대로: 메인 고래는 시그니처 하늘색(#72D7FD)으로 바꿨고, 어두운 파랑(나이트)과 흰색(클라우드)은 뺐다. 남은 7마리를 시안에 적힌 색의 뜻대로 역할에 맞췄다(아무 데나 섞지 않는다):
-//  하늘(메인: 신뢰·스마트)=팀장 · 초록(운영·데이터 관리)=조사 · 보라(AI 지능·기획)=분석 · 분홍(소통·부드러움)=글과 안내 · 아쿠아(실행력)=실행 · 노랑(경고·알림·하이라이트)=검토 · 주황(활기·효율)=도우미
+// 지시대로: 메인 고래는 시그니처 하늘색(#72D7FD)으로 바꿨고, 어두운 파랑(나이트)과 흰색(클라우드)은 뺐다. 비슷한 계열이 겹치지 않게 색을 서로 멀리 떨어뜨렸다(아쿠아는 하늘색과 비슷해서 뺌, 주황 고래를 다홍으로 바꾼 것을 실행에 씀):
+//  하늘(메인)=팀장 · 초록(운영·데이터 관리)=조사 · 보라(AI 지능)=분석 · 다홍(활기·실행력)=실행 · 노랑(경고·알림·하이라이트)=검토 · 분홍(소통)=글과 안내 · 주황(효율)=도우미
 // col 은 그 고래의 몸 색이다. 화면에서 그 역할을 가리키는 점 색으로 같이 쓴다(역할과 캐릭터 색을 맞춘다)
 const AXR={lead:{ko:'팀장',art:'ds/agent/main.webp',col:'#72D7FD',job:'계획을 세우고 결과를 모아요'},research:{ko:'조사',art:'ds/agent/green.webp',col:'#06BA58',job:'고래웨어 자료를 찾아요'},
  analyze:{ko:'분석',art:'ds/agent/ruby.webp',col:'#9144FA',job:'숫자를 비교하고 따져요'},write:{ko:'글',art:'ds/agent/rosy.webp',col:'#FD5B9C',job:'글과 초안을 써요'},
- act:{ko:'실행',art:'ds/agent/aqua.webp',col:'#05BBD9',job:'고래웨어에서 직접 처리해요'},guide:{ko:'안내',art:'ds/agent/rosy.webp',col:'#FD5B9C',job:'쓰는 법을 알려 드려요'},
+ act:{ko:'실행',art:'ds/agent/coral.webp',col:'#FB3A1C',job:'고래웨어에서 직접 처리해요'},guide:{ko:'안내',art:'ds/agent/rosy.webp',col:'#FD5B9C',job:'쓰는 법을 알려 드려요'},
  check:{ko:'검토',art:'ds/agent/sun.webp',col:'#FEC211',job:'결과를 다시 살펴요'},helper:{ko:'도우미',art:'ds/agent/orange.webp',col:'#FE8F13',job:'막힌 단계를 도와요'},
  patrol:{ko:'둘러보기',art:'ds/agent/main.webp',col:'#72D7FD',job:'시키지 않아도 둘러보고 챙겨요'}};
 const axDot=role=>`<i class="ax-dot" style="background:${(AXR[role]||AXR.research).col}" aria-hidden="true"></i>`;
