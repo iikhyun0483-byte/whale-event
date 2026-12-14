@@ -26,7 +26,7 @@ const mcp = (path, method, params, id = 1) => req(path, { jsonrpc: "2.0", id, me
 
 let r = await req("gwa_" + "c".repeat(64) + "/work", null, "GET"); check("M01 모르는 열쇠는 404", r.s === 404, r.j);
 r = await req(K1 + "/work", null, "GET"); check("M02 일하는 동료 주소: 이름·등급·도구 수", r.j.agent === "Duet" && r.j.level === "같이 일하는 동료" && r.j.mode === "일하는 동료(도구 13개)", r.j);
-r = await mcp(K1 + "/work", "initialize", { protocolVersion: "2025-06-18" }); check("M03 initialize: 판 1.4.0, 안내에 홍보물은 gw_promo 제안으로", r.j.result.serverInfo.version === "1.4.0" && /gw_promo/.test(r.j.result.instructions) && r.j.result.protocolVersion === "2025-06-18", r.j.result.serverInfo);
+r = await mcp(K1 + "/work", "initialize", { protocolVersion: "2025-06-18" }); check("M03 initialize: 판 1.5.0, 안내에 홍보물은 gw_promo 제안으로", r.j.result.serverInfo.version === "1.5.0" && /gw_promo/.test(r.j.result.instructions) && r.j.result.protocolVersion === "2025-06-18", r.j.result.serverInfo);
 r = await mcp(K1 + "/work", "tools/list"); const names = r.j.result.tools.map((t) => t.name);
 check("M04 /work 도구 13개: 일하기 10 + 할 일 제안 + 홍보물 제안 + 제안 상태", names.length === 13 && names.includes("gw_promo") && names.includes("gw_card_task") && names.includes("gw_data") && !names.includes("gw_notice"), names);
 const gd = r.j.result.tools.find((t) => t.name === "gw_data"); check("M05 gw_data 설명에 rates·flags·morning·wx·biz 가 있다", ["rates", "flags", "morning", "wx", "biz"].every((k) => gd.description.includes(k) && gd.inputSchema.properties.what.description.includes(k)), gd.inputSchema.properties.what);
@@ -43,5 +43,8 @@ r = await mcp(K2, "tools/call", { name: "gw_data", arguments: { what: "sales" } 
 r = await mcp(K1, "tools/list"); check("M13 전체 주소: 읽기 6 + 일하기 10 + 제안 도구 전부(홍보물 포함)", r.j.result.tools.length === 16 + TOOLS.length && r.j.result.tools.some((t) => t.name === "gw_promo"), r.j.result.tools.length);
 r = await req(K1 + "/work/call", { tool: "gw_my_work", args: {} }); check("M14 간단 API(/call)도 같은 규칙", r.s === 200 && r.j.ok === true, r.j);
 r = await mcp(K1 + "/watch", "tools/call", { name: "gw_watch", arguments: {} }); check("M15 점검 주소는 gw_watch", !r.j.result.isError && /clear/.test(r.j.result.content[0].text), r.j.result.content[0].text);
+ST.rpc.length = 0; r = await mcp(K1 + "/work", "tools/call", { name: "gw_data", arguments: { what: "log", hours: 48, q: "Duet" } });
+check("M17 gw_data what=log 는 hours·q 를 함께 서버로 보낸다", !r.j.result.isError && ST.rpc.some((x) => x.fn === "gw_agent_work" && x.body.p.what === "log" && x.body.p.hours === "48" && x.body.p.q === "Duet"), ST.rpc.map((x) => x.body.p));
+check("M18 gw_data 설명에 products·partners·log 와 hours 칸이 있다", ["products", "partners", "log"].every((k) => gd.description.includes(k) && gd.inputSchema.properties.what.description.includes(k)) && gd.inputSchema.properties.hours, gd.inputSchema.properties);
 check("M16 서버로 갈 때는 서비스 열쇠를 쓴다(에이전트 열쇠를 넘기지 않음)", ST.rpc.every((x) => x.auth === "Bearer svc"), ST.rpc.length);
 console.log("TOTAL " + R.filter(Boolean).length + " / " + R.length);

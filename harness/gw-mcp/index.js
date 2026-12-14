@@ -5,6 +5,7 @@
 //   돈·점주에게 나가는 것·공지 게시·홍보물은 work 등급도 제안으로만 한다.
 // - 로그인 확인을 이 함수가 직접 한다(열쇠). 그래서 verify_jwt 는 끈다.
 // - 주소 끝 /watch = 점검 전용(도구 3개), /work = 일하는 동료용 묶음. 매번 읽는 도구 설명을 줄이려는 것.
+// - v6(2026-12-14): gw_data 에 products(품목별 판매)·partners(연락처)·log(실시간 기록) 추가, hours 칸 전달.
 // - v5(2026-12-13 밤): /work 묶음에 홍보물 제안(gw_promo), gw_data 에 rates·flags·morning·wx·biz 설명. 소스를 저장소(harness/gw-mcp/index.js)에 두고 커밋 번호로 불러 쓴다.
 const SB = Deno.env.get("SUPABASE_URL") ?? "";
 const SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -42,7 +43,7 @@ const WORK = [
   { name: "gw_task_new", description: "할 일을 만듭니다. owner 를 비우면 내 일로, 직원 이름(gw_brief 의 staff)을 적으면 그 사람에게 요청으로 갑니다. 하루 30건까지.", inputSchema: { type: "object", properties: { title: { type: "string", description: "할 일" }, owner: { type: "string", description: "담당 직원 이름(선택)" }, due: { type: "string", description: "기한 YYYY-MM-DD(선택)" }, memo: { type: "string", description: "설명(선택)" } }, required: ["title"] }, annotations: RW },
   { name: "gw_say", description: "본사 게시판(메신저)에 내 이름으로 말합니다. 보고하거나, 일을 하려면 꼭 필요한 것을 물을 때만. channel: free(자유, 기본)·ops(영업·가맹점)·order(발주·물류)·money(정산·회계). 한 시간 20개까지.", inputSchema: { type: "object", properties: { body: { type: "string", description: "보낼 말" }, channel: { type: "string", description: "방(선택)" } }, required: ["body"] }, annotations: RW },
   { name: "gw_learn", description: "일하다 새로 알게 된 처리 방법이나 사실을 고래 노트에 AI 메모로 남깁니다. 고래웨어 안의 AI와 다음 실행의 내가 같이 읽습니다. 같은 topic 으로 다시 남기면 고쳐 씁니다. 확인한 사실만, 추측은 남기지 마세요. 하루 20개까지.", inputSchema: { type: "object", properties: { topic: { type: "string", description: "무엇에 대한 것인지(80자 안)" }, body: { type: "string", description: "내용(600자 안)" } }, required: ["topic", "body"] }, annotations: RW },
-  { name: "gw_data", description: "업무 자료를 봅니다. what: sales(월별 매출 합계와 상위 10개 매장, months 1~12, q 로 매장 이름) · stores(영업 중 가맹점 이름) · collects(행사 주문 모으기 현황) · items(상품 찾기, q 필수) · know(고래 노트·공지·끝난 일에서 찾기, q 필수) · rates(모으는 중인 행사의 단가·광선비와 바뀐 기록) · flags(평소와 크게 다른 행사 주문) · morning(아침 한 장: 어제 들어온 것·오늘 마감·기한 지난 일·오늘 일정) · wx(매장이 있는 지역별 날씨와 그 지역 매장) · biz(사업자등록 상태, q 에 번호 10자리).", inputSchema: { type: "object", properties: { what: { type: "string", description: "sales | stores | collects | items | know | rates | flags | morning | wx | biz" }, q: { type: "string", description: "찾을 말(선택)" }, months: { type: "number", description: "sales 에서 몇 달(기본 3)" } }, required: ["what"] }, annotations: RO },
+  { name: "gw_data", description: "업무 자료를 봅니다. what: sales(월별 매출 합계와 상위 10개 매장, months 1~12, q 로 매장 이름) · stores(영업 중 가맹점 이름) · collects(행사 주문 모으기 현황) · items(상품 찾기, q 필수) · know(고래 노트·공지·끝난 일에서 찾기, q 필수) · rates(모으는 중인 행사의 단가·광선비와 바뀐 기록) · flags(평소와 크게 다른 행사 주문) · morning(아침 한 장: 어제 들어온 것·오늘 마감·기한 지난 일·오늘 일정) · wx(매장이 있는 지역별 날씨와 그 지역 매장) · biz(사업자등록 상태, q 에 번호 10자리) · products(품목별 판매: POS 두 곳 합산, 분류·분기·월·상위 20개 상품. q 에 분류(안주·와인·맥주 등)나 상품 이름, months 1~36 기본 12) · partners(거래처·가맹점 연락처와 메모, q 에 유통사·가맹점·이름) · log(실시간 기록: 누가 언제 무엇을 했는지, hours 1~168 기본 24, q 로 사람·행동).", inputSchema: { type: "object", properties: { what: { type: "string", description: "sales | stores | collects | items | know | rates | flags | morning | wx | biz | products | partners | log" }, q: { type: "string", description: "찾을 말(선택)" }, months: { type: "number", description: "sales(기본 3)·products(기본 12)에서 몇 달" }, hours: { type: "number", description: "log 에서 몇 시간(기본 24)" } }, required: ["what"] }, annotations: RO },
 ];
 const FALLBACK = [
   { name: "gw_card_task", description: "할 일 요청 (제안만 올라가고, 고래웨어에서 사람이 확인 카드를 눌러야 실행됩니다)", inputSchema: { type: "object", properties: { what: { type: "string", description: "할 일" } }, required: ["what"] } },
@@ -114,6 +115,7 @@ async function call(agent, name, args, note, mode) {
       if (a.id != null) p.id = num(a.id);
       if (a.due != null) p.due = day(a.due);
       if (a.months != null) p.months = num(Math.round(Number(a.months)));
+      if (a.hours != null) p.hours = num(Math.round(Number(a.hours)));
       if (a.minutes != null) p.minutes = num(Math.round(Number(a.minutes)));
       return ok(await rpc("gw_agent_work", { p_agent_id: agent.id, p_do: DO[n], p }));
     }
@@ -151,7 +153,7 @@ async function handle(agent, m, mode) {
         return reply({
           protocolVersion: SUPPORTED.includes(m.params?.protocolVersion) ? m.params.protocolVersion : SUPPORTED[0],
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: "gorae-ware", title: "고래웨어", version: "1.4.0" },
+          serverInfo: { name: "gorae-ware", title: "고래웨어", version: "1.5.0" },
           instructions: guide(agent, mode),
         });
       case "ping":
