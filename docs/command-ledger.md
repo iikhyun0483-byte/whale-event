@@ -171,3 +171,13 @@
 ## 지금 남은 것 (2026-12-13 22:20 기준)
 - 끝내지 못함: 글자가 흐르듯 나오는 답(실제 로그인으로 2분 확인할 수 있을 때 켜는 것이 안전), 화면마다 내용 순서 재배치, SNS 자동 게시(계정 연결 필요)
 - 본사 허락·직접 하실 일: Claude 잔액(→ 실제 답, Sonnet·Haiku 비교, 묶음 처리), Runway 키, 솔라피, Supabase 유료, 직원 아이디, 성과 기준선, 노출된 API 키·듀엣 주소 교체, 관세청 활용신청
+
+## 12월 14일 오후 (18차: 흐르는 답)
+- 사용자 말: "링크줘 로그인할게" → 운영 주소 드림. 최신 화면(62d0c8d) 운영 시험 402 / 402
+- [끝·서버] gw_kpi_agent: 일 하나는 한 번만 셈(보고 5번 = 일 3건). 마이그레이션 gw_17_kpi_agent_count_each_task_once_20261214
+- [끝·서버] 흐르는 답 함수 gw-gorae-flow (새 함수, flow-2, 커밋 c4e651f 파일을 불러 씀, 확인값 123380c6…). 예전 함수 gw-gorae 는 그대로. 켜고 끄기: gw_settings 의 ai_stream (on 일 때만 답함)
+- [끝·화면] gorae-ware-next.html: sseRead, aiFetch(흐르는 답 → 안 되면 예전 함수), askCore(글자 자리 wtxt 만 바꿈)
+- [끝·시험] harness/gw-gorae-flow/test.mjs 31, harness/tests/t_stream1214.py 24. 전체 묶음 실행기(/tmp/p16/run_all.sh)에 t_stream1214·t_agent1214·t_ctxchip1214·t_npclose1214 넣음
+- [확인 방법] 로그인 없이 실제 답 받아 보기: DB 에서 x-flow-test 머리말(AI 키로 "flow-selftest" 를 서명한 값)을 붙여 {"mode":"selftest","stream":true,"n":0 또는 1} 로 부름(하루 30번까지)
+- [남음] Claude 로 답할 때의 흐르는 답(gw-gorae2): 잔액이 들어와 실제로 확인할 수 있을 때 같은 줄 모양으로 붙임
+

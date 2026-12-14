@@ -113,6 +113,11 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
             fn = u.split('/functions/v1/')[1].split('?')[0]
             if body.get('mode') in ('reg', 'save', 'runs', 'seen', 'jobs', 'job_save'): return await j({'runs': [], 'jobs': [], 'ok': True})  # 고래 에이전트 서버 실행기 기록(AI 아님)
             st.setdefault('ai_fns', []).append(fn)
+            if fn == 'gw-gorae-flow':  # 흐르는 답 함수(2026-12-14): 서버 설정이 꺼져 있으면(기본) 예전 함수로 넘긴다. st['flow'] 에 글을 넣어 두면 그 글을 흘려보낸 것으로 답한다
+                if not st.get('flow'): return await j({'useOld': True, 'why': 'off'})
+                st['asks'].append(body)
+                try: return await route.fulfill(status=200, headers={'content-type': 'text/event-stream; charset=utf-8', 'access-control-allow-origin': '*'}, body=st['flow'])
+                except Exception: return
             if fn == 'gw-gorae2' and ai2 == 'nokey': return await j({'useOld': True, 'why': 'nokey'})
             if fn == 'gw-gorae2' and ai2 == 'broken': return await j({'useOld': True, 'why': 'Claude 401: [검수]'})
             if fn == 'gw-gorae2' and ai2 == 'down': return await j({'message': 'boot error'}, 503)
@@ -604,11 +609,11 @@ async def main():
         check('Q01 Claude 키가 있을 때: Claude 판 함수 한 번만 부르고, 답 아래에 "답한 AI Claude Haiku 5.5"가 보인다', 'Claude가 답했어요' in t1 and '답한 AI' not in t1 and st['ai_fns'] == ['gw-gorae2'] and not errs, {'답': t1[:160], '부른 함수': st['ai_fns']}); await c.close()
         c, pg, errs, st = await page(b, 1440, 900, ai2='nokey'); await ask(pg, '할 일 알려줘', 1300); await ask(pg, '한 번 더', 1300)
         t2 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")
-        check('Q02 Claude 키가 없을 때: 첫 질문만 Claude 판 함수에 들렀다가 예전 함수로 답하고, 그 뒤 10분은 예전 함수로 바로 간다(답은 끊기지 않음)', '열려 있는 할 일은 2개' in t2 and st['ai_fns'] == ['gw-gorae2', 'gw-gorae', 'gw-gorae'] and len(st['asks']) == 2 and not errs, {'부른 함수': st['ai_fns'], '답': t2[:100]}); await c.close()
+        check('Q02 Claude 키가 없을 때: 첫 질문만 Claude 판 함수와 흐르는 답 함수(꺼짐)에 들렀다가 예전 함수로 답하고, 그 뒤 10분은 예전 함수로 바로 간다(답은 끊기지 않음)', '열려 있는 할 일은 2개' in t2 and st['ai_fns'] == ['gw-gorae2', 'gw-gorae-flow', 'gw-gorae', 'gw-gorae'] and len(st['asks']) == 2 and not errs, {'부른 함수': st['ai_fns'], '답': t2[:100]}); await c.close()
         for mode in ('broken', 'down'):
             c, pg, errs, st = await page(b, 1440, 900, ai2=mode); await ask(pg, '할 일 알려줘', 1300)
             t3 = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")
-            check(f'Q03 Claude 판 함수가 {"Claude 실패를 알려 올 때" if mode == "broken" else "아예 응답하지 못할 때(503)"}: 같은 질문을 예전 함수에 다시 물어 답한다', '열려 있는 할 일은 2개' in t3 and st['ai_fns'][:2] == ['gw-gorae2', 'gw-gorae'] and not errs, {'부른 함수': st['ai_fns'], '답': t3[:100]}); await c.close()
+            check(f'Q03 Claude 판 함수가 {"Claude 실패를 알려 올 때" if mode == "broken" else "아예 응답하지 못할 때(503)"}: 같은 질문을 예전 함수에 다시 물어 답한다', '열려 있는 할 일은 2개' in t3 and st['ai_fns'][:3] == ['gw-gorae2', 'gw-gorae-flow', 'gw-gorae'] and not errs, {'부른 함수': st['ai_fns'], '답': t3[:100]}); await c.close()
         # ── P 5차(12.13 사용자 지적): 메뉴를 접어도 적는 칸이 보인다 · 머리줄 겹침 · 번개 색칠 · 낱말 · 환율 ──
         c, pg, errs, st = await page(b, 1512, 945, path='#/all', extra="localStorage.setItem('gw_sideoff','true');", fx=True); await pg.wait_for_timeout(900)
         VIS = "(sel)=>[...document.querySelectorAll(sel)].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),getComputedStyle(e).display]})"

@@ -29,7 +29,9 @@ async def run(b,file):
                 try:body=json.loads(route.request.post_data or '{}')
                 except Exception:body={}
                 log.append([fn,body])
-        elif '/functions/v1/' in u: log.append(['AI',json.loads(route.request.post_data or '{}').get('q')])
+        elif '/functions/v1/' in u:
+            fb=json.loads(route.request.post_data or '{}')
+            if fb.get('mode') not in ('reg','save','runs','seen','jobs','job_save'): log.append(['AI',fb.get('q')])  # 고래 에이전트 서버 실행기의 기록 맞추기(12-14 추가, 사람이 한 조작이 아님)는 비교에서 뺀다. gw_agent_ 요청을 빼는 것과 같은 까닭
         await route.fallback()
     await pg.context.route('**/*supabase.co/**',grab)
     out={}
