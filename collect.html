@@ -53,7 +53,7 @@ const sentGet=st=>{try{return JSON.parse(localStorage.getItem(SENT+SLUG+':'+st)|
 const OPINIONS=true;
 let E=null,qty={},est={},state='idle',err='',note='',opinion='',mallTok=null;
 const MALL_URL='https://whalebeerfactory.cafe24.com/';
-const pimg=i=>/^https:\/\/jvzegpgnuolevutfgirt\.supabase\.co\/storage\/v1\/object\/public\/gw-photos\//.test(i.img||'')?`<img class="pimg" src="${esc(i.img)}" alt="${esc(i.name)} 사진" loading="lazy" onerror="this.remove()">`:'';
+const pimg=i=>/^https:\/\/jvzegpgnuolevutfgirt\.supabase\.co\/storage\/v1\/object\/public\/gw-photos\//.test(i.img||'')?`<img class="pimg" src="${esc(i.img)}" alt="${esc(i.name)} 사진" decoding="async" onerror="this.remove()">`:'';
 const TWO=()=>E&&E.qty_mode==='two',MALL=()=>E&&E.mall_order===true,NEW=()=>TWO()||MALL();
 async function boot(){
   if(HG&&!HQ)return partner();
