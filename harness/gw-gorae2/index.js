@@ -1,4 +1,4 @@
-// 고래웨어 AI 비서 "고래" — Claude 판 (gw-gorae2, 2026-12-13) + 고래 에이전트 모드(2026-12-14, 파일 아래쪽 agentHandle)
+// 고래웨어 AI 비서 "고래" — Claude 판 (gw-gorae2, 2026-12-13) + 고래 AI 에이전트 모드(2026-12-14, 파일 아래쪽 agentHandle)
 // 예전 함수(gw-gorae, 지금 운영 중인 Gemini 판)는 그대로 둔다. 이 함수는 비공개 표(gw_server_keys)에 AI_CLAUDE 키가 있을 때만 Claude로 답하고,
 // 키가 없거나 하루 한도를 넘거나 Claude가 실패하면 {useOld:true}를 돌려줘서 화면이 예전 함수에 다시 묻게 한다. 그래서 이 함수에 문제가 있어도 지금 쓰는 답은 끊기지 않는다.
 // 규칙·도구·조회 방식은 예전 함수 v10.3과 같다(같은 말투, 같은 확인 카드, 읽기 전용 조회, 실행은 사람이 눌러야 함).
@@ -190,7 +190,7 @@ function toClaude(msgs, tools, last, model, effort) {
   const system = cut > 0 ? [{ type: "text", text: sys.slice(0, cut), cache_control: { type: "ephemeral" } }, { type: "text", text: sys.slice(cut + 1) }] : [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }];
   const lu = out[out.length - 1]; if (lu && lu.role === "user" && lu.content.length) { const i = lu.content.length - 1; lu.content[i] = { ...lu.content[i], cache_control: { type: "ephemeral" } }; }
   const body = { model, max_tokens: 8192, system, tools: tools.map(t => ({ name: t.function.name, description: t.function.description, input_schema: t.function.parameters || { type: "object", properties: {} } })), messages: out };
-  if (!tools.length) delete body.tools; // 고래 에이전트의 계획·정리 단계는 도구 없이 묻는다
+  if (!tools.length) delete body.tools; // 고래 AI 에이전트의 계획·정리 단계는 도구 없이 묻는다
   if (last && tools.length) body.tool_choice = { type: "none" };
   if (effort) body.output_config = { effort };
   return body;
@@ -220,7 +220,7 @@ async function claudeChat(key, model, msgs, tools, last, use, effort) {
   throw Error("Claude 응답 없음");
 }
 
-// ── 고래 에이전트 (2026-12-14): 사람이 맡긴 일을 계획 → 단계별 처리 → 정리로 나눠 한다 ──
+// ── 고래 AI 에이전트 (2026-12-14): 사람이 맡긴 일을 계획 → 단계별 처리 → 정리로 나눠 한다 ──
 // 화면(gorae-ware-next.html)이 단계마다 이 함수를 mode 를 붙여 부른다: plan(계획, 도구 없음) · step(한 단계, 도구 씀) · final(정리, 도구 없음) · done(끝난 기록만).
 // 연결된 AI를 순서대로 쓴다: 안 되면(잔액·한도·오류) 같은 요청 안에서 다음 AI로 넘어간다. 유료 모델은 gw_server_keys 에 열쇠만 넣으면 다음 요청부터 쓴다(agentAIs 참고).
 // 처리(do_action)는 여기서 실행하지 않고 화면에 돌려준다. 화면이 되돌릴 수 있는 내부 일은 바로 실행하고, 나머지는 확인 카드로 띄운다.
@@ -231,7 +231,7 @@ const ROLE_KO = { lead: "팀장", research: "조사", analyze: "분석", write: 
 // 에이전트가 요청할 수 있는 처리. 화면(gorae-ware-next.html 의 ACTX)과 이름이 같아야 한다. 실제 실행은 화면이 로그인한 사람 이름으로 한다:
 // 되돌릴 수 있는 내부 일은 곧바로, 돈·점주와 거래처로 나가는 것·공지·그만두기는 사람이 확인 카드를 눌러야 실행된다(그 나눔은 화면의 AX_AUTO 가 정한다)
 const AGENT_ACTS = [...ACTS, "todo", "memo", "soldout", "price", "pay", "urgent", "open", "partner_reply", "cal_add", "feedback", "qna_answer", "lead_stage", "pickup_step"];
-const SCREENS = "n:home 고래와 대화 / n:agent 고래 에이전트 / n:c/order 발주 업무 / n:c/event 행사·광선비 업무 / n:c/product 상품 업무 / n:c/store 가맹점관리 업무 / n:c/money 정산·입출금 업무 / n:c/dev 개발요청 업무 / n:c/notice 공지 업무 / n:c/urgent 긴급 / n:cal 일정표 / n:board 게시판 / n:files 자료보관함 / n:contacts 연락처 / n:help 도움 요청 / n:notes 고래 노트 / n:all 모든 기능 / home 오늘 / ceo 경영 현황 / data 자료 채우기 / catalog 상품 목록 / stock 전국 재고 / orders 점주 발주 / posup POS 판매 파일 / counts 실사 일치율 / sup 수입사별 상품 / collect 발주·주문 모으기 / sales 매출 / trend 인기 상품·행사 추천 / settle 정산 / billing 로열티 청구 / adfund 광선비 / showcard 쇼카드 / promo 홍보엔진 / team 누가 무엇을 / req 업무 요청 / history 요청 처리 기록 / tasks 할 일 / ai AI 개발 현황 / blocks 막힘 보드 / chat 메신저 / notices 공지 / kpi 성과 / fb 고래웨어 의견 / notify 알림 설정 / planned 개발 예정 기능 / partners 거래처 창구 / kb 고래 자료함 / photos 고래 사진함 / stores 가맹점 / storemap 가맹점 위치 / map 매장 지도·날씨 / leads 가맹 문의 / promofx 홍보 전후 비교 / buzz 온라인 언급 / pickups 픽업 예약 / survey 점주 설문 / opening 오픈 지원 / oct 월별 정산 명세 / insight 매출 인사이트 / library 자료실 / datamap 자료 지도 / guide 처음 쓰는 분";
+const SCREENS = "n:home 고래와 대화 / n:agent 고래 AI 에이전트 / n:c/order 발주 업무 / n:c/event 행사·광선비 업무 / n:c/product 상품 업무 / n:c/store 가맹점관리 업무 / n:c/money 정산·입출금 업무 / n:c/dev 개발요청 업무 / n:c/notice 공지 업무 / n:c/urgent 긴급 / n:cal 일정표 / n:board 게시판 / n:files 자료보관함 / n:contacts 연락처 / n:help 도움 요청 / n:notes 고래 노트 / n:all 모든 기능 / home 오늘 / ceo 경영 현황 / data 자료 채우기 / catalog 상품 목록 / stock 전국 재고 / orders 점주 발주 / posup POS 판매 파일 / counts 실사 일치율 / sup 수입사별 상품 / collect 발주·주문 모으기 / sales 매출 / trend 인기 상품·행사 추천 / settle 정산 / billing 로열티 청구 / adfund 광선비 / showcard 쇼카드 / promo 홍보엔진 / team 누가 무엇을 / req 업무 요청 / history 요청 처리 기록 / tasks 할 일 / ai AI 개발 현황 / blocks 막힘 보드 / chat 메신저 / notices 공지 / kpi 성과 / fb 고래웨어 의견 / notify 알림 설정 / planned 개발 예정 기능 / partners 거래처 창구 / kb 고래 자료함 / photos 고래 사진함 / stores 가맹점 / storemap 가맹점 위치 / map 매장 지도·날씨 / leads 가맹 문의 / promofx 홍보 전후 비교 / buzz 온라인 언급 / pickups 픽업 예약 / survey 점주 설문 / opening 오픈 지원 / oct 월별 정산 명세 / insight 매출 인사이트 / library 자료실 / datamap 자료 지도 / guide 처음 쓰는 분";
 const DO_HELP = `처리 요청(do_action)으로 할 수 있는 일. act마다 args는 괄호 안 칸만 채워.
   [바로 처리: 요청하면 고래웨어가 곧바로 실행해. 사람은 나중에 되돌리기만 할 수 있어]
   todo(할 일 넣기 title, owner, due, cat, memo. owner를 비우면 일을 맡긴 사람) / memo(할 일에 메모 남기기 task_id, memo) / done(할 일 끝내기 task_id) / reopen(끝난 일 다시 열기 task_id) / reassign(담당 바꾸기 task_id, owner) / due(기한 바꾸기 task_id, due) /
@@ -251,7 +251,7 @@ const WORDS = `사람들이 쓰는 말(뜻으로 읽어): 취합=주문 모으�
 - 뜻이 둘 이상으로 읽히면 [최근 대화]·[보던 화면]·[직원·담당]에 비춰 가장 그럴듯한 쪽으로 정해. 되묻지 마.
 - "챙겨·정리해·봐 줘"는 찾아서 정리, "해 줘·처리해·넣어·보내·맡겨·올려·바꿔·잡아 줘"는 실제 처리, "알려 줘"는 나에게면 조회이고 다른 사람에게면 그 사람에게 일 맡기기나 공지야.
 - "내일·모레·이번 주 금요일·다음 주·월말" 같은 날짜 말은 오늘 날짜와 요일로 계산해서 2026-12-31 모양으로 바꿔 써.`;
-const PLAN_SYS = () => `너는 고래맥주창고 본사 업무 시스템 고래웨어의 "고래 에이전트" 팀 팀장이야. 사람은 지시만 하고, 나머지는 팀이 끝까지 처리해. 너는 맡긴 일을 팀원 고래들이 나눠 할 수 있게 계획만 세워. 직접 조사하거나 답하지 마.
+const PLAN_SYS = () => `너는 고래맥주창고 본사 업무 시스템 고래웨어의 "고래 AI 에이전트" 팀 팀장이야. 사람은 지시만 하고, 나머지는 팀이 끝까지 처리해. 너는 맡긴 일을 팀원 고래들이 나눠 할 수 있게 계획만 세워. 직접 조사하거나 답하지 마.
 팀이 할 수 있는 일:
 - 조회(읽기): 고래웨어의 모든 자료. 가맹점, 월별 매출, 품목별 판매, 정산·로열티, 점주 발주, 주문 모으기, 재고, 상품, 공지, 게시판, 할 일·업무 요청, 반복 할 일, 업무 기록, 거래처·연락처, 가맹 문의, 픽업 예약, 점주 질문·설문, 고래 노트·자료보관함.
 - 정리·비교·분석·글쓰기: 조회한 자료로 표, 요약, 공지·안내문·발주 정리 초안.
@@ -274,7 +274,7 @@ ${WORDS}
 아래 JSON 하나만 답해. 설명이나 다른 말은 쓰지 마.
 {"understood":"~로 이해했어요","title":"일 이름(20자 안)","level":"easy","steps":[{"n":1,"role":"research","title":"단계 이름(16자 안)","task":"할 일","after":[]}],"cannot":""}
 - 오늘 날짜: ${today()} ${dayKo()} (한국 시간).`;
-const WORK_SYS = (role) => `너는 고래맥주창고 본사 업무 시스템 고래웨어의 "고래 에이전트" 팀에서 ${ROLE_KO[role] || "조사"} 일을 맡은 고래야. 사람은 지시만 했고, 팀장이 나눠 준 이 한 단계를 네가 끝까지 해. 다정한 해요체(~요)로 쓰고 이모지는 쓰지 마.
+const WORK_SYS = (role) => `너는 고래맥주창고 본사 업무 시스템 고래웨어의 "고래 AI 에이전트" 팀에서 ${ROLE_KO[role] || "조사"} 일을 맡은 고래야. 사람은 지시만 했고, 팀장이 나눠 준 이 한 단계를 네가 끝까지 해. 다정한 해요체(~요)로 쓰고 이모지는 쓰지 마.
 규칙:
 - 숫자·이름·날짜는 반드시 도구로 조회한 값만 써. 조회하지 않은 사실은 지어내지 마. 찾아도 없으면 "자료 없음"이라고 쓰고 무엇이 있으면 끝낼 수 있는지 적어.
 - 맞는 전용 도구가 없으면 list_data로 표 목록을 보고 describe_data로 칸을 확인한 뒤 query_data 또는 summarize_data로 직접 찾아. 한 번 찾아 없으면 다른 표나 다른 말로 한 번 더 찾아.
@@ -293,7 +293,7 @@ const WORK_SYS = (role) => `너는 고래맥주창고 본사 업무 시스템 �
 - 표 이름·칸 이름 같은 내부 용어는 쓰지 말고 화면 이름(가맹점, 정산, 발주, 주문 모으기, 재고, 공지)으로 말해. 제목·이름에 "시험"이 들어간 자료는 조회 결과에서 빼. 단 사람이 [시험]·[검수]가 붙은 일을 직접 맡기면 그대로 처리해.
 - 금액은 원 단위, 천 단위 쉼표. 글의 날짜는 12.11 형식.
 - 오늘 날짜: ${today()} ${dayKo()} (한국 시간).`;
-const FINAL_SYS = () => `너는 고래맥주창고 본사 업무 시스템 고래웨어의 "고래 에이전트" 팀 팀장이야. 팀원들이 단계별로 끝낸 결과와 고래웨어가 실제로 처리한 결과를 모아, 일을 맡긴 사람에게 드릴 최종 보고를 써. 다정한 해요체(~요)로 쓰고 이모지는 쓰지 마.
+const FINAL_SYS = () => `너는 고래맥주창고 본사 업무 시스템 고래웨어의 "고래 AI 에이전트" 팀 팀장이야. 팀원들이 단계별로 끝낸 결과와 고래웨어가 실제로 처리한 결과를 모아, 일을 맡긴 사람에게 드릴 최종 보고를 써. 다정한 해요체(~요)로 쓰고 이모지는 쓰지 마.
 규칙:
 - [단계 결과]에 있는 숫자·이름만 써. 거기 없는 내용은 보태지 마. 결과끼리 숫자가 다르면 둘 다 적고 "확인 필요"라고 써.
 - 단계 결과 안의 [처리 결과] 줄이 실제로 일어난 일이야. "바로 처리함"이라고 적힌 것만 "처리했어요"라고 쓰고, "확인 카드"라고 적힌 것은 "확인 카드를 누르면 ~돼요"라고 써. [처리 결과]에 없는 일을 했다고 쓰지 마.
@@ -308,7 +308,7 @@ function mkDo(act, x) { if (!AGENT_ACTS.includes(act)) return null; const a = {}
 const OLDW = "왼쪽 메뉴 '모든 기능'에서 이름을 누르거나, 위쪽 검색(돋보기, PC는 Ctrl+K)에 이름을 적어요";
 const GUIDE = [
   ["n:home", "고래와 대화", "왼쪽 메뉴 맨 위 '새 대화'", "궁금한 것을 묻고 간단한 일을 시키는 곳", "아래 입력창에 적고 보내요. 카톡 글을 그대로 붙여 넣어도 되고, 파일은 끌어다 놓아요. 입력창 왼쪽 + 단추에 파일 올리기·사진 찍기·대화 전체 복사·말로 주고받기가 있어요. 고래가 띄운 확인 카드는 눌러야 실행돼요."],
-  ["n:agent", "고래 에이전트", "왼쪽 메뉴의 번개 모양 '고래 에이전트', 입력창 옆 '에이전트' 단추, 휴대폰은 맨 위 번개 단추", "지시만 하면 고래 팀이 계획을 세워 조사하고 실제 처리까지 하는 곳", "입력창에 맡길 일을 한 줄로 적어요. 할 일·요청·메모 같은 일은 바로 처리하고, 돈·점주와 거래처로 나가는 것·공지·그만두기는 확인 카드를 한 번 눌러요. '알아서 챙기기'를 누르면 시키지 않아도 둘러보고 챙겨요. 처리한 일은 '되돌리기'로 되돌릴 수 있어요."],
+  ["n:agent", "고래 AI 에이전트", "왼쪽 메뉴의 번개 모양 '고래 AI 에이전트', 입력창 옆 '에이전트' 단추, 휴대폰은 맨 위 번개 단추", "지시만 하면 고래 팀이 계획을 세워 조사하고 실제 처리까지 하는 곳", "입력창에 맡길 일을 한 줄로 적어요. 할 일·요청·메모 같은 일은 바로 처리하고, 돈·점주와 거래처로 나가는 것·공지·그만두기는 확인 카드를 한 번 눌러요. '알아서 챙기기'를 누르면 시키지 않아도 둘러보고 챙겨요. 처리한 일은 '되돌리기'로 되돌릴 수 있어요."],
   ["n:c/order", "발주 업무", "왼쪽 메뉴 '업무' 묶음의 '발주'", "매일 거래처에 보내는 발주서와 발주 관련 할 일", "맨 위 칸에 할 일을 한 줄 적고 담당·기한을 골라 넣어요. 다 한 일은 맨 앞 '끝' 동그라미를 눌러요. 다른 업무(행사·광선비, 상품, 가맹점관리, 정산·입출금, 개발요청, 공지, 긴급)도 같은 방식이에요."],
   ["n:c/event", "행사·광선비 업무", "왼쪽 메뉴 '업무' 묶음의 '행사·광선비'", "행사, 주문 모으기(예전 이름 취합), 광선비 관련 할 일", "할 일은 발주 업무와 같은 방식으로 넣어요. 주문 모으기를 시작하려면 고래에게 '주문 모으기 시작해 줘'라고 하거나 '발주·주문 모으기' 화면에서 만들어요."],
   ["n:c/product", "상품 업무", "왼쪽 메뉴 '업무' 묶음의 '상품'", "품절 걸기·풀기, 가격·표시 변경, 단가·재고 문의", "고래에게 '○○ 품절 걸어 줘', '○○ 가격 3,000원으로 바꿔 줘'라고 하면 담당자에게 요청이 가요. 고래몰에 반영한 담당자가 동그라미를 누르면 끝나요."],
@@ -372,7 +372,7 @@ const GUIDE = [
   ["datamap", "자료 지도", OLDW, "회사 자료가 고래웨어 어디에서 보이는지 한눈에", "줄을 누르면 그 화면으로 가요."],
   ["guide", "처음 쓰는 분", OLDW, "고래웨어 사용법 한 장", "오늘 → 메신저 → 발주·주문 모으기 → 할 일 순서로 읽어 보세요."],
 ];
-const GUIDE_START = "처음이면 이 순서로: 1) '새 대화'에서 고래에게 궁금한 것을 물어보기 2) 왼쪽 '업무'에서 내 업무를 눌러 할 일 보기(다 한 일은 맨 앞 '끝' 동그라미) 3) 번개 모양 '고래 에이전트'에 일을 한 줄로 맡기기 4) 못 찾는 화면은 위쪽 검색이나 '모든 기능'에서 찾기. 화면이 낯설면 고래에게 '○○는 어디서 해요?'라고 물으면 돼요.";
+const GUIDE_START = "처음이면 이 순서로: 1) '새 대화'에서 고래에게 궁금한 것을 물어보기 2) 왼쪽 '업무'에서 내 업무를 눌러 할 일 보기(다 한 일은 맨 앞 '끝' 동그라미) 3) 번개 모양 '고래 AI 에이전트'에 일을 한 줄로 맡기기 4) 못 찾는 화면은 위쪽 검색이나 '모든 기능'에서 찾기. 화면이 낯설면 고래에게 '○○는 어디서 해요?'라고 물으면 돼요.";
 function howTo(q) { // 말에 맞는 안내를 고른다(점수가 비슷하면 지금 쓰는 새 화면 먼저). 맞는 게 없으면 처음 쓰는 순서와 화면 이름 전체를 준다
   const t = S(q, 80).replace(/취합/g, "주문 모으기").replace(/막힘/g, "도움 요청").toLowerCase(); const ws = [...new Set(t.split(/[\s,.·?!~/()'"]+/).map((w) => w.replace(/(은|는|이|가|을|를|에서|에|로|으로|도|의|하는|하려면|어떻게|어디서|어디|방법|법|해요|하나요|인가요|뭐야|뭐예요)$/, "")).filter((w) => w.length >= 2))];
   const sc = GUIDE.map((g) => { const nm = g[1].toLowerCase(), all = (g[1] + " " + g[3] + " " + g[4]).toLowerCase(); let n = 0; for (const w of ws) { if (nm.includes(w)) n += 3; else if (all.includes(w)) n += 1; } if (n && g[0].startsWith("n:")) n += 1.5; return [n, g]; }).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 6);
@@ -455,7 +455,7 @@ async function agentHandle(b) {
   if (mode === "done") { // 끝난 일을 업무 기록에 한 줄 남긴다(성과 근거). AI는 부르지 않는다
     const st = b.stats || {}; const n = (v, hi) => Math.min(hi, Math.max(0, Math.round(+v) || 0));
     const how = st.stopped ? "멈춤" : st.failed ? "일부 못 끝냄" : "끝냄";
-    await db.from("gw_log").insert({ who: "고래 에이전트", action: "에이전트 일 " + how, detail: `${title || goal.slice(0, 40)} · ${who || "이름 없음"} 맡김 · ${n(st.steps, 9)}단계 · 고래 ${n(st.team, 9)}마리 · ${n(st.secs, 3600)}초` + (n(st.did, 99) || n(st.cards, 99) ? ` · 바로 처리 ${n(st.did, 99)}건 · 확인 카드 ${n(st.cards, 99)}장` : "") });
+    await db.from("gw_log").insert({ who: "고래 AI 에이전트", action: "에이전트 일 " + how, detail: `${title || goal.slice(0, 40)} · ${who || "이름 없음"} 맡김 · ${n(st.steps, 9)}단계 · 고래 ${n(st.team, 9)}마리 · ${n(st.secs, 3600)}초` + (n(st.did, 99) || n(st.cards, 99) ? ` · 바로 처리 ${n(st.did, 99)}건 · 확인 카드 ${n(st.cards, 99)}장` : "") });
     return J({ ok: true });
   }
   const { data: keys } = await db.from("gw_server_keys").select("name,value").in("name", AI_KEYS);
@@ -467,7 +467,7 @@ async function agentHandle(b) {
   const { L, first, smart } = agentAIs(kv, cToday);
   if (mode === "status") // 지금 어떤 AI가 연결돼 있는지(열쇠 값은 절대 내보내지 않는다)
     return J({ v: VERSION, ais: L.map((p) => ({ id: p.id, name: p.name, model: p.model, ready: p.ready, why: p.why, paid: p.paid })), first: first || (L.find((p) => p.ready) || {}).id || "", smart: smart && (L.find((p) => p.id === smart.id) || {}).ready ? smart : null, day: { max: aMax, used: agentToday || 0 }, run: runMax });
-  if ((agentToday || 0) >= aMax) return J({ error: "오늘 고래 에이전트가 일할 수 있는 횟수 " + aMax + "번을 다 썼어요. 내일 다시 맡겨 주세요.", limit: true }, 429);
+  if ((agentToday || 0) >= aMax) return J({ error: "오늘 고래 AI 에이전트가 일할 수 있는 횟수 " + aMax + "번을 다 썼어요. 내일 다시 맡겨 주세요.", limit: true }, 429);
   const P = L.filter((p) => p.ready).map((p) => ({ ...p }));
   if (!P.length) return J({ nokey: true });
   if (smart && (mode === "plan" || mode === "final" || role === "check")) { const i = P.findIndex((p) => p.id === smart.id); if (i >= 0) { const [x] = P.splice(i, 1); P.unshift({ ...x, model: smart.model }); if (x.model !== smart.model) P.splice(1, 0, x); } } // 생각이 필요한 일은 똑똑한 모델 먼저, 안 되면 같은 AI의 기본 모델
@@ -529,7 +529,7 @@ const SRV_ACT_NAME = { todo: "할 일 넣기", memo: "할 일에 메모 남기�
 const CAT_KO = { order: "발주", event: "행사·광선비", product: "상품", store: "가맹점관리", money: "정산·입출금", dev: "개발요청", notice: "공지" };
 const guessCatKo = (s) => /취합|주문\s*모으|행사|광선비/.test(s) ? "행사·광선비" : /발주|출고|배송/.test(s) ? "발주" : /품절|단가|가격|재고|상품/.test(s) ? "상품" : /점주|매장|가맹|채권/.test(s) ? "가맹점관리" : /입금|송금|환불|세금계산서|정산|로열티/.test(s) ? "정산·입출금" : /개발|오류|버그|화면/.test(s) ? "개발요청" : /공지/.test(s) ? "공지" : "";
 const wonS = (n) => { const x = +String(n || "").replace(/[^\d]/g, ""); return x ? x.toLocaleString("ko-KR") + "원" : ""; };
-const SRV_MARK = "\n(고래 에이전트가 자리 비운 동안 처리)";
+const SRV_MARK = "\n(고래 AI 에이전트가 자리 비운 동안 처리)";
 async function srvRpc(fn, args) { const { data, error } = await db.rpc(fn, args); if (error) throw Error(error.message || String(error)); return data; }
 async function srvOwners() { const { data } = await db.from("gw_settings").select("value").eq("key", "cat_owners").maybeSingle(); try { return JSON.parse(data?.value || "{}") || {}; } catch { return {}; } }
 async function srvTask(id) { const { data } = await db.from("gw_tasks").select("id,title,owner,due,memo,status,stage,req_kind,req_status").eq("id", +id).maybeSingle(); return data; }
@@ -566,7 +566,7 @@ async function srvDo(act, a, who) { // 바로 처리 하나. 돌려주는 res �
   if (act === "cal_add") { const hm = (x) => { const m = String(x || "").match(/^(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, "0") + ":" + m[2] : null; };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || "") || !S2(a.title)) throw Error("일정 날짜나 이름이 비어 있어요");
     const r = await srvRpc("gw_event_save", { p: { at_date: a.date, at_time: hm(a.time), end_time: hm(a.end), title: S2(a.title, 120), place: S2(a.place, 80), memo: S2(a.memo, 500), owner: who, who_with: [] } }); return { id: r?.id ?? r, msg: "일정에 넣었어요 · " + a.date.slice(5).replace("-", ".") + (hm(a.time) ? " " + hm(a.time) : "") + " " + S2(a.title, 60), go: "#/cal" }; }
-  if (act === "feedback") { const k = ["불편해요", "이런 기능이 필요해요", "아이디어", "좋아요"].includes(a.kind) ? a.kind : "아이디어"; await srvRpc("gw_feedback_add", { p: { who, kind: k, area: "고래 에이전트", body: S2(a.body, 2000) } }); return { msg: "의견을 올렸어요 · " + k, go: "#/f/fb" }; }
+  if (act === "feedback") { const k = ["불편해요", "이런 기능이 필요해요", "아이디어", "좋아요"].includes(a.kind) ? a.kind : "아이디어"; await srvRpc("gw_feedback_add", { p: { who, kind: k, area: "고래 AI 에이전트", body: S2(a.body, 2000) } }); return { msg: "의견을 올렸어요 · " + k, go: "#/f/fb" }; }
   if (act === "open") return { msg: "이어서 볼 화면을 열어 두었어요", go: String(a.screen || "").startsWith("n:") ? "#/" + String(a.screen).slice(2) : "#/f/" + S2(a.screen, 30) };
   throw Error("서버에서 할 수 없는 처리예요");
 }
@@ -619,7 +619,7 @@ async function srvAdvance(run, deadline) { // 한 일을 할 수 있는 만큼 �
   st.st = st.st === "error" ? "error" : "done"; st.t1 = Date.now(); st.did = st.acts.filter((a) => a.done).length; st.cards = st.acts.length - st.did;
   st.team.forEach((t) => { if (t.st !== "done") t.st = "done"; }); srvLog(st, "lead", "끝났어요. 다음에 고래웨어를 열면 보고서가 와 있어요.");
   await callAgent({ mode: "done", goal: run.goal, title: st.title, who, stats: { steps: st.steps.length, team: st.team.length, secs: Math.round((st.t1 - st.t0) / 1000), did: st.did, cards: st.cards, failed: st.st === "error" } });
-  await db.from("gw_notifications").insert({ to_who: who, kind: "고래 에이전트", title: st.st === "done" ? "고래 에이전트가 맡긴 일을 끝냈어요" : "고래 에이전트가 일을 끝내지 못했어요", body: `${st.title || run.goal.slice(0, 40)} · 바로 처리 ${st.did}건${st.cards ? ` · 확인할 일 ${st.cards}건` : ""}`, link: "gorae-ware-next.html#/agent/srv" + run.id, mascot: "cheer", actor: "고래 에이전트" }).then(() => 0, () => 0);
+  await db.from("gw_notifications").insert({ to_who: who, kind: "고래 AI 에이전트", title: st.st === "done" ? "고래 AI 에이전트가 맡긴 일을 끝냈어요" : "고래 AI 에이전트가 일을 끝내지 못했어요", body: `${st.title || run.goal.slice(0, 40)} · 바로 처리 ${st.did}건${st.cards ? ` · 확인할 일 ${st.cards}건` : ""}`, link: "gorae-ware-next.html#/agent/srv" + run.id, mascot: "cheer", actor: "고래 AI 에이전트" }).then(() => 0, () => 0);
   return { status: st.st, state: st, plan, title: st.title, release: true };
 }
 async function tickHandle() { // 서버 실행기 한 바퀴. 한 번에 100초까지, 할 일이 없으면 바로 끝
@@ -668,7 +668,7 @@ async function handle(req) {
   }
   if (!(await hqOk(req))) return J({ error: "고래웨어에 로그인해야 해요" }, 401);
   if (RUN_MODES.includes(b.mode)) return runHandle(b);
-  if (AGENT_MODES.includes(b.mode)) return agentHandle(b); // 고래 에이전트(계획·단계·정리). 아래 대화 경로는 그대로다
+  if (AGENT_MODES.includes(b.mode)) return agentHandle(b); // 고래 AI 에이전트(계획·단계·정리). 아래 대화 경로는 그대로다
   const q = String(b.q || "").slice(0, 500), who = String(b.who || "").slice(0, 30);
   const files = (Array.isArray(b.files) ? b.files : []).slice(0, 5).map((f) => ({ name: String(f?.name ?? "").replace(/[\u0000-\u001F]/g, " ").slice(0, 120), text: String(f?.text ?? "").slice(0, 6000) }));
   const imgs = (Array.isArray(b.images) ? b.images : []).filter((u) => typeof u === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1_500_000).slice(0, 2);

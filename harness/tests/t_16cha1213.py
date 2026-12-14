@@ -23,10 +23,10 @@ async def main16():
         P = os.environ.get('HTTPS_PROXY') if '127.0.0.1' not in ROOT else None
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'] + ([f'--proxy-server={P}', '--proxy-bypass-list=127.0.0.1'] if P else []))
         RPC = {'gw_order_flags': FL, 'gw_morning': MO, 'gw_wx_regions': WR, 'gw_kpi_agent': AK, 'gw_fx_live': FXL, 'gw_biz_status': BZ}
-        # ── 고래 에이전트 화면 ──
+        # ── 고래 AI 에이전트 화면 ──
         c, pg, errs, st = await page(b, 1440, 900, path='#/agent/manage', st={'rpc': dict(RPC)}, wx=True, fx=True); await pg.wait_for_timeout(1500)
         a = await pg.evaluate("({all:document.querySelector('#view').innerText,h:(document.querySelector('#view .h h2')||{}).innerText||'',p:!!document.querySelector('#view .h p'),k:(document.querySelector('#agk')||{}).innerText||''})")
-        check('N01 고래 에이전트 화면에서 "말로 시키면…" 문구가 없어졌다(제목은 그대로, 맡길 수 있는 일 목록도 그대로)', a['h'] == '고래 에이전트' and '말로 시키면' not in a['all'] and '혼자 실행하는 일은 없어요' not in a['all'] and not a['p'] and '맡길 수 있는 일' in a['all'], {'제목': a['h'], '설명 줄': a['p']})
+        check('N01 고래 AI 에이전트 화면에서 "말로 시키면…" 문구가 없어졌다(제목은 그대로, 맡길 수 있는 일 목록도 그대로)', a['h'] == '고래 AI 에이전트' and '말로 시키면' not in a['all'] and '혼자 실행하는 일은 없어요' not in a['all'] and not a['p'] and '맡길 수 있는 일' in a['all'], {'제목': a['h'], '설명 줄': a['p']})
         check('N02 에이전트가 끝낸 일이 서버 기록대로 쌓여 보인다(누적·에이전트별 건수·평균 시간, 기준선이 없으면 없다고 적음)', '누적 3건' in a['k'] and 'AI · [검수] 듀엣' in a['k'] and '끝낸 일 3건' in a['k'] and '평균 4.5분' in a['k'] and '기준선이 아직 없어요' in a['k'], a['k'][:200])
         # ── 환율 시세 ──
         fxs = await pg.evaluate("({w:(document.querySelector('#fxWhen')||{}).innerText||'',n:(document.querySelector('#fxNote')||{}).innerText||'',t:(document.querySelector('#fx')||{}).innerText||''})")

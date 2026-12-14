@@ -89,7 +89,7 @@ main{flex:1;min-width:0;background:var(--bg-surface);display:flex;flex-direction
 .agent-step .step-dot.done{background:var(--success-fg)}
 .agent-step .step-dot.wait{background:var(--line-strong)}
 @keyframes gm-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
-/* ── 고래 에이전트 화면 (2026-12-14) ── 본 화면(무채색·각진 업무 화면)과 한눈에 구분: 바다빛 바탕 + 둥근 카드 + 고래 캐릭터.
+/* ── 고래 AI 에이전트 화면 (2026-12-14) ── 본 화면(무채색·각진 업무 화면)과 한눈에 구분: 바다빛 바탕 + 둥근 카드 + 고래 캐릭터.
    색 배치 60·30·10: 바탕 60(연한 하늘·흰색) · 글자와 테두리 30(남색) · 강조 10(앰버: 지금 일하는 고래·새로 온 고래). 근거: docs/gorae-agent-evidence.md */
 body.route-agent main{background:linear-gradient(180deg,var(--brand-weak) 0,var(--navy-50) 300px,var(--bg-surface) 620px)}
 body.route-agent #composer{background:linear-gradient(to bottom,transparent 0,var(--bg-surface) 22px)}
@@ -466,7 +466,7 @@ body.side-off .allbox .fi4{display:inline-grid!important}
 :focus-visible{outline:2px solid var(--brand-link);outline-offset:2px;border-radius:var(--r-sm)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .spark rect{fill:var(--line-strong)}.spark rect.last{fill:var(--brand)}
-/* 고래 에이전트 화면 — 패턴 10·11 */
+/* 고래 AI 에이전트 화면 — 패턴 10·11 */
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3)}.stat3>*{border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-1);text-decoration:none;color:inherit;background:var(--bg-surface);min-width:0}.stat3 a:hover{background:var(--bg-subtle)}.stat3 b{font:700 24px/1.2 var(--font)}.stat3 span{font:500 13px/1.4 var(--font);color:var(--text-secondary)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s-2)}
 .arow{display:flex;align-items:center;gap:var(--s-3);width:100%;text-align:left;border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);min-height:var(--touch);background:var(--bg-surface);text-decoration:none;color:inherit;margin-bottom:var(--s-2)}.agrid .arow{margin:0}.arow:hover{background:var(--bg-subtle);border-color:var(--line-strong)}.arow>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.arow b{font:600 14px/1.4 var(--font)}.arow small{font:500 12px/1.4 var(--font);color:var(--text-secondary)}.arow i{flex:none;font:600 12px/1 var(--font);font-style:normal;color:var(--text-secondary)}
@@ -559,7 +559,7 @@ body:not(.home-empty) .top{background:var(--bg-surface)}
       <h1 id="title"></h1>
       <span class="on" id="online" aria-live="polite"></span>
       <span class="sub b3 clock" id="clock" hidden></span>
-      <button class="tap only-s agtop" id="agTop" data-act="agmode" aria-label="고래 에이전트에게 일 맡기기" title="고래 에이전트" aria-pressed="false" style="margin-left:auto"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+      <button class="tap only-s agtop" id="agTop" data-act="agmode" aria-label="고래 AI 에이전트에게 일 맡기기" title="고래 AI 에이전트" aria-pressed="false" style="margin-left:auto"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
       <button class="tap only-s" data-act="pal" aria-label="검색" title="검색" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="tap only-m" data-act="panel" aria-label="내 할 일·진행 상황 열기" title="내 할 일·진행 상황" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M15 4.5v15"/></svg></button>
     </div>
@@ -569,7 +569,7 @@ body:not(.home-empty) .top{background:var(--bg-surface)}
     <div id="composer">
       <form id="ask"><span class="plusw"><button type="button" class="tap plus" id="plusBtn" data-act="plus" aria-label="파일·사진 첨부" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="pmenu" id="pmenu" role="menu" hidden><button type="button" role="menuitem" data-act="pickFile">파일 올리기<small>엑셀·PDF·사진, 여러 개 가능</small></button><button type="button" role="menuitem" data-act="pickCam">사진 찍기<small>휴대폰 카메라</small></button><button type="button" role="menuitem" data-act="chatcopy">대화 전체 복사<small>지금 대화를 글로 복사해 붙여 넣어요</small></button><button type="button" role="menuitem" data-act="voiceTog" id="pmVoice" aria-pressed="false" hidden>말로 주고받기 켜기<small>답을 소리로 읽고, 말이 끝나면 바로 보내요</small></button></span></span><input type="file" id="cfile" multiple hidden><input type="file" id="ccam" accept="image/*" capture="environment" hidden><span class="face"><img src="ds/gorae/face2.webp" alt="고래 대기 중"><i class="live"></i></span>
         <div class="qcol"><span class="ctx" id="ctx" hidden></span><label class="sr" for="q">고래에게 물어보기</label><textarea id="q" rows="1" maxlength="2000" autocomplete="off" placeholder="고래에게 물어보기"></textarea></div>
-        <button type="button" class="agbtn" id="agBtn" data-act="agmode" aria-pressed="false" title="고래 에이전트에게 일 맡기기: 계획을 세워 나눠서 처리하고 보고해요"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>에이전트</button>
+        <button type="button" class="agbtn" id="agBtn" data-act="agmode" aria-pressed="false" title="고래 AI 에이전트에게 일 맡기기: 계획을 세워 나눠서 처리하고 보고해요"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>에이전트</button>
         <button type="button" class="tap mic" id="micBtn" data-act="mic" aria-label="말로 입력" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="go tap" id="goBtn" aria-label="보내기" title="보내기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </form>
@@ -819,7 +819,7 @@ function drawSide(){const here=location.hash||'#/home',r=parse(),off=document.bo
   $('side').innerHTML=`<div class="brand"><a href="#/home" class="brand-link" style="display:flex;align-items:center;gap:var(--s-3);text-decoration:none;color:inherit;flex:1;min-width:0"><img src="ds/gorae/face.webp" alt=""><b>고래웨어</b>${PREVIEW?'<span class="pvw" title="운영 화면에 넣기 전 미리보기예요. 자료는 실제 자료예요.">미리보기</span>':''}</a><button class="tap fold" data-act="menu" aria-label="${off?'메뉴 펴기':'메뉴 접기'}" title="${off?'메뉴 펴기':'메뉴 접기'}" style="color:var(--text-secondary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button><button class="tap only-s sidex" data-act="closeAll" aria-label="메뉴 닫기" title="메뉴 닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <a class="tap newbtn" href="#/home" data-act="newchat" title="새 대화">${nicon('newchat',16)}새 대화</a>
   <button class="nav" data-act="pal" title="검색 (Ctrl+K)">${nicon('search')}<span class="n"><b>검색</b></span><kbd>Ctrl K</kbd></button>
-  <a class="nav agent" href="#/agent" title="고래 에이전트: 일을 맡기면 계획을 세워 나눠서 처리하고 보고해요"${here.startsWith('#/agent')?' aria-current="page"':''}>${nicon('agent')}<span class="n"><b>고래 에이전트</b></span>${waitCards().length+INBOX.length?`<span class="cnt hot" title="확인을 기다리는 카드">${waitCards().length+INBOX.length}</span>`:'<span class="atag">AI</span>'}</a>
+  <a class="nav agent" href="#/agent" title="고래 AI 에이전트: 일을 맡기면 계획을 세워 나눠서 처리하고 보고해요"${here.startsWith('#/agent')?' aria-current="page"':''}>${nicon('agent')}<span class="n"><b>고래 AI 에이전트</b></span>${waitCards().length+INBOX.length?`<span class="cnt hot" title="확인을 기다리는 카드">${waitCards().length+INBOX.length}</span>`:'<span class="atag">AI</span>'}</a>
   <div class="sscroll">${sgrp('work','업무',cats+(etc?row('#/c/etc','기타','all',etc):''))}
   ${sgrp('tool','도구',row('#/board','게시판','board')+row('#/files','자료보관함','files')+row('#/contacts','연락처','contacts')+row('#/cal','일정표','cal')+row('#/help','도움 요청','help',help,help>0)+row('#/notes','고래 노트','notes'))}
   <a class="allbox nav" href="#/all" title="모든 기능"${fAll?' aria-current="page"':''}><em class="fi4" aria-hidden="true"><i></i><i></i><i></i><i></i></em><span class="n"><b>모든 기능</b></span></a>
@@ -849,9 +849,9 @@ const ownerOpts=sel=>D.members.map(m=>`<option${m.name===sel?' selected':''}>${e
 function loadBars(){const rows=CATS.filter(c=>c.id!=='urgent').map(c=>{const o=D.tasks.filter(t=>isOpen(t)&&inCat(t,c.id)),late=o.filter(t=>t.due&&t.due<today()).length;return{c,n:o.length,late}}),mx=Math.max(1,...rows.map(r=>r.n));
   if(!rows.some(r=>r.n))return '';
   return `<div><div class="lbl">업무별 남은 일 · 누르면 그 업무로 가요</div>${rows.map(r=>`<a class="lrow tap" href="#/c/${r.c.id}"><span class="b3" style="width:96px;flex:none;font-weight:600">${esc(r.c.name)}</span><span class="meter2" style="flex:1"><i style="width:${Math.round(r.n/mx*100)}%;background:${r.late?'var(--danger-fg)':'var(--text-secondary)'}"></i></span><span class="b3 num" style="min-width:48px;flex:none;text-align:right;white-space:nowrap">${r.n}개${r.late?` <b class="status danger">${r.late} 지남</b>`:''}</span></a>`).join('')}</div>`}
-// ── 고래 에이전트 (2026-12-14): 맡긴 일을 계획 → 나눠서 처리 → 정리. 서버는 gw-gorae2 의 mode(plan·step·final·done) ──
+// ── 고래 AI 에이전트 (2026-12-14): 맡긴 일을 계획 → 나눠서 처리 → 정리. 서버는 gw-gorae2 의 mode(plan·step·final·done) ──
 // 근거: docs/gorae-agent-evidence.md. 되돌릴 수 있는 내부 일은 바로 처리하고, 돈·점주와 거래처로 나가는 것·공지·그만두기는 확인 카드로 한다.
-// 고래 에이전트 캐릭터: 김익현 이사가 만들어 온 "고래 AI 에이전트" 시안(2026-12-14)의 고래를 쓴다. 그림은 ds/agent/ 에 있다.
+// 고래 AI 에이전트 캐릭터: 김익현 이사가 만들어 온 "고래 AI 에이전트" 시안(2026-12-14)의 고래를 쓴다. 그림은 ds/agent/ 에 있다.
 // 지시대로: 메인 고래는 시그니처 하늘색(#72D7FD)으로 바꿨고, 어두운 파랑(나이트)과 흰색(클라우드)은 뺐다. 비슷한 계열이 겹치지 않게 색을 서로 멀리 떨어뜨렸다(아쿠아는 하늘색과 비슷해서 뺌, 주황 고래를 다홍으로 바꾼 것을 실행에 씀):
 //  하늘(메인)=팀장 · 초록(운영·데이터 관리)=조사 · 보라(AI 지능)=분석 · 다홍(활기·실행력)=실행 · 노랑(경고·알림·하이라이트)=검토 · 분홍(소통)=글과 안내 · 주황(효율)=도우미
 // col 은 그 고래의 몸 색이다. 화면에서 그 역할을 가리키는 점 색으로 같이 쓴다(역할과 캐릭터 색을 맞춘다)
@@ -886,7 +886,7 @@ const axWait=(ms,signal)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);if(
 async function axCall(body,signal){ // 서버 에이전트 모드 호출. AI가 바쁘다고 하면 15초 기다렸다 한 번 더 한다
   for(let t=0;t<2;t++){const r=await fetch(SB+'/functions/v1/gw-gorae2',{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify(body),signal});
     const j=await r.json().catch(()=>({error:'응답을 읽지 못했어요'}));
-    if(r.ok){if(j&&j.useOld)throw Error('서버가 아직 고래 에이전트를 받지 못해요. 잠시 뒤 다시 해 주세요.');return j||{}}
+    if(r.ok){if(j&&j.useOld)throw Error('서버가 아직 고래 AI 에이전트를 받지 못해요. 잠시 뒤 다시 해 주세요.');return j||{}}
     if(r.status===429&&j.busy&&t===0){await axWait(15000,signal);continue}
     throw Object.assign(Error(j.error||j.message||'고래 서버 '+r.status),{status:r.status,limit:!!j.limit,busy:!!j.busy})}
   throw Error('고래 서버가 답하지 않았어요')}
@@ -957,7 +957,7 @@ function axFinish(run){const secs=Math.round((run.t1-run.t0)/1000),doneSteps=run
     acts:acts.map(a=>({act:a.act,done:!!a.done,auto:!!a.auto,why:a.why||'',msg:String((a.res&&a.res.msg)||'').slice(0,200)}))};
   store.set('agruns_'+(ME||''),[lite,...axRuns().filter(r=>r.id!==run.id)].slice(0,8));
   axCall({mode:'done',goal:run.goal,title:run.title,who:ME,stats:{steps:run.steps.length,team:run.team.length,secs,did:run.did,cards:run.cards,stopped:run.st==='stopped',failed:run.st==='error'||run.steps.some(s=>s.st==='fail')}}).then(()=>load(['log']).then(()=>drawRight())).catch(()=>0);
-  if(run.st==='done'){toast(run.cards?`고래 에이전트가 일을 끝냈어요. 확인할 일 ${run.cards}건이 있어요`:'고래 에이전트가 일을 끝냈어요',null,null,true);if(voiceOn())sayAuto(run.cards?'맡기신 일을 끝냈어요. 확인이 필요한 일이 있어요.':'맡기신 일을 끝냈어요. 보고서를 확인해 주세요.')}
+  if(run.st==='done'){toast(run.cards?`고래 AI 에이전트가 일을 끝냈어요. 확인할 일 ${run.cards}건이 있어요`:'고래 AI 에이전트가 일을 끝냈어요',null,null,true);if(voiceOn())sayAuto(run.cards?'맡기신 일을 끝냈어요. 확인이 필요한 일이 있어요.':'맡기신 일을 끝냈어요. 보고서를 확인해 주세요.')}
   setTimeout(queueSave,0)}
 function axTick(){clearInterval(AXX.tm);AXX.tm=setInterval(()=>{const run=AXX.run;if(!run||run.t1)return;const c=$('axclock');if(c)c.textContent=axClock(Date.now()-run.t0);document.querySelectorAll('[data-axsec]').forEach(e=>{const s=run.steps.find(x=>x.n===+e.dataset.axsec);if(s&&s.st==='run'&&s.t0)e.textContent=Math.round((Date.now()-s.t0)/1000)+'초'})},1000)}
 function axPaint(){axPill();const e=$('axrun'),run=AXX.run;if(!e||!run||!axOn()||parse().x)return;const y=window.scrollY;e.outerHTML=axRunView(run,true);window.scrollTo(0,y)}
@@ -992,13 +992,13 @@ function axSugs(){const td=today(),open=D.tasks.filter(isOpen),late=open.filter(
    {r:'write',t:'다음 달 행사 추천과 공지',s:'판매 자료로 3개 추천, 공지는 확인 카드로',q:'품목별 판매 자료를 근거로 다음 달 주류 행사 3개를 추천하고 직원 공지를 올려 줘'},
    {r:'lead',t:'주문 모으기 점검',s:'모으는 중인 행사와 응답 현황',q:'모으는 중인 주문 모으기 현황과 매장별 응답 수를 정리해 줘'},
    {r:'check',t:'어제 한 일 돌아보기',s:'누가 무슨 일을 했는지 정리해 내 할 일로',q:'어제 하루 고래웨어에서 누가 무슨 일을 했는지 업무 기록으로 정리하고, 오늘 이어서 챙길 일을 내 할 일에 넣어 줘'}]}
-function axTabs(cur){const n=waitCards().length+INBOX.length;return `<nav class="ax-tabs" aria-label="고래 에이전트"><a href="#/agent"${cur==='run'?' aria-current="page"':''}>${BOLT}일 맡기기</a><a href="#/agent/manage"${cur==='manage'?' aria-current="page"':''}>카드·연결·기록${n?`<span class="n" title="확인을 기다리는 카드">${n}</span>`:''}</a></nav>`}
+function axTabs(cur){const n=waitCards().length+INBOX.length;return `<nav class="ax-tabs" aria-label="고래 AI 에이전트"><a href="#/agent"${cur==='run'?' aria-current="page"':''}>${BOLT}일 맡기기</a><a href="#/agent/manage"${cur==='manage'?' aria-current="page"':''}>카드·연결·기록${n?`<span class="n" title="확인을 기다리는 카드">${n}</span>`:''}</a></nav>`}
 function axAI(){const a=AXX.ai,P=a&&Array.isArray(a.ais)?a.ais:null,fst=P&&P.find(x=>x.id===a.first);
   return `<details class="ax-card ax-ai" data-axk="ai"${AXX.open.ai?' open':''}><summary>에이전트가 쓰는 AI · 유료 모델 연결</summary>${!AXX.open.ai?'':!a?'<p class="ax-note">연결 상태를 읽는 중이에요…</p>':!P?'<p class="ax-note">연결 상태를 읽지 못했어요. 잠시 뒤 다시 펼쳐 주세요.</p>':`<ul class="ax-ail">${P.map(x=>`<li class="${x.ready?'on':'off'}"><b>${esc(x.name)}</b><span>${esc(x.model||'모델 미정')}</span><span class="ax-pill ${x.ready?'st-done':'st-stopped'}">${x.ready?'연결됨':esc(x.why||'연결 안 됨')}</span><small>${x.paid?'유료':'무료'}</small></li>`).join('')}</ul>
    <p class="ax-note">지금은 <b>${esc(fst?fst.name+' '+fst.model:'연결된 AI 없음')}</b>부터 쓰고, 안 되면 다음 AI로 자동으로 넘어가요.${a.smart?` 계획·검토·정리는 <b>${esc(a.smart.model)}</b>로 해요.`:''} 오늘 ${a.day?a.day.used:0}/${a.day?a.day.max:240}번 · 한 번 맡길 때 ${(a.run||AX_MAX)+1}번까지.</p>
    <p class="ax-note">유료 모델은 서버 열쇠 표(gw_server_keys)에 아래 이름으로 한 줄만 넣으면 다음 요청부터 자동으로 써요. 화면이나 코드는 고칠 필요가 없어요.<br>· Claude: AI_CLAUDE (모델은 AI_CLAUDE_MODEL)<br>· OpenAI: AI_OPENAI (모델은 AI_OPENAI_MODEL)<br>· 그 밖의 모델: AI_CUSTOM + AI_CUSTOM_BASE(주소) + AI_CUSTOM_MODEL<br>· 먼저 쓸 AI: AI_AGENT_FIRST · 계획·검토만 더 똑똑한 모델: AI_AGENT_SMART (예 claude:모델이름)<br>· 한도: AI_AGENT_DAILY_MAX(하루), AI_AGENT_RUN_MAX(한 번)</p>`}</details>`}
 function axView(x){const past=x&&x!=='manage'?axRuns().find(r=>r.id===x):null,run=past||AXX.run;
-  if(run)return axTabs('run')+axRunView(run)+(past?`<div class="acts" style="padding:0;justify-content:center"><a class="btn secondary s" href="#/agent">고래 에이전트 처음으로</a></div>`:'');
+  if(run)return axTabs('run')+axRunView(run)+(past?`<div class="acts" style="padding:0;justify-content:center"><a class="btn secondary s" href="#/agent">고래 AI 에이전트 처음으로</a></div>`:'');
   if(!AXX.jobs&&!AXX.jobsAsk){AXX.jobsAsk=1;setTimeout(axJobs,0)}
   const S=axSugs(),R=axRuns();AXX.sugs=S;
   return axTabs('run')+`<section class="ax-hero"><div class="ax-crew" aria-hidden="true">${whale('act',58)}${whale('research',70)}${whale('lead',104)}${whale('analyze',70)}${whale('check',58)}</div>
@@ -1012,9 +1012,9 @@ function axView(x){const past=x&&x!=='manage'?axRuns().find(r=>r.id===x):null,ru
   <div class="ax-rule"><div><b>바로 처리해요</b><span>할 일 넣기·끝내기·담당과 기한 바꾸기·메모, 일 맡기기·질문 보내기, 일정 넣기, 품절·가격 변경 요청, 반복 할 일, 고래 노트. 처리한 뒤 되돌리기가 돼요. 고래웨어 의견 올리기도 바로 해요.</span></div><div><b>한 번 확인받아요</b><span>공지·게시판 글, 주문 모으기 시작과 마감, 송금·환불 요청, 긴급 알림, 거래처 답장·점주 질문 답, 가맹 문의·픽업 단계, 그만두기.</span></div><div><b>사람에게 넘겨요</b><span>카톡·전화, 실제 송금, 고래몰 직접 수정처럼 고래웨어 밖의 일은 내용을 정리해 담당자에게 넘겨요.</span></div></div>
   <p class="ax-note" style="text-align:center;margin:0">창을 닫아도 서버가 이어서 끝내요. 끝나면 알림이 가고, 다음에 열면 보고서가 와 있어요.</p>`}
 const axShown=()=>{const x=parse().x;return (axOn()&&x&&x!=='manage'&&axRuns().find(r=>r.id===x))||AXX.run};
-function axSync(){const on=axOn(),q=$('q');if(q)q.placeholder=on?(innerWidth<=760?'맡길 일 적기':'고래 에이전트에게 맡길 일 적기'):'고래에게 물어보기';const l=document.querySelector('label[for=q]');if(l)l.textContent=on?'고래 에이전트에게 맡길 일':'고래에게 물어보기';
+function axSync(){const on=axOn(),q=$('q');if(q)q.placeholder=on?(innerWidth<=760?'맡길 일 적기':'고래 AI 에이전트에게 맡길 일 적기'):'고래에게 물어보기';const l=document.querySelector('label[for=q]');if(l)l.textContent=on?'고래 AI 에이전트에게 맡길 일':'고래에게 물어보기';
   const h=$('chint');if(h)h.textContent=on?'맡긴 일은 계획 → 조사 → 바로 처리 → 보고 순서로 해요 · 돈·점주·공지·그만두기만 확인 카드로 한 번 확인받아요':'카톡을 그대로 붙여 넣어도 돼요 · 파일은 끌어다 놓기 · 카드에서 누르기 전에는 처리되지 않아요';
-  ['agBtn','agTop'].forEach(id=>{const b=$(id);if(b){b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'대화로 돌아가기':'고래 에이전트에게 일 맡기기'}})}
+  ['agBtn','agTop'].forEach(id=>{const b=$(id);if(b){b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'대화로 돌아가기':'고래 AI 에이전트에게 일 맡기기'}})}
 window.addEventListener('pagehide',()=>{const r=AXX.run;if(AXX.busy&&r&&r.srv&&!r.t1)axBeat(r,'leave',true)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME){axSyncRuns();const r=AXX.run;if(AXX.busy&&r&&r.srv)axBeat(r)}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.axk)return;const was=!!AXX.open[d.dataset.axk];AXX.open[d.dataset.axk]=d.open;
@@ -1090,7 +1090,7 @@ home(){const mine=D.tasks.filter(t=>isOpen(t)&&t.owner===ME),late=mine.filter(t=
   const lastG=CHAT.map(m=>m.role).lastIndexOf('gorae'),lastU=CHAT.map(m=>m.role).lastIndexOf('user');
   if(CHAT.length<SEEN_N){SEEN_N=0;SEEN_W=-1}const nw=(m,i)=>(i>=SEEN_N||(i===SEEN_W&&!m.wait))?' new':'';setTimeout(()=>{SEEN_N=CHAT.length;SEEN_W=CHAT.findIndex(m=>m.wait)},0);
   return CHAT.map((m,i)=>m.role==='user'?`<div class="msg meq${nw(m,i)}"><div>${m.ctx?(m.from?`<a class="utag" href="${esc(m.from)}" title="${esc(m.ctx)} 화면으로 돌아가기">${esc(m.ctx)} 화면에서 ↩</a>`:`<span class="utag">${esc(m.ctx)} 화면에서</span>`):''}${(m.files||[]).map(n=>`<span class="fchip" title="${esc(n)}">파일 · ${esc(n)}</span>`).join('')}${m.files&&m.files.length&&m.text?'<br>':''}${esc(m.text)}</div></div>${i===lastU&&m.text&&!m.ctx?`<div class="mact uact"><button data-act="favq" data-i="${i}" aria-pressed="${favHas(m.text)}" title="자주 쓰는 말로 넣어 두면 첫 화면과 찾기 창에서 한 번에 보낼 수 있어요">${favHas(m.text)?'자주 쓰는 말에서 빼기':'자주 쓰는 말에 넣기'}</button><button data-act="qedit" data-i="${i}" title="이 질문을 입력 칸으로 가져와 고쳐서 다시 보내요">고쳐 쓰기</button></div>`:''}`:
-   `<div class="msg in${nw(m,i)}"><img src="ds/gorae/face.webp" alt="고래"><div style="flex:1;min-width:0">${m.wait?`<div class="gm-think"></div><div class="txt"><span id="wtxt">${esc(m.text||'고래웨어 자료를 찾는 중이에요')}</span> <span class="sub b3" id="wsec" role="status" aria-label="고래가 답을 쓰는 중"></span></div>`:(m.agent?`<a class="ax-tag" href="#/agent/${esc(m.agent)}" title="고래 에이전트가 일한 과정 보기">${BOLT}고래 에이전트가 한 일 · 과정 보기</a><div class="txt ax-md">${axMd(m.text)}</div>`:`<div class="txt">${esc(m.text)}</div>`)}${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}${m.wait?'':msgFoot(m,i,i===lastG)}</div></div>`).join('')},
+   `<div class="msg in${nw(m,i)}"><img src="ds/gorae/face.webp" alt="고래"><div style="flex:1;min-width:0">${m.wait?`<div class="gm-think"></div><div class="txt"><span id="wtxt">${esc(m.text||'고래웨어 자료를 찾는 중이에요')}</span> <span class="sub b3" id="wsec" role="status" aria-label="고래가 답을 쓰는 중"></span></div>`:(m.agent?`<a class="ax-tag" href="#/agent/${esc(m.agent)}" title="고래 AI 에이전트가 일한 과정 보기">${BOLT}고래 AI 에이전트가 한 일 · 과정 보기</a><div class="txt ax-md">${axMd(m.text)}</div>`:`<div class="txt">${esc(m.text)}</div>`)}${m.action?card(m,i):''}${(m.acts||[]).map((a,j)=>actCard(i,j,a)).join('')}${m.gap?`<div class="sub b3" style="margin-top:var(--s-2)">고래가 직접 못 하는 일로 기록했어요. 개발요청의 "고래가 못 한 일"에서 볼 수 있어요.</div>`:''}${m.wait?'':msgFoot(m,i,i===lastG)}</div></div>`).join('')},
 cat(id){const c=CATS.find(c=>c.id===id)||{id:'etc',name:'나누지 않은 일',desc:'아직 업무를 정하지 않은 일'};
   const all=D.tasks.filter(t=>id==='etc'?catOf(t)==='etc'&&!isUrgent(t):inCat(t,id)),open=all.filter(isOpen).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=all.filter(t=>t.status==='완료');
   const as=id==='etc'?[]:ownersOf(id),extra=[...new Set(open.map(t=>t.owner).filter(n=>n&&!as.includes(n)))],pill=n=>`<span class="pill">${av(n)}<b>${esc(full(n))}</b> 남은 일 ${open.filter(t=>t.owner===n).length}개</span>`;
@@ -1203,7 +1203,7 @@ agentManage(){const wc=waitCards(),ai=(D.log||[]).filter(l=>/고래\(AI\)|고래
   const need=k=>k.f.filter(f=>(k.need||[]).includes(f[0])).map(f=>String(f[1]).replace(/\s*\(.*\)$/,'')).join(', ');
   const tool=(id,k,rule)=>`<button class="arow" data-act="acard" data-n="${rule?'card_':''}${id}"><span><b>${esc(k.name)}${rule?' 요청':''}</b><small>${need(k)?'꼭 적을 칸: '+esc(need(k)):'칸을 확인하고 누르면 돼요'}${k.undo||rule?' · 되돌릴 수 있어요':''}</small></span><i>카드 열기</i></button>`;
   const line=(a,b)=>`<div class="agent-step"><span class="step-dot done"></span><span style="flex:1;min-width:0"><b style="font-weight:600">${esc(a)}</b><small style="display:block;color:var(--text-secondary)">${esc(b)}</small></span></div>`;
-  return `<div class="h"><h2>고래 에이전트</h2></div>
+  return `<div class="h"><h2>고래 AI 에이전트</h2></div>
   <div class="stat3"><a href="#/home"><b>${wc.length+INBOX.length}</b><span>확인을 기다리는 카드</span></a><div><b>${RUNLOG.length}</b><span>이번에 실행한 일</span></div><a href="#/c/dev"><b>${gaps}</b><span>고래가 못 한 일 · 개발요청</span></a></div>
   ${agInbox()}
   ${wc.length?`<div><div class="lbl">확인을 기다리는 카드</div>${wc.map(c=>`<a class="arow" href="#/home"><span><b>${esc(c.n)}</b><small>${esc(c.t||'내용을 확인해 주세요')}${c.src?' · '+esc(c.src)+' 제안':''}</small></span><i>대화에서 보기</i></a>`).join('')}</div>`:''}
@@ -1305,17 +1305,17 @@ function newAct(act,a){const k=ACTX[act];if(!k)return null;const v={};k.f.forEac
   if(act==='request'||act==='ask'||act==='handoff'){if(!v.to){const c=guessCat((a&&(a.title||a.question||a.detail))||'');v.to=ownersOf(c).find(n=>n!==ME)||''}}
   if(act==='contact_add'&&!v.kind){const k=String((a&&a.kind)||'');v.kind=/공급|수입/.test(k)?'수입사':/유통|배송|물류/.test(k)?'유통사':'기타'}
   if(act==='routine_add'){if(!v.owner)v.owner=ME;const d=String(v.day||''),wm=d.match(/([월화수목금토일])요일|^([월화수목금토일])$/),wd=wm?'월화수목금토일'.indexOf(wm[1]||wm[2]):-1;v.day=wd>=0?String(wd+1):(d.match(/\d{1,2}/)||[''])[0];if(!v.cat){const g=CATS.find(c=>c.id===guessCat(v.title));v.cat=g?g.name:''}}axFill(act,v);return{act,v}}
-// ── 고래 에이전트가 쓰는 처리 8가지 추가 (2026-12-14). 대화 카드(KIND)와 같은 길로 보내되, 한 번에 여러 건을 다룰 수 있게 처리 목록(ACTX)에 둔다 ──
-const NEWSCR=[['n:home','고래와 대화'],['n:agent','고래 에이전트'],...CATS.map(c=>['n:c/'+c.id,c.name+(c.id==='urgent'?'':' 업무')]),['n:cal','일정표'],['n:board','게시판'],['n:files','자료보관함'],['n:contacts','연락처'],['n:help','도움 요청'],['n:notes','고래 노트'],['n:all','모든 기능']];
+// ── 고래 AI 에이전트가 쓰는 처리 8가지 추가 (2026-12-14). 대화 카드(KIND)와 같은 길로 보내되, 한 번에 여러 건을 다룰 수 있게 처리 목록(ACTX)에 둔다 ──
+const NEWSCR=[['n:home','고래와 대화'],['n:agent','고래 AI 에이전트'],...CATS.map(c=>['n:c/'+c.id,c.name+(c.id==='urgent'?'':' 업무')]),['n:cal','일정표'],['n:board','게시판'],['n:files','자료보관함'],['n:contacts','연락처'],['n:help','도움 요청'],['n:notes','고래 노트'],['n:all','모든 기능']];
 const scrOpts=()=>[...NEWSCR,...(Array.isArray(D.menu)?D.menu.flatMap(g=>g[1].map(it=>[it[0],it[1]])):[])],scrGo=x=>String(x).startsWith('n:')?'#/'+String(x).slice(2):'#/f/'+x,pOpts=()=>(D.partners||[]).map(x=>[String(x.id),x.name+(x.kind?' · '+x.kind:'')]);
 const taskUndo=async(v,r)=>{if(!r||!r.id)return;if(r.req)return reqUndo(v,r);await load(['tasks']);const t=TK(r.id);if(t)await rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:'숨김',who:ME}})};
 async function kindSend(type,v,to,due){const k=KIND[type],title=k.title(v).slice(0,190),cat=CATS.find(c=>c.id===(k.cat||guessCat(v.what||'')))||CATS[0],owner=to||cardOwner(type,v)||ME;
-  const memo=k.f.filter(([key])=>v[key]).map(([key,label,kd])=>label.replace(/ \(.*\)$/,'')+': '+(kd==='money'?won(v[key]):v[key])).join('\n')+'\n(고래 에이전트가 정리해서 보냄)',p={title,due:due||(type==='urgent'?today():''),memo,stage:type==='urgent'?'':cat.name};
+  const memo=k.f.filter(([key])=>v[key]).map(([key,label,kd])=>label.replace(/ \(.*\)$/,'')+': '+(kd==='money'?won(v[key]):v[key])).join('\n')+'\n(고래 AI 에이전트가 정리해서 보냄)',p={title,due:due||(type==='urgent'?today():''),memo,stage:type==='urgent'?'':cat.name};
   const r=owner===ME?await rpc('gw_save_task',{p:{...p,owner:ME,who:ME,src:'고래'}}):await rpc('gw_request_create',{p:{...p,to:owner,who:ME,kind:'업무 요청'}});
   return{id:r&&r.id,req:owner!==ME,msg:(owner===ME?'내 할 일에 넣었어요':full(owner)+'님께 보냈어요')+' · '+title,go:'#/c/'+(type==='urgent'?'urgent':cat.id)}}
 Object.assign(ACTX,{
  todo:{name:'할 일 넣기',f:[['title','할 일','text'],['owner','담당','sel',mOpts],['due','기한','date'],['cat','업무','sel',catOpts],['memo','메모','area']],need:['title'],primary:'할 일에 넣기',reload:['tasks','log'],
-  run:async v=>{const owner=v.owner||ME,g=CATS.find(c=>c.name===v.cat)||CATS.find(c=>c.id===guessCat(v.title))||CATS[0],urgent=g.id==='urgent',p={title:v.title.slice(0,190),due:v.due||'',memo:(v.memo?v.memo+'\n':'')+'(고래 에이전트가 넣음)',stage:urgent?'':g.name};
+  run:async v=>{const owner=v.owner||ME,g=CATS.find(c=>c.name===v.cat)||CATS.find(c=>c.id===guessCat(v.title))||CATS[0],urgent=g.id==='urgent',p={title:v.title.slice(0,190),due:v.due||'',memo:(v.memo?v.memo+'\n':'')+'(고래 AI 에이전트가 넣음)',stage:urgent?'':g.name};
    const r=owner===ME?await rpc('gw_save_task',{p:{...p,owner:ME,who:ME,src:'고래'}}):await rpc('gw_request_create',{p:{...p,to:owner,who:ME,kind:'업무 요청'}});return{id:r&&r.id,req:owner!==ME,msg:(owner===ME?'내 할 일에 넣었어요':full(owner)+'님께 맡겼어요')+' · '+v.title,go:'#/c/'+g.id}},undo:taskUndo},
  memo:{name:'할 일에 메모 남기기',f:[['task_id','할 일','sel',tOpts(false)],['memo','메모','area']],need:['task_id','memo'],primary:'메모 남기기',reload:['tasks','log'],check:v=>TK(v.task_id)?'':'그 할 일을 찾지 못했어요. 목록에서 골라 주세요',
   run:async v=>{const t=TK(v.task_id),prev=t.memo||'';await tSave(t,{memo:(prev?prev+'\n':'')+v.memo});return{msg:'메모를 남겼어요 · '+t.title,prev}},undo:(v,r)=>tSave(TK(v.task_id),{memo:r.prev||''})},
@@ -1335,7 +1335,7 @@ Object.assign(ACTX,{
   run:async v=>{const hm=x=>{const m=String(x||'').match(/^(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:null},r=await rpc('gw_event_save',{p:{at_date:v.date,at_time:hm(v.time),end_time:hm(v.end),title:v.title.slice(0,120),place:v.place||'',memo:v.memo||'',owner:ME,who_with:[]}});return{id:r&&r.id,msg:`일정에 넣었어요 · ${md(v.date)}${hm(v.time)?' '+hm(v.time):''} ${v.title}`,go:'#/cal'}},
   undo:async(v,r)=>{if(r&&r.id)await rpc('gw_event_hide',{p_id:+r.id})}},
  feedback:{name:'고래웨어 의견 올리기',f:[['kind','종류','sel',()=>['불편해요','이런 기능이 필요해요','아이디어','좋아요'].map(x=>[x,x])],['body','내용','area']],need:['kind','body'],primary:'의견 올리기',reload:['log'],
-  run:async v=>{await rpc('gw_feedback_add',{p:{who:ME,kind:v.kind,area:'고래 에이전트',body:v.body}});return{msg:'의견을 올렸어요 · '+v.kind,go:'#/f/fb'}}},
+  run:async v=>{await rpc('gw_feedback_add',{p:{who:ME,kind:v.kind,area:'고래 AI 에이전트',body:v.body}});return{msg:'의견을 올렸어요 · '+v.kind,go:'#/f/fb'}}},
  qna_answer:{name:'점주 질문에 답 올리기',f:[['qna_id','질문 번호','text'],['body','답','area']],need:['qna_id','body'],primary:'점주에게 답 올리기',reload:['log'],check:v=>/^\d+$/.test(v.qna_id)?'':'질문 번호는 숫자예요',
   ask:()=>'이 답을 올리면 점주 화면에 바로 보여요. 올릴까요?',run:async v=>{await rpc('gw_qna_answer',{p_qna:+v.qna_id,p_who:ME,p_body:v.body});return{msg:'점주 질문에 답을 올렸어요',go:'#/f/fb'}}},
  lead_stage:{name:'가맹 문의 단계 바꾸기',f:[['lead_id','문의 번호','text'],['stage','단계','sel',()=>['접수','상담','방문','계약','보류','종료'].map(x=>[x,x])],['memo','메모','area']],need:['lead_id','stage'],primary:'단계 바꾸기',reload:['log'],check:v=>/^\d+$/.test(v.lead_id)?'':'문의 번호는 숫자예요',
@@ -1355,7 +1355,7 @@ async function axDo(run,s,props){const out=[],by=s.who||s.role;
     if(run.acts.some(o=>o.act===a.act&&JSON.stringify(o.v)===JSON.stringify(a.v)))continue; // 다른 단계가 이미 올린 같은 일
     a.step=s.n;const miss=k.need.filter(key=>!String(a.v[key]||'').trim()),bad=miss.length?'':(k.check?k.check(a.v):''),auto=AX_AUTO.has(a.act)&&!k.ask;run.acts.push(a);out.push(a);
     if(auto&&!miss.length&&!bad&&run.acts.filter(o=>o.auto).length<AX_ACT_MAX&&!(run.sig&&run.sig.aborted)){a.auto=true;
-      try{a.res=await k.run(a.v);a.done=true;runLog(k.name,a.res&&a.res.msg,'고래 에이전트가 바로 처리');await load(k.reload||['log']);axLog(run,by,`바로 처리했어요: ${k.name} · ${(a.res&&a.res.msg)||''}`)}
+      try{a.res=await k.run(a.v);a.done=true;runLog(k.name,a.res&&a.res.msg,'고래 AI 에이전트가 바로 처리');await load(k.reload||['log']);axLog(run,by,`바로 처리했어요: ${k.name} · ${(a.res&&a.res.msg)||''}`)}
       catch(e){a.auto=false;a.why='바로 처리하지 못했어요';a.err='바로 처리하지 못했어요. '+String((e&&e.message)||e).slice(0,140)+' 확인하고 눌러 주세요';axLog(run,by,`바로 처리하지 못해 확인 카드로 올렸어요: ${k.name}`)}}
     else{a.why=miss.length||bad?'채울 칸이 있어요':auto?'한 번에 바로 처리하는 건수를 넘었어요':'사람 확인이 필요한 일이에요';if(miss.length||bad){a.tried=true;a.err=bad||'빈 칸을 채워 주세요'}axLog(run,by,`확인 카드로 올렸어요: ${k.name} (${a.why})`)}
     axPaint()}
@@ -1388,7 +1388,7 @@ function card(m,i){const c=m.action,k=KIND[c.type];
   ${c.err?`<div class="l-err" style="padding:0 var(--s-4)">${esc(c.err)}</div>`:''}
   <div class="acts"><button class="btn ${c.type==='urgent'?'danger':'primary'}">${esc(k.primary(c.v))}</button><button type="button" class="btn secondary" data-act="cfno" data-i="${i}">그만두기</button></div></form>`}
 const planOf=p=>{p=p||{};return{center:p.center||'',areas:Array.from({length:8},(_,i)=>{const a=(p.areas||[])[i]||{};return{name:a.name||'',acts:Array.from({length:8},(_,j)=>{const x=(a.acts||[])[j]||{};return{t:x.t||'',d:!!x.d}})}})}};
-const TITLES={notes:'고래 노트',why:'디자인 근거',home:'',cal:'일정표',agent:'고래 에이전트',now:'지금 현황',morning:'아침 한 장',wxpromo:'지역 날씨 홍보',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'모든 기능',plan:'만다라트'};
+const TITLES={notes:'고래 노트',why:'디자인 근거',home:'',cal:'일정표',agent:'고래 AI 에이전트',now:'지금 현황',morning:'아침 한 장',wxpromo:'지역 날씨 홍보',board:'게시판',files:'자료보관함',contacts:'연락처',help:'도움 요청',all:'모든 기능',plan:'만다라트'};
 /* 저장하지 않은 입력 초안: 적을 때마다 이 창(탭)에 두고 새로고침 뒤 되살린다. 사람마다 따로, 보내면 지운다 (2026-12-12 HOLD B05) */
 const DRAFT_FORMS=['task','tedit','notice','nedit','post','contact','help','routine'];
 const draftKey=f=>'gw_draft:'+(ME||'')+':'+f.dataset.form+':'+(f.dataset.cat||f.dataset.id||'');
@@ -1671,7 +1671,7 @@ function palItems(q){const low=v=>String(v||'').toLowerCase(),k=low(q).trim(),hi
   if(!only){if(k)out.push({g:'고래',t:'고래에게 묻기: '+q.trim(),ico:'chat',run:()=>askGorae(q.trim(),{ctx:''})});
     favList().filter(hit).forEach(t=>out.push({g:'자주 쓰는 말',t,ico:'chat',run:()=>askGorae(t,{ctx:''})}));
     [['자주 쓰는 말 정리',()=>ACTS.favs()],['대화 전체 복사',()=>ACTS.chatcopy()]].filter(v=>hit(v[0])).forEach(v=>out.push({g:'화면',t:v[0],ico:'notes',run:v[1]}));
-    [['#cc','화면 설정 · 내 메뉴 고치기','notes'],['#/home','고래와 대화','home'],['#/agent','고래 에이전트','agent'],...CATS.map(c=>['#/c/'+c.id,c.name,c.id]),['#/board','게시판','board'],['#/files','자료보관함','files'],['#/contacts','연락처','contacts'],['#/cal','일정표','cal'],['#/help','도움 요청','help'],['#/notes','고래 노트','notes'],['#/now','지금 현황','all'],['#/morning','아침 한 장','notes'],['#/wxpromo','지역 날씨 홍보','notes'],['#keys','자판으로 빨리 하기 (단축키 안내)','notes'],['#/all','모든 기능 '+menuCount()+'개','all']].filter(v=>hit(v[1])).forEach(v=>out.push({g:'화면',t:v[1],ico:v[2],go:v[0]}));
+    [['#cc','화면 설정 · 내 메뉴 고치기','notes'],['#/home','고래와 대화','home'],['#/agent','고래 AI 에이전트','agent'],...CATS.map(c=>['#/c/'+c.id,c.name,c.id]),['#/board','게시판','board'],['#/files','자료보관함','files'],['#/contacts','연락처','contacts'],['#/cal','일정표','cal'],['#/help','도움 요청','help'],['#/notes','고래 노트','notes'],['#/now','지금 현황','all'],['#/morning','아침 한 장','notes'],['#/wxpromo','지역 날씨 홍보','notes'],['#keys','자판으로 빨리 하기 (단축키 안내)','notes'],['#/all','모든 기능 '+menuCount()+'개','all']].filter(v=>hit(v[1])).forEach(v=>out.push({g:'화면',t:v[1],ico:v[2],go:v[0]}));
     if(k&&Array.isArray(D.menu))D.menu.forEach(g=>g[1].forEach(it=>{if(hit(it[1]))out.push({g:'기능 · '+g[0],t:it[1],ico:'all',go:'#/f/'+it[0]})}));
     if(k){D.tasks.filter(t=>isOpen(t)&&hit(t.title)).slice(0,6).forEach(t=>out.push({g:'할 일',t:t.title,sub:(t.owner?full(t.owner):'담당 없음')+(t.due?' · '+md(t.due)+'까지':''),ico:'notes',go:'#/c/'+(isUrgent(t)?'urgent':catOf(t))}));
       (D.docs||[]).filter(d=>hit(d.title)||hit(d.file_name)).slice(0,5).forEach(d=>out.push({g:'자료',t:d.title||d.file_name,ico:'files',go:'#/files'}));

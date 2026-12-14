@@ -111,7 +111,7 @@ def make(st, server_chats=False, delay=0, fail=0, member=ME, ai2=None):
         if '/rest/v1/' in u: return await j([])
         if '/functions/v1/' in u:
             fn = u.split('/functions/v1/')[1].split('?')[0]
-            if body.get('mode') in ('reg', 'save', 'runs', 'seen', 'jobs', 'job_save'): return await j({'runs': [], 'jobs': [], 'ok': True})  # 고래 에이전트 서버 실행기 기록(AI 아님)
+            if body.get('mode') in ('reg', 'save', 'runs', 'seen', 'jobs', 'job_save'): return await j({'runs': [], 'jobs': [], 'ok': True})  # 고래 AI 에이전트 서버 실행기 기록(AI 아님)
             st.setdefault('ai_fns', []).append(fn)
             if fn == 'gw-gorae-flow':  # 흐르는 답 함수(2026-12-14): 서버 설정이 꺼져 있으면(기본) 예전 함수로 넘긴다. st['flow'] 에 글을 넣어 두면 그 글을 흘려보낸 것으로 답한다
                 if not st.get('flow'): return await j({'useOld': True, 'why': 'off'})
@@ -533,7 +533,7 @@ async def main():
         check('I02 에이전트 제안은 확인 카드로만 올라오고 사람이 누르기 전에는 서버에 아무것도 쓰지 않는다', pr.get('ok') and pr.get('card') and r['card'] and '에이전트가 제안한 일' in r['val'] and r['bad'] is False and not wrote, {'제안': pr, '쓴요청': wrote})
         await go(pg, '#/agent/manage')
         a = await pg.evaluate("(()=>({h2:document.querySelector('#view h2').innerText,tiles:document.querySelectorAll('#view .stat3 > *').length,tools:document.querySelectorAll('#view .agrid .arow').length,want:Object.keys(KIND).length+Object.keys(ACTX).length,wait:document.querySelector('#view .stat3 b').innerText,side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',off:document.querySelector('#agc').innerText,form:!!document.querySelector('#agN')}))()")
-        check('I04 고래 에이전트 화면: 맡길 수 있는 일 전부(카드 정의 수와 같음)·기다리는 카드 수·바깥 에이전트 연결 칸', a['h2'] == '고래 에이전트' and a['tiles'] == 3 and a['tools'] == a['want'] and a['want'] >= 20 and a['wait'] == '1' and a['side'] == '1' and 'MCP' in a['off'] and a['form'], {k: v for k, v in a.items() if k != 'off'})
+        check('I04 고래 AI 에이전트 화면: 맡길 수 있는 일 전부(카드 정의 수와 같음)·기다리는 카드 수·바깥 에이전트 연결 칸', a['h2'] == '고래 AI 에이전트' and a['tiles'] == 3 and a['tools'] == a['want'] and a['want'] >= 20 and a['wait'] == '1' and a['side'] == '1' and 'MCP' in a['off'] and a['form'], {k: v for k, v in a.items() if k != 'off'})
         n1 = len(st['calls']); await pg.click('#view .agrid .arow[data-n=notice]'); await pg.wait_for_timeout(500)
         a2 = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{hash:location.hash,form:!!m&&!!m.querySelector('form'),src:(CHAT[CHAT.length-1]||{}).src||''}})()")
         wrote2 = [x for x in st['calls'][n1:] if x.startswith(WRITES)]
@@ -632,7 +632,7 @@ async def main():
         ans = await pg.evaluate("[...document.querySelectorAll('#view .msg')].pop().innerText.replace(/\\s+/g,' ')")
         check('P03 "3만 달러면 얼마" 같은 환율 물음은 AI를 부르지 않고 받은 값으로 바로 답하고, 기준 날짜와 실제 은행 값과 다르다는 말을 붙인다', '39,765,000원' in ans and '12.11' in ans and '은행' in ans and len(st['asks']) == n0, {'답': ans[:200], 'AI 호출': len(st['asks']) - n0})
         ic = await pg.evaluate("(()=>{const a=document.querySelector('.side .nav.agent svg');const cs=getComputedStyle(a);return [cs.fill,cs.color]})()")
-        check('P04 고래 에이전트 번개는 속이 채워져 있다(글자색과 같은 색)', ic[0] not in ('none', '') and ic[0] == ic[1], ic)
+        check('P04 고래 AI 에이전트 번개는 속이 채워져 있다(글자색과 같은 색)', ic[0] not in ('none', '') and ic[0] == ic[1], ic)
         await go(pg, '#/all', 500); gt = await pg.evaluate("[...document.querySelectorAll('#view .fgh')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())"); await go(pg, '#/agent/manage', 600); at = await pg.evaluate("document.querySelector('#view').innerText")
         check('P05 낱말: "바깥 소통" → "대외 협력", "바깥 에이전트" → "외부 에이전트"(화면에 "바깥"이 없다)', any('대외 협력' in x for x in gt) and not any('바깥' in x for x in gt) and '외부 에이전트 연결' in at and '바깥' not in at, {'묶음': gt})
         await go(pg, '#/all', 500); await pg.evaluate("window.scrollTo(0,400)"); await pg.wait_for_timeout(250)

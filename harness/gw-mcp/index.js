@@ -1,5 +1,5 @@
 // 고래웨어 외부 AI 에이전트 문 (MCP + 간단 API). 2026-12-13
-// - 에이전트마다 주소(열쇠)가 다르다: .../functions/v1/gw-mcp/<열쇠>. 열쇠는 고래웨어 "고래 에이전트" 화면에서 만들고 끈다.
+// - 에이전트마다 주소(열쇠)가 다르다: .../functions/v1/gw-mcp/<열쇠>. 열쇠는 고래웨어 "고래 AI 에이전트" 화면에서 만들고 끈다.
 // - 등급 propose(기본): 읽기(할 일·일정·공지·직원 이름·상시 점검) + 제안(사람이 확인 카드를 눌러야 실행).
 // - 등급 work(같이 일하는 동료): 위에 더해, 자기 담당 일을 직접 처리(맡기·시작·메모·완료), 일 만들기, 게시판에 말하기, 배운 것 남기기, 업무 자료 보기.
 //   돈·점주에게 나가는 것·공지 게시·홍보물은 work 등급도 제안으로만 한다.
@@ -109,7 +109,7 @@ async function call(agent, name, args, note, mode) {
     if (n === "gw_list_members") return ok(await rpc("gw_agent_read", { p_agent_id: agent.id, p_what: "members", p: {} }));
     if (n === "gw_proposal_status") return ok(await rpc("gw_agent_read", { p_agent_id: agent.id, p_what: "inbox", p: { id: num(a.id) } }));
     if (DO[n]) {
-      if (!isWork(agent)) return bad("이 연결은 제안만 할 수 있어요. 고래웨어의 고래 에이전트 화면에서 '같이 일하는 동료'로 다시 연결해 주세요.");
+      if (!isWork(agent)) return bad("이 연결은 제안만 할 수 있어요. 고래웨어의 고래 AI 에이전트 화면에서 '같이 일하는 동료'로 다시 연결해 주세요.");
       const p = {};
       for (const k of ["note", "result", "title", "owner", "memo", "body", "channel", "topic", "what", "q"]) if (a[k] != null) p[k] = str(a[k]).slice(0, 4000);
       if (a.id != null) p.id = num(a.id);
@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
       return json({ error: "서버에 잠시 문제가 있어요. 조금 뒤 다시 해 주세요." }, 503);
     }
   }
-  if (!agent) return json({ error: "연결 주소가 맞지 않거나 꺼져 있어요. 고래웨어의 고래 에이전트 화면에서 주소를 다시 만들어 주세요." }, 404);
+  if (!agent) return json({ error: "연결 주소가 맞지 않거나 꺼져 있어요. 고래웨어의 고래 AI 에이전트 화면에서 주소를 다시 만들어 주세요." }, 404);
   const tail = path.endsWith("/tools") ? "/tools" : path.endsWith("/call") ? "/call" : "";
   const mode = /\/watch(\/tools|\/call)?\/?$/.test(path) ? "watch" : /\/work(\/tools|\/call)?\/?$/.test(path) ? "work" : "full";
   const label = mode === "watch" ? "점검 전용(도구 3개)" : mode === "work" ? (isWork(agent) ? `일하는 동료(도구 ${WORKSET.length}개)` : "점검 전용(도구 3개) · 이 연결은 제안만 할 수 있어요") : "전체";

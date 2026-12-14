@@ -152,7 +152,7 @@ reset(KEY, [say([{ type: "text", text: "네, 알겠어요." }])], [{ s: 400, msg
 const a29 = { answer: r.j.answer, old: r.j.useOld, n: ST.claude.length, first: !!ST.claude[0]?.body.output_config, second: !!ST.claude[1]?.body.output_config };
 reset(KEY, [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "한 번 더", who: "김익현" });
 check("G29 effort 칸을 거절당하면 그 칸을 빼고 바로 다시 보내 답하고(예전 함수로 넘기지 않음), 그 뒤로는 처음부터 빼고 보낸다", a29.answer && !a29.old && a29.n === 2 && a29.first && !a29.second && r.j.answer && ST.claude.length === 1 && !ST.claude[0].body.output_config, { ...a29, 다음: !!ST.claude[0].body.output_config });
-// ── 고래 에이전트 모드 (2026-12-14) ──
+// ── 고래 AI 에이전트 모드 (2026-12-14) ──
 const GKEY = [{ name: "AI_GEMINI", value: "gem-test" }], BOTH = [...KEY, ...GKEY];
 const PLAN = { title: "안주 분기별 분석", level: "normal", steps: [{ n: 1, role: "research", title: "안주 판매 조회", task: "안주 분류의 최근 12개월 분기별 판매 수량과 실매출을 조회해 표로 정리", after: [] }, { n: 2, role: "write", title: "추천 정리", task: "1단계 결과로 추천 안주 3개와 이유를 정리", after: [1] }], cannot: "" };
 reset(KEY, [say([{ type: "text", text: "```json\n" + JSON.stringify(PLAN) + "\n```" }])]); r = await call({ mode: "plan", goal: "안주류 분기별 판매 추이와 추천 안주 정리해 줘", who: "김익현" });
@@ -186,7 +186,7 @@ check("A09 AI가 바쁘면(429 연속) 429·busy로 알려 화면이 기다렸�
 reset([]); r = await call({ mode: "plan", goal: "키 없음", who: "김익현" });
 check("A10 AI 열쇠가 하나도 없으면 nokey", r.s === 200 && r.j.nokey === true, r.j);
 reset(GKEY); r = await call({ mode: "done", goal: "안주류 분기별 판매 추이 정리", title: "안주 분기별 분석", who: "김익현", stats: { steps: 2, team: 3, secs: 48.4, did: 3, cards: 1 } });
-check("A11 끝난 일은 AI 없이 업무 기록에 한 줄 남긴다(누가 맡겼는지·단계·고래 수·걸린 시간)", r.s === 200 && r.j.ok && ST.oai.length === 0 && ST.log.length === 1 && ST.log[0].who === "고래 에이전트" && ST.log[0].action === "에이전트 일 끝냄" && ST.log[0].detail === "안주 분기별 분석 · 김익현 맡김 · 2단계 · 고래 3마리 · 48초 · 바로 처리 3건 · 확인 카드 1장", ST.log);
+check("A11 끝난 일은 AI 없이 업무 기록에 한 줄 남긴다(누가 맡겼는지·단계·고래 수·걸린 시간)", r.s === 200 && r.j.ok && ST.oai.length === 0 && ST.log.length === 1 && ST.log[0].who === "고래 AI 에이전트" && ST.log[0].action === "에이전트 일 끝냄" && ST.log[0].detail === "안주 분기별 분석 · 김익현 맡김 · 2단계 · 고래 3마리 · 48초 · 바로 처리 3건 · 확인 카드 1장", ST.log);
 r = await call({ mode: "step", role: "research", goal: "", q: "x" }); const eA = r.s; r = await call({ mode: "plan", goal: "x" }, null);
 check("A12 맡길 일이 비면 400, 로그인 없이는 401(에이전트 모드도 같은 문지기)", eA === 400 && r.s === 401, { eA, s: r.s });
 reset(KEY, [say([{ type: "text", text: "네, 알겠어요." }])]); r = await call({ q: "안녕", who: "김익현" });
