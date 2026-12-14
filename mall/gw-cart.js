@@ -69,24 +69,38 @@
       el.querySelector('[data-gw="again"]').onclick = function(){ st.again = 1; fill(st); };
       return;
     }
-    var bad = [];
-    for (var k = 0; k < items.length; k += 10) {
-      var part = items.slice(k, k + 10);
-      try { await A.AppCommon.addCart('A0000', 'P', part.map(function(i){ return {product_no: i.product_no, variants_code: i.variants_code, quantity: i.quantity}; })); }
-      catch(e) {
-        for (var j = 0; j < part.length; j++) { // 묶음이 실패하면 하나씩 다시 담아 어떤 품목이 안 되는지 찾는다
-          try { await A.AppCommon.addCart('A0000', 'P', [{product_no: part[j].product_no, variants_code: part[j].variants_code, quantity: part[j].quantity}]); }
-          catch(e2) { bad.push(part[j].name); }
-        }
+    // 하나씩 담는다: 고래몰은 실패를 오류로 던지거나 {errors:[...]} 로 돌려주므로 둘 다 실패로 본다
+    var bad = [], why = [];
+    for (var k = 0; k < items.length; k++) {
+      var it = items[k], msg = '';
+      bar('행사 수량을 장바구니에 담는 중이에요… (' + (k + 1) + '/' + items.length + ')');
+      for (var pf = 0; pf < 2; pf++) { // 배송비 결제 방식이 착불(C)로만 된 상품은 한 번 더 시도
+        msg = '';
+        try {
+          var r = await A.AppCommon.addCart('A0000', pf ? 'C' : 'P', [{product_no: it.product_no, variants_code: it.variants_code, quantity: it.quantity}]);
+          if (!r || r.errors || !r.cart) msg = (r && r.errors && r.errors[0] && r.errors[0].message) || 'unknown';
+        } catch(e) { msg = (e && (e.message || e.error)) || 'failed'; }
+        if (!/shipping fee payment method/i.test(msg)) break;
       }
+      if (msg) { bad.push(it.name); why.push(it.name + ': ' + reason(msg)); }
     }
-    if (bad.length === items.length) { bar('장바구니에 담지 못했어요. 잠시 뒤 주문 모으기 링크에서 다시 눌러 주세요.', 'warn'); return; }
+    if (bad.length === items.length) { var mix = why.some(function(w){ return /함께 주문|장바구니 상품|Failed to add/.test(w); });
+      try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} bar(mix ? '장바구니에 함께 주문할 수 없는 다른 상품(비품 등)이 있어서 담지 못했어요. 장바구니의 그 상품을 먼저 주문하거나 지운 뒤, 주문 모으기 링크에서 다시 눌러 주세요. <a href="/order/basket.html" style="color:inherit;font-weight:800;text-decoration:underline">장바구니 보기</a>' : '장바구니에 담지 못했어요(' + esc(why.join(', ')) + '). 본사에도 알렸어요.', 'warn'); return; }
     try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'cart', p_ref: null}); } catch(e) {}
-    var miss = (d.missing || []).map(function(i){ return i.name; }).concat(bad);
+    if (bad.length) { try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} }
+    var miss = (d.missing || []).map(function(i){ return i.name; }).concat(why);
     put({t: st.t, step: 'cart', at: st.at, miss: miss});
     location.href = '/order/basket.html';
   }
 
+  function reason(m){
+    m = String(m);
+    if (/minimum purchase quantity is (\d+)/i.test(m)) return '최소 ' + m.match(/(\d+)/)[1] + '개부터 주문 가능';
+    if (/does not exist|invalid variant/i.test(m)) return '고래몰에 없는 상품이거나 코드가 달라요';
+    if (/sold ?out|품절/i.test(m)) return '품절';
+    if (/Failed to add/i.test(m)) return '장바구니의 다른 상품과 함께 주문할 수 없거나 품절';
+    return m.slice(0, 60);
+  }
   function basketNote(st){
     var m = st.miss && st.miss.length ? '<br><span style="font-weight:500">자동으로 안 담긴 품목: ' + esc(st.miss.join(', ')) + ' (본사가 따로 챙겨요)</span>' : '';
     var el = bar('행사 "바로 주문" 수량을 담았어요. 확인하고 <b>주문하기</b>를 눌러 주세요.' + m + '<button type="button" data-gw="x" aria-label="안내 닫기" style="position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:transparent;color:inherit;font-size:20px">×</button>', 'ok');
