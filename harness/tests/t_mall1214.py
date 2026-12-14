@@ -23,13 +23,18 @@ E2 = {'open': True, 'title': '[검수] 연말 행사', 'period': '12/15~12/31', 
                 {'id': 'i3', 'name': '[검수] 조니워커 200', 'ml': 200, 'pack': 24, 'price': 9000, 'ad': 0, 'mall': True, 'mall_min': 6}]}
 E1 = dict(E2, qty_mode='one', mall_order=False, items=[dict(i, mall=False) for i in E2['items']])
 HQ = {'ok': True, 'qty_mode': 'two', 'mall_order': True,
-      'items': [{'id': 'i1', 'name': '[검수] 테라 캔', 'mall_product_no': 3578, 'mall_variant': 'P0000FHQ000A', 'mall_name': '(W) 99-테라 500ml캔 *24EA', 'mall_state': 'ok', 'mall_min': 1},
+      'items': [{'id': 'i1', 'name': '[검수] 테라 캔', 'limit_qty': 12, 'mall_product_no': 3578, 'mall_variant': 'P0000FHQ000A', 'mall_name': '(W) 99-테라 500ml캔 *24EA', 'mall_state': 'ok', 'mall_min': 1},
                 {'id': 'i2', 'name': '[검수] 연결 안 된 상품', 'mall_product_no': None},
                 {'id': 'i3', 'name': '[검수] 조니워커 200', 'mall_product_no': 7148, 'mall_variant': 'P0000KOY000A', 'mall_name': '(W) 조니워커 레드 200ml', 'mall_state': 'soldout', 'mall_min': 6}],
       'orders': [
         {'store': '[검수] 1호점', 'name': '김', 'tail': None, 'lines': {'i1': 2}, 'est': {'i1': 5}, 'qty': 2, 'amt': 93600, 'at': '2026-12-14T05:00:00Z', 'cart_at': '2026-12-14T05:01:00Z', 'order_at': '2026-12-14T05:03:00Z', 'order_id': '20261214-0000123', 'fail': None, 'sends': 1},
         {'store': '[검수] 2호점', 'name': '이', 'tail': '1234', 'lines': {'i1': 1, 'i3': 6}, 'est': {}, 'qty': 7, 'amt': 100800, 'at': '2026-12-14T05:10:00Z', 'cart_at': '2026-12-14T05:11:00Z', 'order_at': None, 'order_id': None, 'fail': ['[검수] 조니워커 200: 품절'], 'sends': 2},
+        {'store': '한가람', 'name': '정', 'tail': None, 'lines': {'i1': 1}, 'est': {}, 'qty': 1, 'amt': 46800, 'at': '2026-12-14T05:30:00Z', 'cart_at': None, 'order_at': None, 'order_id': None, 'fail': None, 'sends': 1},
         {'store': '[검수] 3호점', 'name': '박', 'tail': None, 'lines': {}, 'est': {'i2': 3}, 'qty': 0, 'amt': 0, 'at': '2026-12-14T05:20:00Z', 'cart_at': None, 'order_at': None, 'order_id': None, 'fail': None, 'sends': 1}]}
+
+PG = {'ok': True, 'title': '[검수] 연말 행사', 'period': '', 'deadline': '2026-12-20', 'responded': 2,
+      'items': [{'id': 'i1', 'name': '[검수] 테라 캔', 'ml': 500, 'price': 46800, 'limit': 12, 'stores': 3, 'hg': 1, 'hq': 0},
+                {'id': 'i3', 'name': '[검수] 조니워커 200', 'ml': 200, 'price': 9000, 'limit': None, 'stores': 6, 'hg': 0, 'hq': 0}]}
 
 async def collect_page(b, path, ev, W=390):
     c = await b.new_context(viewport={'width': W, 'height': 800}, accept_downloads=True); log = []; errs = []
@@ -42,7 +47,8 @@ async def collect_page(b, path, ev, W=390):
             log.append([fn, body])
             out = {'event_get': ev, 'event_submit_v2': {'r': 'ok', 'token': TOK, 'mall_items': 2}, 'event_last_v2': {'lines': {'i1': 3}, 'est': {'i1': 9}},
                    'event_last': {}, 'event_hq_v2': HQ, 'event_hq_with_opinions': {'ok': True, 'orders': []}, 'event_mall_setup': {'ok': True, 'items': 1},
-                   'event_mall_automatch': {'ok': True, 'matched': 1, 'missing': 0},
+                   'event_mall_automatch': {'ok': True, 'matched': 1, 'missing': 0}, 'event_extra_save': {'ok': True, 'qty': 5}, 'event_limit_save': {'ok': True, 'items': 3}, 'event_partner_token': 'c'*32,
+                   'event_partner_get': PG if body.get('p_token') == 'c'*32 else {'ok': False}, 'event_partner_save': {'ok': True, 'qty': 7},
                    'event_mall_search': [{'product_no': 3513, 'code': 'P0000FFD', 'name': '(W) 99-카스 500ml캔 * 24EA', 'supplier': 'OB맥주', 'state': 'ok', 'min': 1},
                                          {'product_no': 64, 'code': 'P00000CM', 'name': '자석케이스', 'supplier': '텍포유', 'state': 'soldout', 'min': 1}]}.get(fn, 'ok' if fn.startswith('event_submit') or fn == 'gw_event_submit' else None)
             return await route.fulfill(status=200, content_type='application/json', body=json.dumps(out, ensure_ascii=False))
@@ -118,14 +124,21 @@ async def main():
         check('A08 화면 오류 없음', not errs, errs); await c.close()
 
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
-        body = await pg.evaluate(FILL, [['#qi1', 0], ['#ei1', 4]])
+        opts = await pg.evaluate("[...document.querySelectorAll('#st option')].map(o=>o.value)")
+        check('A13 점주 링크 매장 목록에는 한가람·본사가 없다(본사 현황에서 넣음)', '한가람' not in opts and '본사' not in opts, opts); await c.close()
+
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
+        body = await pg.evaluate(FILL, [['#ei1', 4]])
         sub = [x for x in log if x[0] == 'event_submit_v2']
         check('A09 추가 예정만 넣어도 보낼 수 있다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1', 0) == 0 and sub[0][1]['p_est'] == {'i1': 4}, sub); await c.close()
 
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
+        await pg.evaluate("(async()=>{const st=document.querySelector('#st');st.value=st.options[2].value;st.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(600)
+        v0 = await pg.evaluate("[document.querySelector('#qi1').value,document.querySelector('#ei1').value]")
+        await pg.evaluate("localStorage.setItem('gwsent:gw-test:[검수] 1호점',JSON.stringify({lines:{i1:3},est:{i1:9}}))")
         await pg.evaluate("(async()=>{const st=document.querySelector('#st');st.value=st.options[1].value;st.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(600)
         v = await pg.evaluate("[document.querySelector('#qi1').value,document.querySelector('#ei1').value]")
-        check('A10 매장을 고르면 전에 보낸 바로 주문·추가 예정을 둘 다 불러온다', v == ['3', '9'] and any(x[0] == 'event_last_v2' for x in log), v); await c.close()
+        check('A10 이 폰에서 보낸 매장만 전에 보낸 수량(두 칸)을 불러오고, 다른 매장 수량은 안 보인다(서버에 묻지 않음)', v == ['3', '9'] and v0 == ['', ''] and not any(x[0].startswith('event_last') for x in log), [v0, v]); await c.close()
 
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E1)
         t = await pg.evaluate('document.body.innerText')
@@ -140,10 +153,11 @@ async def main():
         # ── B. 본사 현황 ──
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test#hq=tok123', E2)
         t = await pg.evaluate('document.body.innerText')
-        check('B01 고래몰 주문 완료/담기만/안 넘어감 숫자', '주문 완료 1곳' in t and '담기만 1곳' in t and '안 넘어감 1곳' in t, t[:300])
+        check('B01 고래몰 주문 완료/담기만/안 넘어감 숫자', '주문 완료 1곳' in t and '담기만 1곳' in t and '안 넘어감 1곳' in t and '가맹점 외(한가람·본사) 1곳' in t, t[:300])
         check('B02 매장별 상태·주문번호·담기 실패 이유가 보인다', '20261214-0000123' in t and '고래몰 담기 실패: [검수] 조니워커 200: 품절' in t and '담기 실패 있음 1곳' in t)
+        check('B12 한가람은 "가맹점 외"로 표시되고 안 보낸 매장 목록에 안 섞인다', '한가람 가맹점 외' in t.replace('\n',' ') and '안 보낸 매장 0곳' in t, t[t.find('안 보낸'):t.find('안 보낸')+40])
         check('B03 품절·연결 안 됨 경고', '고래몰 품절' in t and '고래몰 연결 안 됨' in t and '최소 6개' in t)
-        check('B04 바로 주문·추가 예정 합계', '바로 주문 9병' in t and '추가 예정 8병' in t, t[:120])
+        check('B04 바로 주문·추가 예정 합계', '바로 주문 10병' in t and '추가 예정 8병' in t, t[:120])
         await pg.evaluate("[...document.querySelectorAll('.mapr button')][1].click()"); await pg.wait_for_timeout(500)
         t2 = await pg.evaluate("document.querySelector('#mpi2').innerText")
         check('B05 상품 고르기: 고래몰 검색 결과에 공급사·코드·품절 표시', '카스' in t2 and 'P0000FFD' in t2 and '품절' in t2, t2)
@@ -158,8 +172,33 @@ async def main():
         async with pg.expect_download() as d:
             await pg.evaluate("csv2()")
         dl = await d.value; csv = open(await dl.path(), encoding='utf-8-sig').read()
-        check('B09 엑셀(CSV)에 매장별 바로/추가 예정 칸과 고래몰 상태 줄', '[검수] 1호점 바로' in csv and '[검수] 1호점 추가예정' in csv and '주문 완료 20261214-0000123' in csv and '담기만' in csv, csv[:300])
+        check('B09 엑셀(CSV)에 가맹점·한가람·본사·총 발주량 칸, 매장별 바로/추가 예정, 고래몰 상태 줄', '가맹점 바로 주문,한가람,본사,총 발주량' in csv and '가맹점 외(고래몰 아님)' in csv and '[검수] 1호점 바로' in csv and '[검수] 1호점 추가예정' in csv and '주문 완료 20261214-0000123' in csv and '담기만' in csv, csv[:300])
+        t = await pg.evaluate("document.querySelector('#total').innerText")
+        check('B13 총 발주량 = 가맹점 + 한가람 + 본사', '총 발주량 10병' in t and '가맹점 바로 주문 9 + 한가람 1 + 본사 0' in t, t[:200])
+        await pg.fill('.xq[data-x="본사"][data-i="i1"]', '5'); await pg.click('#xsave'); await pg.wait_for_timeout(700)
+        s_ = [x for x in log if x[0] == 'event_extra_save']
+        check('B14 가맹점 외 추가 발주 저장: 바뀐 곳(본사)만 본사 열쇠로 저장', len(s_) == 1 and s_[0][1]['p_store'] == '본사' and s_[0][1]['p_lines']['i1'] == 5 and s_[0][1]['p_token'] == 'tok123', s_)
+        t = await pg.evaluate("document.querySelector('#total').innerText")
+        check('B15 총 발주량 표에 광선비 한도와 부족분', '12 8병 부족' in t.replace('\t',' '), t[:300])
+        await pg.fill('.lq[data-i="i3"]', '20'); await pg.click('#xsave'); await pg.wait_for_timeout(700)
+        s_ = [x for x in log if x[0] == 'event_limit_save']
+        check('B16 한도 수량을 바꾸면 저장 요청(본사 열쇠)', s_ and {'id': 'i3', 'limit': '20'} in s_[-1][1]['p_items'] and s_[-1][1]['p_token'] == 'tok123', s_[-1:])
+        await pg.evaluate("document.querySelector('#hglink').click()"); await pg.wait_for_timeout(500)
+        hl = await pg.evaluate('window.__hglink||""')
+        check('B17 한가람 링크 복사: 한가람 열쇠(#hg=)로 된 링크', hl.endswith('collect.html?e=gw-test#hg=' + 'c'*32) and 'tok123' not in hl, hl)
         check('B10 화면 오류 없음', not errs, errs); await c.close()
+
+        # ── D. 한가람 링크 ──
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test#hg=' + 'c'*32, E2)
+        t = await pg.evaluate('document.body.innerText')
+        check('D01 한가람 화면: 품목별 가맹점·본사·한도·부족분과 한가람 칸만, 매장별 상세 없음', '한가람' in t and '총 발주 10병' in t and '8병 부족' in t and '[검수] 1호점' not in t and len(await pg.query_selector_all('.hq_')) == 2 and not any(x[0] in ('event_hq_v2', 'event_get') for x in log), [t[:300], [x[0] for x in log]])
+        await pg.fill('.hq_[data-i="i3"]', '4'); await pg.click('#hgsave'); await pg.wait_for_timeout(800)
+        s_ = [x for x in log if x[0] == 'event_partner_save']
+        check('D02 한가람 수량 저장: 한가람 열쇠로, 넣은 수량 그대로', s_ and s_[0][1]['p_token'] == 'c'*32 and s_[0][1]['p_lines'] == {'i1': 1, 'i3': 4}, s_)
+        check('D03 화면 오류 없음', not errs, errs); await c.close()
+        c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test#hg=' + 'd'*32, E2)
+        t = await pg.evaluate('document.body.innerText')
+        check('D04 틀린 한가람 열쇠는 열리지 않는다', '열 수 없어요' in t, t[:80]); await c.close()
 
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test#hq=tok123', E1)
         t = await pg.evaluate('document.body.innerText')
