@@ -52,7 +52,7 @@ const SENT='gwsent:'; // 이 폰에서 보낸 적 있는 매장만 전에 보낸
 const sentGet=st=>{try{return JSON.parse(localStorage.getItem(SENT+SLUG+':'+st)||'null')}catch(e){return null}},sentPut=(st,v)=>{try{localStorage.setItem(SENT+SLUG+':'+st,JSON.stringify(v))}catch(e){}};
 const OPINIONS=true;
 let E=null,qty={},est={},state='idle',err='',note='',opinion='',mallTok=null;
-const MALL_URL='https://whalebeerfactory.cafe24.com/';
+const MALL_URL='https://whalebeermall.com/'; // 점주들이 로그인해 쓰는 주소(카페24 기본 주소와 로그인이 따로임)
 const pimg=i=>/^https:\/\/jvzegpgnuolevutfgirt\.supabase\.co\/storage\/v1\/object\/public\/gw-photos\//.test(i.img||'')?`<img class="pimg" src="${esc(i.img)}" alt="${esc(i.name)} 사진" decoding="async" onerror="this.remove()">`:'';
 const TWO=()=>E&&E.qty_mode==='two',MALL=()=>E&&E.mall_order===true,NEW=()=>TWO()||MALL();
 async function boot(){
@@ -123,7 +123,7 @@ async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl'
   catch(e){err='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 입력한 수량은 그대로 있어요.'}
   state='idle';refresh()}
 function drawDone2(store,t){const L=E.items.filter(i=>(qty[i.id]||0)>0||(TWO()&&(est[i.id]||0)>0));const off=E.items.filter(i=>(qty[i.id]||0)>0&&!i.mall);
-  const ex=EXTRA.includes(String(store).trim()),go=mallTok&&!ex&&E.items.some(i=>i.mall&&(qty[i.id]||0)>0)?MALL_URL+'?gwo='+mallTok:''; // 한가람(유통)·본사 몫은 고래몰 주문이 아니라 거래처 총 발주량에 들어감
+  const ex=EXTRA.includes(String(store).trim()),go=mallTok&&!ex&&E.items.some(i=>i.mall&&(qty[i.id]||0)>0)?MALL_URL+'?gwo='+mallTok+'#gwo='+mallTok:''; // 한가람(유통)·본사 몫은 고래몰 주문이 아니라 거래처 총 발주량에 들어감
   $('#app').innerHTML=`<div class="head"><h1>${go?'이제 고래몰에서 주문해 주세요':'수량을 보냈어요'}</h1><p>${esc(store)} · 바로 주문 ${t.q}병 · ${won(t.a)}${TWO()?` · 추가 예정 ${t.e}병`:''}</p></div>
   <div class="sec">${go?`<div class="msg ok" style="margin:0">본사에 수량이 전달됐어요. 아래 버튼을 누르면 고래몰 장바구니에 <b>바로 주문</b> 수량이 담겨요. 고래몰에서 <b>주문하기</b>만 누르면 끝나요.</div>
   <p class="note" style="margin-top:12px;font-weight:700;color:#1F1E1D">고래몰에 로그인한 상태에서 누르면 바로 장바구니에 담겨요.</p>

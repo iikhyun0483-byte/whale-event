@@ -56,7 +56,7 @@ async def collect_page(b, path, ev, W=390):
     await c.route('**/*supabase.co/**', h); await c.route('**/cdn.jsdelivr.net/**', lambda r: r.abort())
     async def mallnav(route):
         log.append(('NAV', route.request.url)); await route.fulfill(status=204, body='')
-    await c.route('https://whalebeerfactory.cafe24.com/**', mallnav)
+    await c.route('https://whalebeermall.com/**', mallnav)
     pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     await pg.goto(ROOT + path); await pg.wait_for_timeout(900)
     return c, pg, log, errs
@@ -119,10 +119,10 @@ async def main():
         sub = [x for x in log if x[0] == 'event_submit_v2']
         check('A04 보내기 요청 1번, 바로 주문/추가 예정이 따로 간다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1') == 2 and sub[0][1]['p_est'] == {'i1': 5, 'i2': 3}, sub)
         btn = await pg.query_selector('#mallgo'); href = await btn.get_attribute('href') if btn else ''
-        check('A05 보낸 뒤 "고래몰에서 바로 주문하기" 버튼이 열쇠를 달고 고래몰로 간다', href == 'https://whalebeerfactory.cafe24.com/?gwo=' + TOK and '로그인한 상태에서 누르면' in body, href)
+        check('A05 보낸 뒤 "고래몰에서 바로 주문하기" 버튼이 열쇠를 달고 고래몰로 간다', href == 'https://whalebeermall.com/?gwo=' + TOK + '#gwo=' + TOK and '로그인한 상태에서 누르면' in body, href)
         lbl = await pg.evaluate('window.__btn'); nav = [x[1] for x in log if x[0] == 'NAV']
         check('A05b 보내기 버튼 이름이 "본사에 보내고 고래몰에서 바로 주문하기"', lbl.strip() == '본사에 보내고 고래몰에서 바로 주문하기', lbl)
-        check('A05c 보내면 따로 안 눌러도 고래몰(열쇠 단 주소)로 바로 넘어간다', nav == ['https://whalebeerfactory.cafe24.com/?gwo=' + TOK], nav)
+        check('A05c 보내면 따로 안 눌러도 고래몰(열쇠 단 주소)로 바로 넘어간다', nav == ['https://whalebeermall.com/?gwo=' + TOK], nav)
         check('A06 보낸 화면 표에 바로 주문·추가 예정이 같이 나온다', '추가 예정' in body and '5병' in body, body[:300])
         await pg.evaluate("document.querySelector('.btn2').click()"); await pg.wait_for_timeout(300)
         v = await pg.evaluate("[document.querySelector('#qi1').value,document.querySelector('#ei1').value,document.querySelector('#nm').value]")
@@ -242,6 +242,11 @@ async def main():
         c, pg, errs = await mall(b, 'https://mall.test/intro/member.html?returnUrl=%2F%3Fgwo%3D' + TOK, srv, login=False, wait=800)
         st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))"); t = await pg.evaluate('document.body.innerText')
         check('C08 회원 안내 화면(returnUrl)에서도 열쇠를 기억하고 로그인 안내', st and st['t'] == TOK and st['step'] == 'new' and '로그인하면' in t and pg.url.find('/intro/member.html') > 0, st); await c.close()
+
+        srv = {'event_mall_cart': CART}
+        c, pg, errs = await mall(b, 'https://mall.test/intro/member.html?returnUrl=%2Findex.html#gwo=' + TOK, srv, login=False, wait=800)
+        st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))"); t = await pg.evaluate('document.body.innerText')
+        check('C08b 로그인 안 된 점주: 고래몰이 주소의 열쇠(?gwo)를 지우고 회원 안내로 보내도, 주소 뒤 #gwo 로 열쇠를 기억하고 로그인 안내', st and st['t'] == TOK and st['step'] == 'new' and '로그인하면' in t, st); await c.close()
 
         srv = {'event_mall_cart': CART}
         c, pg, errs = await mall(b, 'https://mall.test/index.html', srv, ls={'t': TOK, 'step': 'new', 'at': 0}, wait=500)

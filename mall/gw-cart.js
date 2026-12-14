@@ -19,7 +19,7 @@
 
   // 1) 열쇠 찾기: 주소의 gwo, 또는 로그인 화면 returnUrl 안의 gwo
   function findTok(){
-    var q = new URLSearchParams(location.search), t = q.get('gwo');
+    var q = new URLSearchParams(location.search), t = q.get('gwo') || (location.hash.match(/[#&]gwo=([a-f0-9]{36})/) || [])[1];
     if (!t) { var ru = q.get('returnUrl') || q.get('return_url') || ''; var m = decodeURIComponent(ru).match(/[?&]gwo=([a-f0-9]{36})/); if (m) t = m[1]; }
     return t && TOK.test(t) ? t : null;
   }
@@ -27,8 +27,8 @@
   if (t) {
     var cur = get();
     if (!cur || cur.t !== t || cur.step === 'order') put({t:t, step:'new', at:Date.now()});
-    if (!onLogin && new URLSearchParams(location.search).get('gwo')) {
-      var u = new URL(location.href); u.searchParams.delete('gwo'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (!onLogin && (new URLSearchParams(location.search).get('gwo') || /gwo=/.test(location.hash))) {
+      var u = new URL(location.href); u.searchParams.delete('gwo'); history.replaceState(null, '', u.pathname + u.search + (/gwo=/.test(u.hash) ? '' : u.hash));
     }
   }
 
