@@ -268,12 +268,34 @@ const gwSessSet=x=>{try{x?sessionStorage.setItem(GW_SESS,JSON.stringify(x)):sess
 Object.defineProperty(H,'Authorization',{get(){const x=gwSess();return'Bearer '+(x&&x.access_token||KEY)},enumerable:true,configurable:true});
 let gwReadyRes;const GW_READY=new Promise(r=>gwReadyRes=r);
 /* 로그인 전에는 본사 서버에 아무 요청도 보내지 않는다. 로그인이 끝나면 로그인 정보를 붙여 보낸다 */
-{const f0=window.fetch;window.fetch=async(u,o)=>{if(/\/(rest|functions)\/v1\//.test(String(u))&&!gwSess()){await GW_READY;if(o&&o.headers&&!(o.headers instanceof Headers)&&String(o.headers.Authorization||'').endsWith(KEY))o={...o,headers:{...o.headers,Authorization:H.Authorization}}}return f0(u,o)}}
-async function gwToken(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||j.error||('로그인 오류 '+r.status));
-  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||''};gwSessSet(x);gwRefreshLater();return x}
-let GW_RT=null;function gwRefreshLater(){clearTimeout(GW_RT);const x=gwSess();if(!x)return;const ms=Math.max(30e3,x.expires_at-Date.now()-120e3);GW_RT=setTimeout(async()=>{const y=gwSess();if(!y)return;try{await gwToken({refresh_token:y.refresh_token},'refresh_token');if(window.GW_RTCLI)GW_RTCLI.realtime.setAuth(gwSess().access_token)}catch(e){gwSessSet(null);location.reload()}},ms)}
+/* 2026-12-14: 로그인 표가 만료된 채로 요청하던 문제 고침. 컴퓨터가 잠들거나 탭이 뒤에 있으면 갱신 시계가 늦게 돌아서, 깨어날 때 옛 표로 보낸 요청이 한꺼번에 거절(401)됐다.
+   이제 요청 직전에 표가 곧 끝나면 먼저 새 표를 받고(한 번에 하나만), 그래도 거절되면 새 표로 한 번 더 보낸다. 서버가 잠깐 아파서 갱신이 실패하면 바로 내보내지 않고 다시 해 본다 */
+const GW_TOKS=new Set();{const x=gwSess();if(x&&x.access_token)GW_TOKS.add(x.access_token)}
+let GW_REF=null;
+function gwFresh(force){const x=gwSess();if(!x||!x.refresh_token)return Promise.resolve(x);if(!force&&x.expires_at-Date.now()>90e3)return Promise.resolve(x);
+  if(!GW_REF)GW_REF=(async()=>{for(let i=0;i<3;i++){const y=gwSess();if(!y)return null;if(!force&&y.expires_at-Date.now()>90e3)return y;
+      try{return await gwToken({refresh_token:y.refresh_token},'refresh_token')}catch(e){if(e.status&&e.status>=400&&e.status<500&&e.status!==429){gwSessSet(null);location.reload();return null}await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+    return gwSess()})().finally(()=>{GW_REF=null});
+  return GW_REF}
+{const f0=window.fetch;
+  const fix=(o,noSess)=>{if(!o||!o.headers||o.headers instanceof Headers)return o;const a=String(o.headers.Authorization||'');const t=a.replace(/^Bearer /,'');const cur=H.Authorization;
+    if(a!==cur&&(GW_TOKS.has(t)||(noSess&&t===KEY)))return{...o,headers:{...o.headers,Authorization:cur}};return o};
+  window.fetch=async(u,o)=>{if(!/\/(rest|functions)\/v1\//.test(String(u)))return f0(u,o);
+    const noSess=!gwSess();if(noSess)await GW_READY;
+    try{await gwFresh()}catch(e){}
+    const o1=fix(o,noSess);let r=await f0(u,o1);
+    if(r.status===401&&gwSess()&&!(o1&&o1.body&&typeof o1.body!=='string'&&!(o1.body instanceof FormData)&&!(o1.body instanceof Blob))){
+      const why=await r.clone().text().catch(()=>'');
+      if(/jwt|token/i.test(why)){try{await gwFresh(true)}catch(e){}const o2=fix(o1,false);if(o2!==o1)r=await f0(u,o2)}}
+    return r}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)gwFresh().then(()=>gwRefreshLater()).catch(()=>{})});
+window.addEventListener('online',()=>gwFresh().then(()=>gwRefreshLater()).catch(()=>{}));
+async function gwToken(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error_description||j.msg||j.error||('로그인 오류 '+r.status));e.status=r.status;throw e}
+  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(gwSess()||{}).email||''};gwSessSet(x);GW_TOKS.add(x.access_token);gwRefreshLater();
+  try{if(window.GW_RTCLI)window.GW_RTCLI.realtime.setAuth(x.access_token)}catch(e){}return x}
+let GW_RT=null;function gwRefreshLater(){clearTimeout(GW_RT);const x=gwSess();if(!x)return;const ms=Math.max(30e3,x.expires_at-Date.now()-120e3);GW_RT=setTimeout(async()=>{if(!gwSess())return;try{await gwFresh(true)}catch(e){}gwRefreshLater()},ms)}
 async function gwAuth(){let x=gwSess();if(x&&x.expires_at-Date.now()>60e3){gwRefreshLater();gwReadyRes();return x}
-  if(x&&x.refresh_token){try{const y=await gwToken({refresh_token:x.refresh_token},'refresh_token');gwReadyRes();return y}catch(e){gwSessSet(null)}}
+  if(x&&x.refresh_token){for(let i=0;i<3;i++){try{const y=await gwToken({refresh_token:x.refresh_token},'refresh_token');gwReadyRes();return y}catch(e){if(!(e.status>=500||!e.status||e.status===429))break;await new Promise(r=>setTimeout(r,1500*(i+1)))}}gwSessSet(null)}
   return new Promise(done=>{const m=document.createElement('div');m.className='gw-login';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','gwlT');
     m.innerHTML=`<form class="gw-login-box" novalidate><img src="ds/brand/gw-face-96.png" alt="" width="64" height="64"><h1 id="gwlT">고래웨어</h1><p>고래맥주창고 본사 AI 통합업무 프로그램이에요. 들어가려면 로그인해 주세요.</p>
       <label for="gwlId">아이디</label><input class="field" id="gwlId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>

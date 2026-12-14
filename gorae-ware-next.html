@@ -605,9 +605,31 @@ window.addEventListener('unhandledrejection',e=>{const m=String((e.reason&&e.rea
 const sess=()=>{try{return JSON.parse(sessionStorage.getItem('gw_sess')||'null')}catch{return null}};
 const sessSet=x=>{try{x?sessionStorage.setItem('gw_sess',JSON.stringify(x)):sessionStorage.removeItem('gw_sess')}catch{}};
 let RT=null,CLI=null;
-async function token(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||('로그인 오류 '+r.status));
-  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||''};sessSet(x);refreshLater();return x}
-function refreshLater(){clearTimeout(RT);const x=sess();if(!x)return;RT=setTimeout(async()=>{const y=sess();if(!y)return;try{await token({refresh_token:y.refresh_token},'refresh_token');if(CLI)CLI.realtime.setAuth()}catch{sessSet(null);location.reload()}},Math.max(30e3,x.expires_at-Date.now()-120e3))}
+async function token(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error_description||j.msg||('로그인 오류 '+r.status));e.status=r.status;throw e}
+  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(+j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(sess()||{}).email||''};sessSet(x);TOKS.add(x.access_token);refreshLater();try{if(CLI)CLI.realtime.setAuth()}catch{}return x}
+/* 2026-12-14: 컴퓨터가 잠들거나 탭이 뒤에 있으면 갱신 시계가 늦어 옛 로그인 표로 요청이 거절(401)되던 문제 고침.
+   요청 직전에 표가 곧 끝나면 먼저 새 표를 받고(한 번에 하나만), 거절되면 새 표로 한 번 더 보낸다. 서버가 잠깐 아파 갱신이 실패하면 바로 내보내지 않고 다시 해 본다 */
+const TOKS=new Set();{const x=sess();if(x&&x.access_token)TOKS.add(x.access_token)}
+let REF=null;
+function fresh(force){const x=sess();if(!x||!x.refresh_token)return Promise.resolve(x);if(!force&&x.expires_at-Date.now()>90e3)return Promise.resolve(x);
+  if(!REF)REF=(async()=>{for(let i=0;i<3;i++){const y=sess();if(!y)return null;if(!force&&y.expires_at-Date.now()>90e3)return y;
+      try{return await token({refresh_token:y.refresh_token},'refresh_token')}catch(e){if(e.status&&e.status>=400&&e.status<500&&e.status!==429){sessSet(null);location.reload();return null}await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+    return sess()})().finally(()=>{REF=null});
+  return REF}
+window.gwFresh=fresh;
+function refreshLater(){clearTimeout(RT);const x=sess();if(!x)return;RT=setTimeout(async()=>{if(!sess())return;try{await fresh(true)}catch{}refreshLater()},Math.max(30e3,x.expires_at-Date.now()-120e3))}
+{const f0=window.fetch;
+  const fix=o=>{if(!o||!o.headers||o.headers instanceof Headers)return o;const a=String(o.headers.Authorization||'');const t=a.replace(/^Bearer /,'');const x=sess();
+    if(x&&x.access_token&&t!==x.access_token&&TOKS.has(t))return{...o,headers:{...o.headers,Authorization:'Bearer '+x.access_token}};return o};
+  window.fetch=async(u,o)=>{if(!/\/(rest|functions)\/v1\//.test(String(u))||!sess())return f0(u,o);
+    try{await fresh()}catch{}
+    const o1=fix(o);let r=await f0(u,o1);
+    if(r.status===401&&sess()&&!(o1&&o1.body&&typeof o1.body!=='string'&&!(o1.body instanceof FormData)&&!(o1.body instanceof Blob))){
+      const why=await r.clone().text().catch(()=>'');
+      if(/jwt|token/i.test(why)){try{await fresh(true)}catch{}const o2=fix(o1);if(o2!==o1)r=await f0(u,o2)}}
+    return r}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh().then(()=>refreshLater()).catch(()=>{})});
+window.addEventListener('online',()=>fresh().then(()=>refreshLater()).catch(()=>{}));
 const HD=()=>({apikey:KEY,Authorization:'Bearer '+sess().access_token});
 async function rest(path){const r=await fetch(SB+'/rest/v1/'+path,{headers:HD()});if(!r.ok)throw Error('서버 응답 '+r.status);return r.json()}
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});const j=await r.json().catch(()=>null);if(!r.ok){const e=Error((j&&(j.message||j.error))||('서버 응답 '+r.status));e.status=r.status;e.code=j&&j.code;throw e}return j}
@@ -2038,8 +2060,8 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const id=$('lid')
   if(!id){er.textContent='아이디를 적어 주세요.';$('lid').focus();return}if(!pw){er.textContent='비밀번호를 적어 주세요.';$('lpw').focus();return}
   b.disabled=true;b.textContent='확인하는 중';try{await token({email:id.includes('@')?id:id+'@goraeware.kr',password:pw},'password');$('lpw').value='';await start()}
   catch(err){er.textContent=/invalid|credentials/i.test(err.message)?'아이디 또는 비밀번호가 맞지 않아요.':'로그인하지 못했어요. '+err.message}b.disabled=false;b.textContent='로그인하고 오늘 할 일 보기'});
-(async()=>{let x=sess();if(x&&x.expires_at-Date.now()<60e3&&x.refresh_token){try{x=await token({refresh_token:x.refresh_token},'refresh_token')}catch{sessSet(null);x=null}}
-  if(x&&x.access_token)start();else{$('landing').hidden=false;$('lid').focus()}})();
+(async()=>{let x=sess();if(x&&x.expires_at-Date.now()<60e3&&x.refresh_token){x=await fresh(true).catch(()=>null);if(x&&x.expires_at-Date.now()<0){sessSet(null);x=null}}
+  if(x&&x.access_token){refreshLater();start()}else{$('landing').hidden=false;$('lid').focus()}})(); /* 2026-12-14: 이미 로그인한 채로 들어오면 갱신 시계를 안 켜서 1시간 뒤 모든 요청이 거절되던 문제 고침 */
 </script>
 <script>/* 새 판 알림: 운영에 새 판이 올라오면 위에 띠를 띄움 (2026-12-13) */
 (()=>{const F=[location.pathname.split('/').pop()||'gorae-ware.html','ds/tokens.css','ds/components.css'],V={};let shown=false;
