@@ -180,4 +180,7 @@
 - [끝·시험] harness/gw-gorae-flow/test.mjs 31, harness/tests/t_stream1214.py 24. 전체 묶음 실행기(/tmp/p16/run_all.sh)에 t_stream1214·t_agent1214·t_ctxchip1214·t_npclose1214 넣음
 - [확인 방법] 로그인 없이 실제 답 받아 보기: DB 에서 x-flow-test 머리말(AI 키로 "flow-selftest" 를 서명한 값)을 붙여 {"mode":"selftest","stream":true,"n":0 또는 1} 로 부름(하루 30번까지)
 - [남음] Claude 로 답할 때의 흐르는 답(gw-gorae2): 잔액이 들어와 실제로 확인할 수 있을 때 같은 줄 모양으로 붙임
+- [끝] 흐르는 답 화면 커밋 ad02ef6 push·운영 반영(15:12). 로컬 470 / 470, 운영 427 / 427, 멈춤 0. 실제 브라우저로 운영 서버 흐름 시험 받기 OK(간격 295~311ms)
+- [기다림] 켜기: gw_settings 에 ai_stream = on (지금 비어 있음 = 꺼짐). 원격 작업 안전장치가 운영 설정을 바꾸는 것을 막아, 사용자 승인을 받고 켬. 켠 뒤 볼 것: gw_ai_log 새 줄, 함수 기록(gw-gorae-flow POST 200), 오류 자동 보고
+- [끄는 법] update gw_settings set value='off' where key='ai_stream'
 
