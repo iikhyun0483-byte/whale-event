@@ -198,7 +198,7 @@ async def main():
             await pg.click('#right [data-act=rhide]'); await pg.wait_for_timeout(500); after = await pg.evaluate(inview)
             check(f'A06 {W} 오른쪽 패널을 열고 닫을 수 있다', (not before) and mid and (not after), {'전': before, '연뒤': mid, '닫은뒤': after})
             bad = []
-            for h in ('#/home', '#/c/order', '#/c/product', '#/c/store', '#/c/etc', '#/c/urgent', '#/cal', '#/day/' + TD, '#/board', '#/files', '#/contacts', '#/notes', '#/help', '#/all', '#/agent'):
+            for h in ('#/home', '#/c/order', '#/c/product', '#/c/store', '#/c/etc', '#/c/urgent', '#/cal', '#/day/' + TD, '#/board', '#/files', '#/contacts', '#/notes', '#/help', '#/all', '#/agent', '#/agent/manage'):
                 await go(pg, h, 450); sw = await pg.evaluate(OVER)
                 if sw[0] > sw[1] + 1: bad.append([h, sw])
             check(f'A07 {W} 화면 15곳에서 오류·가로 넘침 없음(190자 제목·담당 없는 일·꺾쇠 글자 포함)', not errs and not bad, {'errs': errs[:3], 'bad': bad}); await c.close()
@@ -463,7 +463,7 @@ async def main():
 
         # ── O 바깥 에이전트 연결 ──
         seed = {'inbox': [{'id': 7, 'agent_name': '[검수] 듀엣', 'tool': 'gw_card_task', 'args': {'what': '[검수] 에이전트가 올린 일'}, 'note': '', 'status': '대기', 'created_at': TD + 'T00:00:00Z'}]}
-        c, pg, errs, st = await page(b, 1440, 900, st=seed, path='#/agent')
+        c, pg, errs, st = await page(b, 1440, 900, st=seed, path='#/agent/manage')
         await pg.wait_for_timeout(600)
         a = await pg.evaluate("({side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',txt:document.querySelector('#view').innerText,special:getComputedStyle(document.querySelector('#side .nav.agent')).backgroundColor!==getComputedStyle(document.querySelector('#side a[href=\"#/board\"]')).backgroundColor})")
         await pg.fill('#agN', '[검수] 새 에이전트'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agU'); url = await pg.input_value('#agU'); await pg.click('#ag2'); await pg.wait_for_timeout(300)
@@ -476,7 +476,7 @@ async def main():
         early = [v for v in st['calls'][n0:] if v.startswith(WRITES) or v == 'gw_agent_inbox_decide']
         await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop(),f=m.querySelector('form');const b=f.querySelector('button.primary,button:not([type=button])');b.click()})()"); await pg.wait_for_timeout(1200)
         dec = st.get('decided', []); wr = [v for v in st['calls'][n0:] if v in ('gw_save_task', 'gw_request_create')]
-        await go(pg, '#/agent', 900)
+        await go(pg, '#/agent/manage', 900)
         hs = await pg.evaluate("(()=>{const e=document.querySelector('#agh');return e?e.innerText:''})()")
         check('O03 처리한 제안은 에이전트 화면에 시간순 기록으로 남는다(누가·무엇을·완료)', '제안 처리 기록' in hs and '[검수] 듀엣' in hs and '완료' in hs, hs[:90])
         check('O02 에이전트 제안은 카드로 열릴 뿐이고(그 전에는 서버에 쓰지 않음), 사람이 누르면 실행되고 제안은 "완료"로 돌려준다', cd['hash'] == '#/home' and cd['form'] and '에이전트가 올린 일' in cd['val'] and cd['src'] == '[검수] 듀엣' and cd['inbox'] == 7 and not early and len(wr) == 1 and len(dec) == 1 and dec[0]['p']['status'] == '완료' and dec[0]['p_id'] == 7 and not errs, {'카드': cd, '먼저쓴것': early, '실행': wr, '돌려줌': dec[:1], 'errs': errs[:2]}); await c.close()
@@ -524,7 +524,7 @@ async def main():
         r = await pg.evaluate("(()=>{const m=[...document.querySelectorAll('#view .msg.in')].pop();return{card:!!m&&!!m.querySelector('form'),val:m?[...m.querySelectorAll('input,textarea')].map(e=>e.value).join('|'):'',bad:GW_AGENT.propose('gw_없는도구',{}).ok}})()")
         wrote = [x for x in st['calls'][n0:] if x.startswith(WRITES)]
         check('I02 에이전트 제안은 확인 카드로만 올라오고 사람이 누르기 전에는 서버에 아무것도 쓰지 않는다', pr.get('ok') and pr.get('card') and r['card'] and '에이전트가 제안한 일' in r['val'] and r['bad'] is False and not wrote, {'제안': pr, '쓴요청': wrote})
-        await go(pg, '#/agent')
+        await go(pg, '#/agent/manage')
         a = await pg.evaluate("(()=>({h2:document.querySelector('#view h2').innerText,tiles:document.querySelectorAll('#view .stat3 > *').length,tools:document.querySelectorAll('#view .agrid .arow').length,want:Object.keys(KIND).length+Object.keys(ACTX).length,wait:document.querySelector('#view .stat3 b').innerText,side:(document.querySelector('#side a[href=\"#/agent\"] .cnt')||{}).innerText||'',off:document.querySelector('#agc').innerText,form:!!document.querySelector('#agN')}))()")
         check('I04 고래 에이전트 화면: 맡길 수 있는 일 전부(카드 정의 수와 같음)·기다리는 카드 수·바깥 에이전트 연결 칸', a['h2'] == '고래 에이전트' and a['tiles'] == 3 and a['tools'] == a['want'] and a['want'] >= 20 and a['wait'] == '1' and a['side'] == '1' and 'MCP' in a['off'] and a['form'], {k: v for k, v in a.items() if k != 'off'})
         n1 = len(st['calls']); await pg.click('#view .agrid .arow[data-n=notice]'); await pg.wait_for_timeout(500)
@@ -614,7 +614,7 @@ async def main():
         await pg.fill('#right form.evq input[name=line]', '내일 오후 3시 [검수] 접은 메뉴 일정'); await pg.click('#right form.evq button'); await pg.wait_for_timeout(700)
         sent = [x for x in st['calls'] if x == 'gw_event_save']
         hid = {}
-        for h_ in ('#/c/order', '#/cal', '#/day/' + TD, '#/board', '#/contacts', '#/help', '#/files', '#/agent'):
+        for h_ in ('#/c/order', '#/cal', '#/day/' + TD, '#/board', '#/contacts', '#/help', '#/files', '#/agent', '#/agent/manage'):
             await go(pg, h_, 500); z = await pg.evaluate("[...document.querySelectorAll('#view .grow, #right .grow')].filter(e=>getComputedStyle(e).display==='none'||e.getBoundingClientRect().width<40).map(e=>e.name||e.id||e.placeholder||e.className)")
             if z: hid[h_] = z
         check('P01 1512 왼쪽 메뉴를 접은 상태: 오른쪽 "일정 한 줄로 넣기"에 적는 칸이 보이고(폭 120px 이상) 실제로 넣어진다. 다른 화면의 넓은 입력 칸도 하나도 숨지 않는다', len(r1) == 1 and r1[0][0] >= 120 and r1[0][2] != 'none' and len(sent) == 1 and not hid and not errs, {'칸': r1, '보낸 일정': len(sent), '숨은 칸': hid, 'errs': errs[:2]})
@@ -626,7 +626,7 @@ async def main():
         check('P03 "3만 달러면 얼마" 같은 환율 물음은 AI를 부르지 않고 받은 값으로 바로 답하고, 기준 날짜와 실제 은행 값과 다르다는 말을 붙인다', '39,765,000원' in ans and '12.11' in ans and '은행' in ans and len(st['asks']) == n0, {'답': ans[:200], 'AI 호출': len(st['asks']) - n0})
         ic = await pg.evaluate("(()=>{const a=document.querySelector('.side .nav.agent svg');const cs=getComputedStyle(a);return [cs.fill,cs.color]})()")
         check('P04 고래 에이전트 번개는 속이 채워져 있다(글자색과 같은 색)', ic[0] not in ('none', '') and ic[0] == ic[1], ic)
-        await go(pg, '#/all', 500); gt = await pg.evaluate("[...document.querySelectorAll('#view .fgh')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())"); await go(pg, '#/agent', 600); at = await pg.evaluate("document.querySelector('#view').innerText")
+        await go(pg, '#/all', 500); gt = await pg.evaluate("[...document.querySelectorAll('#view .fgh')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())"); await go(pg, '#/agent/manage', 600); at = await pg.evaluate("document.querySelector('#view').innerText")
         check('P05 낱말: "바깥 소통" → "대외 협력", "바깥 에이전트" → "외부 에이전트"(화면에 "바깥"이 없다)', any('대외 협력' in x for x in gt) and not any('바깥' in x for x in gt) and '외부 에이전트 연결' in at and '바깥' not in at, {'묶음': gt})
         await go(pg, '#/all', 500); await pg.evaluate("window.scrollTo(0,400)"); await pg.wait_for_timeout(250)
         tb = await pg.evaluate("getComputedStyle(document.querySelector('.top')).backgroundColor"); await c.close()
@@ -668,7 +668,7 @@ async def main():
         v0 = await pg.evaluate("({q:document.getElementById('q').value,utt:window.__utt.length,rec:!!REC})")
         check('R06 말로 주고받기 끔(기본): 말해도 저절로 보내지 않고 입력칸에 글만 들어간다. 답을 저절로 읽지도 않는다', len(st['asks']) == 0 and v0['q'].strip() == '할 일 알려줘' and v0['utt'] == 0 and v0['rec'] and not errs, {'AI 호출': len(st['asks']), **v0}); await c.close()
         # 점검 전용 주소
-        c, pg, errs, st = await page(b, 1440, 900, path='#/agent'); await pg.wait_for_timeout(500)
+        c, pg, errs, st = await page(b, 1440, 900, path='#/agent/manage'); await pg.wait_for_timeout(500)
         await pg.fill('#agN', '[검수] 밤 점검'); await pg.select_option('#agL', 'propose'); await pg.click('#view form[data-form=agentnew] button'); await pg.wait_for_selector('#agW')
         ad = await pg.evaluate("({u:document.getElementById('agU').value,w:document.getElementById('agW').value,t:document.querySelector('#dlg .dlg').innerText.replace(/\\s+/g,' ')})")
         check('R07 "제안만"으로 만들면 연결 주소 창에 점검 전용 주소(주소 끝 /watch)가 같이 나오고 복사 단추가 있다', ad['w'] == ad['u'] + '/watch' and st['agent_new'][-1].get('level') == 'propose' and '/functions/v1/gw-mcp/gwa_' in ad['u'] and '점검 전용 주소 복사' in ad['t'] and not errs, {'주소 끝': ad['w'][-12:], '글': ad['t'][:120]})

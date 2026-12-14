@@ -69,7 +69,7 @@ SCAN = r"""(min)=>{const vis=e=>{const r=e.getBoundingClientRect(),s=getComputed
  const forms=[...document.querySelectorAll('form')].filter(vis).filter(f=>![...f.querySelectorAll('button:not([type=button]),input[type=submit]')].some(vis)).map(f=>f.dataset.form||f.id||f.className);
  const tiny=[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]),select,textarea')].filter(vis).filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).map(lab);
  return {small,hints,forms,tiny,over:document.documentElement.scrollWidth-innerWidth}}"""
-ROUTES = ['#/home', '#/c/order', '#/c/event', '#/c/product', '#/c/store', '#/c/money', '#/c/dev', '#/c/notice', '#/c/urgent', '#/c/etc', '#/cal', '#/day/' + TD, '#/all', '#/agent', '#/board', '#/files', '#/contacts', '#/help', '#/notes']
+ROUTES = ['#/home', '#/c/order', '#/c/event', '#/c/product', '#/c/store', '#/c/money', '#/c/dev', '#/c/notice', '#/c/urgent', '#/c/etc', '#/cal', '#/day/' + TD, '#/all', '#/agent', '#/agent/manage', '#/board', '#/files', '#/contacts', '#/help', '#/notes']
 
 async def main():
     async with async_playwright() as p:
@@ -132,11 +132,11 @@ async def main():
             await (await pg.query_selector('#view [data-act=evdel]')).tap(); await pg.wait_for_timeout(350); await pg.touchscreen.tap(8, 8); await pg.wait_for_timeout(350); e3 = await S(pg); n2 = len([x for x in st['calls'] if x == 'gw_event_hide'])
             check('K13 지울까요 창: 뒤로가기·바깥 누르기는 "그만두기"와 같다(지우지 않음). 화면은 그대로', e1['dlg'] and ev and not e2['dlg'] and e2['h'] == '#/day/' + TD and n1 == n0 and not e3['dlg'] and n2 == n0, {'열림': e1['dlg'], '그만두기 보임': ev, '뒤로 뒤': e2, '지우기 요청 수': [n0, n1, n2]})
         else: check('K13 지울까요 창', False, '일정 지우기 단추를 찾지 못함')
-        await nav(pg, '#/agent', 700); await pg.fill('#agN', '[검수] 휴대폰 점검'); await tap(pg, '#view form[data-form=agentnew] button', 600); a1 = await S(pg); await pg.touchscreen.tap(8, 8); await pg.wait_for_timeout(350); a2 = await S(pg); av = await pg.is_visible('#ag2'); await back(pg); a3 = await S(pg)
-        check('K14 연결 주소 창(한 번만 보여 줌): 바깥을 눌러도 닫히지 않고, "닫기" 단추와 뒤로가기로만 닫힌다', a1['dlg'] and a2['dlg'] and av and not a3['dlg'] and a3['h'] == '#/agent', {'열림': a1['dlg'], '바깥 뒤': a2['dlg'], '닫기 보임': av, '뒤로 뒤': a3})
+        await nav(pg, '#/agent/manage', 700); await pg.fill('#agN', '[검수] 휴대폰 점검'); await tap(pg, '#view form[data-form=agentnew] button', 600); a1 = await S(pg); await pg.touchscreen.tap(8, 8); await pg.wait_for_timeout(350); a2 = await S(pg); av = await pg.is_visible('#ag2'); await back(pg); a3 = await S(pg)
+        check('K14 연결 주소 창(한 번만 보여 줌): 바깥을 눌러도 닫히지 않고, "닫기" 단추와 뒤로가기로만 닫힌다', a1['dlg'] and a2['dlg'] and av and not a3['dlg'] and a3['h'] == '#/agent/manage', {'열림': a1['dlg'], '바깥 뒤': a2['dlg'], '닫기 보임': av, '뒤로 뒤': a3})
         await pg.evaluate("void pickMe()"); await pg.wait_for_timeout(350); k1 = await S(pg); await back(pg); k2 = await S(pg); ok_alive = alive(pg)
         await tap(pg, '#dlg [data-pm]', 500); k3 = await S(pg); await back(pg); k4 = await S(pg)
-        check('K15 이름 고르기 창(꼭 골라야 함): 뒤로가기를 눌러도 창이 남고 앱을 나가지 않는다. 고른 뒤에는 뒤로 한 번에 이전 화면', k1['dlg'] and k2['dlg'] and ok_alive and k2['h'] == '#/agent' and not k3['dlg'] and not k3['top'] and k4['h'] == '#/day/' + TD and not errs, {'뒤로 뒤': k2, '고른 뒤': k3, '마지막': k4['h'], 'errs': errs[:2]})
+        check('K15 이름 고르기 창(꼭 골라야 함): 뒤로가기를 눌러도 창이 남고 앱을 나가지 않는다. 고른 뒤에는 뒤로 한 번에 이전 화면', k1['dlg'] and k2['dlg'] and ok_alive and k2['h'] == '#/agent/manage' and not k3['dlg'] and not k3['top'] and k4['h'] == '#/day/' + TD and not errs, {'뒤로 뒤': k2, '고른 뒤': k3, '마지막': k4['h'], 'errs': errs[:2]})
         await nav(pg, '#/home'); await tap(pg, '#plusBtn'); m1 = await S(pg); await back(pg); m2 = await S(pg)
         check('K16 + 메뉴(파일·사진): 뒤로가기로 메뉴만 닫힌다', m1['pm'] and not m2['pm'] and m2['h'] == '#/home' and alive(pg), {'열림': m1, '뒤로 뒤': m2})
         await c.close()

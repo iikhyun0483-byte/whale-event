@@ -24,7 +24,7 @@ async def main16():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'] + ([f'--proxy-server={P}', '--proxy-bypass-list=127.0.0.1'] if P else []))
         RPC = {'gw_order_flags': FL, 'gw_morning': MO, 'gw_wx_regions': WR, 'gw_kpi_agent': AK, 'gw_fx_live': FXL, 'gw_biz_status': BZ}
         # ── 고래 에이전트 화면 ──
-        c, pg, errs, st = await page(b, 1440, 900, path='#/agent', st={'rpc': dict(RPC)}, wx=True, fx=True); await pg.wait_for_timeout(1500)
+        c, pg, errs, st = await page(b, 1440, 900, path='#/agent/manage', st={'rpc': dict(RPC)}, wx=True, fx=True); await pg.wait_for_timeout(1500)
         a = await pg.evaluate("({all:document.querySelector('#view').innerText,h:(document.querySelector('#view .h h2')||{}).innerText||'',p:!!document.querySelector('#view .h p'),k:(document.querySelector('#agk')||{}).innerText||''})")
         check('N01 고래 에이전트 화면에서 "말로 시키면…" 문구가 없어졌다(제목은 그대로, 맡길 수 있는 일 목록도 그대로)', a['h'] == '고래 에이전트' and '말로 시키면' not in a['all'] and '혼자 실행하는 일은 없어요' not in a['all'] and not a['p'] and '맡길 수 있는 일' in a['all'], {'제목': a['h'], '설명 줄': a['p']})
         check('N02 에이전트가 끝낸 일이 서버 기록대로 쌓여 보인다(누적·에이전트별 건수·평균 시간, 기준선이 없으면 없다고 적음)', '누적 3건' in a['k'] and 'AI · [검수] 듀엣' in a['k'] and '끝낸 일 3건' in a['k'] and '평균 4.5분' in a['k'] and '기준선이 아직 없어요' in a['k'], a['k'][:200])
@@ -82,7 +82,7 @@ async def main16():
         await c.close()
         # ── 외부 에이전트의 홍보물 제안 ──
         seedst = {'rpc': dict(RPC), 'inbox': [{'id': 9, 'agent_name': '[검수] 듀엣', 'tool': 'gw_promo', 'args': {'title': '[검수] 비 오는 날 정종', 'sub': '어묵탕이 기다려요', 'why': '강원 12시간 비 17mm'}, 'note': '', 'status': '대기', 'created_at': TD + 'T00:00:00Z'}]}
-        c, pg, errs, st = await page(b, 1440, 900, path='#/agent', st=seedst); await pg.wait_for_timeout(1500)
+        c, pg, errs, st = await page(b, 1440, 900, path='#/agent/manage', st=seedst); await pg.wait_for_timeout(1500)
         ib = await pg.evaluate("(()=>{const r=[...document.querySelectorAll('#view .arow')].find(e=>e.querySelector('[data-act=inboxopen]'));return r?{t:r.innerText,btn:r.querySelector('[data-act=inboxopen]').innerText}:{}})()")
         await pg.evaluate("(()=>{const o=Storage.prototype.setItem;window.__seed='';Storage.prototype.setItem=function(k,v){if(k==='gw_promo_seed')window.__seed=v;return o.call(this,k,v)}})()")
         await pg.click('#view [data-act=inboxopen]'); await pg.wait_for_timeout(900)
