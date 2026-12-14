@@ -1241,9 +1241,10 @@ const rOpts=()=>D.routines.map(r=>[String(r.id),r.title+' · '+r.cadence]),catOp
 const TK=id=>D.tasks.find(t=>String(t.id)===String(id));
 const tSave=(t,ch)=>rpc('gw_save_task',{p:{id:t.id,title:t.title,owner:t.owner,due:t.due,memo:t.memo,status:t.status,...ch,who:ME}});
 const parseItems=s=>String(s||'').replace(/\\n/g,'\n').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*[\/|]\s*/),n=x=>(x||'').replace(/[^\d]/g,''),u=(re)=>(l.match(re)||[])[1];
+  const adm=l.match(/\s*(?:광고\s*선전비|광선비)\s*[:：]?\s*([\d,]+)\s*원?/),ad=adm?n(adm[1]):'';if(adm)l=l.replace(adm[0],' ').trim();
   const ml=u(/(\d+)\s*ml/i),pack=u(/(\d+)\s*(?:개입|병입|입|ea|EA|개)\b/)||u(/(\d+)\s*(?:개입|병입|입)/),price=u(/([\d,]{3,})\s*원/);
-  if(ml||pack||price)return{name:(p[0]||'').replace(/\s*\d+\s*ml/i,'').replace(/\s*\d+\s*(개입|병입|입)/,'').replace(/\s*[\d,]+\s*원/,'').trim()||p[0].trim(),ml:ml||'',pack:pack||'',price:n(price)};
-  return{name:(p[0]||'').trim(),ml:n(p[1]),pack:n(p[2]),price:n(p[3])}});
+  if(ml||pack||price)return{name:(l.split(/\s*[\/|]\s*/)[0]||'').replace(/\s*\d+\s*ml/i,'').replace(/\s*\d+\s*(개입|병입|입)/,'').replace(/\s*[\d,]+\s*원/,'').trim()||p[0].trim(),ml:ml||'',pack:pack||'',price:n(price),ad};
+  return{name:(p[0]||'').trim(),ml:n(p[1]),pack:n(p[2]),price:n(p[3]),ad:n(p[4])}});
 const reqUndo=(v,r)=>rpc('gw_request_answer',{p_id:r.id,p_action:'취소',p_reason:'보낸 사람이 되돌림',p_who:ME});
 // 상황별 고래 그림: 업무마다 장면 1장, 고래가 하는 일마다 장면 1장(모두 같은 캐릭터)
 const CIMG={order:'work-order',event:'work-event',product:'work-product',store:'work-store',money:'work-money',dev:'work-dev',notice:'work-notice',urgent:'work-urgent'};
@@ -1265,11 +1266,11 @@ const ACTX={
   run:async v=>{const t=TK(v.task_id),prev=t.owner;await tSave(t,{owner:v.owner});return{msg:full(v.owner)+'님께 넘겼어요 · '+t.title,prev}},undo:(v,r)=>tSave(TK(v.task_id),{owner:r.prev})},
  due:{name:'기한 바꾸기',f:[['task_id','할 일','sel',tOpts(false)],['due','새 기한','date']],need:['task_id','due'],primary:'기한 바꾸기',reload:['tasks','log'],check:v=>TK(v.task_id)?'':'그 할 일을 찾지 못했어요',
   run:async v=>{const t=TK(v.task_id),prev=t.due||'';await tSave(t,{due:v.due});return{msg:'기한을 '+md(v.due)+'로 바꿨어요',prev}},undo:(v,r)=>tSave(TK(v.task_id),{due:r.prev||null})},
- collect_new:{name:'주문 모으기 시작',f:[['title','이름','text'],['deadline','마감','date'],['period','기간·안내 (있으면)','text'],['items','상품 (한 줄에 하나 · 가격은 한 병 값)','area']],need:['title','deadline','items'],primary:'주문 모으기 시작 (점주 링크 만들기)',reload:['camps','log'],
-  check:v=>{const it=parseItems(v.items);return !it.length?'상품을 한 줄 이상 적어 주세요':it.length>80?'상품은 80개까지예요':it.some(x=>!x.name)?'상품명이 빈 줄이 있어요':v.deadline<today()?'마감이 오늘보다 앞이에요':''},
+ collect_new:{name:'주문 모으기 시작',f:[['title','이름','text'],['deadline','마감','date'],['period','기간·안내 (있으면 · 60자까지)','text'],['items','상품 (한 줄에 하나 · 가격은 한 병 값 · 광선비 있으면 "광선비 5,000원")','area']],need:['title','deadline','items'],primary:'주문 모으기 시작 (점주 링크 만들기)',reload:['camps','log'],
+  check:v=>{const it=parseItems(v.items);return !it.length?'상품을 한 줄 이상 적어 주세요':it.length>80?'상품은 80개까지예요':it.some(x=>!x.name)?'상품명이 빈 줄이 있어요':String(v.period||'').length>60?'기간·안내는 60자까지예요':v.deadline<today()?'마감이 오늘보다 앞이에요':''},
   ask:v=>`"${v.title}" 주문 모으기를 시작하면 가맹점 전체가 수량을 보낼 수 있는 링크가 만들어져요. 열까요?`,
-  run:async v=>{const r=await rpc('gw_create_campaign',{p:{title:v.title,period:v.period||'',deadline:v.deadline,items:parseItems(v.items),who:ME}});let mm='';
-    try{await rpc('event_mall_setup',{p_slug:r.slug,p_token:r.token,p:{qty_mode:'two',mall_order:true}});const m=await rpc('event_mall_automatch',{p_slug:r.slug,p_token:r.token});if(m&&m.ok)mm=' · 고래몰 상품 연결 '+m.matched+'개'+(m.missing?', 못 찾은 '+m.missing+'개는 본사 현황에서 골라 주세요':'')}catch(e){mm=' · 고래몰 연결은 본사 현황에서 해 주세요'}
+  run:async v=>{const items=parseItems(v.items),ph=await evPhotos(items);const r=await rpc('gw_create_campaign',{p:{title:v.title,period:(v.period||'').slice(0,60),deadline:v.deadline,items,who:ME}});let mm=ph?' · 상품 사진 '+ph+'장':'';
+    try{await rpc('event_mall_setup',{p_slug:r.slug,p_token:r.token,p:{qty_mode:'two',mall_order:true}});const m=await rpc('event_mall_automatch',{p_slug:r.slug,p_token:r.token});if(m&&m.ok)mm+=' · 고래몰 상품 연결 '+m.matched+'개'+(m.missing?', 못 찾은 '+m.missing+'개는 본사 현황에서 골라 주세요':'')}catch(e){mm+=' · 고래몰 연결은 본사 현황에서 해 주세요'}
     return{slug:r.slug,link:new URL('collect.html?e='+r.slug,location.href).href,msg:'주문 모으기를 시작했어요. 점주에게 링크를 보내 주세요'+mm}},
   undo:(v,r)=>rpc('gw_set_campaign_open',{p_slug:r.slug,p_open:false,p_who:ME}),undoLabel:'주문 모으기 취소',undoAsk:'이 주문 모으기를 취소할까요? 점주 링크가 닫혀서 점주가 더는 수량을 보낼 수 없어요.'},
  collect_close:{name:'모으기 마감',f:[['slug','주문 모으기','sel',cOpts]],need:['slug'],primary:'모으기 마감하기',reload:['camps','settings','log'],check:v=>D.camps.some(c=>c.slug===v.slug)?'':'그 주문 모으기를 찾지 못했어요',
@@ -1546,7 +1547,11 @@ async function fxLive(){try{const j=await rpc('gw_fx_live');FXL=j&&+j.usd>0&&+j.
 async function nowLoad(){if(NOW.busy)return;NOW.busy=true;try{const [o,c,r,fl]=await Promise.all([rpc('gw_overview'),rpc('gw_ceo_metrics'),rpc('gw_event_rates').catch(()=>null),rpc('gw_order_flags').catch(()=>null)]);NOW={at:Date.now(),o:o||{},c:c||{},r,fl,err:'',busy:false}}catch(e){NOW={at:Date.now(),o:null,c:null,r:NOW.r,fl:NOW.fl,err:String(e&&e.message||e),busy:false}}if(parse().p==='now')draw(true)}
 setInterval(()=>{if(parse().p==='now'&&!document.hidden&&Date.now()-NOW.at>30000)nowLoad()},10000);
 async function askGorae(q,opt){if(BUSY)return;if(!(opt&&opt.ai)&&/^\s*(지금\s*)?현황(판)?\s*(을|좀)?\s*(보여\s*줘|알려\s*줘|열어\s*줘|보기)?\s*[.!?]?\s*$/.test(String(q||''))){nav('#/now');return}if(!(opt&&opt.ai)&&/^\s*아침\s*한\s*장\s*(을|좀)?\s*(보여\s*줘|알려\s*줘|열어\s*줘|보기)?\s*[.!?]?\s*$/.test(String(q||''))){nav('#/morning');return}if(!(opt&&opt.ai)&&/^\s*지역\s*날씨(\s*별)?(\s*홍보)?(\s*묶음)?\s*(보여\s*줘|알려\s*줘|열어\s*줘|보기)?\s*[.!?]?\s*$/.test(String(q||''))){nav('#/wxpromo');return}const ctx=(opt&&opt.ctx)||'',from=ctx&&/^#\/[a-z]/.test(location.hash)?location.hash:'',rule=parseRule(q);
-  if(rule){CHAT.push({role:'user',text:q,ctx,from});const c=newCard(rule.type,rule.v);CHAT.push({role:'gorae',text:KIND[rule.type].name+' 요청으로 알아들었어요. 칸을 확인하고 보내 주세요.',action:c});if(parse().p!=='home')nav('#/home');else draw();return}
+  const recentF=CHAT.slice(-6).some(m=>m.role==='user'&&m.files&&m.files.length);
+  if(rule&&rule.type==='collect'&&!recentF){CHAT.push({role:'user',text:q,ctx,from});const a=newAct('collect_new',{title:rule.v.product?rule.v.product.replace(/\s*(을|를)$/,'')+' 주문 모으기':'',deadline:'',period:'',items:''});
+    CHAT.push({role:'gorae',text:'행사 원본 파일(워드·엑셀·PDF)이 있으면 아래 + 로 올리고 "주문 모으기 만들어 줘"라고 해 주세요. 파일 속 상품·가격·광선비·사진을 읽어서 채워 드려요. 직접 적어도 돼요. 눌러야 점주 링크가 만들어져요.',acts:a?[a]:[]});if(parse().p!=='home')nav('#/home');else draw();return}
+  {const lk=String(q).match(/https?:\/\/[^\s]+/g)||[];if(lk.length&&lk.every(u=>!/^https?:\/\/(iikhyun0483-byte\.github\.io|jvzegpgnuolevutfgirt\.supabase\.co)\//.test(u))){CHAT.push({role:'user',text:q,ctx,from});CHAT.push({role:'gorae',text:'링크 속 내용은 고래가 열어 볼 수 없어요(claude.ai 같은 링크는 열어야 내용이 나오는 화면이라 글자를 가져올 수 없어요). 원본 파일(워드·엑셀·PDF·사진)을 아래 + 로 올려 주시면 바로 읽어요.',local:true});if(parse().p!=='home')nav('#/home');else draw();return}}
+  if(rule&&!(rule.type==='collect'&&recentF)){CHAT.push({role:'user',text:q,ctx,from});const c=newCard(rule.type,rule.v);CHAT.push({role:'gorae',text:KIND[rule.type].name+' 요청으로 알아들었어요. 칸을 확인하고 보내 주세요.',action:c});if(parse().p!=='home')nav('#/home');else draw();return}
   {const fa=fxAnswer(q);if(fa){CHAT.push({role:'user',text:q,ctx,from});CHAT.push({role:'gorae',text:fa,local:true,used:['환율']});if(parse().p!=='home')nav('#/home');else draw();queueSave();return}}
   {const bz=!(opt&&opt.ai)&&String(q).match(/사업자[^0-9]{0,14}(\d{3})[- ]?(\d{2})[- ]?(\d{5})(?!\d)/);if(bz){CHAT.push({role:'user',text:q,ctx,from});const bw={role:'gorae',text:'국세청에 물어보는 중이에요',wait:true};CHAT.push(bw);if(parse().p!=='home')nav('#/home');else draw();
     try{const r=await rpc('gw_biz_status',{p_no:bz[1]+bz[2]+bz[3]});if(!r||r.err)throw Error((r&&r.err)||'조회하지 못했어요');bw.text=`사업자등록번호 ${r.no}\n상태: ${r.state}${r.tax_type?'\n과세 유형: '+r.tax_type:''}${r.closed_on?'\n폐업일: '+r.closed_on:''}\n${r.at}에 국세청에 조회한 값이에요.`;bw.srcs=['국세청 사업자등록 상태조회']}catch(e){bw.text='사업자 상태를 조회하지 못했어요. '+(e&&e.message||'');bw.err=true}
@@ -1985,9 +1990,34 @@ function planLive(P){document.querySelectorAll('#view [data-act="area"]').forEac
 let PT=null,PSAVING=0;function planSave(now){clearTimeout(PT);const s=$('psave');if(s)s.textContent='저장하는 중…';PT=setTimeout(async()=>{PSAVING=Date.now();try{await rpc('gw_plan_save',{p_plan:myPlan()});const s=$('psave');if(s)s.textContent='저장했어요 · '+hm(Date.now())}catch(e){const s=$('psave');if(s)s.textContent='저장하지 못했어요. '+e.message}},now?0:700)}
 // ── 자료 올리기: 끌어다 놓기 · 붙여 넣기 · 파일 고르기 ──
 const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(Error('읽기 도구를 받지 못했어요'));document.head.appendChild(e)});
+// 워드(docx) 읽기: 글자는 문단·표 순서대로(표는 칸을 ' | '로), 표 줄에 든 사진은 그 줄 이름과 짝지어 둔다(주문 모으기 상품 사진으로 씀)
+const DOCIMG=[];const nkey=t=>String(t||'').toLowerCase().replace(/[\s()\[\]·.,_\-]/g,'');
+async function docxRead(f){await loadJs('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');const z=await JSZip.loadAsync(await f.arrayBuffer()),X=s=>new DOMParser().parseFromString(s,'application/xml');
+  const doc=X(await z.file('word/document.xml').async('string')),relF=z.file('word/_rels/document.xml.rels'),rel={};if(relF)[...X(await relF.async('string')).getElementsByTagName('Relationship')].forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',tx=n=>[...n.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('').replace(/　/g,' ').trim(),kids=(n,l)=>[...n.childNodes].filter(c=>c.namespaceURI===W&&c.localName===l);
+  const emb=n=>[...n.getElementsByTagName('*')].filter(e=>e.localName==='blip').map(e=>e.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed')).filter(Boolean);
+  const out=[],rows=[],body=doc.getElementsByTagNameNS(W,'body')[0];let pic=0;
+  for(const el of body?[...body.childNodes]:[]){if(el.namespaceURI!==W)continue;
+    if(el.localName==='p'){const t=tx(el);if(t)out.push(t);continue}
+    if(el.localName!=='tbl')continue;const head=[],prev=[];
+    for(const tr of kids(el,'tr')){const cells=kids(tr,'tc'),vals=cells.map(tx),ids=emb(tr);if(!head.length&&vals.some(Boolean)&&!ids.length){vals.forEach((v,i)=>head[i]=v);out.push(vals.join(' | '));continue}
+      vals.forEach((v,i)=>{if(!v&&/brand|브랜드|제조사|구분/i.test(head[i]||'')&&prev[i])vals[i]=prev[i];if(vals[i])prev[i]=vals[i]});
+      if(!vals.some(Boolean)&&!ids.length)continue;
+      if(ids.length&&rel[ids[0]]){const path='word/'+rel[ids[0]].replace(/^\/?word\//,'').replace(/^\.\//,''),zf=z.file(path);if(zf){const ext=(path.match(/\.(png|jpe?g|webp|gif)$/i)||[,''])[1].toLowerCase(),type=ext==='png'?'image/png':ext==='webp'?'image/webp':'image/jpeg';
+        const key=nkey(vals.filter(v=>v&&!/^[\d,.\s원%]+$/.test(v)).join(''));if(key){rows.push({key,blob:new Blob([await zf.async('arraybuffer')],{type})});pic++}}}
+      out.push((ids.length?'[사진] ':'')+vals.join(' | '))}}
+  return{text:out.join('\n')+(pic?`\n(표 안 상품 사진 ${pic}장 — 주문 모으기를 만들면 같은 줄 상품에 사진이 붙어요)`:''),rows}}
+// 주문 모으기 상품마다 올린 워드 파일 표에서 같은 이름 줄의 사진을 찾아 공개 사진함에 올리고 img 주소를 붙인다. 못 찾으면 사진 없이 만든다.
+async function evPhotos(items){if(!DOCIMG.length)return 0;const dir=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let n=0;
+  for(let i=0;i<items.length;i++){const k=nkey(items[i].name);if(!k)continue;let hit=DOCIMG.find(r=>r.key===k);
+    if(!hit){const c=DOCIMG.filter(r=>r.key.includes(k)||k.includes(r.key)).sort((a,b)=>Math.abs(a.key.length-k.length)-Math.abs(b.key.length-k.length));if(c.length&&(c.length===1||Math.abs(c[0].key.length-k.length)<Math.abs(c[1].key.length-k.length)))hit=c[0]}
+    if(!hit)continue;try{const small=await shrink(hit.blob,800),body=small?await (await fetch(small)).blob():hit.blob,path=`h/ev/${dir}/${i+1}.jpg`;
+      const r=await fetch(SB+'/storage/v1/object/gw-photos/'+path,{method:'POST',headers:{...HD(),'Content-Type':body.type||'image/jpeg','x-upsert':'false'},body});if(r.ok){items[i].img=SB+'/storage/v1/object/public/gw-photos/'+path;n++}}catch(e){}}
+  return n}
 async function fileText(f,ext){try{ // 파일 안 글자를 뽑아 두면 고래가 자료보관함 내용을 찾아 답할 수 있다
   if(/^text\//.test(f.type)||['.txt','.csv','.tsv','.md','.json'].includes(ext))return (await f.text()).slice(0,300000);
   if(['.xlsx','.xls'].includes(ext)){await loadJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>'['+n+']\n'+XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n').slice(0,300000)}
+  if(ext==='.docx'){const d=await docxRead(f);if(d.rows.length)DOCIMG.unshift(...d.rows.map(r=>({...r,file:f.name||''})));DOCIMG.length=Math.min(DOCIMG.length,120);return d.text.slice(0,300000)}
   if(ext==='.pdf'){await loadJs('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,60)&&t.length<300000;i++){const c=await (await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t.slice(0,300000)}
  }catch(e){}return ''}
 async function uploadOne(f){const name=f.name||('붙여 넣은 파일'+(f.type&&f.type.includes('/')?'.'+f.type.split('/')[1]:'')),ext=((name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=`${today()}/${Date.now()}-${Math.random().toString(36).slice(2,8)}${ext}`;

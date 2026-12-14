@@ -27,7 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;b
 :focus-visible{outline:3px solid #1F1E1D;outline-offset:2px}
 .ord{border-top:1px solid #E7E5E1;padding:14px 0}.ord:first-of-type{border-top:0;padding-top:0}.oh b{display:block;font-size:16px;font-weight:800}.oh span{display:block;font-size:13px;color:#5A6474;margin:2px 0 6px}.tot td{font-weight:800;border-bottom:0}.who{display:block;font-size:12px;color:#5A6474;margin-top:2px}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.miss span{font-size:13px;padding:6px 10px;border-radius:8px;background:#F2F4F7}em.warn{font-style:normal;font-weight:700;color:#B4541A}
-.row2{display:block}.row2 .info{margin-bottom:8px}.duo{display:flex;gap:10px;flex-wrap:wrap}.duo>div{flex:1;min-width:150px}.duo small{display:block;font-size:13px;font-weight:700;color:#4A5568;margin-bottom:4px}.duo small i{font-style:normal;font-weight:500;color:#5A6474}
+.row2{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:12px}.row2 .info{margin-bottom:8px}.row2 .duo{flex-basis:100%}.pimg{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#F5F4EF;flex:none}.duo{display:flex;gap:10px;flex-wrap:wrap}.duo>div{flex:1;min-width:150px}.duo small{display:block;font-size:13px;font-weight:700;color:#4A5568;margin-bottom:4px}.duo small i{font-style:normal;font-weight:500;color:#5A6474}
 .malltag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#F0EFEC;color:#4A4946;margin-top:4px}
 .mallbtn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:12px;background:#1F1E1D;color:#fff;font-size:17px;font-weight:800;text-decoration:none;margin-top:12px}
 .mst{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}.mst.done{background:#E5F5EC;color:#14532D}.mst.cart{background:#FFF1E0;color:#7A3E00}.mst.none{background:#F0EFEC;color:#4A4946}
@@ -53,6 +53,7 @@ const sentGet=st=>{try{return JSON.parse(localStorage.getItem(SENT+SLUG+':'+st)|
 const OPINIONS=true;
 let E=null,qty={},est={},state='idle',err='',note='',opinion='',mallTok=null;
 const MALL_URL='https://whalebeerfactory.cafe24.com/';
+const pimg=i=>/^https:\/\/jvzegpgnuolevutfgirt\.supabase\.co\/storage\/v1\/object\/public\/gw-photos\//.test(i.img||'')?`<img class="pimg" src="${esc(i.img)}" alt="${esc(i.name)} 사진" loading="lazy" onerror="this.remove()">`:'';
 const TWO=()=>E&&E.qty_mode==='two',MALL=()=>E&&E.mall_order===true,NEW=()=>TWO()||MALL();
 async function boot(){
   if(HG&&!HQ)return partner();
@@ -80,9 +81,9 @@ function draw(){
   <div id="nt"></div></div>
   <div class="sec"><h2>행사 품목 ${E.items.length}개</h2><p class="note">수량은 병(낱개)으로 넣어요. 가격도 한 병 값이에요(VAT 포함).</p>
   ${TWO()?`<div class="msg info2" style="margin:10px 0 0"><b>바로 주문</b>: 지금 주문할 수량이에요.${MALL()?' 보내면 고래몰 장바구니에 바로 담을 수 있어요.':''}<br><b>추가 예정</b>: 행사 기간에 더 필요할 것 같은 수량이에요. 주문은 아니고 본사가 준비하는 데 써요.</div>`:''}
-  ${TWO()?E.items.map(i=>`<div class="row row2" id="r${i.id}"><div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml · ':''}1병 ${won(i.price)}${i.pack?' · 박스 '+i.pack+'병 들이':''}</span>${+i.ad?`<span>광고선전비 1병 ${won(i.ad)}</span>`:''}${MALL()&&!i.mall?'<span class="malltag">고래몰 담기 안 됨 · 본사가 따로 챙겨요</span>':''}${MALL()&&i.mall&&i.mall_min?'<span class="malltag">고래몰은 '+i.mall_min+'병부터 주문돼요</span>':''}</div>
+  ${TWO()?E.items.map(i=>`<div class="row row2" id="r${i.id}">${pimg(i)}<div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml · ':''}1병 ${won(i.price)}${i.pack?' · 박스 '+i.pack+'병 들이':''}</span>${+i.ad?`<span>광고선전비 1병 ${won(i.ad)}</span>`:''}${MALL()&&!i.mall?'<span class="malltag">고래몰 담기 안 됨 · 본사가 따로 챙겨요</span>':''}${MALL()&&i.mall&&i.mall_min?'<span class="malltag">고래몰은 '+i.mall_min+'병부터 주문돼요</span>':''}</div>
   <div class="duo"><div><small>바로 주문</small><div class="st"><button aria-label="${esc(i.name)} 바로 주문 1병 빼기" onclick="add('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 바로 주문 수량" inputmode="numeric" id="q${i.id}" placeholder="0" oninput="setq('${i.id}',this.value)"><button aria-label="${esc(i.name)} 바로 주문 1병 더하기" onclick="add('${i.id}',1)">+</button></div></div>
-  <div><small>추가 예정 <i>(주문 아님)</i></small><div class="st"><button aria-label="${esc(i.name)} 추가 예정 1병 빼기" onclick="adde('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 추가 예정 수량" inputmode="numeric" id="e${i.id}" placeholder="0" oninput="sete('${i.id}',this.value)"><button aria-label="${esc(i.name)} 추가 예정 1병 더하기" onclick="adde('${i.id}',1)">+</button></div></div></div></div>`).join(''):E.items.map(i=>`<div class="row" id="r${i.id}"><div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml · ':''}1병 ${won(i.price)}${i.pack?' · 박스 '+i.pack+'병 들이':''}</span>${+i.ad?`<span>광고선전비 1병 ${won(i.ad)}</span>`:''}</div>
+  <div><small>추가 예정 <i>(주문 아님)</i></small><div class="st"><button aria-label="${esc(i.name)} 추가 예정 1병 빼기" onclick="adde('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 추가 예정 수량" inputmode="numeric" id="e${i.id}" placeholder="0" oninput="sete('${i.id}',this.value)"><button aria-label="${esc(i.name)} 추가 예정 1병 더하기" onclick="adde('${i.id}',1)">+</button></div></div></div></div>`).join(''):E.items.map(i=>`<div class="row" id="r${i.id}">${pimg(i)}<div class="info"><b>${esc(i.name)}</b><span>${i.ml?i.ml+'ml · ':''}1병 ${won(i.price)}${i.pack?' · 박스 '+i.pack+'병 들이':''}</span>${+i.ad?`<span>광고선전비 1병 ${won(i.ad)}</span>`:''}</div>
   <div class="st"><button aria-label="${esc(i.name)} 1병 빼기" onclick="add('${i.id}',-1)">−</button><input aria-label="${esc(i.name)} 수량" inputmode="numeric" id="q${i.id}" placeholder="0" oninput="setq('${i.id}',this.value)"><button aria-label="${esc(i.name)} 1병 더하기" onclick="add('${i.id}',1)">+</button></div></div>`).join('')}</div>
   ${OPINIONS?`<div class="sec"><label for="ownerOpinion">점주님 의견 (선택)</label>
   <textarea class="opinion" id="ownerOpinion" maxlength="500" aria-describedby="opinionHint" placeholder="행사 상품이나 발주에 대한 의견을 남겨 주세요." oninput="opinion=this.value">${esc(opinion)}</textarea>
@@ -99,7 +100,7 @@ function sete(id,v){const n=Math.max(0,Math.min(9999,parseInt(String(v).replace(
 function adde(id,d){est[id]=Math.max(0,Math.min(9999,(est[id]||0)+d));$('#e'+id).value=est[id]||'';refresh()}
 function add(id,d){qty[id]=Math.max(0,Math.min(999,(qty[id]||0)+d));$('#q'+id).value=qty[id]||'';refresh()}
 function refresh(){const t=total();for(const it of E.items){const r=$('#r'+it.id);if(r)r.classList.toggle('on',(qty[it.id]||0)>0||(TWO()&&(est[it.id]||0)>0))}
-  $('#bar').innerHTML=`${err?`<div class="msg warn" style="position:absolute;bottom:100%;left:0;right:0;margin:0 20px 8px" role="alert">${esc(err)}</div>`:''}<div class="sum"><b>${won(t.a)}</b><span>${TWO()?`바로 주문 ${t.q}병 · 추가 예정 ${t.e}병`:`${t.l}개 품목 · ${t.q}병`}</span></div><button class="btn" onclick="send()" ${state==='sending'||!E.open?'disabled':''}>${state==='sending'?'보내는 중':QUANTITY_INTAKE?'본사에 수량 보내기':'본사에 발주 보내기'}</button>`}
+  $('#bar').innerHTML=`${err?`<div class="msg warn" style="position:absolute;bottom:100%;left:0;right:0;margin:0 20px 8px" role="alert">${esc(err)}</div>`:''}<div class="sum"><b>${won(t.a)}</b><span>${TWO()?`바로 주문 ${t.q}병 · 추가 예정 ${t.e}병`:`${t.l}개 품목 · ${t.q}병`}</span></div><button class="btn" onclick="send()" ${state==='sending'||!E.open?'disabled':''}>${state==='sending'?'보내는 중':MALL()&&!EXTRA.includes(String(curStore()||'').trim())?'본사에 보내고 고래몰에서 바로 주문하기':QUANTITY_INTAKE?'본사에 수량 보내기':'본사에 발주 보내기'}</button>`}
 async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl').value.trim(),t=total();
   err=store.length<2?($('#st').value==='__o'?'매장 이름을 적어 주세요.':'매장을 먼저 골라 주세요.'):!nm?'점주님 이름을 적어 주세요.':tl&&!/^[0-9]{4}$/.test(tl)?'전화번호 뒤 4자리는 숫자 4개로 적어 주세요.':(t.q===0&&!(TWO()&&t.e>0))?(TWO()?'바로 주문이나 추가 예정 수량을 1병 이상 넣어 주세요.':'발주할 품목의 수량을 1병 이상 넣어 주세요.'):'';
   if(err)return refresh();state='sending';refresh();
@@ -114,7 +115,7 @@ async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl'
       return refresh();
     }
     if(NEW()){const z=await rpc('event_submit_v2',{p_slug:SLUG,p_store:store,p_name:nm,p_tail:tl,p_lines:qty,p_est:TWO()?est:{},p_opinion:opinion.trim()||null});const r2=z&&z.r;
-      if(r2==='ok'){lastStore=store;lastName=nm;sentPut(store,{lines:{...qty},est:{...est}});mallTok=z.token||null;try{if(mallTok)sessionStorage.setItem('gwo:'+SLUG,mallTok)}catch(e){}state='done';err='';return draw()}
+      if(r2==='ok'){lastStore=store;lastName=nm;sentPut(store,{lines:{...qty},est:{...est}});mallTok=z.token||null;try{if(mallTok)sessionStorage.setItem('gwo:'+SLUG,mallTok)}catch(e){}state='done';err='';draw();const gm=$('#mallgo');if(gm&&MALL()&&E.items.some(i=>i.mall&&(qty[i.id]||0)>0)){gm.textContent='고래몰로 넘어가는 중이에요…';setTimeout(()=>{location.href=gm.href},700)}return}
       err=r2==='opinion_too_long'?'점주님 의견은 최대 500자까지 적을 수 있어요.':r2==='closed'?'접수가 끝났어요. 본사에 문의해 주세요.':r2==='busy'?'지금 보내는 매장이 많아요. 1분 뒤 다시 눌러 주세요. 입력한 수량은 그대로 있어요.':'보내지 못했어요. 입력을 확인하고 다시 눌러 주세요.';state='idle';return refresh()}
     const r=await rpc(SLUG.startsWith('gw-')?'gw_event_submit':(OPINIONS?'event_submit_with_opinion':'event_submit'),{p_slug:SLUG,p_store:store,p_name:nm,p_tail:tl,p_lines:qty,...(OPINIONS?{p_opinion:opinion.trim()||null}:{})});
     if(r==='ok'){lastStore=store;lastName=nm;sentPut(store,{lines:{...qty}});state='done';err='';return draw()}
@@ -122,11 +123,11 @@ async function send(){const store=curStore(),nm=$('#nm').value.trim(),tl=$('#tl'
   catch(e){err='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 입력한 수량은 그대로 있어요.'}
   state='idle';refresh()}
 function drawDone2(store,t){const L=E.items.filter(i=>(qty[i.id]||0)>0||(TWO()&&(est[i.id]||0)>0));const off=E.items.filter(i=>(qty[i.id]||0)>0&&!i.mall);
-  const ex=EXTRA.includes(String(store).trim()),go=mallTok&&!ex?MALL_URL+'?gwo='+mallTok:''; // 한가람(유통)·본사 몫은 고래몰 주문이 아니라 거래처 총 발주량에 들어감
+  const ex=EXTRA.includes(String(store).trim()),go=mallTok&&!ex&&E.items.some(i=>i.mall&&(qty[i.id]||0)>0)?MALL_URL+'?gwo='+mallTok:''; // 한가람(유통)·본사 몫은 고래몰 주문이 아니라 거래처 총 발주량에 들어감
   $('#app').innerHTML=`<div class="head"><h1>${go?'이제 고래몰에서 주문해 주세요':'수량을 보냈어요'}</h1><p>${esc(store)} · 바로 주문 ${t.q}병 · ${won(t.a)}${TWO()?` · 추가 예정 ${t.e}병`:''}</p></div>
   <div class="sec">${go?`<div class="msg ok" style="margin:0">본사에 수량이 전달됐어요. 아래 버튼을 누르면 고래몰 장바구니에 <b>바로 주문</b> 수량이 담겨요. 고래몰에서 <b>주문하기</b>만 누르면 끝나요.</div>
   <p class="note" style="margin-top:12px;font-weight:700;color:#1F1E1D">고래몰에 로그인한 상태에서 누르면 바로 장바구니에 담겨요.</p>
-  <a class="mallbtn" id="mallgo" href="${esc(go)}" target="_blank" rel="noopener">고래몰에서 바로 주문하기</a>
+  <a class="mallbtn" id="mallgo" href="${esc(go)}">고래몰에서 바로 주문하기</a>
   <p class="note" style="margin-top:8px">로그인이 풀려 있으면 로그인 화면이 나와요. 로그인하면 이어서 담겨요.</p>`:`<div class="msg ok" style="margin:0">${ex?'본사에 전달됐어요. '+esc(store)+' 몫은 거래처 총 발주량에 더해져요(고래몰 주문 아님).':'본사에 바로 전달됐어요.'} 수량을 바꾸려면 아래 버튼을 누르고 다시 보내면 마지막 수량으로 바뀌어요.</div>`}
   ${off.length&&go?`<div class="msg warn" style="margin:12px 0 0">고래몰에 자동으로 안 담기는 품목: ${off.map(i=>esc(i.name)).join(', ')}. 본사가 따로 챙겨요.</div>`:''}
   <div class="scroll" style="margin-top:12px"><table><tr><th>품목</th><th>바로 주문</th>${TWO()?'<th>추가 예정</th>':''}<th>금액</th></tr>${L.map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${qty[i.id]||0}병</td>${TWO()?`<td>${est[i.id]||0}병</td>`:''}<td>${won((qty[i.id]||0)*i.price)}</td></tr>`).join('')}</table></div>

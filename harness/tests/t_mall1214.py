@@ -54,6 +54,9 @@ async def collect_page(b, path, ev, W=390):
             return await route.fulfill(status=200, content_type='application/json', body=json.dumps(out, ensure_ascii=False))
         await route.fulfill(status=200, content_type='application/json', body='null')
     await c.route('**/*supabase.co/**', h); await c.route('**/cdn.jsdelivr.net/**', lambda r: r.abort())
+    async def mallnav(route):
+        log.append(('NAV', route.request.url)); await route.fulfill(status=204, body='')
+    await c.route('https://whalebeerfactory.cafe24.com/**', mallnav)
     pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     await pg.goto(ROOT + path); await pg.wait_for_timeout(900)
     return c, pg, log, errs
@@ -62,7 +65,7 @@ FILL = """async (o)=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),ev=(e,t)=>e.d
  const st=document.querySelector('#st');st.value=st.options[1].value;ev(st,'change');await w(400);
  const nm=document.querySelector('#nm');nm.value='[검수] 점주';ev(nm,'input');
  for(const [sel,v] of o){const e=document.querySelector(sel);e.value=String(v);ev(e,'input')}
- await w(100);document.querySelector('.bar .btn').click();await w(900);return document.body.innerText}"""
+ await w(100);window.__btn=document.querySelector('.bar .btn').textContent;document.querySelector('.bar .btn').click();await w(1500);return document.body.innerText}"""
 
 # ── 가짜 고래몰 ──
 def mall_html(path, login=True, mode='ok', body=''):
@@ -117,6 +120,9 @@ async def main():
         check('A04 보내기 요청 1번, 바로 주문/추가 예정이 따로 간다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1') == 2 and sub[0][1]['p_est'] == {'i1': 5, 'i2': 3}, sub)
         btn = await pg.query_selector('#mallgo'); href = await btn.get_attribute('href') if btn else ''
         check('A05 보낸 뒤 "고래몰에서 바로 주문하기" 버튼이 열쇠를 달고 고래몰로 간다', href == 'https://whalebeerfactory.cafe24.com/?gwo=' + TOK and '로그인한 상태에서 누르면' in body, href)
+        lbl = await pg.evaluate('window.__btn'); nav = [x[1] for x in log if x[0] == 'NAV']
+        check('A05b 보내기 버튼 이름이 "본사에 보내고 고래몰에서 바로 주문하기"', lbl.strip() == '본사에 보내고 고래몰에서 바로 주문하기', lbl)
+        check('A05c 보내면 따로 안 눌러도 고래몰(열쇠 단 주소)로 바로 넘어간다', nav == ['https://whalebeerfactory.cafe24.com/?gwo=' + TOK], nav)
         check('A06 보낸 화면 표에 바로 주문·추가 예정이 같이 나온다', '추가 예정' in body and '5병' in body, body[:300])
         await pg.evaluate("document.querySelector('.btn2').click()"); await pg.wait_for_timeout(300)
         v = await pg.evaluate("[document.querySelector('#qi1').value,document.querySelector('#ei1').value,document.querySelector('#nm').value]")
@@ -130,7 +136,8 @@ async def main():
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
         body = await pg.evaluate(FILL, [['#ei1', 4]])
         sub = [x for x in log if x[0] == 'event_submit_v2']
-        check('A09 추가 예정만 넣어도 보낼 수 있다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1', 0) == 0 and sub[0][1]['p_est'] == {'i1': 4}, sub); await c.close()
+        check('A09 추가 예정만 넣어도 보낼 수 있다', len(sub) == 1 and sub[0][1]['p_lines'].get('i1', 0) == 0 and sub[0][1]['p_est'] == {'i1': 4}, sub)
+        check('A09b 고래몰에 담을 바로 주문이 없으면 고래몰로 넘어가지 않고 고래몰 버튼도 없다', not [x for x in log if x[0] == 'NAV'] and not await pg.query_selector('#mallgo'), [x for x in log if x[0] == 'NAV']); await c.close()
 
         c, pg, log, errs = await collect_page(b, 'collect.html?e=gw-test', E2)
         await pg.evaluate("(async()=>{const st=document.querySelector('#st');st.value=st.options[2].value;st.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(600)

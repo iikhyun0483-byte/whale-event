@@ -1078,7 +1078,7 @@ function newCamp(){
   setCrumb('발주·주문 모으기','새 주문 모으기');
   view(`<div class="head"><div><h1>새 주문 모으기 만들기</h1><p>만들면 바로 점주용 링크와 단톡방에 올릴 문구가 생겨요. 개발 요청 없이 직접 만듭니다.</p></div></div>
   <div class="panel" style="padding:var(--s-6)"><div class="f"><label class="w2">제목<input id="cT" class="field" maxlength="80" placeholder="예: 발렌타인 21년 수량 취합"></label><label>마감일<input id="cD" type="date" class="field"></label><label>대상<input class="field" value="전 가맹점 ${D.stores.length}곳" disabled></label>
-  <label class="w4">점주에게 보일 안내<textarea id="cP" class="field" maxlength="300" placeholder="예: 희망 수량 조사이며 주문·결제를 확정하지 않습니다" rows="3" data-grow="1"></textarea></label></div>
+  <label class="w4">점주에게 보일 안내 (60자까지)<textarea id="cP" class="field" maxlength="60" placeholder="예: 희망 수량 조사이며 주문·결제를 확정하지 않습니다" rows="3" data-grow="1"></textarea></label></div>
   <h2 class="h">상품 <small>엑셀에서 여러 줄(상품명·용량·입수·단가)을 복사해 첫 칸에 붙여 넣으면 한 번에 들어가요</small></h2>
   <div class="tbl"><table><thead><tr><th>상품명</th><th>용량(ml)</th><th>박스 입수</th><th>단가(원, 선택)</th><th></th></tr></thead><tbody id="cItems"></tbody></table></div>
   <div class="acts" style="margin-top:var(--s-3)"><button type="button" class="btn s secondary" id="cAdd">상품 줄 추가</button></div>
