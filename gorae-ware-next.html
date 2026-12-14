@@ -626,7 +626,7 @@ function refreshLater(){clearTimeout(RT);const x=sess();if(!x)return;RT=setTimeo
     const o1=fix(o);let r=await f0(u,o1);
     if(r.status===401&&sess()&&!(o1&&o1.body&&typeof o1.body!=='string'&&!(o1.body instanceof FormData)&&!(o1.body instanceof Blob))){
       const why=await r.clone().text().catch(()=>'');
-      if(/jwt|token/i.test(why)){try{await fresh(true)}catch{}const o2=fix(o1);if(o2!==o1)r=await f0(u,o2)}}
+      if(/jw[ts]|token|PGRST30/i.test(why)){const used=String((o1&&o1.headers&&!(o1.headers instanceof Headers)&&o1.headers.Authorization)||'').replace(/^Bearer /,''),now=(sess()||{}).access_token;if(used&&used===now)try{await fresh(true)}catch{}const o2=fix(o1);if(o2!==o1)r=await f0(u,o2)}}
     return r}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh().then(()=>refreshLater()).catch(()=>{})});
 window.addEventListener('online',()=>fresh().then(()=>refreshLater()).catch(()=>{}));
