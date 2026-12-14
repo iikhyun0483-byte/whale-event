@@ -20,6 +20,11 @@ async def page(b, log):
         u = route.request.url; m = route.request.method
         if '/storage/v1/object/gw-photos/' in u and m == 'POST':
             log.append(('PHOTO', u.split('/gw-photos/')[1], len(route.request.post_data_buffer or b''))); return await route.fulfill(status=200, content_type='application/json', body='{"Key":"x"}')
+        if '/storage/v1/object/gw-docs/' in u and m == 'POST':
+            log.append(('DOC', u.split('/gw-docs/')[1])); return await route.fulfill(status=200, content_type='application/json', body='{"Key":"x"}')
+        if '/functions/v1/' in u and m == 'POST':
+            try: log.append(('AIQ', json.loads(route.request.post_data or '{}').get('q', '')))
+            except Exception: pass
         if '/rest/v1/rpc/' in u:
             fn = u.split('/rest/v1/rpc/')[1].split('?')[0]
             if fn in ('gw_create_campaign', 'gw_save_task', 'gw_request_create', 'event_mall_setup', 'event_mall_automatch'):
@@ -80,6 +85,21 @@ async def main2():
         check('F03c "원" 없이 "700ml 6 103000"이어도 가격·입수·이름을 바르게 읽는다', p2['price'] == '103000' and p2['pack'] == '6' and p2['name'] == '달모어 12년', p2)
         pk = await pg.evaluate("parseItems('달모어 12년 700ml 6 103000원')[0]")
         check('F03b "700ml 6 103000원"처럼 입 없이 적어도 6병 들이로 읽는다', pk['pack'] == '6' and pk['price'] == '103000' and pk['name'] == '달모어 12년', pk)
+        await c.close()
+        log = []; c, pg, errs3 = await page(b, log)
+        await pg.goto(ROOT + FILE + '#/c/event'); await pg.wait_for_timeout(2500)
+        sec = await pg.evaluate("(document.querySelector('section.cstart')||{}).innerText||''")
+        top = await pg.evaluate("(()=>{const a=document.querySelector('section.cstart'),b=document.querySelector('#tT');return !!(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING))})()")
+        check('F09 행사·광선비 맨 위에 "주문 모으기 만들기"(1 파일 · 2 마감 · 3 만들기)가 할 일 칸보다 먼저 보인다', '점주 주문 링크 만들기' in sec and '3. 링크 만들기' in sec and '1. 행사 파일' in sec and '2. 마감 날짜' in sec and top, sec[:200])
+        await pg.click('[data-act="cstart"]'); await pg.wait_for_timeout(500)
+        check('F10 파일 없이 누르면 1번을 고르라고 안내하고 아무것도 안 보낸다', not [x for x in log if (x[0] == 'AIQ' and x[1]) or x[0] == 'DOC'], [x for x in log if x[0] in ('AIQ', 'DOC')])
+        await pg.set_input_files('#csF', os.path.join(HERE, 'fixtures', 'ev_dalmore_tamnavulin.docx')); await pg.fill('#csD', '2099-12-21')
+        await pg.click('[data-act="cstart"]'); await pg.wait_for_timeout(4000)
+        q = [x[1] for x in log if x[0] == 'AIQ']; docs = [x for x in log if x[0] == 'DOC']
+        check('F11 파일·마감을 넣고 누르면 자료보관함에 올리고 고래에게 "이 파일로 주문 모으기 … 마감 12월 21일"로 보낸다', docs and any('주문 모으기' in x and '12월 21일' in x for x in q) and '#/home' in pg.url, [q, docs, pg.url])
+        chips = await pg.evaluate("homeChips().map(c=>c.t)")
+        check('F12 첫 화면 단추에 "주문 모으기 만들기"가 있다', '점주 주문 링크 만들기' in chips, chips)
+        errs += errs3
         check('F08 화면 오류 없음', not errs, errs)
         await c.close(); await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}'); sys.exit(0 if all(R) else 1)
