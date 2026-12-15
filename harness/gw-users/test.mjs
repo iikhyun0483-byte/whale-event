@@ -55,7 +55,8 @@ const a1 = ST.accts.find((a) => a.email === "son@goraeware.kr"), m1 = ST.members
 check("U06 등록: 링크 토큰을 돌려주고, 계정 표(일반·사용 중·등록한 사람)와 직원 명단(직책)에 넣고 기록을 남긴다", r.s === 200 && r.j.ok && r.j.token === "tok-invite-son@goraeware.kr" && r.j.kind === "invite" && a1 && a1.role === "staff" && a1.active && a1.invited_by === "대표" && m1 && m1.role === "대표" && ST.log.some((l) => l.action === "사용자 등록" && /손인석 \(son\)/.test(l.detail)), { r, a1, m1, log: ST.log });
 check("U07 등록 응답과 기록 어디에도 비밀번호가 없다", !JSON.stringify(r.j).match(/password/i) && !JSON.stringify(ST.links).match(/password/i), ST.links);
 r = await call("admin", { mode: "invite", id: "choi", name: "최인식", title: "의장", role: "admin" });
-check("U08 이미 명단에 있는 이름(최인식)은 명단을 새로 만들지 않고 이어 붙인다 · 관리자로도 등록", r.j.ok && ST.members.filter((m) => m.name === "최인식").length === 1 && ST.accts.find((a) => a.email === "choi@goraeware.kr").role === "admin", r);
+check("U08 이미 명단에 있는 이름(최인식)은 명단을 새로 만들지 않고 이어 붙인다 · 관리자로 달라고 해도 일반으로만 등록(관리자는 한 명)", r.j.ok && ST.members.filter((m) => m.name === "최인식").length === 1 && ST.accts.find((a) => a.email === "choi@goraeware.kr").role === "staff", r);
+ST.accts.find((a) => a.email === "choi@goraeware.kr").role = "admin"; // 아래 U21(관리자가 여럿인 옛 자료) 시험용
 r = await call("admin", { mode: "invite", id: "son", name: "손인석2" });
 check("U09 같은 아이디 두 번 등록은 409", r.s === 409 && r.j.exists, r);
 r = await call("admin", { mode: "invite", id: "son2", name: "손인석" });
@@ -101,7 +102,7 @@ check("U21 다른 관리자가 둘 이상이면 관리자도 멈출 수 있고, 
 r = await call("admin", { mode: "off", email: "nobody@goraeware.kr" });
 check("U22 없는 계정은 404 · 모르는 요청은 400", r.s === 404 && (await call("admin", { mode: "zzz" })).s === 400, r);
 r = await call(null, null, "GET");
-check("U23 GET 은 판 번호만 (로그인 불필요, 자료 없음)", r.s === 200 && r.j.v === "users-1" && Object.keys(r.j).length === 1, r);
+check("U23 GET 은 판 번호만 (로그인 불필요, 자료 없음)", r.s === 200 && r.j.v === "users-2" && Object.keys(r.j).length === 1, r);
 const outside = []; const f0 = globalThis.fetch; globalThis.fetch = async (u, i) => { const h = new URL(typeof u === "string" ? u : u.url).host; if (h !== "supabase.mock") outside.push(h); return f0(u, i); };
 await call("admin", { mode: "invite", id: "last", name: "마지막" }); globalThis.fetch = f0;
 check("U24 바깥(메일 발송 등)으로 나가는 요청이 없다", outside.length === 0, outside);

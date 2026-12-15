@@ -3,7 +3,7 @@
 // 비밀번호는 이 함수도 관리자도 모른다. 링크를 받은 본인이 고래웨어 화면(#/join)에서 정한다.
 // 링크는 메일로 보내지 않는다(메일 발송 설정이 필요 없음). 관리자 화면이 돌려받은 토큰으로 링크를 만들어 카톡으로 전한다.
 // 계정 표: gw_hq_accounts (active=false 이면 gw_hq_logins 보기에서 빠져 모든 기능이 즉시 막힘)
-const VERSION = "users-1";
+const VERSION = "users-2";
 const SB = () => Deno.env.get("SUPABASE_URL");
 const SVC = () => Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const H = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Content-Type": "application/json" };
@@ -64,7 +64,7 @@ async function link(type, email) {
 
 async function invite(me, b) {
   const e = toEmail(b.id); if (e.err) return J({ ok: false, why: e.err }, 400);
-  const name = S(b.name, 20), title = S(b.title, 30), role = b.role === "admin" ? "admin" : "staff";
+  const name = S(b.name, 20), title = S(b.title, 30), role = "staff"; // 관리자는 한 명(김익현)뿐: 새 계정은 언제나 일반 (2026-12-15 사용자 지시)
   if (!name) return J({ ok: false, why: "이름을 적어 주세요" }, 400);
   if (await acct(e.email)) return J({ ok: false, why: "이미 등록된 아이디예요. 목록에서 '비밀번호 링크'를 만들어 주세요", exists: true }, 409);
   const same = await rest(`gw_hq_accounts?member=eq.${q(name)}&active=is.true&select=email`);
@@ -80,7 +80,7 @@ async function invite(me, b) {
   if (mem && mem.length) await rest(`gw_members?name=eq.${q(name)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ active: true, ...(title ? { role: title } : {}) }) });
   else await rest("gw_members", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name, role: title || null, active: true }) });
   await rest("gw_hq_accounts", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ email: e.email, member: name, role, active: true, invited_by: me.member || me.email, invited_at: new Date().toISOString() }) });
-  await log(me.member || me.email, "사용자 등록", `${name} (${e.email.endsWith("@" + DOMAIN) ? e.email.split("@")[0] : e.email}) · ${role === "admin" ? "관리자" : "일반"}`);
+  await log(me.member || me.email, "사용자 등록", `${name} (${e.email.endsWith("@" + DOMAIN) ? e.email.split("@")[0] : e.email}) · 일반`);
   return J({ ok: true, email: e.email, name, kind, token: L.token });
 }
 async function relink(me, b) {
