@@ -165,7 +165,7 @@ async def main():
         check('B12 한가람은 "가맹점 외"로 표시되고 안 보낸 매장 목록에 안 섞인다', '한가람 가맹점 외' in t.replace('\n',' ') and '안 보낸 매장 0곳' in t, t[t.find('안 보낸'):t.find('안 보낸')+40])
         wt = await pg.evaluate("(document.querySelector('#whoTop')||{}).innerText||''")
         tw = await pg.evaluate("[...document.querySelectorAll('#total .who')].map(e=>e.innerText).join('|')")
-        check('B14 위쪽에 주문한 매장 이름·상태, 총 발주 표 품목 밑에 매장별 수량', '주문한 매장' in wt and '고래몰 주문 완료' in wt and '가맹점 외' in wt and len(tw) > 0, [wt[:200], tw[:200]])
+        check('B14 위쪽에 주문한 매장 이름·상태, 총 발주 표 품목 밑에 매장별 수량', '주문한 매장' in wt and '예정' in wt and '고래몰 주문 완료' in wt and '가맹점 외' in wt and len(tw) > 0, [wt[:200], tw[:200]])
         if os.environ.get('SHOTS'): await pg.screenshot(path=os.environ['SHOTS'] + '/hq_who.png', full_page=False)
         check('B03 품절·연결 안 됨 경고', '고래몰 품절' in t and '고래몰 연결 안 됨' in t and '최소 6개' in t)
         check('B04 바로 주문·추가 예정 합계', '바로 주문 10병' in t and '추가 예정 8병' in t, t[:120])
