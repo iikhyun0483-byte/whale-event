@@ -89,7 +89,7 @@ const KEY = [{ name: "AI_CLAUDE", value: "sk-ant-test" }];
 
 let r = await call({ q: "안녕" }, null); check("G01 로그인 없이 부르면 401", r.s === 401 && /로그인/.test(r.j.error), r);
 r = await call({ q: "안녕" }, "stranger"); check("G02 본사 로그인 명단에 없는 사람도 401", r.s === 401, r);
-r = await call(null, null, "GET"); const HASH = r.j.hash; check("G03 GET은 판 이름과 코드 확인 값만 준다(비밀 없음)", r.s === 200 && r.j.v === "claude-7-agent-runner" && /^[0-9a-f]{64}$/.test(HASH) && Object.keys(r.j).length === 2, r); console.log("SELFHASH " + HASH);
+r = await call(null, null, "GET"); const HASH = r.j.hash; check("G03 GET은 판 이름과 코드 확인 값만 준다(비밀 없음)", r.s === 200 && r.j.v === "claude-8-fact-guard" && /^[0-9a-f]{64}$/.test(HASH) && Object.keys(r.j).length === 2, r); console.log("SELFHASH " + HASH);
 reset([]); r = await call({ q: "할 일 알려줘", who: "김익현" }); check("G04 Claude 키가 없으면 {useOld:true}만 돌려주고 Claude를 부르지 않는다", r.s === 200 && r.j.useOld === true && r.j.why === "nokey" && ST.claude.length === 0 && ST.aiLog.length === 0, r);
 reset(KEY); r = await call({ q: "" }); check("G05 빈 질문은 400", r.s === 400, r);
 
@@ -270,4 +270,19 @@ r = await call({ mode: "job_save", who: "김익현", goal: "[검수] 아침 정�
 r = await call({ mode: "job_save", who: "김익현", goal: "x", hhmm: "25:99", cadence: "아무때나" }); const r4 = ST.srpc.at(-1)[1].p;
 r = await call({ mode: "runs", who: "김익현" }); const r5 = r.j; r = await call({ mode: "runs" }, null);
 check("T07 화면과 서버 실행기 사이 기록: 맡긴 일 등록·진행 남기기(서버가 넘겨받았으면 takeover)·예약 저장(이상한 시각·반복은 버림)·내 일 목록. 로그인 없이는 401", r1.rid === 77 && ST.srpc[0][1].p.who === "김익현" && ST.srpc[0][1].p.state.a === 1 && r2.takeover === true && ST.srpc[1][1].p.status === "leave" && r3.job.cadence === "평일" && r3.job.hhmm === "08:50" && r4.hhmm === undefined && r4.cadence === undefined && r5.runs[0].id === 77 && r.s === 401 && ST.oai.length === 0, { r1, r2, r3, r4, s: r.s });
+
+// ── 2026-12-15 사실 확인: 하지 않은 일을 했다고 보고하지 않는다 ──
+const NOTE0 = "조회했어요.\n\n[처리 결과]\n- 할 일 끝내기: 사람 확인을 기다려요 (확인 카드)";
+reset(GKEY); ST.oscript = [osay("요청하신 일을 검토했어요.\n- 4건을 조회했어요.\n- 조회된 4건의 상태를 모두 완료로 변경하고 처리 메모를 남겼어요.\n\n확인이 필요한 일\n- 할 일 끝내기: 확인 카드를 누르면 완료 처리가 반영돼요."), osay("요청하신 일을 검토했어요.\n- 4건을 조회했어요.\n\n확인이 필요한 일\n- 할 일 끝내기: 확인 카드를 누르면 완료 처리가 반영돼요.")];
+r = await call({ mode: "final", goal: "미처리된 일 전부 처리해", who: "김익현", files: [{ name: "1단계", text: "4건 조회" }, { name: "2단계 실행", text: NOTE0 }] });
+check("K01 바로 처리 0건인데 '완료로 변경했어요'라고 쓰면: 다시 쓰게 해서 거짓 문장을 없애고, 끝에 서버가 센 사실(바로 처리 0건·카드 1장·아직 안 바뀜)을 붙인다", r.s === 200 && ST.oai.length === 2 && !/완료로 변경|남겼어요/.test(r.j.answer) && /4건을 조회했어요/.test(r.j.answer) && /카드를 누르면 완료 처리가 반영돼요/.test(r.j.answer) && /실제 처리 결과\(서버 확인\): 바로 처리 0건 · 확인을 기다리는 카드 1장 · 아직 아무것도 바뀌지 않았어요/.test(r.j.answer) && r.j.fact.done === 0 && r.j.fact.cards === 1, r.j.answer);
+reset(GKEY); ST.oscript = [osay("- 4건을 조회했어요.\n- 4건을 모두 완료로 변경했어요.\n| 할 일 | 가 | 완료 | 처리 완료 |"), osay("- 4건을 조회했어요.\n- 4건을 모두 완료 처리했어요.")];
+r = await call({ mode: "final", goal: "전부 처리해", who: "김익현", files: [{ name: "2단계 실행", text: NOTE0 }] });
+check("K02 다시 써도 거짓 문장이 남으면 그 줄을 빼고 사실만 남긴다", r.s === 200 && /4건을 조회했어요/.test(r.j.answer) && !/완료 처리했어요|완료로 변경/.test(r.j.answer) && /바로 처리 0건/.test(r.j.answer), r.j.answer);
+reset(GKEY); ST.oscript = [osay("- 할 일 2건을 넣었어요.\n- 공지는 확인 카드를 누르면 올라가요.")];
+r = await call({ mode: "final", goal: "챙겨 줘", who: "김익현", files: [{ name: "1단계 실행", text: "했어요\n\n[처리 결과]\n- 할 일 넣기: 넣었어요 (바로 처리함)\n- 할 일 넣기: 넣었어요 (바로 처리함)\n- 공지 올리기: 사람 확인을 기다려요 (확인 카드)" }] });
+check("K03 실제로 처리된 일이 있으면 글은 그대로 두고 끝에 사실 줄만 붙인다(바로 처리 2건·카드 1장), 다시 묻지 않는다", r.s === 200 && ST.oai.length === 1 && /할 일 2건을 넣었어요/.test(r.j.answer) && /바로 처리 2건 · 확인을 기다리는 카드 1장 · 카드는 눌러야 처리돼요/.test(r.j.answer), r.j.answer);
+reset(GKEY); ST.oscript = [osay("어제 김익현 님이 할 일 3건을 끝냈어요. 공지 1건을 올렸어요.")];
+r = await call({ mode: "final", goal: "어제 업무 정리", who: "김익현", files: [{ name: "1단계 조사", text: "업무 기록 4줄" }] });
+check("K04 처리 요청이 없던 일(조사·보고)은 건드리지 않는다: 사람들이 한 일을 적은 문장 그대로, 사실 줄 없음", r.s === 200 && ST.oai.length === 1 && r.j.answer === "어제 김익현 님이 할 일 3건을 끝냈어요. 공지 1건을 올렸어요." && r.j.fact === undefined, r.j.answer);
 console.log(`TOTAL ${R.filter(Boolean).length} / ${R.length}`);

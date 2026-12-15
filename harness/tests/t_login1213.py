@@ -24,7 +24,7 @@ async def login_main():
         st = {}; c, pg, errs = await ctx(b, 1440, 900, st)
         await pg.goto(ROOT + FILE); await pg.wait_for_timeout(1200)
         s0 = await pg.evaluate(SEE); txt = await pg.evaluate("document.getElementById('landing').innerText.replace(/\\s+/g,' ')")
-        check('G01 로그인하지 않고 열면 로그인 화면만 보이고(업무 화면 숨김), 아이디 칸에 커서가 가 있다. 자료 요청을 보내지 않는다', s0['landing'] and not s0['app'] and s0['focus'] == 'lid' and '고래맥주창고 본사 AI 통합업무 프로그램' in txt and not st.get('calls') and not s0['sess'], {'화면': s0, '서버 요청': len(st.get('calls', []))})
+        check('G01 로그인하지 않고 열면 로그인 화면만 보이고(업무 화면 숨김), 아이디 칸에 커서가 가 있다. 자료 요청을 보내지 않는다', s0['landing'] and not s0['app'] and s0['focus'] == 'lid' and '고래주류에이전트' in txt and '고주에' in txt and not st.get('calls') and not s0['sess'], {'화면': s0, '서버 요청': len(st.get('calls', []))})
         await pg.click('#lbtn'); e1 = (await pg.evaluate(SEE))['err']; await pg.fill('#lid', 'qa'); await pg.click('#lbtn'); e2 = (await pg.evaluate(SEE))['err']
         check('G02 아이디나 비밀번호를 비우면 무엇을 적어야 하는지 알려 주고 서버에 보내지 않는다', e1 == '아이디를 적어 주세요.' and e2 == '비밀번호를 적어 주세요.' and not st.get('auth'), [e1, e2])
         await pg.fill('#lpw', 'wrong-pass'); await pg.click('#lbtn'); await pg.wait_for_timeout(900); s3 = await pg.evaluate(SEE)

@@ -14,6 +14,13 @@ DEV = {'ai': [{'model': 'gemini-2.5-flash', 'ok': True, 'n': 44, 'last': '2026-1
        'errors': [], 'jobs': [{'name': 'gw_archive_tick', 'schedule': '20 18 * * *', 'active': True, 'status': None, 'at': None, 'msg': ''}, {'name': 'gw_fx_refresh', 'schedule': '*/10', 'active': True, 'status': 'succeeded', 'at': '2026-12-15T00:00:00Z', 'msg': '1 row'}],
        'agents': [{'name': 'Duet', 'active': True, 'level': 'work', 'last_seen_at': '2026-12-15T00:00:00Z', 'calls': 457}], 'know': {'total': 49, 'ready': 46}, 'users': {'active': 2, 'off': 0}}
 
+AUDIT = {'total': 5, 'people': [{'who': '[검수] 점검', 'n': 3}, {'who': '[검수] 다른사람', 'n': 1}], 'tables': [{'tbl': 'gw_tasks', 'n': 4}, {'tbl': 'gw_items', 'n': 1}], 'rows': [
+    {'id': 5, 'at': '2026-12-15T02:00:00Z', 'who': '[검수] 점검', 'via': '사람', 'said': '남의이름', 'fn': 'gw_save_task', 'tbl': 'gw_tasks', 'op': 'U', 'row_id': '7', 'title': '[검수] 발주 확인', 'n': 1, 'data': {'owner': ['손인석', '박도형'], 'due': [None, '2026-12-31']}},
+    {'id': 4, 'at': '2026-12-15T01:59:00Z', 'who': '', 'via': 'AI·서버', 'said': 'Duet', 'fn': None, 'tbl': 'gw_tasks', 'op': 'U', 'row_id': '7', 'title': '[검수] 발주 확인', 'n': 1, 'data': {'status': ['할 일', '완료']}},
+    {'id': 3, 'at': '2026-12-15T01:58:00Z', 'who': '[검수] 다른사람', 'via': '사람', 'said': None, 'fn': 'gw_item_state', 'tbl': 'gw_tasks', 'op': 'D', 'row_id': '6', 'title': '[검수] 지운 일', 'n': 1, 'data': {'owner': '손인석', 'status': '숨김'}},
+    {'id': 2, 'at': '2026-12-15T01:57:00Z', 'who': '[검수] 점검', 'via': '사람', 'said': None, 'fn': 'gw_supplier_assign', 'tbl': 'gw_items', 'op': 'U', 'row_id': None, 'title': '30줄을 고침', 'n': 30, 'data': None},
+    {'id': 1, 'at': '2026-12-15T01:56:00Z', 'who': '(이름 숨김)', 'via': '사람', 'said': None, 'fn': 'gw_feedback_add', 'tbl': 'gw_feedback', 'op': 'I', 'row_id': '9', 'title': '[검수] 숨긴 의견', 'n': 1, 'data': {'body': '[검수] 숨긴 의견', 'anon': True}}]}
+
 def make(st):
     base = mock(st)
     async def h(route):
@@ -31,6 +38,7 @@ def make(st):
             if fn == 'gw_archived': return await j(ARCH)
             if fn == 'gw_item_state': return await j({'ok': True})
             if fn == 'gw_dev_status': return await j(DEV)
+            if fn == 'gw_audit_list': return await j(AUDIT)
             if fn in ('gw_login_mark', 'gw_user_set'): return await j({'ok': True})
         if '/functions/v1/gw-users' in u and m == 'POST':
             st['fn'].append(body)
@@ -165,6 +173,24 @@ async def main2():
         check('P01 내 비밀번호: 지금 비밀번호가 틀리면 "맞지 않아요"이고 바꾸지 않는다', '맞지 않아요' in e1 and not any(x[0] == 'setpw' for x in st['auth'][:n0]), [e1, st['auth'][:n0]])
         check('P02 맞으면 새 비밀번호로 바꾸고 다른 기기의 내 로그인을 끊는다(logout scope=others)', [x[0] for x in tail] == ['token', 'setpw', 'logout'] and tail[1][1] == {'password': 'brandnew77'} and tail[2][1] == 'scope=others' and closed, tail)
         allerr += errs; await c.close()
+        # ── 전체 기록 ──
+        st = {'role': 'admin'}; c, pg, errs = await page(b, st)
+        await pg.click('[data-act=mem]'); await pg.wait_for_timeout(200); menu = await pg.evaluate(MENU); await pg.click('#mm9'); await pg.wait_for_timeout(900)
+        t = await pg.evaluate(TXT); rows = await pg.evaluate("[...document.querySelectorAll('#view .aud')].map(r=>r.innerText.replace(/\\s+/g,' '))")
+        check('U01 전체 기록(관리자 메뉴): 누가·한 일·자료·제목이 줄마다 보이고, 고친 칸은 "담당 손인석 → 박도형"처럼 전·후가 보인다', '전체 기록' in menu and len(rows) == 5 and '[검수] 점검' in rows[0] and '고침' in rows[0] and '할 일' in rows[0] and '담당 손인석 → 박도형' in rows[0] and '기한 없음 → 2026-12-31' in rows[0], rows[:1])
+        check('U02 줄에 적힌 이름과 실제 로그인이 다르면 알려 준다 · AI는 "AI·서버 (Duet)" · 지움 표시 · 여러 줄은 줄 수 · 이름 숨김은 그대로 숨김', '적힌 이름은 "남의이름"' in rows[0] and 'AI·서버 (Duet)' in rows[1] and '지움' in rows[2] and '30줄' in rows[3] and '(이름 숨김)' in rows[4] and '의견' in rows[4], rows[1:])
+        await pg.select_option('[data-af=who]', '@ai'); await pg.wait_for_timeout(600); await pg.select_option('[data-af=op]', 'D'); await pg.wait_for_timeout(600)
+        al = [x[1] for x in st['rpc'] if x[0] == 'gw_audit_list']
+        check('U03 누가·한 일·기간을 고르면 그 조건으로 서버에 다시 묻는다', al[0]['p_who'] is None and al[0]['p_days'] == 7 and al[-1]['p_who'] == '@ai' and al[-1]['p_op'] == 'D', al[-1])
+        await pg.evaluate("location.hash='#/users'"); await pg.wait_for_timeout(900)
+        href = await pg.evaluate("[...document.querySelectorAll('#view .urow a')].map(a=>decodeURIComponent(a.getAttribute('href')))")
+        await pg.evaluate("location.hash='#/audit/'+encodeURIComponent('[검수] 다른사람')"); await pg.wait_for_timeout(900)
+        al = [x[1] for x in st['rpc'] if x[0] == 'gw_audit_list']
+        check('U04 사용자 계정 관리의 "바꾼 자료 전부"를 누르면 그 사람 것만 묻는다', '#/audit/[검수] 다른사람' in href and al[-1]['p_who'] == '[검수] 다른사람', [href, al[-1]])
+        allerr += errs; await c.close()
+        st = {'role': 'staff'}; c, pg, errs = await page(b, st, hash_='#/audit'); t = await pg.evaluate(TXT)
+        check('U05 직원이 주소로 들어가도 전체 기록은 "관리자만"이고 서버에 묻지 않는다', '관리자만 볼 수 있어요' in t and not any(x[0] == 'gw_audit_list' for x in st['rpc']), t[:100])
+        allerr += errs; await c.close()
         # ── 관리자 한 계정으로 일반 화면 오가기 ──
         st = {'role': 'admin'}; c, pg, errs = await page(b, st)
         await pg.click('[data-act=mem]'); await pg.wait_for_timeout(200); m0 = await pg.evaluate(MENU)
@@ -194,8 +220,10 @@ async def main2():
         check('M01 360px 휴대폰에서 사용자 계정 관리가 옆으로 넘치지 않는다', not ov, ov)
         pc = await pg.evaluate("(()=>{const keep=D.members;D.members=[{name:'최인식',sort:1},{name:'김익현',sort:2},{name:'손인석',sort:4},{name:'박도형'},{name:'박아름'},{name:'[시험] 점검',sort:3}];const names=['최인식','김익현','손인석','박도형','박아름'];const r=names.map(pcol);const r2=names.map(pcol);D.members=keep;return{r,same:JSON.stringify(r)===JSON.stringify(r2)}})()")
         check('M02 이름 동그라미 색: 직원 5명이 모두 다른 색이고, 다시 그려도 같은 색', len(set(pc['r'])) == 5 and pc['same'], pc)
-        sg = await pg.evaluate("(()=>{const keep=D.members;D.members=[{name:'최인식'},{name:'김익현'},{name:'손인석'},{name:'박도형'},{name:'박아름'}];const r=['최인식','김익현','손인석','박도형','박아름'].map(sung);const k2=ADMIN_NAME;ADMIN_NAME='김익현';r.push(sung('김익현'));ADMIN_NAME=k2;D.members=keep;return r})()")
+        sg = await pg.evaluate("(()=>{const keep=D.members;D.members=[{name:'최인식'},{name:'김익현'},{name:'손인석'},{name:'박도형'},{name:'박아름'}];const r=['최인식','김익현','손인석','박도형','박아름'].map(sung);r.push(sung('김익현'));D.members=keep;return r})()")
         check('M03 동그라미에는 성 빼고 이름만(인식·익현·인석·도형·아름, 관리자도 익현)', sg == ['인식', '익현', '인석', '도형', '아름', '익현'], sg)
+        fx = await pg.evaluate("({a:axClaim('- 4건의 상태를 모두 완료로 변경하고 처리 메모를 남겼어요.'),b:axClaim('- 할 일 끝내기: 확인 카드를 누르면 완료 처리가 반영돼요.'),c:axClaim('- 미처리 4건을 모두 조회했어요.'),d:axNoClaim('조회했어요.\\n- 4건을 완료로 변경했어요.\\n- 카드를 누르면 돼요.'),e:axFact(0,1),f:axFact(2,0)})")
+        check('X01 에이전트 사실 확인(화면 실행): "완료로 변경했어요"는 거짓 줄로 잡고, "카드를 누르면 ~돼요"·"조회했어요"는 그대로 두며, 사실 줄은 "바로 처리 0건 · 카드 1장 · 아직 안 바뀜"', fx['a'] and not fx['b'] and not fx['c'] and fx['d'] == '조회했어요.\n- 카드를 누르면 돼요.' and '바로 처리 0건 · 확인을 기다리는 카드 1장 · 아직 아무것도 바뀌지 않았어요' in fx['e'] and fx['f'].endswith('카드 0장'), fx)
         allerr += errs; await c.close()
         check('E01 화면 오류 없음', not allerr, allerr)
         await b.close()
