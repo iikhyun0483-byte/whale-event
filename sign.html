@@ -1,112 +1,251 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FFFFFF"><link rel="icon" href="data:,">
-<title>고래맥주창고 전자계약</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="고래맥주창고"><meta property="og:title" content="고래맥주창고 전자계약 서명 요청"><meta property="og:description" content="문서를 확인하고 휴대폰으로 바로 서명해 주세요.">
+<title>고래싸인 · 전자서명</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="고래싸인"><meta property="og:title" content="고래싸인 · 서명 요청이 왔어요"><meta property="og:description" content="문서를 확인하고 휴대폰으로 바로 서명하세요. 주식회사 고래맥주창고">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=Gaegu:wght@700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F8F8F6;color:#1F1E1D;word-break:keep-all;padding-bottom:120px}
-.head{background:#fff;border-bottom:1px solid #E7E5E1;padding:22px 20px 18px}.head small{display:block;font-size:13px;color:#5A6474;font-weight:700}.head h1{font-size:21px;font-weight:800;margin-top:4px;line-height:1.35}.head p{font-size:15px;margin-top:8px;line-height:1.55;color:#33312E}
-.sec{background:#fff;margin:10px 0;padding:18px 20px}.sec h2{font-size:17px;font-weight:800;margin-bottom:10px}.sec h2 em{font-style:normal;color:#1D4ED8;margin-right:6px}
-.who{display:flex;flex-wrap:wrap;gap:6px}.who span{font-size:13px;padding:5px 10px;border-radius:999px;background:#F0EFEC}.who span.done{background:#E5F5EC;color:#14532D;font-weight:700}
-.pg{border:1px solid #E3E1DC;border-radius:10px;overflow:hidden;margin:10px 0;background:#fff}.pg img{display:block;width:100%;min-height:120px;background:#F4F3F0}.pg div{font-size:12px;color:#5A6474;padding:6px 10px;border-top:1px solid #EEE;display:flex;justify-content:space-between}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid #EEE;font-size:15px;line-height:1.5}.chk:first-of-type{border-top:0}.chk input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#1F1E1D}
-label.l{display:block;font-size:14px;font-weight:700;color:#4A5568;margin:4px 0 6px}
-input.f{width:100%;height:52px;border:1px solid #C8CFDA;border-radius:12px;padding:0 14px;font-size:19px;background:#F8F9FB;letter-spacing:1px}
-.pad{position:relative;border:2px dashed #C8CFDA;border-radius:12px;background:#fff;touch-action:none;height:200px}.pad canvas{width:100%;height:100%;display:block;touch-action:none}.pad span{position:absolute;left:0;right:0;top:44%;text-align:center;color:#A0A6B0;font-size:15px;pointer-events:none}
-.row{display:flex;gap:8px;margin-top:10px}
-.btn{height:52px;padding:0 20px;border:0;border-radius:12px;background:#1F1E1D;color:#fff;font-size:16px;font-weight:800;cursor:pointer}.btn:disabled{background:#B9B7B2}
-.btn2{height:48px;padding:0 16px;border:0;border-radius:12px;background:#F0EFEC;color:#1F1E1D;font-size:15px;font-weight:700;cursor:pointer}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E3E7ED;padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}.bar .t{flex:1;font-size:14px;color:#4A4946;line-height:1.4}.bar .btn{flex:none}
-.msg{margin:10px 20px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.55}.warn{background:#FFF1E0;color:#7A3E00}.ok{background:#E5F5EC;color:#14532D}.info{background:#F0EFEC;color:#4A4946}.err{background:#FDECEC;color:#8A1C1C}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
-.small{font-size:13px;color:#5A6474;line-height:1.55;margin-top:8px}
-.certw{background:#fff;padding:18px 16px;margin:10px 0}
-@media print{body{background:#fff;padding:0}.head,.bar,.noprint,.msg{display:none!important}.certw{padding:0;margin:0}}
+:root{--b:#1E5EFF;--bk:#1F1E1D;--g1:#F6F7F9;--g2:#E6E8EC;--g5:#6B7280;--ok:#12805C;--okb:#E7F6EF;--wn:#9A5B00;--wnb:#FFF4E0;--er:#B42318;--erb:#FDECEC}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--g1);color:var(--bk);word-break:keep-all;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--g2);display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;color:var(--bk);white-space:nowrap}.logo i{width:22px;height:22px;border-radius:7px;background:var(--b);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:13px}
+.top .tt{flex:1;min-width:0;font-size:14px;color:var(--g5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .mn{border:0;background:none;width:36px;height:36px;border-radius:10px;font-size:20px;color:var(--g5)}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 130px}
+.card{background:#fff;margin:12px;border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h1{font-size:21px;line-height:1.35;font-weight:800}.card h2{font-size:17px;font-weight:800;margin-bottom:10px}
+.req{font-size:14px;color:var(--b);font-weight:700;margin-bottom:6px}
+.meta{margin-top:14px;border-top:1px solid var(--g2)}.meta div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--g2);font-size:14px}.meta b{width:76px;flex:none;color:var(--g5);font-weight:600}
+.note{background:var(--g1);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.55;white-space:pre-wrap}.note small{display:block;color:var(--g5);font-size:12px;margin-bottom:4px}
+.ppl{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ppl div{display:flex;align-items:center;gap:10px;font-size:14px}.ppl em{font-style:normal;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}.ppl span{flex:1}.ppl small{font-size:12px;color:var(--g5)}.ppl small.ok{color:var(--ok);font-weight:700}
+.small{font-size:13px;color:var(--g5);line-height:1.55}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--g2);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+.bar .t{flex:1;font-size:13px;color:var(--g5);line-height:1.4}.bar .t b{display:block;font-size:15px;color:var(--bk)}
+.btn{height:52px;padding:0 22px;border:0;border-radius:12px;background:var(--b);color:#fff;font-size:16px;font-weight:800;flex:none}.btn:disabled{background:#B9C3D6}.btn.bk{background:var(--bk)}.btn.full{width:100%}.btn.red{background:var(--er)}
+.btn2{height:46px;padding:0 16px;border:1px solid var(--g2);border-radius:12px;background:#fff;color:var(--bk);font-size:15px;font-weight:700}
+.msg{margin:12px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.55}.ok{background:var(--okb);color:var(--ok)}.wn{background:var(--wnb);color:var(--wn)}.er{background:var(--erb);color:var(--er)}.inf{background:#EEF3FF;color:#24408E}
+.steps{display:flex;gap:6px;margin:14px 12px 0}.steps span{flex:1;height:4px;border-radius:2px;background:var(--g2)}.steps span.on{background:var(--b)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--g2)}.chk:first-child{border-top:0}.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--b)}.chk label{flex:1;font-size:15px;line-height:1.5}.chk .vw{border:0;background:none;color:var(--g5);font-size:13px;text-decoration:underline;flex:none}
+.all{background:var(--g1);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;font-weight:800;font-size:16px}.all input{width:24px;height:24px;accent-color:var(--b)}
+.terms{background:var(--g1);border-radius:10px;padding:12px;font-size:13px;line-height:1.6;color:#333;margin:0 0 6px 34px;max-height:260px;overflow:auto}.terms p{margin-bottom:6px}.terms table{width:100%;border-collapse:collapse}.terms th,.terms td{border:1px solid var(--g2);padding:6px;text-align:left;vertical-align:top;font-size:12px}.terms th{background:#fff;width:32%}
+input.f,textarea.f{width:100%;border:1px solid #C8CFDA;border-radius:12px;padding:0 14px;height:52px;font-size:18px;background:#fff}textarea.f{height:auto;padding:12px 14px;font-size:15px}
+.otp{font-size:26px!important;letter-spacing:8px;text-align:center}
+.pages{padding:0 12px}.pg{background:#fff;border-radius:6px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.12);position:relative;overflow:hidden}.pg>div{position:relative}.pg>div>img{display:block;width:100%;min-height:200px;background:#F4F3F0}
+.pgn{position:absolute;right:8px;bottom:8px;font-size:11px;background:rgba(255,255,255,.9);border:1px solid var(--g2);border-radius:6px;padding:1px 6px;color:var(--g5)}
+.sgf.mine{cursor:pointer;animation:pl 1.6s ease-in-out infinite}.sgf.mine.done{animation:none}.sgf.cur{outline:3px solid var(--b);outline-offset:2px}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(30,94,255,.0)}50%{box-shadow:0 0 0 4px rgba(30,94,255,.25)}}
+.fp{position:sticky;top:52px;z-index:15;background:#EEF3FF;color:#24408E;font-size:13px;padding:8px 14px;display:flex;justify-content:space-between;gap:8px}.fp b{color:var(--b)}
+.dim{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:700px){.dim{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{font-size:18px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.sheet h3 button{border:0;background:none;font-size:22px;color:var(--g5)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs button{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--g2);background:#fff;font-size:14px;font-weight:700;color:var(--g5)}.tabs button[aria-pressed=true]{background:var(--bk);border-color:var(--bk);color:#fff}
+.pad{position:relative;border:2px dashed #C8CFDA;border-radius:12px;background:#fff;height:210px;touch-action:none}.pad canvas{width:100%;height:100%;display:block;touch-action:none}.pad span{position:absolute;left:0;right:0;top:44%;text-align:center;color:#A0A6B0;font-size:15px;pointer-events:none}
+.gen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.gen button{border:2px solid var(--g2);border-radius:12px;background:#fff;height:86px;padding:4px}.gen button[aria-pressed=true]{border-color:var(--b)}.gen img{max-width:100%;max-height:100%}
+.row{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.att{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--g2);font-size:14px}.att:first-of-type{border-top:0}.att span{flex:1}.att small{display:block;color:var(--g5);font-size:12px}
+.done{text-align:center;padding:30px 20px}.done .ic{width:64px;height:64px;border-radius:50%;background:var(--okb);color:var(--ok);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.certw{background:#fff;margin:12px;border-radius:16px;padding:18px 14px}
+.menu{position:fixed;right:10px;top:50px;background:#fff;border:1px solid var(--g2);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:200px;overflow:hidden;z-index:30}.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 16px;font-size:15px}.menu button+button{border-top:1px solid var(--g2)}
+.foot{text-align:center;font-size:12px;color:var(--g5);padding:18px 12px 0;line-height:1.6}
+@media print{.top,.bar,.noprint,.fp,.steps{display:none!important}body{background:#fff}.certw{margin:0;padding:0}}
 </style>
-<script src="sign-cert.js?v=20261215a"></script>
+<script src="sign-cert.js?v=20261215e"></script>
 </head><body>
-<div id="app"><div class="msg info">불러오는 중이에요…</div></div>
+<div class="top"><span class="logo"><i>고</i>고래싸인</span><span class="tt" id="tt"></span><button class="mn noprint" id="mn" aria-label="메뉴" hidden>⋯</button></div>
+<div id="app" class="wrap"><div class="msg inf">불러오는 중이에요…</div></div>
+<div id="modal"></div>
 <script>
 const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TK=((location.hash.match(/[#&]t=([0-9a-f]{36})/)||location.search.match(/[?&]t=([0-9a-f]{36})/)||[])[1])||'';
-let S={st:'load',err:'',G:null,P:null,pages:[],hashOk:null,calc:'',agree1:false,agree2:false,drawn:false,busy:false,vmsg:''};
+const FACE=/[?&#]face=1/.test(location.href); // 본사 기기에서 대면 서명
+let S={st:'load',err:'',G:null,P:null,pages:[],hashOk:null,calc:'',vmsg:'',step:'intro',vals:{},img:'',how:'',otp:null,cur:null};
 async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json().catch(()=>null);if(!r.ok)throw Error((j&&(j.message||j.error))||('서버 응답 '+r.status));return j}
 async function fn(a){const r=await fetch(SB+'/functions/v1/gw-sign',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json().catch(()=>null);if(!r.ok)throw Error((j&&j.error)||('서버 응답 '+r.status));return j}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 const shaT=t=>sha(new TextEncoder().encode(t));
-
-async function load(){
+const kst=t=>window.signKst?window.signKst(t):t;
+const ORG=window.SIGN_ORG||{name:'주식회사 고래맥주창고',bizno:'696-86-02424',ceo:'손인석',addr:'서울특별시 성동구 뚝섬로3길 11-5, 2층(성수동1가, 로컬하이브)',tel:'070-8833-3333'};
+const myF=()=>window.signFields(S.G.doc).filter(f=>f.party===S.G.me.ord).sort((p,q)=>p.page-q.page||(Math.abs(p.y-q.y)>.01?p.y-q.y:p.x-q.x)); // 문서 순서(쪽 → 위에서 아래 → 왼쪽에서 오른쪽)
+const myReq=()=>(S.G.doc.attach_req||[]).filter(r=>r.party===S.G.me.ord);
+const myAtt=rid=>(((S.G.doc.parties||[]).find(p=>p.ord===S.G.me.ord)||{}).attachments||[]).find(a=>a.rid===rid);
+async function load(){S.st='load';draw();
   if(!TK){S.st='err';S.err='링크가 잘못됐어요. 받은 링크를 다시 눌러 주세요.';return draw()}
   try{S.G=await rpc('gw_portal_sign_get',{p_token:TK});S.P=await fn({a:'pages',t:TK});S.st='ok'}catch(e){S.st='err';S.err=e.message;return draw()}
+  const me=S.G.me;S.step=me.agreed?(me.verified?'doc':'verify'):(S.step==='intro'?'intro':'terms');
   S.pages=S.P.pages.map(p=>({url:p.url,hash:p.hash,src:'',ok:null}));draw();
-  // 쪽 그림을 받아 지문을 직접 계산한다 → 문서 지문까지 다시 계산해 서버 값과 맞는지 본다
   try{const hs=[];for(const p of S.pages){const r=await fetch(p.url);if(!r.ok)throw Error('쪽 그림을 못 받았어요');const b=await r.arrayBuffer();const h=await sha(b);p.ok=h===p.hash;p.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));hs.push(h);drawPages()}
-    const d=S.G.doc;S.calc=await shaT(d.title+'|'+d.src_hash+'|'+hs.join('|'));S.hashOk=S.calc===d.doc_hash&&S.pages.every(p=>p.ok)}catch(e){S.hashOk=false;S.vmsg=e.message}
+    const d=S.G.doc;let fx='';if(d.fields_hash){const h=await shaT(d.fields_txt);if(h!==d.fields_hash)throw Error('입력란 지문이 맞지 않아요');fx='|'+h}
+    S.calc=await shaT(d.title+'|'+d.src_hash+'|'+hs.join('|')+fx);S.hashOk=S.calc===d.doc_hash&&S.pages.every(p=>p.ok)}catch(e){S.hashOk=false;S.vmsg=e.message}
   draw()}
 
-function drawPages(){const e=$('#pages');if(!e)return;e.innerHTML=S.pages.map((p,i)=>`<div class="pg"><img alt="${i+1}쪽" ${p.src?`src="${p.src}"`:''}><div><span>${i+1} / ${S.pages.length}쪽</span><span>${p.ok===true?'지문 일치':p.ok===false?'지문 불일치':'확인 중'}</span></div></div>`).join('')}
-
+// ── 문서 쪽 ──
+function drawPages(){const e=$('#pages');if(!e)return;const d=S.G.doc,me=S.G.me,live=d.status==='진행'&&me.status!=='서명'?{ord:me.ord,img:S.img,vals:S.vals}:null;
+  e.innerHTML=S.pages.map((p,i)=>`<div class="pg"><div><img alt="${i+1}쪽" ${p.src?`src="${p.src}"`:''}>${window.signOverlayHTML(d,i,live)}</div><span class="pgn">${i+1}/${S.pages.length}${p.ok===false?' · 지문 불일치':''}</span></div>`).join('');
+  if(live&&S.step==='doc'){const F=myF();e.querySelectorAll('.sgf').forEach(el=>{const f=F.find(x=>x.id===el.dataset.f);if(!f||f.type==='date')return;el.classList.add('mine');if(filled(f))el.classList.add('done');if(S.cur===f.id)el.classList.add('cur');el.onclick=()=>openField(f)})}}
+const filled=f=>f.type==='sign'||f.type==='stamp'?!!S.img:f.type==='date'?true:f.type==='text'?!!String(S.vals[f.id]||'').trim():f.type==='check'?!!S.vals[f.id]:true;
+const needF=f=>f.type==='sign'||f.type==='stamp'||(f.type==='text'&&f.req!==false)||(f.type==='check'&&f.req);
+function left(){const F=myF().filter(f=>f.type!=='date');const need=F.filter(f=>needF(f)&&!filled(f));const noSignField=!F.some(f=>f.type==='sign'||f.type==='stamp');const att=myReq().filter(r=>r.req!==false&&!myAtt(r.id));return{F,need,noSignField,att,total:F.filter(needF).length+(noSignField?1:0)+myReq().filter(r=>r.req!==false).length}}
+function head(){const d=S.G.doc;$('#tt').textContent=d.title;$('#mn').hidden=!(d.status==='진행'&&S.G.me.status!=='서명'&&S.G.me.turn)}
+const stepsBar=n=>`<div class="steps noprint">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`;
+const people=d=>`<div class="ppl">${d.parties.map(x=>`<div><em style="background:${window.signPartyColor(x.ord)}">${x.ord}</em><span>${esc(x.name)} <small>${esc(x.role)}</small></span><small class="${x.status==='서명'?'ok':''}">${x.status==='서명'?'서명 완료':x.status==='반려'?'수정 요청':x.ord===S.G.me.ord?'나':'기다리는 중'}</small></div>`).join('')}</div>`;
 function draw(){
   const A=$('#app');
-  if(S.st==='load'){A.innerHTML='<div class="msg info">불러오는 중이에요…</div>';return}
-  if(S.st==='err'){A.innerHTML=`<div class="head"><small>고래맥주창고 전자계약</small><h1>문서를 열 수 없어요</h1></div><div class="msg err">${esc(S.err)}</div><div class="msg info">문제가 계속되면 고래맥주창고 본사에 연락해 주세요.</div>`;return}
-  const d=S.G.doc,me=S.G.me,P=d.parties||[],nDone=P.filter(x=>x.status==='서명').length;
-  const head=`<div class="head"><small>고래맥주창고 전자계약 · 문서 번호 GW-SIGN-${esc(d.id)}</small><h1>${esc(d.title)}</h1><p>${esc(me.name)}님, 고래맥주창고 본사에서 서명을 요청했어요.${d.msg?'<br>'+esc(d.msg):''}</p></div>`;
-  const who=`<div class="sec"><h2>서명할 사람 (${nDone}/${P.length})</h2><div class="who">${P.map(x=>`<span class="${x.status==='서명'?'done':''}">${esc(x.name)} · ${x.status==='서명'?'서명함':'기다리는 중'}</span>`).join('')}</div></div>`;
-  if(d.status==='취소'){A.innerHTML=head+'<div class="msg warn">본사에서 이 문서를 취소했어요. 서명하지 않아도 돼요.</div>';return}
-  if(d.status==='완료'){
-    A.innerHTML=`<div class="msg ok noprint">모든 사람의 서명이 끝났어요. 아래 증명서를 저장해 두세요.</div>
-    <div class="row noprint" style="margin:0 20px"><button class="btn" id="prn">PDF로 저장</button>${S.P.src?`<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(S.P.src)}" download="${esc(S.P.src_name||'원본')}">원본 파일 받기</a>`:''}</div>
-    <style>${window.signCertCSS}</style><div class="certw">${window.signCertHTML({doc:d,events:S.G.events,chain_ok:S.G.chain_ok,pages:S.pages})}</div>`;
-    $('#prn').onclick=()=>window.print();return}
-  if(me.status==='서명'){A.innerHTML=head+who+'<div class="msg ok">서명을 마쳤어요. 다른 사람 서명까지 끝나면 이 링크에서 완료 증명서를 볼 수 있어요.</div>';return}
-  const ver=me.verified;
-  A.innerHTML=head+who+`
-  <div class="sec"><h2><em>1</em>문서 확인 (${S.pages.length}쪽)</h2>
-   ${S.hashOk===true?'<div class="msg ok" style="margin:0 0 6px">문서 지문이 일치해요. 본사가 보낸 그대로의 문서예요.</div>':S.hashOk===false?`<div class="msg err" style="margin:0 0 6px">문서 지문이 맞지 않아요. 서명하지 말고 본사에 알려 주세요.${S.vmsg?' ('+esc(S.vmsg)+')':''}</div>`:'<div class="msg info" style="margin:0 0 6px">문서 지문을 확인하는 중이에요…</div>'}
-   <div id="pages"></div></div>
-  <div class="sec"><h2><em>2</em>본인 확인</h2>${ver?'<div class="msg ok" style="margin:0">본인 확인을 마쳤어요.</div>':`
-   <label class="l" for="ph">${esc(me.phone)} 번호를 모두 입력해 주세요</label><input class="f" id="ph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13">
-   <div class="row"><button class="btn" id="vbtn">확인</button></div><div id="vmsg" class="small" role="alert"></div>`}</div>
-  <div class="sec"><h2><em>3</em>동의</h2>
-   <label class="chk"><input type="checkbox" id="a1" ${S.agree1?'checked':''}><span>위 문서의 내용을 모두 확인했고, <b>전자서명으로 체결하는 것에 동의</b>합니다. 이 전자서명은 손으로 한 서명·도장과 같은 효력을 가집니다.</span></label>
-   <label class="chk"><input type="checkbox" id="a2" ${S.agree2?'checked':''}><span>계약 체결과 증빙을 위해 이름·휴대폰 번호·서명·접속 기록(시각, IP, 기기)을 고래맥주창고가 수집·보관하는 것에 동의합니다.</span></label></div>
-  <div class="sec"><h2><em>4</em>서명</h2><div class="pad" id="pad"><canvas id="cv"></canvas><span id="hint">여기에 손가락으로 서명해 주세요</span></div>
-   <div class="row"><button class="btn2" id="clr">다시 그리기</button></div></div>
-  <div class="bar"><div class="t" id="bt"></div><button class="btn" id="go">서명하기</button></div>`;
-  drawPages();
-  if(!ver){$('#vbtn').onclick=verify;$('#ph').onkeydown=e=>{if(e.key==='Enter')verify()}}
-  $('#a1').onchange=e=>{S.agree1=e.target.checked;bar()};$('#a2').onchange=e=>{S.agree2=e.target.checked;bar()};
-  pad();$('#go').onclick=submit;bar()}
+  if(S.st==='load'){A.innerHTML='<div class="msg inf">불러오는 중이에요…</div>';return}
+  if(S.st==='err'){A.innerHTML=`<div class="card"><h1>문서를 열 수 없어요</h1><div class="msg er" style="margin:14px 0 0">${esc(S.err)}</div><p class="small" style="margin-top:12px">문제가 계속되면 서명을 요청한 고래맥주창고 본사에 연락해 주세요.</p></div>`;return}
+  const d=S.G.doc,me=S.G.me;head();
+  if(d.status==='취소'){A.innerHTML=`<div class="card"><h1>${esc(d.title)}</h1><div class="msg wn" style="margin:14px 0 0">요청한 쪽에서 이 서명 요청을 취소했어요. 서명하지 않아도 돼요.</div></div>`;return}
+  if(d.status==='기한 지남'){A.innerHTML=`<div class="card"><h1>${esc(d.title)}</h1><div class="msg wn" style="margin:14px 0 0">서명 기한(${esc(kst(d.expires_at).slice(0,10))})이 지났어요. 다시 서명하려면 고래맥주창고 본사에 새 요청을 받아 주세요.</div></div>`;return}
+  if(d.status==='완료'||d.status==='반려')return drawResult();
+  if(me.status==='서명')return drawSigned();
+  if(!me.turn){const prev=d.parties.filter(x=>x.ord<me.ord&&x.status!=='서명').map(x=>x.name).join(', ');
+    A.innerHTML=`<div class="card"><div class="req">서명 순서를 기다리는 중</div><h1>${esc(d.title)}</h1><p class="small" style="margin-top:8px">이 문서는 순서대로 서명해요. 앞 순서 ${esc(prev)}님이 서명하면 ${S.G.kakao?'카카오톡으로 알려 드리고, ':''}이 링크에서 서명할 수 있어요.</p>${people(d)}</div><div class="card"><h2>문서 미리 보기</h2><p class="small">아직 서명할 수 없어요.</p></div><div id="pages" class="pages"></div>`;drawPages();return}
+  if(S.step==='intro')return drawIntro();
+  if(S.step==='terms')return drawTerms();
+  if(S.step==='verify')return drawVerify();
+  return drawDoc()}
 
-function bar(){const b=$('#go'),t=$('#bt');if(!b)return;const me=S.G.me;const need=[];if(S.hashOk!==true)need.push('문서 확인');if(!me.verified)need.push('본인 확인');if(!S.agree1||!S.agree2)need.push('동의');if(!S.drawn)need.push('서명');b.disabled=!!need.length||S.busy;t.textContent=need.length?'남은 것: '+need.join(', '):'준비됐어요. 서명하기를 눌러 주세요'}
+function drawIntro(){const d=S.G.doc,me=S.G.me;
+  $('#app').innerHTML=`<div class="card"><div class="req">${FACE?'대면 서명 · ':''}주식회사 고래맥주창고에서 서명을 요청했어요</div><h1>${esc(d.title)}</h1>
+   <div class="meta"><div><b>받는 사람</b><span>${esc(me.name)} (${esc(me.phone)})</span></div><div><b>요청한 곳</b><span>${esc(ORG.name)}${d.created_by?' · '+esc(d.created_by):''}<small style="display:block;color:var(--g5);font-weight:400">사업자등록번호 ${esc(ORG.bizno)} · 대표 ${esc(ORG.ceo)}<br>${esc(ORG.addr)} · ${esc(ORG.tel)}</small></span></div><div><b>요청일</b><span>${esc(kst(d.sealed_at).slice(0,16))}</span></div>${d.expires_at?`<div><b>서명 기한</b><span>${esc(kst(d.expires_at).slice(0,10))}까지</span></div>`:''}<div><b>문서</b><span>${esc(d.kind)} · ${d.n_pages}쪽</span></div></div>
+   ${d.msg?`<div class="note"><small>요청한 분이 남긴 말</small>${esc(d.msg)}</div>`:''}
+   ${d.kind==='정보공개서 제공'?`<div class="note"><small>가맹사업법 안내</small>가맹사업법에 따라 정보공개서${(d.meta||{}).with_contract?'와 가맹계약서(안)':''}를 드리는 문서예요. 처음 열어 본 시각과 수령 확인 시각이 서버 시각으로 기록되고, 문서는 언제든 내려받아 인쇄할 수 있어요. 가맹계약은 받은 날부터 14일(변호사·가맹거래사 자문을 받으면 7일)이 지난 뒤에 체결할 수 있어요.</div>`:''}
+   <h2 style="margin-top:18px">서명할 사람</h2>${people(d)}
+   ${myReq().length?`<div class="note"><small>함께 내야 할 첨부파일</small>${myReq().map(r=>esc(r.label)+(r.req===false?' (선택)':'')).join(', ')}</div>`:''}</div>
+   <div class="foot">고래싸인은 전자서명법에 따라 전자서명으로 계약을 체결합니다.<br>서명 과정의 모든 기록은 위변조를 막는 지문과 함께 보관됩니다.</div>
+   <div class="bar"><div class="t"><b>${esc(me.name)}님 차례예요</b>약관 동의 → 본인 확인 → 서명</div><button class="btn" id="go">서명 시작하기</button></div>`;
+  $('#go').onclick=()=>{S.step=S.G.me.agreed?(S.G.me.verified?'doc':'verify'):'terms';draw();scrollTo(0,0)}}
 
-async function verify(){const v=$('#ph').value,m=$('#vmsg');m.textContent='';if(v.replace(/\D/g,'').length<10){m.textContent='휴대폰 번호를 모두 입력해 주세요';return}
-  $('#vbtn').disabled=true;try{const r=await rpc('gw_portal_sign_verify',{p_token:TK,p_phone:v});if(r.ok){S.G.me.verified=true;draw()}else{m.textContent='번호가 맞지 않아요. '+(r.left>0?r.left+'번 더 틀리면 10분 동안 막혀요':'10분 뒤 다시 해 주세요');$('#vbtn').disabled=false}}catch(e){m.textContent=e.message;$('#vbtn').disabled=false}}
+function drawTerms(){const T=window.SIGN_TERMS;
+  $('#app').innerHTML=stepsBar(1)+`<div class="card"><h2>고래싸인 이용 동의</h2><p class="small" style="margin-bottom:14px">전자서명을 하려면 아래 내용에 동의해 주세요.</p>
+   <label class="all"><input type="checkbox" id="ta"> 모두 동의합니다</label>
+   <div style="margin-top:6px"><div class="chk"><input type="checkbox" id="t1" class="tc"><label for="t1"><b style="color:var(--b)">[필수]</b> ${esc(T.use.t)}</label><button class="vw" data-v="u">보기</button></div><div class="terms" id="vu" hidden>${T.use.body.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+   <div class="chk"><input type="checkbox" id="t2" class="tc"><label for="t2"><b style="color:var(--b)">[필수]</b> ${esc(T.privacy.t)}</label><button class="vw" data-v="p">보기</button></div><div class="terms" id="vp" hidden><table>${T.privacy.rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table><p style="margin-top:8px">개인정보처리자: 주식회사 고래맥주창고 · 처리 위탁: Supabase(데이터 보관, 서울 리전)${S.G.kakao?', 솔라피(카카오 알림톡 발송)':''}</p></div></div>
+   <div id="tm" class="small" role="alert" style="color:var(--er)"></div></div>
+   <div class="bar"><div class="t">필수 항목 2개에 동의해 주세요</div><button class="btn" id="go" disabled>동의하고 다음</button></div>`;
+  const sync=()=>{const a=$('#t1').checked&&$('#t2').checked;$('#ta').checked=a;$('#go').disabled=!a};
+  $('#ta').onchange=e=>{$('#t1').checked=$('#t2').checked=e.target.checked;sync()};document.querySelectorAll('.tc').forEach(c=>c.onchange=sync);
+  document.querySelectorAll('.vw').forEach(b=>b.onclick=()=>{const v=$('#v'+b.dataset.v);v.hidden=!v.hidden;b.textContent=v.hidden?'보기':'닫기'});
+  $('#go').onclick=async()=>{$('#go').disabled=true;try{await rpc('gw_portal_sign_agree',{p_token:TK,p_terms:window.SIGN_TERMS_VER});S.G.me.agreed=true;S.step='verify';draw();scrollTo(0,0)}catch(e){$('#tm').textContent=e.message;$('#go').disabled=false}}}
 
-let CV,CX,pts=0;
-function pad(){CV=$('#cv');const r=CV.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);CV.width=Math.round(r.width*dpr);CV.height=Math.round(r.height*dpr);CX=CV.getContext('2d');CX.scale(dpr,dpr);CX.lineWidth=2.6;CX.lineCap='round';CX.lineJoin='round';CX.strokeStyle='#111';S.drawn=false;pts=0;
-  let on=false,lx=0,ly=0;const pos=e=>{const b=CV.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  CV.onpointerdown=e=>{e.preventDefault();CV.setPointerCapture(e.pointerId);on=true;[lx,ly]=pos(e);CX.beginPath();CX.arc(lx,ly,1.2,0,7);CX.fillStyle='#111';CX.fill();$('#hint').style.display='none'};
-  CV.onpointermove=e=>{if(!on)return;e.preventDefault();const[x,y]=pos(e);CX.beginPath();CX.moveTo(lx,ly);CX.lineTo(x,y);CX.stroke();pts+=Math.hypot(x-lx,y-ly);lx=x;ly=y;if(pts>60&&!S.drawn){S.drawn=true;bar()}};
+function drawVerify(){const me=S.G.me,K=S.G.kakao,o=S.otp;
+  $('#app').innerHTML=stepsBar(2)+`<div class="card"><h2>본인 확인</h2>${K?`
+   <p class="small">${esc(me.phone)} 카카오톡으로 인증번호를 보내 드려요.</p>
+   ${o?`<div class="msg ok" style="margin:12px 0">인증번호를 보냈어요. <b id="tm">3:00</b> 안에 입력해 주세요.</div><input class="f otp" id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><div class="row"><button class="btn2" id="re">다시 받기</button></div>`:`<div class="row"><button class="btn full" id="snd">카카오톡으로 인증번호 받기</button></div>`}`:`
+   <p class="small" style="margin-bottom:12px">서명 요청을 받은 휴대폰 번호(${esc(me.phone)})를 모두 입력해 주세요.</p>
+   <input class="f" id="ph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13" style="letter-spacing:1px">`}
+   <div id="vm" class="small" role="alert" style="margin-top:10px;color:var(--er)"></div></div>
+   <div class="bar"><div class="t">${K?'인증번호 6자리':'휴대폰 번호'}로 본인 확인</div><button class="btn" id="go" ${K&&!o?'disabled':''}>확인</button></div>`;
+  const vm=t=>{$('#vm').textContent=t};
+  const send=async()=>{vm('');try{const r=await fn({a:'otp',t:TK});S.otp={until:Date.now()+r.sec*1000};drawVerify();setTimeout(()=>{const c=$('#cd');c&&c.focus()},50)}catch(e){vm(e.message)}};
+  if(K){if($('#snd'))$('#snd').onclick=send;if($('#re'))$('#re').onclick=send;if(o){clearInterval(S.tmr);S.tmr=setInterval(()=>{const t=$('#tm');if(!t)return clearInterval(S.tmr);const s=Math.max(0,Math.round((o.until-Date.now())/1000));t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(S.tmr);vm('시간이 지났어요. 다시 받아 주세요')}},500)}}
+  const ok=async()=>{vm('');$('#go').disabled=true;try{const r=K?await rpc('gw_portal_sign_verify_code',{p_token:TK,p_code:$('#cd').value}):await rpc('gw_portal_sign_verify',{p_token:TK,p_phone:$('#ph').value});
+    if(r.ok){clearInterval(S.tmr);S.G.me.verified=true;S.step='doc';draw();scrollTo(0,0)}else{vm((K?'인증번호':'번호')+'가 맞지 않아요. '+(r.left>0?r.left+'번 더 틀리면 10분 동안 막혀요':'10분 뒤 다시 해 주세요'));$('#go').disabled=false}}catch(e){vm(e.message);$('#go').disabled=false}};
+  $('#go').onclick=ok;const inp=$('#cd')||$('#ph');if(inp)inp.onkeydown=e=>{if(e.key==='Enter')ok()}}
+
+function drawDoc(){const L=left(),R=myReq();
+  const nDone=L.F.filter(f=>needF(f)&&filled(f)).length+(L.noSignField&&S.img?1:0)+R.filter(r=>r.req!==false&&myAtt(r.id)).length;
+  $('#app').innerHTML=stepsBar(3)+`<div class="fp noprint"><span>${S.hashOk===true?'✓ 문서 지문 일치 · 보낸 그대로의 문서':S.hashOk===false?'⚠ 문서 지문이 맞지 않아요':'문서 지문 확인 중…'}</span><span><b>${nDone}</b> / ${L.total} 입력</span></div>
+   ${S.hashOk===false?`<div class="msg er">문서 지문이 맞지 않아요. 서명하지 말고 본사에 알려 주세요.${S.vmsg?' ('+esc(S.vmsg)+')':''}</div>`:''}
+   ${L.F.length?`<div class="msg inf noprint">깜빡이는 칸을 눌러 채워 주세요. 아래 <b>다음</b>을 누르면 채울 칸으로 차례로 옮겨 가요.</div>`:''}
+   <div id="pages" class="pages"></div>
+   ${L.noSignField?`<div class="card"><h2>서명</h2><p class="small">이 문서는 서명 칸이 따로 없어요. 사인이나 도장을 만들면 감사 추적 인증서의 서명란에 들어가요.</p><div class="row">${S.img?`<img src="${S.img}" alt="내 서명" style="max-height:70px;border:1px solid var(--g2);border-radius:8px;padding:4px">`:''}<button class="btn2" id="mk">${S.img?'다시 만들기':'사인·도장 만들기'}</button></div></div>`:''}
+   ${R.length?`<div class="card"><h2>첨부파일</h2>${R.map(r=>{const a=myAtt(r.id);return `<div class="att"><span>${esc(r.label)}${r.req===false?' (선택)':''}<small>${a?'낸 파일: '+esc(a.name):'PDF·사진·한글·워드·엑셀, 10MB까지'}</small></span><label class="btn2" style="display:inline-flex;align-items:center">${a?'바꾸기':'파일 고르기'}<input type="file" hidden data-r="${r.id}" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.gif,.hwp,.hwpx,.docx,.xlsx,.zip,image/*,application/pdf"></label></div>`}).join('')}<div id="am" class="small" role="alert"></div></div>`:''}
+   ${S.G.doc.kind==='정보공개서 제공'&&S.P.src?`<div class="card noprint"><h2>정보공개서 내려받기 · 인쇄</h2><p class="small">받은 문서를 언제든 파일로 저장하거나 인쇄할 수 있어요.</p><div class="row"><a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(S.P.src)}" target="_blank" rel="noopener" download>원본 파일 받기</a><button class="btn2" id="prn2">이 화면 인쇄</button></div></div>`:''}
+   <div class="foot noprint"><button class="btn2" id="rj">내용이 틀렸어요 (수정 요청)</button></div>
+   <div class="bar"><div class="t" id="bt"></div><button class="btn" id="go"></button></div>`;
+  drawPages();bar();
+  if($('#mk'))$('#mk').onclick=()=>signSheet(null);
+  document.querySelectorAll('input[data-r]').forEach(inp=>inp.onchange=()=>attach(inp));
+  $('#rj').onclick=rejectSheet;$('#mn').onclick=menu;if($('#prn2'))$('#prn2').onclick=()=>print()}
+function bar(){const L=left(),b=$('#go'),t=$('#bt');if(!b)return;
+  if(S.hashOk!==true){t.innerHTML='<b>문서 확인 중</b>지문이 맞아야 서명할 수 있어요';b.textContent='다음';b.disabled=true;return}
+  const n=L.need.length+(L.noSignField&&!S.img?1:0)+L.att.length;
+  if(n){t.innerHTML=`<b>남은 입력 ${n}개</b>${L.need.length?'칸을 채워 주세요':L.att.length?'첨부파일을 내 주세요':'사인·도장을 만들어 주세요'}`;b.textContent='다음';b.disabled=false;b.className='btn';b.onclick=nextField}
+  else{t.innerHTML='<b>모두 채웠어요</b>마지막으로 확인하고 서명을 마쳐요';b.textContent='서명 완료';b.className='btn bk';b.disabled=false;b.onclick=confirmSheet}}
+function nextField(){const L=left();const f=L.need[0];if(f){S.cur=f.id;drawPages();const el=document.querySelector(`#pages .sgf[data-f="${f.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>openField(f),350);return}
+  if(L.noSignField&&!S.img)return signSheet(null);if(L.att.length){const i=document.querySelector(`input[data-r="${L.att[0].id}"]`);i&&i.closest('.card').scrollIntoView({behavior:'smooth'})}}
+function openField(f){S.cur=f.id;if(f.type==='sign'||f.type==='stamp')return signSheet(f);if(f.type==='check'){S.vals[f.id]=!S.vals[f.id];afterFill();return}if(f.type==='text')return textSheet(f)}
+function afterFill(){if(!left().need.length)S.cur=null;drawPages();bar();const fp=$('.fp b');if(fp){const L=left();fp.textContent=L.F.filter(f=>needF(f)&&filled(f)).length+(L.noSignField&&S.img?1:0)+myReq().filter(r=>r.req!==false&&myAtt(r.id)).length}}
+
+// ── 시트 ──
+function sheet(h){$('#modal').innerHTML=`<div class="dim" id="dim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;$('#dim').onclick=e=>{if(e.target.id==='dim')closeSheet()};const x=$('#modal .x');if(x)x.onclick=closeSheet}
+const closeSheet=()=>{$('#modal').innerHTML=''};
+function textSheet(f){sheet(`<h3>${esc(f.label||'입력')}<button class="x" aria-label="닫기">×</button></h3><input class="f" id="tv" maxlength="500" value="${esc(S.vals[f.id]||'')}" style="font-size:17px"><div class="row"><button class="btn full" id="tok">입력하기</button></div>`);
+  const i=$('#tv');setTimeout(()=>i.focus(),60);const ok=()=>{S.vals[f.id]=i.value;closeSheet();afterFill();if(left().need.length)setTimeout(nextField,250)};$('#tok').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}}
+let PAD=null;
+function signSheet(f){const saved=(()=>{try{return localStorage.getItem('gw_sign_saved')||''}catch(e){return ''}})();let tab=saved?'saved':'draw',pick='',name=S.G.me.name;
+  const render=()=>{sheet(`<h3>사인·도장 입력<button class="x" aria-label="닫기">×</button></h3>
+   <div class="tabs" role="group">${[saved?['saved','저장한 사인']:null,['draw','그리기'],['make','사인 만들기'],['stamp','도장 만들기'],['upload','사진 올리기']].filter(Boolean).map(t=>`<button data-t="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}</button>`).join('')}</div>
+   ${tab==='saved'?`<div class="gen" style="grid-template-columns:1fr"><button aria-pressed="true"><img src="${saved}" alt="저장한 사인"></button></div>`:''}
+   ${tab==='draw'?`<div class="pad"><canvas id="cv"></canvas><span id="hint">여기에 손가락으로 서명해 주세요</span></div><div class="row"><button class="btn2" id="clr">지우기</button></div>`:''}
+   ${tab==='make'||tab==='stamp'?`<input class="f" id="nm" maxlength="10" value="${esc(name)}" style="font-size:17px" aria-label="이름"><div class="gen" id="gen"></div>`:''}
+   ${tab==='upload'?`<p class="small">흰 종이에 한 사인이나 찍은 도장을 사진으로 올려 주세요. 흰 바탕은 저절로 지워져요.</p><div class="row"><label class="btn2" style="display:inline-flex;align-items:center">사진 고르기<input type="file" id="up" hidden accept="image/*"></label></div><div class="gen" id="gen" style="grid-template-columns:1fr"></div>`:''}
+   <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sv" ${saved?'checked':''}> 이 기기에 사인 저장 (다음에 바로 쓰기)</label>
+   <div class="row"><button class="btn full" id="sok">입력하기</button></div><div id="sm" class="small" role="alert" style="color:var(--er)"></div>`);
+   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pick='';render()});
+   if(tab==='draw')PAD=pad();
+   if(tab==='make'||tab==='stamp'){const g=()=>{name=$('#nm').value.trim()||S.G.me.name;const opts=tab==='make'?['Nanum Pen Script','Nanum Brush Script','Gaegu'].map(ft=>mkName(name,ft)):[mkStamp(name,'circle'),mkStamp(name,'square')];
+     $('#gen').innerHTML=opts.map((u,i)=>`<button data-i="${i}" aria-pressed="false"><img src="${u}" alt=""></button>`).join('');$('#gen').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=opts[+b.dataset.i];$('#gen').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})};
+     g();if(document.fonts)document.fonts.load('80px "Nanum Pen Script"').then(()=>document.fonts.ready).then(()=>{if($('#gen'))g()}).catch(()=>0);$('#nm').oninput=()=>{pick='';g()}}
+   if(tab==='upload')$('#up').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{pick=await clean(fl);$('#gen').innerHTML=`<button aria-pressed="true"><img src="${pick}" alt=""></button>`}catch(er){$('#sm').textContent=er.message}};
+   $('#sok').onclick=()=>{let u='',how='';if(tab==='saved'){u=saved;how='저장한 사인'}else if(tab==='draw'){u=PAD&&PAD.png();how='그리기'}else{u=pick;how={make:'사인 만들기',stamp:'도장',upload:'사진'}[tab]}
+     if(!u){$('#sm').textContent=tab==='draw'?'서명을 그려 주세요':'하나를 골라 주세요';return}
+     S.img=u;S.how=how;try{if($('#sv').checked)localStorage.setItem('gw_sign_saved',u);else localStorage.removeItem('gw_sign_saved')}catch(e){}
+     closeSheet();afterFill();if(left().need.length)setTimeout(nextField,250)}};
+  render()}
+function pad(){const CV=$('#cv'),r=CV.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);CV.width=Math.round(r.width*dpr);CV.height=Math.round(r.height*dpr);const CX=CV.getContext('2d');CX.scale(dpr,dpr);CX.lineWidth=2.8;CX.lineCap='round';CX.lineJoin='round';CX.strokeStyle='#111';
+  let on=false,lx=0,ly=0,pts=0;const pos=e=>{const b=CV.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  CV.onpointerdown=e=>{e.preventDefault();CV.setPointerCapture(e.pointerId);on=true;[lx,ly]=pos(e);CX.beginPath();CX.arc(lx,ly,1.3,0,7);CX.fillStyle='#111';CX.fill();$('#hint').style.display='none'};
+  CV.onpointermove=e=>{if(!on)return;e.preventDefault();const[x,y]=pos(e);CX.beginPath();CX.moveTo(lx,ly);CX.lineTo(x,y);CX.stroke();pts+=Math.hypot(x-lx,y-ly);lx=x;ly=y};
   CV.onpointerup=CV.onpointercancel=()=>{on=false};
-  $('#clr').onclick=()=>{CX.save();CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.height);CX.restore();S.drawn=false;pts=0;$('#hint').style.display='';bar()}}
-
-function sigPng(){ // 서명만 잘라서 흰 바탕 PNG (작게)
-  const w=CV.width,h=CV.height,im=CX.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
-  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(im[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  $('#clr').onclick=()=>{CX.save();CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.height);CX.restore();pts=0;$('#hint').style.display=''};
+  return{png:()=>pts<40?'':crop(CV)}}
+function crop(CV){const CX=CV.getContext('2d'),w=CV.width,h=CV.height,im=CX.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(im[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<=x0)return '';const m=12;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w,x1+m);y1=Math.min(h,y1+m);
-  const s=Math.min(1,600/(x1-x0),240/(y1-y0)),o=document.createElement('canvas');o.width=Math.round((x1-x0)*s);o.height=Math.round((y1-y0)*s);
-  const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(CV,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL('image/png')}
+  const s=Math.min(1,600/(x1-x0),240/(y1-y0)),o=document.createElement('canvas');o.width=Math.round((x1-x0)*s);o.height=Math.round((y1-y0)*s);o.getContext('2d').drawImage(CV,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL('image/png')}
+function mkName(n,font){const c=document.createElement('canvas');c.width=480;c.height=170;const x=c.getContext('2d');x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';let fs=110;x.font=`${fs}px "${font}",cursive`;while(x.measureText(n).width>440&&fs>40){fs-=6;x.font=`${fs}px "${font}",cursive`}x.fillText(n,240,92);return crop(c)||c.toDataURL('image/png')}
+function mkStamp(n,shape){const c=document.createElement('canvas');c.width=220;c.height=220;const x=c.getContext('2d'),red='#D2232A';x.strokeStyle=red;x.fillStyle=red;x.lineWidth=10;
+  if(shape==='circle'){x.beginPath();x.arc(110,110,98,0,7);x.stroke()}else{x.strokeRect(14,14,192,192)}
+  const t=(n+(n.length<=3?'인':'')).slice(0,4);x.textAlign='center';x.textBaseline='middle';x.font=`bold ${t.length<=2?78:t.length===3?60:52}px "Nanum Brush Script","Malgun Gothic",serif`;
+  if(t.length<=2)x.fillText(t,110,114);else if(t.length===3){x.fillText(t[0],110,52);x.fillText(t[1],110,112);x.fillText(t[2],110,170)}else{x.fillText(t[0],145,72);x.fillText(t[1],145,150);x.fillText(t[2],75,72);x.fillText(t[3],75,150)}
+  return c.toDataURL('image/png')}
+async function clean(fl){const bm=await createImageBitmap(fl).catch(()=>{throw Error('이 사진은 열 수 없어요. JPG나 PNG로 올려 주세요')});const k=Math.min(1,700/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.drawImage(bm,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height),p=im.data;for(let i=0;i<p.length;i+=4){const l=(p[i]+p[i+1]+p[i+2])/3;if(l>200)p[i+3]=0;else if(l>150)p[i+3]=Math.round((200-l)*5)}x.putImageData(im,0,0);return crop(c)||c.toDataURL('image/png')}
+function confirmSheet(){sheet(`<h3>서명을 완료할까요?<button class="x" aria-label="닫기">×</button></h3>
+  <div class="row" style="margin:0 0 12px">${S.img?`<img src="${S.img}" alt="내 서명" style="max-height:64px;border:1px solid var(--g2);border-radius:8px;padding:4px">`:''}<span class="small">서명을 완료하면 고칠 수 없어요. 모든 서명자가 서명하면 완료 문서를 이 링크에서 받을 수 있어요.</span></div>
+  <div class="chk" style="border:0"><input type="checkbox" id="ag"><label for="ag">위 문서의 내용을 모두 확인했고, <b>전자서명으로 체결하는 것에 동의</b>합니다. 이 전자서명은 손으로 한 서명·도장과 같은 효력을 가집니다.</label></div>
+  <button class="btn bk full" id="sub" disabled>서명 완료</button><div id="cm" class="small" role="alert" style="color:var(--er);margin-top:8px"></div>`);
+  $('#ag').onchange=e=>{$('#sub').disabled=!e.target.checked};$('#sub').onclick=submit}
+async function submit(){const b=$('#sub');b.disabled=true;b.textContent='보내는 중';
+  const V={_how:S.how||''};myF().forEach(f=>{if(f.type==='text')V[f.id]=String(S.vals[f.id]||'');if(f.type==='check')V[f.id]=!!S.vals[f.id]});
+  try{await rpc('gw_portal_sign_submit',{p_token:TK,p_img:S.img,p_doc_hash:S.calc,p_agree:true,p_vals:V});closeSheet();fn({a:'after',t:TK}).catch(()=>0);await load();scrollTo(0,0)}
+  catch(e){$('#cm').textContent=e.message;b.disabled=false;b.textContent='서명 완료';if(/본인 확인/.test(e.message)){S.G.me.verified=false;S.step='verify';closeSheet();draw()}}}
+function rejectSheet(){sheet(`<h3>수정 요청(반려)<button class="x" aria-label="닫기">×</button></h3><p class="small" style="margin-bottom:10px">서명하지 않고 요청한 쪽에 돌려보내요. 고쳐서 새 링크로 다시 보내 드려요.</p>
+  <textarea class="f" id="rjt" rows="4" maxlength="1000" placeholder="예: 광선비가 5만 원이 아니라 3만 원으로 합의했어요"></textarea><div class="row"><button class="btn red full" id="rgo">수정 요청 보내기</button></div><div id="rm" class="small" role="alert" style="color:var(--er)"></div>`);
+  $('#rgo').onclick=async()=>{const r=$('#rjt').value.trim();if(r.length<2){$('#rm').textContent='고칠 곳이나 사유를 적어 주세요';return}$('#rgo').disabled=true;try{await rpc('gw_portal_sign_reject',{p_token:TK,p_reason:r});closeSheet();await load();scrollTo(0,0)}catch(e){$('#rm').textContent=e.message;$('#rgo').disabled=false}}}
+function menu(){const m=$('#menu');if(m){m.remove();return}const d=document.createElement('div');d.className='menu';d.id='menu';d.innerHTML='<button id="m1">수정 요청(반려)</button><button id="m2">문서 정보</button>';document.body.appendChild(d);$('#m1').onclick=()=>{d.remove();rejectSheet()};$('#m2').onclick=()=>{d.remove();S.step='intro';draw()}}
+async function attach(inp){const fl=inp.files[0],m=$('#am');if(!fl)return;m.style.color='';m.textContent='올리는 중…';if(fl.size>10*1024*1024){m.style.color='var(--er)';m.textContent='10MB까지 낼 수 있어요';return}
+  try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(Error('파일을 못 읽었어요'));r.readAsDataURL(fl)});
+   await fn({a:'attach',t:TK,rid:inp.dataset.r,name:fl.name,type:fl.type,data:b64});const keep={vals:S.vals,img:S.img,how:S.how};S.G=await rpc('gw_portal_sign_get',{p_token:TK});Object.assign(S,keep);drawDoc()}catch(e){m.style.color='var(--er)';m.textContent=e.message}}
 
-async function submit(){if(S.busy)return;const img=sigPng();if(!img){S.drawn=false;bar();return}
-  S.busy=true;const b=$('#go');b.disabled=true;b.textContent='보내는 중';
-  try{await rpc('gw_portal_sign_submit',{p_token:TK,p_img:img,p_doc_hash:S.calc,p_agree:S.agree1&&S.agree2});S.busy=false;S.st='load';draw();await load();window.scrollTo(0,0)}
-  catch(e){S.busy=false;b.textContent='서명하기';$('#bt').textContent=e.message;b.disabled=false;if(/본인 확인/.test(e.message)){S.G.me.verified=false;draw()}}}
+// ── 결과 ──
+function drawSigned(){const d=S.G.doc;
+  $('#app').innerHTML=`<div class="card done"><div class="ic">✓</div><h1>서명을 마쳤어요</h1><p class="small" style="margin-top:8px">다른 서명자가 모두 서명하면 ${S.G.kakao?'카카오톡으로 알려 드려요. ':''}이 링크에서 완료 문서를 받을 수 있어요.</p></div><div class="card"><h2>서명 현황</h2>${people(d)}</div><div id="pages" class="pages"></div>`;drawPages()}
+function drawResult(){const d=S.G.doc,A=$('#app');
+  A.innerHTML=(d.status==='완료'?`<div class="card done noprint"><div class="ic">✓</div><h1>모든 서명이 완료됐어요</h1><p class="small" style="margin-top:8px">완료 문서와 감사 추적 인증서를 내려받아 보관하세요.</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="pdf">완료 문서 PDF 받기</button><button class="btn2" id="prn">인쇄</button>${S.P.src?`<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(S.P.src)}" download="${esc(S.P.src_name||'원본')}">원본 파일</a>`:''}</div><div id="pm" class="small" style="margin-top:8px"></div></div>`
+    :`<div class="msg wn noprint">수정 요청(반려)으로 멈춘 문서예요. 고친 문서가 오면 새 링크로 서명해 주세요.<br>사유: ${esc(d.reject_reason)}</div><div class="row noprint" style="margin:0 12px"><button class="btn2" id="prn">기록 인쇄</button></div>`)+
+    `<style>${window.signCertCSS}</style><div class="certw">${window.signCertHTML({doc:d,events:S.G.events,chain_ok:S.G.chain_ok,pages:S.pages})}</div>`;
+  $('#prn').onclick=()=>window.print();
+  if($('#pdf'))$('#pdf').onclick=async()=>{const b=$('#pdf'),m=$('#pm');b.disabled=true;try{if(!window.signExportPDF)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='sign-pdf.js?v=20261215b';s.onload=ok;s.onerror=()=>no(Error('PDF 도구를 못 불러왔어요'));document.head.appendChild(s)});
+    await window.signExportPDF({doc:d,events:S.G.events,chain_ok:S.G.chain_ok,pages:S.pages},{prog:t=>{m.textContent='PDF 만드는 중 · '+t}});m.textContent='내려받았어요. 카카오톡 안에서 안 받아지면 오른쪽 위 ⋯ → 다른 브라우저로 열기를 눌러 주세요.'}catch(e){m.textContent=e.message}b.disabled=false}}
 load();
 </script>
 </body></html>

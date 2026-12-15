@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<title>고래싸인 · 진본 확인</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F6F7F9;color:#1F1E1D;word-break:keep-all}
+.top{background:#fff;border-bottom:1px solid #E6E8EC;padding:14px 16px;font-weight:800;display:flex;gap:6px;align-items:center}.top i{width:22px;height:22px;border-radius:7px;background:#1E5EFF;color:#fff;font-style:normal;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.card{background:#fff;max-width:620px;margin:14px auto;border-radius:16px;padding:22px}h1{font-size:20px;margin-bottom:6px}p.s{font-size:14px;color:#6B7280;line-height:1.6}
+label{display:block;font-size:14px;font-weight:700;color:#4A5568;margin:14px 0 6px}input{width:100%;height:50px;border:1px solid #C8CFDA;border-radius:12px;padding:0 14px;font-size:16px}input.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+button{margin-top:16px;width:100%;height:52px;border:0;border-radius:12px;background:#1E5EFF;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.r{margin-top:16px;padding:14px;border-radius:12px;font-size:14px;line-height:1.6}.ok{background:#E7F6EF;color:#12805C}.no{background:#FDECEC;color:#B42318}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{border-top:1px solid rgba(0,0,0,.08);padding:6px 4px;text-align:left;font-size:13px;color:#1F1E1D}
+</style></head><body>
+<div class="top"><i>고</i>고래싸인 · 진본 확인</div>
+<div class="card"><h1>이 문서가 진짜인지 확인하기</h1><p class="s">고래싸인 감사 추적 인증서에 적힌 문서 번호와 완료 지문(또는 문서 지문)을 넣으면, 고래싸인에 남은 기록과 맞는지 바로 확인해요. 계약 내용은 보여 주지 않고 서명 여부와 시각만 보여 줍니다.</p>
+<label for="id">문서 번호</label><input id="id" placeholder="예: GW-SIGN-32" autocomplete="off">
+<label for="h">완료 지문 또는 문서 지문 (64자리)</label><input id="h" class="m" placeholder="인증서의 SHA-256 값을 그대로 붙여 넣기" autocomplete="off">
+<button id="go">확인하기</button><div id="out"></div></div>
+<script>
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kst=t=>{if(!t)return '';const k=new Date(new Date(t).getTime()+9*3600e3);return k.toISOString().slice(0,16).replace('T',' ')};
+const q=new URLSearchParams(location.search);if(q.get('id'))$('#id').value='GW-SIGN-'+q.get('id');if(q.get('h'))$('#h').value=q.get('h');
+$('#go').onclick=async()=>{const id=+String($('#id').value).replace(/\D/g,''),h=$('#h').value.trim(),o=$('#out');o.innerHTML='';
+  if(!id){o.innerHTML='<div class="r no">문서 번호를 넣어 주세요.</div>';return}
+  try{const r=await fetch(SB+'/rest/v1/rpc/gw_portal_sign_check',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_hash:h})});const j=await r.json();if(!r.ok)throw Error(j.message||r.status);
+    o.innerHTML=j.ok?`<div class="r ok"><b>✓ 고래싸인 기록과 일치해요 (${esc(j.which)})</b><br>문서: ${esc(j.title)} · GW-SIGN-${j.id}<br>상태: ${esc(j.status)}${j.done_at?' · 완료 '+esc(kst(j.done_at)):''}<br>기록 사슬: ${j.chain_ok?'일치 (고친 흔적 없음)':'불일치'}<table>${(j.parties||[]).map(p=>`<tr><td>${esc(p.name)} (${esc(p.role)})</td><td>${p.signed_at?'서명 '+esc(kst(p.signed_at)):'서명 안 함'}</td></tr>`).join('')}</table></div>`:`<div class="r no"><b>✗ 확인되지 않아요</b><br>${esc(j.why)}</div>`}
+  catch(e){o.innerHTML=`<div class="r no">확인하지 못했어요: ${esc(e.message)}</div>`}};
+</script></body></html>
