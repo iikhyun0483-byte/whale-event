@@ -66,6 +66,11 @@ async def main():
         check('A04 칸 이름이 초기 발주수량·예상 발주수량', t.count('초기 발주수량') >= 3 and t.count('예상 발주수량') >= 3 and '바로 주문' not in t.replace('바로 주문하기', ''), '')
         s = await pg.evaluate("[...document.querySelectorAll('.info s')].map(x=>x.textContent)")
         check('A05 정상가 줄긋기 + 할인가', s == ['108,900원', '43,450원'] and '103,000원' in t, s)
+        al = await pg.evaluate("""(()=>{const R=[...document.querySelectorAll('.row.grid')];const r=e=>e.getBoundingClientRect();
+          const dd=R.map(x=>[...x.querySelectorAll('.kv dd')].map(d=>Math.round(r(d).right))),dt=R.map(x=>[...x.querySelectorAll('.kv dt')].map(d=>Math.round(r(d).left)));
+          const ip=R.map(x=>[...x.querySelectorAll('.st input')].map(d=>Math.round(r(d).left))),bt=R.map(x=>[...x.querySelectorAll('.st button')].map(d=>Math.round(r(d).top)));
+          const same=a=>a.every(v=>JSON.stringify(v)===JSON.stringify(a[0]));return {dd:same(dd)&&dd[0].every(v=>v===dd[0][0]),dt:same(dt)&&dt[0].every(v=>v===dt[0][0]),ip:same(ip),bt:bt.every(b=>b.every(v=>v===b[0])),n:R.length,kv:R.map(x=>x.querySelectorAll('.kv dt').length)}})()""")
+        check('A11 줄·칸 맞춤: 값 오른쪽 끝·이름 왼쪽 끝·수량 칸 위치가 모든 품목에서 같고, − 와 + 높이가 같다', al['dd'] and al['dt'] and al['ip'] and al['bt'] and al['n'] == 2 and al['kv'] == [4, 4], al)
         await pg.evaluate("""(()=>{const ev=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));const st=document.querySelector('#st');st.value=st.options[1].value;ev(st,'change');
           const nm=document.querySelector('#nm');nm.value='[검수] 점주';ev(nm,'input');
           for(const [s,v] of [['#qi1',6],['#ei1',6],['#ei2',12]]){const e=document.querySelector(s);e.value=String(v);ev(e,'input')}})()""")
@@ -103,6 +108,9 @@ async def main():
              and r1[hd.index('총 발주금액(초기+예상)')] == 1756800 and r1[hd.index('광고선전비')] == 84000 and r1[hd.index('점주 의견')] == '[검수] 의견' \
              and rows['s'][2][1] == '안 보냄' and rows['t'][-1][7] == 1756800 and rows['t'][-1][8] == 84000
         check('C02 매장별 엑셀: 매장 × 품목(초기·예상), 금액·광고선전비·의견·고래몰 상태, 안 보낸 매장 포함, 품목별 합계 시트', ok, {'hd': hd[:10], 'r1': r1[:8], 'sum': rows['t'][-1]})
+        mx = await pg.evaluate("document.querySelector('#mx').innerText")
+        check('C04 화면의 매장 × 품목 표: 보낸 매장 줄(초기 / 예상), 안 보낸 매장은 안 보냄', '6 / 6' in mx and '0 / 12' in mx and '[검수] 의견' in mx and mx.count('안 보냄') == 2, mx[:300])
+        check('C05 품목별 표에 초기·예상 금액과 광고선전비, 합계', '1,138,800원' in t and '84,000원' in t and '예상 금액' in t, '')
         check('C03 화면 오류 없음', not errs, errs); await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
