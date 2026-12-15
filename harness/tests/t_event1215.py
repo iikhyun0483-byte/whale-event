@@ -77,7 +77,7 @@ async def main():
         await pg.wait_for_timeout(300)
         bar = await pg.evaluate("document.querySelector('#bar').innerText")
         # 초기 6×103,000=618,000 / 예상 6×103,000+12×43,400=1,138,800 / 광선비 (6+6)×5,000+12×2,000=84,000
-        check('A06 하단 합계 3종: 초기 618,000 · 예상 1,138,800 · 광고선전비 84,000', '초기 발주수량 6병 · 618,000원' in bar and '예상 발주수량 18병 · 1,138,800원' in bar and '받으실 광고선전비 84,000원' in bar, bar)
+        check('A06 하단 합계 3종: 초기 618,000 · 예상 1,138,800 · 광고선전비 84,000', all(x in bar.replace('\t',' ').replace('\n',' ') for x in ['초기 발주수량 6병 618,000원','예상 발주수량 18병 1,138,800원','받으실 광고선전비 84,000원']), bar)
         await pg.evaluate("document.querySelector('.bar .btn').click()"); await pg.wait_for_timeout(1500)
         sub = [x for x in log if x[0] == 'event_submit_v2']
         check('A07 보낸 요청: 초기·예상 수량 그대로', sub and sub[-1][1]['p_lines'] == {'i1': 6} and sub[-1][1]['p_est'] == {'i1': 6, 'i2': 12} and sub[-1][1]['p_name'] == '[검수] 점주', sub[-1:])
