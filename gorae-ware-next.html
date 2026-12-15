@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF">
 <title>고주에 · 고래주류에이전트 · 고래맥주창고 주류 통합 플랫폼</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="ds/tokens.css?v=20261215a"><link rel="stylesheet" href="ds/components.css?v=20261212k">
+<link rel="stylesheet" href="ds/tokens.css?v=20261215b"><link rel="stylesheet" href="ds/components.css?v=20261212k">
 <style>
 /* 근거: docs/gorae-ware-next-evidence.md · 제이콥의 법칙: Gemini Neural Expressive UI 오마주 */
 :root{--font-pretendard:"Pretendard Variable",Pretendard;--sky:var(--info-bg)}
@@ -797,8 +797,8 @@ async function hSave(p,msg){await rpc('gw_block_save',{p:{...p,who:ME}});await l
 let route={p:'home',x:''};
 const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m?{p:m[1],x:decodeURIComponent(m[2]||'')}:{p:'home',x:''}};
 const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-const PC_ORDER=[1,2,3,4,5,6,7,8]; // 2026-12-15: 사람마다 겹치지 않는 선명한 색(--av-1~8: 파랑·주황·초록·자홍·노랑·보라·청록·빨강). 직원 명단 순서대로
-const pcol=n=>{n=String(n||'');const L=((typeof D!=='undefined'&&D.members)||[]).filter(m=>m.active!==false&&!/시험/.test(m.name)).slice().sort((x,y)=>((x.sort??999)-(y.sort??999))||String(x.name).localeCompare(String(y.name),'ko')).map(m=>m.name),i=L.indexOf(n);if(i>=0&&i<PC_ORDER.length)return PC_ORDER[i];let h=0;for(const c of n)h=(h*31+c.codePointAt(0))>>>0;return h%8+1};const sung=n=>(String(n||'').replace(/\[[^\]]*\]\s*/g,'').match(/[가-힣A-Za-z]/)||['?'])[0];
+const PC_ORDER=[1,2,3,4,5,6]; // 2026-12-15: 사람마다 서로 다른 계열의 선명한 색(--av-1~6: 파랑·빨강·초록·노랑·보라·먹색). 직원 명단 순서대로, 7명째부터는 다시 처음 색
+const pcol=n=>{n=String(n||'');const L=((typeof D!=='undefined'&&D.members)||[]).filter(m=>m.active!==false&&!/시험/.test(m.name)).slice().sort((x,y)=>((x.sort??999)-(y.sort??999))||String(x.name).localeCompare(String(y.name),'ko')).map(m=>m.name),i=L.indexOf(n);if(i>=0&&i<PC_ORDER.length)return PC_ORDER[i];if(i>=0)return PC_ORDER[i%PC_ORDER.length];let h=0;for(const c of n)h=(h*31+c.codePointAt(0))>>>0;return h%6+1};const sung=n=>(String(n||'').replace(/\[[^\]]*\]\s*/g,'').match(/[가-힣A-Za-z]/)||['?'])[0];
 const av=(n,me)=>`<span class="av" style="background:var(--av-${pcol(n)});color:var(--av-on-${pcol(n)})" title="${esc(full(n))}">${esc(sung(n))}</span>`;
 // 전체 기능 묶음 그림: 휴대폰 앱 폴더처럼 작은 앱 아이콘 9개(매출·정산·재고·가맹점·홍보·발주·공지·사진·설정)
 const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--info-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],

@@ -29,9 +29,9 @@
   --action-strong:#1F1E1D;--on-strong:#FFFFFF;
   /* 사람마다 고유 색(이름으로 고정, 흰 글자 대비 4.8:1 이상) */
   --person-1:#9A3F8E;--person-2:#B9541F;--person-3:#946010;--person-4:#5A7A1C;--person-5:#1F7A72;--person-6:#2F64B5;--person-7:#6B4FBF;--person-8:#B4436C;
-  /* 이름 동그라미 전용 선명한 색 8가지(2026-12-15 사용자 지시: 겹치지 않게, 비비드, 황토 대신 노랑). 아이콘 색(--person-*)은 그대로 */
-  --av-1:#1E6BFF;--av-2:#FF6A00;--av-3:#1FB24A;--av-4:#E5197F;--av-5:#FFC400;--av-6:#7B2FF7;--av-7:#00A3B8;--av-8:#E3262B;
-  --av-on-1:#FFFFFF;--av-on-2:#FFFFFF;--av-on-3:#FFFFFF;--av-on-4:#FFFFFF;--av-on-5:#1F1E1D;--av-on-6:#FFFFFF;--av-on-7:#FFFFFF;--av-on-8:#FFFFFF;
+  /* 이름 동그라미 전용 색 6가지(2026-12-15 사용자 지시: 비슷한 계열 없이 선명하게, 황토 대신 노랑). 파랑·빨강·초록·노랑·보라·먹색 — 서로 다른 계열. 아이콘 색(--person-*)은 그대로 */
+  --av-1:#1E6BFF;--av-2:#E8202A;--av-3:#18A84A;--av-4:#FFC400;--av-5:#8A2BE2;--av-6:#2B2B2B;
+  --av-on-1:#FFFFFF;--av-on-2:#FFFFFF;--av-on-3:#FFFFFF;--av-on-4:#1F1E1D;--av-on-5:#FFFFFF;--av-on-6:#FFFFFF;
   /* QR 코드: 다크 모드에서도 밝은 바탕·어두운 칸(뒤집힌 QR 은 못 읽는 스캐너가 있다). 다크 블록에서 바꾸지 않는다 */
   --qr-fg:var(--navy-900);--qr-bg:var(--gray-0);
   --focus-ring:var(--amber-500);
