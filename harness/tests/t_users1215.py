@@ -195,7 +195,7 @@ async def main2():
         pc = await pg.evaluate("(()=>{const keep=D.members;D.members=[{name:'최인식',sort:1},{name:'김익현',sort:2},{name:'손인석',sort:4},{name:'박도형'},{name:'박아름'},{name:'[시험] 점검',sort:3}];const names=['최인식','김익현','손인석','박도형','박아름'];const r=names.map(pcol);const r2=names.map(pcol);D.members=keep;return{r,same:JSON.stringify(r)===JSON.stringify(r2)}})()")
         check('M02 이름 동그라미 색: 직원 5명이 모두 다른 색이고, 다시 그려도 같은 색', len(set(pc['r'])) == 5 and pc['same'], pc)
         sg = await pg.evaluate("(()=>{const keep=D.members;D.members=[{name:'최인식'},{name:'김익현'},{name:'손인석'},{name:'박도형'},{name:'박아름'}];const r=['최인식','김익현','손인석','박도형','박아름'].map(sung);const k2=ADMIN_NAME;ADMIN_NAME='김익현';r.push(sung('김익현'));ADMIN_NAME=k2;D.members=keep;return r})()")
-        check('M03 성이 같은 사람은 동그라미에 이름 두 글자(도형·아름), 겹치지 않으면 성 한 글자 · 관리자는 이름 첫 글자(익)', sg == ['최', '김', '손', '도형', '아름', '익'], sg)
+        check('M03 동그라미에는 성 빼고 이름만(인식·익현·인석·도형·아름, 관리자도 익현)', sg == ['인식', '익현', '인석', '도형', '아름', '익현'], sg)
         allerr += errs; await c.close()
         check('E01 화면 오류 없음', not allerr, allerr)
         await b.close()

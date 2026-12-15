@@ -800,10 +800,10 @@ const parse=()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/(.+))?/);return m
 const ICON_CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const PC_ORDER=[1,2,3,4,5,6]; // 2026-12-15: 사람마다 서로 다른 계열의 선명한 색(--av-1~6: 파랑·빨강·초록·노랑·보라·먹색). 직원 명단 순서대로, 7명째부터는 다시 처음 색
 const pcol=n=>{n=String(n||'');const L=((typeof D!=='undefined'&&D.members)||[]).filter(m=>m.active!==false&&!/시험/.test(m.name)).slice().sort((x,y)=>((x.sort??999)-(y.sort??999))||String(x.name).localeCompare(String(y.name),'ko')).map(m=>m.name),i=L.indexOf(n);if(i>=0&&i<PC_ORDER.length)return PC_ORDER[i];if(i>=0)return PC_ORDER[i%PC_ORDER.length];let h=0;for(const c of n)h=(h*31+c.codePointAt(0))>>>0;return h%6+1};let ADMIN_NAME='';
-const sung=n=>{const c=String(n||'').replace(/\[[^\]]*\]\s*/g,'').trim();const f=(c.match(/[가-힣A-Za-z]/)||['?'])[0];
-  // 2026-12-15: 성이 같은 직원이 있으면 성 대신 이름 두 글자(박도형→도형, 박아름→아름). 겹치지 않으면 성 한 글자 그대로
-  if(ADMIN_NAME&&c===ADMIN_NAME&&/^[가-힣]{2,4}$/.test(c))return c[1]; // 관리자는 이름 첫 글자(김익현→익)
-  if(/^[가-힣]{3}$/.test(c)){const L=((typeof D!=='undefined'&&D.members)||[]).filter(m=>m.active!==false&&!/시험/.test(m.name)).map(m=>String(m.name).trim());if(L.some(x=>x!==c&&x[0]===c[0]))return c.slice(1)}return f};
+const sung=n=>{const c=String(n||'').replace(/\[[^\]]*\]\s*/g,'').trim();
+  // 2026-12-15 사용자 지시: 동그라미에는 성 빼고 이름만(김익현→익현, 박도형→도형). 두 글자 이름은 뒤 글자, 네 글자는 뒤 두 글자
+  if(/^[가-힣]{3}$/.test(c))return c.slice(1);if(/^[가-힣]{2}$/.test(c))return c[1];if(/^[가-힣]{4}$/.test(c))return c.slice(2);
+  return (c.match(/[가-힣A-Za-z]/)||['?'])[0]};
 const av=(n,me)=>`<span class="av" style="background:var(--av-${pcol(n)});color:var(--av-on-${pcol(n)})" title="${esc(full(n))}">${esc(sung(n))}</span>`;
 // 전체 기능 묶음 그림: 휴대폰 앱 폴더처럼 작은 앱 아이콘 9개(매출·정산·재고·가맹점·홍보·발주·공지·사진·설정)
 const TBX=[['var(--info-fg)','M5 19V11M10 19V6M15 19v-5M20 19V9'],['var(--brand-ink)','M12 4v16M8 8h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],['var(--info-fg)','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
