@@ -2146,12 +2146,12 @@ VIEW.users=()=>{if(!isAdm())return `<div class="h"><h2>사용자 계정 관리</
    <label for="ua_t">직책</label><input class="inp" id="ua_t" maxlength="30" placeholder="예: 대표" autocomplete="off">
    <label for="ua_i">아이디 (영문·숫자)</label><input class="inp" id="ua_i" maxlength="60" placeholder="예: son" autocapitalize="none" spellcheck="false" autocomplete="off"></div>
    <div class="l-err" id="ua_e" role="alert"></div><div class="acts"><button type="button" class="btn primary" data-act="uadd">등록하고 링크 만들기</button></div></section>
-  <details class="card2 ubulk"${UBULK||UI.ubulk?' open':''}><summary class="tap"><b>여러 명 한 번에 등록</b></summary>
+  <section class="card2 ubulk"><button type="button" class="tap ubtog" data-act="ubtog" aria-expanded="${!!UI.ubulk}" style="width:100%;justify-content:space-between;padding:var(--s-3) var(--s-4)"><b>여러 명 한 번에 등록</b><span aria-hidden="true">${UI.ubulk?'접기 ▴':'펼치기 ▾'}</span></button>${UI.ubulk?`
    <p class="b3 sub" style="margin:0 var(--s-4) var(--s-2)">한 줄에 한 사람씩 "이름 / 직책 / 아이디" 로 붙여 넣으세요. 직책은 빼도 돼요(이름 / 아이디).</p>
-   <div style="padding:0 var(--s-4)"><textarea class="inp" id="ub_t" rows="5" placeholder="최인식 / 의장 / choi&#10;손인석 / 대표 / son&#10;김민수 / 과장 / minsu">${esc(UI.ubText||'')}</textarea></div>
+   <div style="padding:0 var(--s-4)"><textarea class="inp" id="ub_t" rows="5" oninput="UI.ubText=this.value" placeholder="최인식 / 의장 / choi&#10;손인석 / 대표 / son&#10;김민수 / 과장 / minsu">${esc(UI.ubText||'')}</textarea></div>
    <div class="acts"><button type="button" class="btn secondary" data-act="ubchk">확인하기</button></div>
    ${rows.length?`<div style="padding:0 var(--s-4) var(--s-3)"><table class="utab"><thead><tr><th>이름</th><th>직책</th><th>아이디</th><th>상태</th></tr></thead><tbody>${rows.map(r=>`<tr${r.err?' class="bad"':''}><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${esc(r.id)}</td><td>${r.done?'등록됨':r.err?esc(r.err):'등록할 수 있어요'}</td></tr>`).join('')}</tbody></table>
-    <button type="button" class="btn primary" data-act="ubgo"${rows.filter(r=>!r.err&&!r.done).length?'':' disabled'}>${rows.filter(r=>!r.err&&!r.done).length}명 등록하고 링크 만들기</button></div>`:''}</details>
+    <button type="button" class="btn primary" data-act="ubgo"${rows.filter(r=>!r.err&&!r.done).length?'':' disabled'}>${rows.filter(r=>!r.err&&!r.done).length}명 등록하고 링크 만들기</button></div>`:''}`:''}</section>
   <div class="lbl">계정 ${L.length}개${L.length-act.length?' · 멈춤 '+(L.length-act.length):''}</div>
   <ul class="ulist">${L.map(urow).join('')}</ul>`};
 VIEW.archive=()=>{if(!ARCH){archLoad();return `<div class="h"><h2>보관함</h2></div><div class="empty2">불러오는 중이에요.</div>`}
@@ -2186,6 +2186,7 @@ Object.assign(ACTS,{
  uadd:async b=>{const n=$('ua_n').value.trim(),t=$('ua_t').value.trim(),i=$('ua_i').value.trim().toLowerCase(),er=$('ua_e');er.textContent='';
   if(!n){er.textContent='이름을 적어 주세요.';$('ua_n').focus();return}if(!i){er.textContent='아이디를 적어 주세요.';$('ua_i').focus();return}if(!ID_OK(i)){er.textContent='아이디는 영문 소문자·숫자로 2~30자예요 (. _ - 가능).';$('ua_i').focus();return}
   b.disabled=true;b.textContent='등록하는 중';try{const j=await usersFn({mode:'invite',id:i,name:n,title:t});ULINKS.unshift({name:j.name,id:idOf(j.email),kind:j.kind,url:joinUrl(j.kind,j.token)});toast(n+'님을 등록했어요. 링크를 카톡으로 보내 주세요');USERS=null;await usersLoad()}catch(e){er.textContent=e.message;b.disabled=false;b.textContent='등록하고 링크 만들기'}},
+ ubtog:()=>{UI.ubulk=!UI.ubulk;if(!UI.ubulk){const t=$('ub_t');if(t)UI.ubText=t.value}draw(true);if(UI.ubulk)setTimeout(()=>{const t=$('ub_t');t&&t.focus()},50)},
  ubchk:()=>{UI.ubText=$('ub_t').value;UI.ubulk=true;UBULK=bulkParse(UI.ubText);if(!UBULK.length){toast('붙여 넣은 줄이 없어요');UBULK=null}draw()},
  ubgo:async b=>{const go=(UBULK||[]).filter(r=>!r.err&&!r.done);if(!go.length)return;if(!(await ask2(go.length+'명을 등록하고 각자의 처음 들어오는 링크를 만들까요?','등록하기')))return;b.disabled=true;let ok=0;
   for(const r of go){b.textContent=`등록하는 중 ${ok+1}/${go.length}`;try{const j=await usersFn({mode:'invite',id:r.id,name:r.name,title:r.title});r.done=true;ok++;ULINKS.push({name:j.name,id:idOf(j.email),kind:j.kind,url:joinUrl(j.kind,j.token)})}catch(e){r.err=e.message}}
