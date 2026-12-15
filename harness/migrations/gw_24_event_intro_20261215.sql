@@ -34,3 +34,10 @@ begin
     execute src;
   end if;
 end $do$;
+
+-- 고래몰 스크립트 안내에 행사 칸 이름(예: 초기 발주수량)을 쓰도록 'label' 을 더 돌려준다
+do $do$ declare src text; begin
+  select pg_get_functiondef('public.event_mall_cart(text)'::regprocedure) into src;
+  if position('''label''' in src)=0 then
+    src := replace(src, 'return jsonb_build_object(''ok'', true, ''title'', c.title,', 'return jsonb_build_object(''ok'', true, ''title'', c.title, ''label'', c.intro->''labels''->>''init'',');
+    if position('''label''' in src)=0 then raise exception 'no match'; end if; execute src; end if; end $do$;

@@ -62,7 +62,7 @@
     var d; try { d = await rpc('event_mall_cart', {p_token: st.t}); } catch(e) { d = null; }
     if (!d || !d.ok) { put(null); bar('주문 정보를 찾지 못했어요. 주문 모으기 링크에서 다시 눌러 주세요.', 'warn'); return; }
     var items = (d.items || []).filter(function(i){ return i.product_no > 0 && i.quantity > 0 && /^P.{11}$/.test(i.variants_code); });
-    if (!items.length) { put(null); bar('고래몰에 담을 "바로 주문" 품목이 없어요.', 'warn'); return; }
+    if (!items.length) { put(null); bar('고래몰에 담을 "' + esc(d.label || '바로 주문') + '" 품목이 없어요.', 'warn'); return; }
     if (d.cart_at && !st.again) {
       var el = bar('이 주문은 ' + new Date(d.cart_at).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + '에 이미 장바구니에 담았어요. 다시 담으면 수량이 더해져요.<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-gw="go" style="flex:1;height:44px;border:0;border-radius:10px;background:#fff;color:#1F1E1D;font-weight:800">장바구니 보기</button><button type="button" data-gw="again" style="flex:1;height:44px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:800">한 번 더 담기</button></div>');
       el.querySelector('[data-gw="go"]').onclick = function(){ put({t:st.t, step:'cart', at:st.at}); location.href = BASE + '/order/basket.html'; };
@@ -89,7 +89,7 @@
     try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'cart', p_ref: null}); } catch(e) {}
     if (bad.length) { try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} }
     var miss = (d.missing || []).map(function(i){ return i.name; }).concat(why);
-    put({t: st.t, step: 'cart', at: st.at, miss: miss});
+    put({t: st.t, step: 'cart', at: st.at, miss: miss, lab: d.label || ''});
     location.href = BASE + '/order/basket.html';
   }
 
@@ -103,7 +103,7 @@
   }
   function basketNote(st){
     var m = st.miss && st.miss.length ? '<br><span style="font-weight:500">자동으로 안 담긴 품목: ' + esc(st.miss.join(', ')) + ' (본사가 따로 챙겨요)</span>' : '';
-    var el = bar('행사 "바로 주문" 수량을 담았어요. 확인하고 <b>주문하기</b>를 눌러 주세요.' + m + '<button type="button" data-gw="x" aria-label="안내 닫기" style="position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:transparent;color:inherit;font-size:20px">×</button>', 'ok');
+    var el = bar('행사 "' + esc(st.lab || '바로 주문') + '"' + (st.lab ? '을' : ' 수량을') + ' 담았어요. 확인하고 <b>주문하기</b>를 눌러 주세요.' + m + '<button type="button" data-gw="x" aria-label="안내 닫기" style="position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:transparent;color:inherit;font-size:20px">×</button>', 'ok');
     el.querySelector('[data-gw="x"]').onclick = function(){ el.remove(); };
   }
 
