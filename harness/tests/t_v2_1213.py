@@ -740,6 +740,14 @@ async def main():
         st['rate_fail'] = True; await pg.click('#nowRate [data-act=rateedit]'); await pg.wait_for_selector('#rtU'); await pg.fill('#rtU', '1'); await pg.click('#rtS'); await pg.wait_for_timeout(700)
         f2 = await pg.evaluate("[document.getElementById('toast').innerText,!!document.getElementById('rtU'),document.getElementById('rtS').disabled]")
         check('H06 서버가 거절하면 이유를 알리고 창을 닫지 않는다(다시 고칠 수 있음)', '바꾸지 못했어요' in f2[0] and '금액이 맞지 않아요' in f2[0] and f2[1] and not f2[2] and not errs, f2); await c.close()
+        # ── 12.16: 연락처 고치기(거래 업체 연락처 수정 요청) ──
+        c, pg, errs, st = await page(b, 390, 844, path='#/contacts'); st['rpc'] = {'gw_partner_save': {'id': 1}}; await pg.wait_for_timeout(900)
+        await pg.click('#clist [data-act=editC]'); await pg.wait_for_selector('form[data-form=contactEdit]')
+        await pg.fill('form[data-form=contactEdit] input[name=contact]', '010-1111-2222'); await pg.click('form[data-form=contactEdit] button.primary'); await pg.wait_for_timeout(900)
+        sv = [x for x in st.get('rpcb', []) if x[0] == 'gw_partner_save']
+        tt = await pg.evaluate("document.getElementById('toast').innerText")
+        check('K02 연락처 고치기: 고치기 → 칸에 원래 값 → 저장하면 같은 번호(id)로 서버에 보내고 창이 닫힌다', sv and str(sv[-1][1]['p'].get('id')) == '1' and sv[-1][1]['p']['contact'] == '010-1111-2222' and '고쳤어요' in tt and not await pg.query_selector('form[data-form=contactEdit]') and not errs, [sv[-1:], tt, errs])
+        await c.close()
         await b.close()
     print(f'TOTAL {sum(R)} / {len(R)}')
 asyncio.run(main())
