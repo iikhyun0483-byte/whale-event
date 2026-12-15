@@ -64,7 +64,7 @@ async def main():
         await step(pg, 1, 500)
         a4 = await pg.evaluate("({w:" + WT + ",last:" + LAST + ",busy:BUSY,reqs:__FLOW.reqs,stop:document.querySelector('#goBtn').classList.contains('stop'),m:(m=>({used:m.used,model:m.model,wait:!!m.wait,ai:!!m.ai,err:!!m.err,text:m.text}))(CHAT[CHAT.length-1])})")
         rq = a4['reqs'][0] if a4['reqs'] else {}
-        check('S01a 묻자마자: 찾는 중 안내와 걸린 시간 자리, 멈춤 단추', a0['w'] == '고래웨어 자료를 찾는 중이에요' and a0['sec'] and a0['think'] and a0['busy'] and a0['stop'], a0)
+        check('S01a 묻자마자: 찾는 중 안내와 걸린 시간 자리, 멈춤 단추', a0['w'] == '고주에 자료를 찾는 중이에요' and a0['sec'] and a0['think'] and a0['busy'] and a0['stop'], a0)
         check('S01b 도구를 부르면 무엇을 보는 중인지 알린다', a1 == '매출 자료를 보는 중이에요', a1)
         check('S01c 글자가 오는 대로 이어 붙는다(아직 답하는 중)', a2['w'] == '11월 매출 1위는 ' and a2['sec'] and a2['busy'] and a3 == '11월 매출 1위는 동탄점이에요.', [a2, a3])
         check('S01d 끝나면 예전과 같은 답 모양: 답 글·쓴 자료·답한 AI 가 그대로 남고, 기다림 표시는 사라지고 답 아래 단추가 나온다', a4['w'] is None and a4['last'].startswith('11월 매출 1위는 동탄점이에요.') and all(x in a4['last'] for x in ('복사', '다시 답하기', '더 짧게', '더 자세히')) and a4['m'] == {'used': ['get_sales'], 'model': 'gemini-2.5-flash', 'wait': False, 'ai': True, 'err': False, 'text': '11월 매출 1위는 동탄점이에요.'} and not a4['busy'] and not a4['stop'], {'화면': a4['last'][:80], '기록': a4['m']})
@@ -84,7 +84,7 @@ async def main():
         await step(pg); b3 = await pg.evaluate(WT)
         await step(pg); b4 = await pg.evaluate(WT)
         await step(pg, 1, 500); b5 = await pg.evaluate(LAST)
-        check('S02 서버가 지우라고 하면 보인 글자를 지우고 다시 찾는 중으로, 그다음 새 글자', b1 == '확인해 볼게요.' and b2 == '고래웨어 자료를 찾는 중이에요' and b3 == '가맹점 자료를 보는 중이에요' and b4 == '가맹점은 2곳이에요.' and '가맹점은 2곳이에요.' in b5 and '확인해 볼게요' not in b5, [b1, b2, b3, b4])
+        check('S02 서버가 지우라고 하면 보인 글자를 지우고 다시 찾는 중으로, 그다음 새 글자', b1 == '확인해 볼게요.' and b2 == '고주에 자료를 찾는 중이에요' and b3 == '가맹점 자료를 보는 중이에요' and b4 == '가맹점은 2곳이에요.' and '가맹점은 2곳이에요.' in b5 and '확인해 볼게요' not in b5, [b1, b2, b3, b4])
         await flow(pg, [{'t': 'hi'}, ST_('propose_action'), D('카드를 확인하고 누르면 공지가 올라가요.'), END('카드를 확인하고 누르면 공지가 올라가요.', used=['propose_action'], actions=[{'kind': 'act', 'act': 'notice', 'args': {'title': '[검수] 연말 휴무', 'body': '12.31 쉽니다'}}])])
         await pg.evaluate("Object.assign(__FLOW,{manual:true})"); await tv.ask(pg, '연말 휴무 공지 올려줘', 400); await step(pg, 2)
         c0 = await pg.evaluate(WT); await step(pg, 2, 600)

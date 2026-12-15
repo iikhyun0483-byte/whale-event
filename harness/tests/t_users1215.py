@@ -192,6 +192,8 @@ async def main2():
         ov = await pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth+1")
         await pg.screenshot(path='/tmp/p16/users_360.png', full_page=True)
         check('M01 360px 휴대폰에서 사용자 계정 관리가 옆으로 넘치지 않는다', not ov, ov)
+        pc = await pg.evaluate("(()=>{const keep=D.members;D.members=[{name:'최인식',sort:1},{name:'김익현',sort:2},{name:'손인석',sort:4},{name:'박도형'},{name:'박아름'},{name:'[시험] 점검',sort:3}];const names=['최인식','김익현','손인석','박도형','박아름'];const r=names.map(pcol);const r2=names.map(pcol);D.members=keep;return{r,same:JSON.stringify(r)===JSON.stringify(r2)}})()")
+        check('M02 이름 동그라미 색: 직원 5명이 모두 다른 색이고, 다시 그려도 같은 색', len(set(pc['r'])) == 5 and pc['same'], pc)
         allerr += errs; await c.close()
         check('E01 화면 오류 없음', not allerr, allerr)
         await b.close()

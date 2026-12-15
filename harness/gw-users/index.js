@@ -1,6 +1,6 @@
 // 고래웨어 사용자 계정 관리 (gw-users, 2026-12-15) — docs/user-admin-spec.md
 // 관리자만 부를 수 있다. 하는 일: 처음 들어오는 링크 만들기(초대), 비밀번호 다시 정하는 링크 만들기, 사용 멈춤·다시 켜기.
-// 비밀번호는 이 함수도 관리자도 모른다. 링크를 받은 본인이 고래웨어 화면(#/join)에서 정한다.
+// 비밀번호는 이 함수도 관리자도 모른다. 링크를 받은 본인이 고주에 화면(#/join)에서 정한다.
 // 링크는 메일로 보내지 않는다(메일 발송 설정이 필요 없음). 관리자 화면이 돌려받은 토큰으로 링크를 만들어 카톡으로 전한다.
 // 계정 표: gw_hq_accounts (active=false 이면 gw_hq_logins 보기에서 빠져 모든 기능이 즉시 막힘)
 const VERSION = "users-2";
@@ -71,7 +71,7 @@ async function invite(me, b) {
   if (same && same.length) return J({ ok: false, why: `'${name}' 이름은 이미 다른 아이디가 쓰고 있어요` }, 409);
   let kind = "invite", L = await link("invite", e.email);
   if (!L.ok) {
-    // 로그인 서비스에는 있는데 계정 표에는 없는 아이디: 고래웨어 아이디(@goraeware.kr)만 이어 붙인다. 다른 곳(점주 등) 계정은 건드리지 않는다
+    // 로그인 서비스에는 있는데 계정 표에는 없는 아이디: 고주에 아이디(@goraeware.kr)만 이어 붙인다. 다른 곳(점주 등) 계정은 건드리지 않는다
     if ((L.status === 422 || /already|registered|exists/i.test(L.msg)) && e.email.endsWith("@" + DOMAIN)) { kind = "recovery"; L = await link("recovery", e.email); }
     else if (L.status === 422 || /already|registered|exists/i.test(L.msg)) return J({ ok: false, why: "이 메일은 다른 곳(점주 화면 등)에서 이미 쓰고 있어요. 다른 아이디로 해 주세요" }, 409);
     if (!L.ok) return J({ ok: false, why: "링크를 만들지 못했어요 (" + (L.msg || L.status) + ")" }, 502);
@@ -113,7 +113,7 @@ export async function handle(req) {
   let b = {}; try { b = await req.json(); } catch { /* 빈 몸 */ }
   let me;
   try { me = await caller(req); } catch (_) { return J({ ok: false, why: "로그인을 확인하지 못했어요" }, 503); }
-  if (!me) return J({ ok: false, why: "고래웨어에 로그인해야 해요" }, 401);
+  if (!me) return J({ ok: false, why: "고주에에 로그인해야 해요" }, 401);
   if (me.role !== "admin") return J({ ok: false, why: "관리자만 할 수 있어요" }, 403);
   try {
     if (b.mode === "invite") return await invite(me, b);
