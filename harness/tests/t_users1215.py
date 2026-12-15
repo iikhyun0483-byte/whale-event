@@ -139,9 +139,10 @@ async def main2():
         # ── 처음 들어오는 링크 ──
         st = {'role': 'staff'}; c, pg, errs = await page(b, st, w=390, sess=False, hash_='#/join/invite/abcdef0123456789')
         vis = await pg.evaluate("({jf:!!document.getElementById('jf'),lf:!document.getElementById('lf').hidden,t:(document.getElementById('jf')||{}).innerText||''})")
-        await pg.fill('#jp1', 'short'); await pg.fill('#jp2', 'short'); await pg.click('#jbtn'); e1 = await pg.inner_text('#jerr')
+        await pg.click('#jbtn'); e1 = await pg.inner_text('#jerr')
         await pg.fill('#jp1', 'goodpass99'); await pg.fill('#jp2', 'goodpass98'); await pg.click('#jbtn'); e2 = await pg.inner_text('#jerr')
-        check('J01 링크로 오면 "처음 오셨어요 · 비밀번호 정하기"가 뜨고, 8자 미만·두 칸 다름은 서버에 안 보내고 막는다', vis['jf'] and not vis['lf'] and '처음 오셨어요' in vis['t'] and '관리자도 몰라요' in vis['t'] and '8자' in e1 and '달라요' in e2 and not st['auth'], [vis, e1, e2, st['auth']])
+        await pg.check('#jf [data-pweye]'); ty = await pg.evaluate("[...document.querySelectorAll('#jf input[autocomplete=new-password]')].map(i=>i.type)")
+        check('J01 링크로 오면 "처음 오셨어요 · 비밀번호 정하기"가 뜨고, 빈칸·두 칸 다름만 막는다(자리수 제한 없음) · "비밀번호 보이기"로 적은 글이 보인다', vis['jf'] and not vis['lf'] and '처음 오셨어요' in vis['t'] and '8자' not in vis['t'] and '관리자도 몰라요' in vis['t'] and '적어 주세요' in e1 and '달라요' in e2 and not st['auth'] and ty == ['text', 'text'], [vis, e1, e2, ty])
         await pg.fill('#jp2', 'goodpass99'); await pg.click('#jbtn'); await pg.wait_for_timeout(3500)
         s = await pg.evaluate("({app:!document.getElementById('app').hidden,hash:location.hash,url:location.href,toast:(document.getElementById('toast')||{}).innerText||''})")
         au = st['auth']; mk = [x[1].get('p_kind') for x in st['rpc'] if x[0] == 'gw_login_mark']
@@ -155,6 +156,9 @@ async def main2():
         # ── 내 비밀번호 바꾸기 ──
         st = {'role': 'admin'}; c, pg, errs = await page(b, st)
         await pg.click('[data-act=mem]'); await pg.wait_for_timeout(200); await pg.click('#mm4'); await pg.wait_for_timeout(200)
+        bg = await pg.evaluate("getComputedStyle(document.getElementById('pwF').parentElement).backgroundColor")
+        await pg.check('#pwF [data-pweye]'); ty = await pg.evaluate("[...document.querySelectorAll('#pwF input')].filter(i=>i.id&&i.id.startsWith('pw')).map(i=>i.type)")
+        check('P00 내 비밀번호 창은 다른 창처럼 바탕이 있고(뒤 글자가 비치지 않음), "비밀번호 보이기"를 누르면 세 칸 모두 글자가 보인다', bg not in ('rgba(0, 0, 0, 0)', 'transparent') and ty == ['text', 'text', 'text'], [bg, ty])
         await pg.fill('#pw0', 'wrong-pass'); await pg.fill('#pw1', 'brandnew77'); await pg.fill('#pw2', 'brandnew77'); await pg.click('#pwY'); await pg.wait_for_timeout(600); e1 = await pg.inner_text('#pwE')
         n0 = len(st['auth']); await pg.fill('#pw0', 'right-now-pass'); await pg.click('#pwY'); await pg.wait_for_timeout(1200)
         tail = st['auth'][n0:]; closed = await pg.evaluate("!document.getElementById('pwF')")
