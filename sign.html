@@ -117,7 +117,7 @@ function drawIntro(){const d=S.G.doc,me=S.G.me;
    ${d.kind==='정보공개서 제공'?`<div class="note"><small>가맹사업법 안내</small>가맹사업법에 따라 정보공개서${(d.meta||{}).with_contract?'와 가맹계약서(안)':''}를 드리는 문서예요. 처음 열어 본 시각과 수령 확인 시각이 서버 시각으로 기록되고, 문서는 언제든 내려받아 인쇄할 수 있어요. 가맹계약은 받은 날부터 14일(변호사·가맹거래사 자문을 받으면 7일)이 지난 뒤에 체결할 수 있어요.</div>`:''}
    <h2 style="margin-top:18px">서명할 사람</h2>${people(d)}
    ${myReq().length?`<div class="note"><small>함께 내야 할 첨부파일</small>${myReq().map(r=>esc(r.label)+(r.req===false?' (선택)':'')).join(', ')}</div>`:''}</div>
-   <div class="foot">고래싸인은 전자서명법에 따라 전자서명으로 계약을 체결합니다.<br>서명 과정의 모든 기록은 위변조를 막는 지문과 함께 보관됩니다.</div>
+   <div class="foot">고래싸인은 전자서명법에 따라 전자서명으로 계약을 체결합니다.<br>서명 과정의 모든 기록은 위변조를 막는 지문과 함께 보관됩니다.<br><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">개인정보 처리방침</a></div>
    <div class="bar"><div class="t"><b>${esc(me.name)}님 차례예요</b>약관 동의 → 본인 확인 → 서명</div><button class="btn" id="go">서명 시작하기</button></div>`;
   $('#go').onclick=()=>{S.step=S.G.me.agreed?(S.G.me.verified?'doc':'verify'):'terms';draw();scrollTo(0,0)}}
 

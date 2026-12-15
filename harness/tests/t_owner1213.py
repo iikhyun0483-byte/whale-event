@@ -57,7 +57,10 @@ async def main():
                 old = '_before_' + f; op = os.path.join(REPO, old)
                 if not os.path.exists(op): open(op, 'wb').write(subprocess.run(['git', '-C', REPO, 'show', '5f2a951:' + f], capture_output=True).stdout)
                 c, pg, log2, errs2 = await run(b, old + '?e=test-slug'); m0 = len(log2); await pg.evaluate(FLOW); before = log2[m0:]; await c.close()
-                check(f'P03 {f} 옷 입히기 전과 후에 서버로 가는 요청(이름·내용)이 똑같다', json.dumps(before, ensure_ascii=False, sort_keys=True) == json.dumps(after, ensure_ascii=False, sort_keys=True) and len(before) >= 1, {'전': [x[0] for x in before], '후': [x[0] for x in after]})
+                if f == 'collect.html':  # 12.16: collect.html 은 그 뒤 기능(고래몰 담기·두 칸 수량)이 늘어 요청 순서가 달라짐 → 주문 보내기 요청의 핵심(매장·수량)이 같은지만 본다
+                    k = lambda L: [{x: (y[1] or {}).get(x) for x in ('p_slug', 'p_store', 'p_lines')} for y in L if y[0].startswith('event_submit')]
+                    before, after = k(before), k(after)
+                check(f'P03 {f} 옷 입히기 전과 후에 서버로 가는 요청(이름·내용)이 똑같다', json.dumps(before, ensure_ascii=False, sort_keys=True) == json.dumps(after, ensure_ascii=False, sort_keys=True) and len(before) >= 1, {'전': [x[0] if isinstance(x,list) else x for x in before], '후': [x[0] if isinstance(x,list) else x for x in after]})
         for f in OTHER:
             c, pg, log, errs = await run(b, f + ('?e=test-slug' if 'quantity' in f else ''))
             look = await pg.evaluate("(()=>({font:getComputedStyle(document.body).fontFamily.slice(0,26),sw:document.documentElement.scrollWidth,w:innerWidth,txt:document.body.innerText.trim().length}))()"); await c.close()
