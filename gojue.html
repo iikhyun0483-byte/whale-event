@@ -423,6 +423,11 @@ body.home-empty #composer{position:static;background:none;padding-top:var(--s-6)
 #palf{flex:none;border-top:1px solid var(--line-subtle);padding:var(--s-2) var(--s-4);font:500 12px/1.4 var(--font);color:var(--text-secondary)}
 /* 기능 46개를 같은 틀 안에서 — 패턴 2·4·17 */
 .fframe{flex:1;width:100%;border:0;min-height:0;display:block;background:var(--bg-page)}
+.sgdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:2px dashed var(--line-strong);border-radius:14px;padding:var(--s-4);text-align:center;cursor:pointer;background:var(--bg-page)}.sgdrop.has{border-style:solid}.sgdrop b{font:var(--t-body2);font-weight:700}.sgdrop span{font:var(--t-caption);color:var(--text-secondary)}
+.sgthumbs{display:flex;gap:6px;overflow-x:auto;padding:var(--s-2) 0}.sgthumbs img{height:110px;border:1px solid var(--line-subtle);border-radius:6px;background:var(--bg-surface)}.sgthumbs span{align-self:center;font:var(--t-caption);color:var(--text-secondary);white-space:nowrap}
+.sgug{display:grid;grid-template-columns:1fr;gap:6px;margin-top:var(--s-3)}.sgug label{font:var(--t-caption);color:var(--text-secondary);font-weight:700}
+.sgp{display:grid;grid-template-columns:1fr 1.3fr 0.8fr auto;gap:6px;margin-top:6px;align-items:center}.sgp .tap{width:40px;height:40px}@media(max-width:560px){.sgp{grid-template-columns:1fr 1fr}.sgp select{grid-column:1}}
+.sgcert{max-height:70vh;overflow:auto;border:1px solid var(--line-subtle);border-radius:10px;padding:var(--s-3);background:var(--bg-surface)}
 #fwrap{display:none;order:1;flex:1;min-height:0}body.route-f #fwrap{display:flex}body.route-f #view{display:none}
 body.route-f main{height:100vh;height:100dvh;min-height:0}body.route-f .right,body.route-f #rtab{display:none!important}
 body.route-f main{background:var(--bg-page)}
@@ -839,7 +844,7 @@ function drawSide(){const here=location.hash||'#/home',r=parse(),off=document.bo
   <button class="nav" data-act="pal" title="검색 (Ctrl+K)">${nicon('search')}<span class="n"><b>검색</b></span><kbd>Ctrl K</kbd></button>
   <a class="nav agent" href="#/agent" title="고래 AI 에이전트: 일을 맡기면 계획을 세워 나눠서 처리하고 보고해요"${here.startsWith('#/agent')?' aria-current="page"':''}>${nicon('agent')}<span class="n"><b>고래 AI 에이전트</b></span>${waitCards().length+INBOX.length?`<span class="cnt hot" title="확인을 기다리는 카드">${waitCards().length+INBOX.length}</span>`:'<span class="atag">AI</span>'}</a>
   <div class="sscroll">${sgrp('work','업무',cats+(etc?row('#/c/etc','기타','all',etc):''))}
-  ${sgrp('tool','도구',row('#/board','게시판','board')+row('#/files','자료보관함','files')+row('#/contacts','연락처','contacts')+row('#/cal','일정표','cal')+row('#/help','도움 요청','help',help,help>0)+row('#/notes','고래 노트','notes'))}
+  ${sgrp('tool','도구',row('#/board','게시판','board')+row('#/files','자료보관함','files')+row('#/contacts','연락처','contacts')+row('#/cal','일정표','cal')+row('#/help','도움 요청','help',help,help>0)+row('#/notes','고래 노트','notes')+row('#/sign','전자계약','sign'))}
   <a class="allbox nav" href="#/all" title="모든 기능"${fAll?' aria-current="page"':''}><em class="fi4" aria-hidden="true"><i></i><i></i><i></i><i></i></em><span class="n"><b>모든 기능</b></span></a>
   ${pins.length?`<div class="mymenu">${sgrp('pins','내 메뉴',pins.map(p=>{const to='#/f/'+p[0],n=(D.fbadge||{})[p[0]]||0;return `<a class="nav" href="${to}" title="${esc(p[1])}${n?' ('+n+')':''}"${here===to?' aria-current="page"':''}>${ficon(p[0])}<span class="n"><b>${esc(p[1])}</b></span>${n?`<span class="cnt">${n}</span>`:''}</a>`}).join(''),`<button class="gedit" data-act="cc" aria-label="내 메뉴와 화면 설정 고치기" title="내 메뉴·화면 설정 고치기">${nicon('notes',15)}</button>`)}</div>`:''}
   ${recentsHtml()}</div>
@@ -2298,6 +2303,87 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const id=$('lid')
   if(!id){er.textContent='아이디를 적어 주세요.';$('lid').focus();return}if(!pw){er.textContent='비밀번호를 적어 주세요.';$('lpw').focus();return}
   b.disabled=true;b.textContent='확인하는 중';try{await token({email:id.includes('@')?id:id+'@goraeware.kr',password:pw},'password');$('lpw').value='';beat('login');await start()}
   catch(err){er.textContent=/invalid|credentials/i.test(err.message)?'아이디 또는 비밀번호가 맞지 않아요.':'로그인하지 못했어요. '+err.message}b.disabled=false;b.textContent='로그인하고 오늘 할 일 보기'});
+// ── 전자계약 (2026-12-15 김익현 이사: "법적으로 문제없게", "어떤 형식의 계약서든 드래그해서 넣으면 인식", "모두싸인과 똑같이 간단하게", "카톡 유료와 연동") ──
+// 파일 → 쪽 그림(sign-conv.js) → gw_sign_new → gw-docs/sign/<dir>/ 에 원본·쪽 그림 올림 → gw-sign seal(서버가 해시 계산·봉인) → 서명자별 링크
+// 알림톡(솔라피) 키가 들어오기 전까지는 링크를 카톡·문자로 직접 보낸다. 보낸 기록은 감사 기록에 남는다.
+NAVI.sign='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z';
+Object.assign(TITLES,{sign:'전자계약'});
+const SIGN_URL='https://iikhyun0483-byte.github.io/whale-event/sign.html#t=';
+let SGL=null,SGD={},SGP={},SG={file:null,pages:null,how:'',warn:'',err:'',busy:'',title:'',kind:'계약서',msg:'',parties:[{name:'',phone:'',role:'점주'}],made:null};
+const signLink=t=>SIGN_URL+t;
+const signMsg=(x,d)=>`[고래맥주창고] ${x.name}님, "${d.title}" 서명 요청이에요.\n아래 링크를 눌러 문서를 확인하고 휴대폰으로 서명해 주세요. (본인 확인: 이 휴대폰 번호)\n${signLink(x.token)}`;
+const sgSt=s=>s==='완료'?'<span class="st ok">완료</span>':s==='진행'?'<span class="st warn">서명 받는 중</span>':s==='취소'?'<span class="st">취소</span>':'<span class="st">준비 중</span>';
+const pSt=x=>x.status==='서명'?`<span class="st ok">서명함 ${x.signed_at?hm(x.signed_at):''}</span>`:x.status==='확인'?'<span class="st warn">본인 확인함</span>':x.status==='열람'?'<span class="st warn">열어 봄</span>':x.sent_at?'<span class="st">보냄 · 안 열어 봄</span>':'<span class="st danger">아직 안 보냄</span>';
+async function signConvLoad(){if(!window.signConvert)await loadJs('sign-conv.js?v=20261215a');if(!window.signCertHTML)await loadJs('sign-cert.js?v=20261215a')}
+async function sgLoad(){try{SGL=await rpc('gw_sign_list',{p_limit:200})}catch(e){SGL={err:e.message}}if(parse().p==='sign')draw(true)}
+async function sgDetail(id,force){if(SGD[id]&&!force)return;try{SGD[id]=await rpc('gw_sign_detail',{p_id:+id});const r=await fetch(SB+'/functions/v1/gw-sign',{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify({a:'hq',id:+id})});const j=await r.json();if(!r.ok)throw Error(j.error||('서버 응답 '+r.status));SGP[id]=j}catch(e){SGD[id]={err:e.message}}if(parse().p==='sign')draw(true)}
+window.signPick=async files=>{const f=[...(files||[])][0];if(!f)return;SG.file=f;SG.pages=null;SG.err='';SG.warn='';SG.made=null;SG.busy='파일을 읽는 중이에요';if(!SG.title)SG.title=(f.name||'').replace(/\.[^.]+$/,'').slice(0,120);draw(true);
+  try{await signConvLoad();const r=await window.signConvert(f,(i,n)=>{SG.busy=`쪽 그림 만드는 중 ${i}/${n}`;const e=$('sgbusy');if(e)e.textContent=SG.busy});SG.pages=r.pages.map(b=>({b,u:URL.createObjectURL(b)}));SG.how=r.how;SG.warn=r.warn||''}catch(e){SG.err=e.message;SG.file=null}SG.busy='';draw(true)};
+document.addEventListener('dragover',e=>{if(parse().p==='sign'&&hasFiles(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('dragenter',e=>{if(parse().p==='sign'&&hasFiles(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('drop',e=>{if(parse().p==='sign'&&hasFiles(e)){e.preventDefault();e.stopImmediatePropagation();if(!parse().x)window.signPick(e.dataTransfer.files)}},true);
+function sgParty(x,i){return `<div class="sgp"><input class="inp" placeholder="이름" maxlength="40" value="${esc(x.name)}" oninput="SG.parties[${i}].name=this.value" aria-label="${i+1}번째 서명자 이름"><input class="inp" placeholder="휴대폰 01012345678" inputmode="numeric" maxlength="13" value="${esc(x.phone)}" oninput="SG.parties[${i}].phone=this.value" aria-label="${i+1}번째 서명자 휴대폰"><select class="inp" onchange="SG.parties[${i}].role=this.value" aria-label="${i+1}번째 서명자 역할">${['점주','거래처','본사','직원','고객','기타'].map(r=>`<option${r===x.role?' selected':''}>${r}</option>`).join('')}</select>${SG.parties.length>1?`<button type="button" class="tap" data-act="sgdel" data-i="${i}" aria-label="${i+1}번째 서명자 빼기" title="빼기">✕</button>`:''}</div>`}
+function sgLinks(d){return `<ul class="ulist">${(d.parties||[]).map(x=>`<li class="urow"><div class="ut"><div class="un"><b>${esc(x.name)}</b> <small>${esc(x.role)} · ${esc(x.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'))}</small></div><div class="ubadges">${pSt(x)}</div></div>
+  ${x.status!=='서명'&&d.status==='진행'?`<div class="acts"><button type="button" class="btn primary s" data-act="sgcopy" data-d="${d.id}" data-p="${x.id}">카톡으로 보낼 글 복사</button><a class="btn secondary s" data-act="sgsms" data-d="${d.id}" data-p="${x.id}" href="sms:${esc(x.phone)}?&body=${encodeURIComponent(signMsg(x,d))}">문자로 보내기</a><button type="button" class="btn ghost s" data-act="sglink" data-d="${d.id}" data-p="${x.id}">링크만 복사</button></div>`:''}</li>`).join('')}</ul>`}
+VIEW.sign=x=>{
+  if(x){const id=+x,d=SGD[id];if(!d){sgDetail(id);signConvLoad().catch(()=>0);return `<div class="h"><h2>전자계약</h2></div><div class="empty2">불러오는 중이에요.</div>`}
+    if(d.err)return `<div class="h"><h2>전자계약</h2></div><div class="callout">불러오지 못했어요. ${esc(d.err)}</div><div class="acts"><a class="btn secondary" href="#/sign">목록으로</a></div>`;
+    const P=SGP[id]||{pages:[]},n=d.parties.length,k=d.parties.filter(p=>p.status==='서명').length;
+    return `<div class="h"><h2>${esc(d.title)}</h2></div>
+    <p class="b2 sub" style="margin:0">${sgSt(d.status)} · 서명 ${k}/${n} · ${esc(d.kind)} · ${d.n_pages}쪽 · 만든 사람 ${esc(d.created_by||'-')} · ${when(d.created_at)}</p>
+    ${d.status==='진행'?`<div class="callout">아직 서명하지 않은 사람에게 링크를 보내 주세요. 카톡으로 보낼 글을 복사해 붙여 넣거나, 휴대폰에서 "문자로 보내기"를 누르면 돼요. 받는 사람은 로그인 없이 링크만 누르면 서명할 수 있어요.</div>`:''}
+    <section class="card2"><h3>서명할 사람</h3><div style="padding:0 var(--s-4) var(--s-3)">${sgLinks(d)}</div></section>
+    <section class="card2"><h3>${d.status==='완료'?'완료 증명서':'진행 기록'} ${d.chain_ok?'<span class="st ok">기록 사슬 일치</span>':'<span class="st danger">기록 사슬 불일치</span>'}</h3><div style="padding:0 var(--s-4) var(--s-3)">
+     <div class="acts" style="padding:0 0 var(--s-2)"><button type="button" class="btn secondary s" data-act="sgprint" data-d="${id}">${d.status==='완료'?'증명서 PDF로 저장':'지금 상태 인쇄'}</button>${P.src?`<a class="btn ghost s" href="${esc(P.src)}" target="_blank" rel="noopener">원본 파일 보기</a>`:''}<button type="button" class="btn ghost s" data-act="sgre" data-d="${id}">새로 고침</button></div>
+     <div class="sgcert">${window.signCertHTML?`<style>${window.signCertCSS}</style>`+window.signCertHTML({doc:d,events:d.events,chain_ok:d.chain_ok,pages:(P.pages||[]).map(p=>({url:p.url,hash:p.hash}))}):'증명서 도구를 불러오는 중이에요.'}</div></div></section>
+    <div class="acts"><a class="btn secondary" href="#/sign">목록으로</a>${d.status==='진행'||d.status==='작성중'?`<button type="button" class="btn ghost" data-act="sgcancel" data-d="${id}" style="color:var(--danger-fg)">이 계약 취소</button>`:''}</div>`}
+  if(!SGL){sgLoad();signConvLoad().catch(()=>0)}
+  const L=Array.isArray(SGL)?SGL:[],m=SG.made;
+  return `<div class="h"><h2>전자계약</h2></div>
+  <p class="b2 sub" style="margin:0">계약서 파일을 넣고 서명할 사람을 적으면, 각자에게 보낼 서명 링크가 만들어져요. 받는 사람은 링크를 눌러 문서를 보고, 휴대폰 번호로 본인 확인을 한 뒤 손가락으로 서명해요. 모든 단계가 위변조를 막는 지문과 함께 기록돼요.</p>
+  ${m?`<section class="card2"><h3>링크를 만들었어요 · ${esc(m.title)}</h3><div style="padding:0 var(--s-4) var(--s-3)"><p class="b3 sub" style="margin:0 0 var(--s-2)">각 사람에게 보내 주세요. 보낸 뒤에도 이 계약을 열면 다시 보낼 수 있어요.</p>${sgLinks(m)}<div class="acts" style="padding:var(--s-2) 0 0"><a class="btn secondary s" href="#/sign/${m.id}">진행 상황 보기</a><button type="button" class="btn ghost s" data-act="sgnew">새 계약 하나 더</button></div></div></section>`:`
+  <section class="card2" aria-labelledby="sgT"><h3 id="sgT">새 계약 보내기</h3><div style="padding:0 var(--s-4) var(--s-3)">
+   <label class="sgdrop${SG.file?' has':''}" for="sgf"><input type="file" id="sgf" hidden accept=".pdf,.docx,.hwp,.hwpx,.xlsx,.xls,.csv,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,image/*,application/pdf" onchange="signPick(this.files);this.value=''">
+    ${SG.busy?`<b id="sgbusy">${esc(SG.busy)}</b>`:SG.file&&SG.pages?`<b>${esc(SG.file.name)}</b><span>${esc(SG.how)} · 다른 파일로 바꾸려면 눌러서 고르거나 끌어다 놓으세요</span>`:'<b>계약서 파일을 여기에 끌어다 놓거나 눌러서 고르세요</b><span>PDF · 워드 · 한글 · 엑셀 · 사진 모두 돼요 (50MB까지)</span>'}</label>
+   ${SG.err?`<div class="callout" role="alert">${esc(SG.err)}</div>`:''}${SG.warn?`<p class="b3 sub">${esc(SG.warn)}</p>`:''}
+   ${SG.pages?`<div class="sgthumbs">${SG.pages.slice(0,8).map((p,i)=>`<img src="${p.u}" alt="${i+1}쪽">`).join('')}${SG.pages.length>8?`<span>+${SG.pages.length-8}쪽</span>`:''}</div>`:''}
+   <div class="sgug"><label for="sg_t">문서 이름</label><input class="inp" id="sg_t" data-pl="1" maxlength="120" value="${esc(SG.title)}" oninput="SG.title=this.value" placeholder="예: 가맹계약서 - 성수점">
+    <label for="sg_k">종류</label><select class="inp" id="sg_k" data-pl="1" onchange="SG.kind=this.value">${['계약서','청구 확인서','동의서','확인서','근로계약서','기타'].map(k=>`<option${k===SG.kind?' selected':''}>${k}</option>`).join('')}</select>
+    <label for="sg_m">받는 사람에게 한 줄 (있으면)</label><input class="inp" id="sg_m" data-pl="1" maxlength="100" value="${esc(SG.msg)}" oninput="SG.msg=this.value" placeholder="예: 1월 행사 조건 확인 부탁드려요"></div>
+   <div class="lbl" style="margin-top:var(--s-3)">서명할 사람 (적은 순서대로 표시돼요)</div>${SG.parties.map(sgParty).join('')}
+   <div class="acts" style="padding:var(--s-2) 0 0"><button type="button" class="btn ghost s" data-act="sgadd"${SG.parties.length>=10?' disabled':''}>+ 서명할 사람 더하기</button></div>
+   <div class="l-err" id="sg_e" role="alert"></div>
+   <div class="acts"><button type="button" class="btn primary" data-act="sgmake"${SG.pages&&!SG.busy?'':' disabled'}>만들고 서명 링크 받기</button></div></div></section>`}
+  <div class="lbl">보낸 계약 ${L.length}건${L.length?' · 서명 받는 중 '+L.filter(d=>d.status==='진행').length+' · 완료 '+L.filter(d=>d.status==='완료').length:''}</div>
+  ${SGL&&SGL.err?`<div class="callout">목록을 불러오지 못했어요. ${esc(SGL.err)}</div>`:''}
+  ${L.length?`<ul class="ulist">${L.map(d=>{const k=d.parties.filter(p=>p.status==='서명').length;return `<li class="urow"><a class="ut" href="#/sign/${d.id}" style="text-decoration:none;color:inherit"><div class="un"><b>${esc(d.title)}</b><small class="uid">${esc(d.kind)} · ${d.parties.map(p=>esc(p.name)).join(', ')} · ${when(d.created_at)}</small></div><div class="ubadges">${sgSt(d.status)}<span class="st">서명 ${k}/${d.parties.length}</span></div></a></li>`}).join('')}</ul>`:SGL?'<div class="empty2">아직 보낸 계약이 없어요.</div>':'<div class="empty2">불러오는 중이에요.</div>'}`};
+async function sgSent(d,p,via){try{await rpc('gw_sign_sent',{p_party:+p,p_via:via});const x=(d.parties||[]).find(q=>q.id===+p);if(x)x.sent_at=new Date().toISOString();SGL=null;if(SGD[d.id])sgDetail(d.id,true)}catch(e){}}
+const sgFind=b=>{const id=+b.dataset.d;const d=SGD[id]&&!SGD[id].err?SGD[id]:(SG.made&&SG.made.id===id?SG.made:null);return d?{d,x:(d.parties||[]).find(q=>q.id===+b.dataset.p)}:{}};
+Object.assign(ACTS,{
+ sgadd:()=>{if(SG.parties.length<10)SG.parties.push({name:'',phone:'',role:SG.parties[SG.parties.length-1].role||'점주'});draw(true)},
+ sgdel:b=>{SG.parties.splice(+b.dataset.i,1);draw(true)},
+ sgnew:()=>{(SG.pages||[]).forEach(p=>URL.revokeObjectURL(p.u));SG={file:null,pages:null,how:'',warn:'',err:'',busy:'',title:'',kind:'계약서',msg:'',parties:[{name:'',phone:'',role:'점주'}],made:null};draw(true)},
+ sgmake:async b=>{const er=$('sg_e');er.textContent='';const ps=SG.parties.map(x=>({name:x.name.trim(),phone:x.phone.replace(/\D/g,''),role:x.role})).filter(x=>x.name||x.phone);
+  if(!SG.pages||!SG.file){er.textContent='계약서 파일을 먼저 넣어 주세요.';return}if(!SG.title.trim()){er.textContent='문서 이름을 적어 주세요.';$('sg_t').focus();return}
+  if(!ps.length){er.textContent='서명할 사람을 한 명 이상 적어 주세요.';return}const bad=ps.find(x=>!x.name||!/^01[016789]\d{7,8}$/.test(x.phone));if(bad){er.textContent=(bad.name||'이름 없는 사람')+': 이름과 휴대폰 번호(010으로 시작)를 확인해 주세요.';return}
+  if(!(await ask2(`"${SG.title.trim()}" ${SG.pages.length}쪽을 ${ps.map(x=>x.name).join(', ')}님에게 서명받을 문서로 만들까요?\n만든 뒤에는 문서를 바꿀 수 없어요.`,'만들기')))return;
+  b.disabled=true;const step=t=>{b.textContent=t};
+  try{step('문서 만드는 중');const n=await rpc('gw_sign_new',{p:{title:SG.title.trim(),kind:SG.kind,msg:SG.msg.trim(),src_name:SG.file.name||'',parties:ps}});
+   const base='sign/'+n.dir+'/',ext=((SG.file.name||'').match(/\.[A-Za-z0-9]{1,8}$/)||['.bin'])[0].toLowerCase();
+   const up=async(path,body,type)=>{const r=await fetch(SB+'/storage/v1/object/gw-docs/'+path,{method:'POST',headers:{...HD(),'Content-Type':type||'application/octet-stream','x-upsert':'false'},body});if(!r.ok)throw Error('파일 올리기 실패 ('+r.status+')')};
+   step('원본 올리는 중');await up(base+'src'+ext,SG.file,SG.file.type);
+   for(let i=0;i<SG.pages.length;i++){step(`쪽 그림 올리는 중 ${i+1}/${SG.pages.length}`);await up(base+'p'+String(i+1).padStart(3,'0')+'.jpg',SG.pages[i].b,'image/jpeg')}
+   step('지문 계산·봉인 중');const r=await fetch(SB+'/functions/v1/gw-sign',{method:'POST',headers:{...HD(),'Content-Type':'application/json'},body:JSON.stringify({a:'seal',id:n.id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||('봉인 실패 '+r.status));
+   const d=await rpc('gw_sign_detail',{p_id:n.id});SGD[n.id]=d;(SG.pages||[]).forEach(p=>URL.revokeObjectURL(p.u));SG.made=d;SG.pages=null;SG.file=null;SGL=null;toast('서명 링크를 만들었어요. 각 사람에게 보내 주세요',null,null,true);sgLoad();draw(true)}
+  catch(e){er.textContent=e.message;b.disabled=false;b.textContent='만들고 서명 링크 받기'}},
+ sgcopy:b=>{const {d,x}=sgFind(b);if(!x)return;copyOut(signMsg(x,d),x.name+'님에게 보낼 글을 복사했어요. 카톡에 붙여 넣으세요');sgSent(d,x.id,'카톡(복사)').then(()=>draw(true))},
+ sglink:b=>{const {d,x}=sgFind(b);if(!x)return;copyOut(signLink(x.token),'링크를 복사했어요');sgSent(d,x.id,'링크 복사').then(()=>draw(true))},
+ sgsms:b=>{const {d,x}=sgFind(b);if(!x)return;sgSent(d,x.id,'문자');location.href=b.getAttribute('href')},
+ sgre:b=>{const id=+b.dataset.d;sgDetail(id,true)},
+ sgcancel:async b=>{const id=+b.dataset.d;if(!(await ask2('이 계약을 취소할까요? 받은 사람의 링크에는 "취소된 문서"라고 보여요. 되돌릴 수 없어요.','취소하기',true)))return;try{await rpc('gw_sign_cancel',{p_id:id,p_why:''});toast('취소했어요');SGL=null;sgDetail(id,true)}catch(e){toast(e.message)}},
+ sgprint:b=>{const id=+b.dataset.d,d=SGD[id],P=SGP[id]||{pages:[]};if(!d||!window.signCertHTML)return;const w=window.open('','_blank');if(!w){toast('팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요');return}
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(d.title)} - 전자서명 완료 증명서</title><style>body{margin:24px;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}${window.signCertCSS}</style></head><body>${window.signCertHTML({doc:d,events:d.events,chain_ok:d.chain_ok,pages:(P.pages||[]).map(p=>({url:p.url,hash:p.hash}))})}<script>window.onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}
+});
 (async()=>{{const m=location.hash.match(/^#\/join\/(invite|recovery)\/([A-Za-z0-9_-]{10,200})$/);if(m){joinShow(m[1],m[2]);return}} // 2026-12-15 처음 들어오는 링크·비밀번호 다시 정하는 링크
   let x=sess();if(x&&x.expires_at-Date.now()<60e3&&x.refresh_token){x=await fresh(true).catch(()=>null);if(x&&x.expires_at-Date.now()<0){sessSet(null);x=null}}
   if(x&&x.access_token){refreshLater();start()}else{$('landing').hidden=false;try{if(sessionStorage.getItem('gw_off')){sessionStorage.removeItem('gw_off');$('lerr').textContent='이 아이디는 사용이 멈춰 있어요. 관리자에게 물어봐 주세요.'}}catch(e){}$('lid').focus()}})(); /* 2026-12-14: 이미 로그인한 채로 들어오면 갱신 시계를 안 켜서 1시간 뒤 모든 요청이 거절되던 문제 고침 */

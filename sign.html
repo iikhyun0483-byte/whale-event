@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="data:,">
+<title>고래맥주창고 전자계약</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="고래맥주창고"><meta property="og:title" content="고래맥주창고 전자계약 서명 요청"><meta property="og:description" content="문서를 확인하고 휴대폰으로 바로 서명해 주세요.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F8F8F6;color:#1F1E1D;word-break:keep-all;padding-bottom:120px}
+.head{background:#fff;border-bottom:1px solid #E7E5E1;padding:22px 20px 18px}.head small{display:block;font-size:13px;color:#5A6474;font-weight:700}.head h1{font-size:21px;font-weight:800;margin-top:4px;line-height:1.35}.head p{font-size:15px;margin-top:8px;line-height:1.55;color:#33312E}
+.sec{background:#fff;margin:10px 0;padding:18px 20px}.sec h2{font-size:17px;font-weight:800;margin-bottom:10px}.sec h2 em{font-style:normal;color:#1D4ED8;margin-right:6px}
+.who{display:flex;flex-wrap:wrap;gap:6px}.who span{font-size:13px;padding:5px 10px;border-radius:999px;background:#F0EFEC}.who span.done{background:#E5F5EC;color:#14532D;font-weight:700}
+.pg{border:1px solid #E3E1DC;border-radius:10px;overflow:hidden;margin:10px 0;background:#fff}.pg img{display:block;width:100%;min-height:120px;background:#F4F3F0}.pg div{font-size:12px;color:#5A6474;padding:6px 10px;border-top:1px solid #EEE;display:flex;justify-content:space-between}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid #EEE;font-size:15px;line-height:1.5}.chk:first-of-type{border-top:0}.chk input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#1F1E1D}
+label.l{display:block;font-size:14px;font-weight:700;color:#4A5568;margin:4px 0 6px}
+input.f{width:100%;height:52px;border:1px solid #C8CFDA;border-radius:12px;padding:0 14px;font-size:19px;background:#F8F9FB;letter-spacing:1px}
+.pad{position:relative;border:2px dashed #C8CFDA;border-radius:12px;background:#fff;touch-action:none;height:200px}.pad canvas{width:100%;height:100%;display:block;touch-action:none}.pad span{position:absolute;left:0;right:0;top:44%;text-align:center;color:#A0A6B0;font-size:15px;pointer-events:none}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{height:52px;padding:0 20px;border:0;border-radius:12px;background:#1F1E1D;color:#fff;font-size:16px;font-weight:800;cursor:pointer}.btn:disabled{background:#B9B7B2}
+.btn2{height:48px;padding:0 16px;border:0;border-radius:12px;background:#F0EFEC;color:#1F1E1D;font-size:15px;font-weight:700;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E3E7ED;padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}.bar .t{flex:1;font-size:14px;color:#4A4946;line-height:1.4}.bar .btn{flex:none}
+.msg{margin:10px 20px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.55}.warn{background:#FFF1E0;color:#7A3E00}.ok{background:#E5F5EC;color:#14532D}.info{background:#F0EFEC;color:#4A4946}.err{background:#FDECEC;color:#8A1C1C}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+.small{font-size:13px;color:#5A6474;line-height:1.55;margin-top:8px}
+.certw{background:#fff;padding:18px 16px;margin:10px 0}
+@media print{body{background:#fff;padding:0}.head,.bar,.noprint,.msg{display:none!important}.certw{padding:0;margin:0}}
+</style>
+<script src="sign-cert.js?v=20261215a"></script>
+</head><body>
+<div id="app"><div class="msg info">불러오는 중이에요…</div></div>
+<script>
+const SB='https://jvzegpgnuolevutfgirt.supabase.co',KEY='sb_publishable_G0VE5OfYbaiRP-wZOR1r0Q_NgOAh-BE';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TK=((location.hash.match(/[#&]t=([0-9a-f]{36})/)||location.search.match(/[?&]t=([0-9a-f]{36})/)||[])[1])||'';
+let S={st:'load',err:'',G:null,P:null,pages:[],hashOk:null,calc:'',agree1:false,agree2:false,drawn:false,busy:false,vmsg:''};
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json().catch(()=>null);if(!r.ok)throw Error((j&&(j.message||j.error))||('서버 응답 '+r.status));return j}
+async function fn(a){const r=await fetch(SB+'/functions/v1/gw-sign',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json().catch(()=>null);if(!r.ok)throw Error((j&&j.error)||('서버 응답 '+r.status));return j}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
+const shaT=t=>sha(new TextEncoder().encode(t));
+
+async function load(){
+  if(!TK){S.st='err';S.err='링크가 잘못됐어요. 받은 링크를 다시 눌러 주세요.';return draw()}
+  try{S.G=await rpc('gw_portal_sign_get',{p_token:TK});S.P=await fn({a:'pages',t:TK});S.st='ok'}catch(e){S.st='err';S.err=e.message;return draw()}
+  S.pages=S.P.pages.map(p=>({url:p.url,hash:p.hash,src:'',ok:null}));draw();
+  // 쪽 그림을 받아 지문을 직접 계산한다 → 문서 지문까지 다시 계산해 서버 값과 맞는지 본다
+  try{const hs=[];for(const p of S.pages){const r=await fetch(p.url);if(!r.ok)throw Error('쪽 그림을 못 받았어요');const b=await r.arrayBuffer();const h=await sha(b);p.ok=h===p.hash;p.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));hs.push(h);drawPages()}
+    const d=S.G.doc;S.calc=await shaT(d.title+'|'+d.src_hash+'|'+hs.join('|'));S.hashOk=S.calc===d.doc_hash&&S.pages.every(p=>p.ok)}catch(e){S.hashOk=false;S.vmsg=e.message}
+  draw()}
+
+function drawPages(){const e=$('#pages');if(!e)return;e.innerHTML=S.pages.map((p,i)=>`<div class="pg"><img alt="${i+1}쪽" ${p.src?`src="${p.src}"`:''}><div><span>${i+1} / ${S.pages.length}쪽</span><span>${p.ok===true?'지문 일치':p.ok===false?'지문 불일치':'확인 중'}</span></div></div>`).join('')}
+
+function draw(){
+  const A=$('#app');
+  if(S.st==='load'){A.innerHTML='<div class="msg info">불러오는 중이에요…</div>';return}
+  if(S.st==='err'){A.innerHTML=`<div class="head"><small>고래맥주창고 전자계약</small><h1>문서를 열 수 없어요</h1></div><div class="msg err">${esc(S.err)}</div><div class="msg info">문제가 계속되면 고래맥주창고 본사에 연락해 주세요.</div>`;return}
+  const d=S.G.doc,me=S.G.me,P=d.parties||[],nDone=P.filter(x=>x.status==='서명').length;
+  const head=`<div class="head"><small>고래맥주창고 전자계약 · 문서 번호 GW-SIGN-${esc(d.id)}</small><h1>${esc(d.title)}</h1><p>${esc(me.name)}님, 고래맥주창고 본사에서 서명을 요청했어요.${d.msg?'<br>'+esc(d.msg):''}</p></div>`;
+  const who=`<div class="sec"><h2>서명할 사람 (${nDone}/${P.length})</h2><div class="who">${P.map(x=>`<span class="${x.status==='서명'?'done':''}">${esc(x.name)} · ${x.status==='서명'?'서명함':'기다리는 중'}</span>`).join('')}</div></div>`;
+  if(d.status==='취소'){A.innerHTML=head+'<div class="msg warn">본사에서 이 문서를 취소했어요. 서명하지 않아도 돼요.</div>';return}
+  if(d.status==='완료'){
+    A.innerHTML=`<div class="msg ok noprint">모든 사람의 서명이 끝났어요. 아래 증명서를 저장해 두세요.</div>
+    <div class="row noprint" style="margin:0 20px"><button class="btn" id="prn">PDF로 저장</button>${S.P.src?`<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(S.P.src)}" download="${esc(S.P.src_name||'원본')}">원본 파일 받기</a>`:''}</div>
+    <style>${window.signCertCSS}</style><div class="certw">${window.signCertHTML({doc:d,events:S.G.events,chain_ok:S.G.chain_ok,pages:S.pages})}</div>`;
+    $('#prn').onclick=()=>window.print();return}
+  if(me.status==='서명'){A.innerHTML=head+who+'<div class="msg ok">서명을 마쳤어요. 다른 사람 서명까지 끝나면 이 링크에서 완료 증명서를 볼 수 있어요.</div>';return}
+  const ver=me.verified;
+  A.innerHTML=head+who+`
+  <div class="sec"><h2><em>1</em>문서 확인 (${S.pages.length}쪽)</h2>
+   ${S.hashOk===true?'<div class="msg ok" style="margin:0 0 6px">문서 지문이 일치해요. 본사가 보낸 그대로의 문서예요.</div>':S.hashOk===false?`<div class="msg err" style="margin:0 0 6px">문서 지문이 맞지 않아요. 서명하지 말고 본사에 알려 주세요.${S.vmsg?' ('+esc(S.vmsg)+')':''}</div>`:'<div class="msg info" style="margin:0 0 6px">문서 지문을 확인하는 중이에요…</div>'}
+   <div id="pages"></div></div>
+  <div class="sec"><h2><em>2</em>본인 확인</h2>${ver?'<div class="msg ok" style="margin:0">본인 확인을 마쳤어요.</div>':`
+   <label class="l" for="ph">${esc(me.phone)} 번호를 모두 입력해 주세요</label><input class="f" id="ph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13">
+   <div class="row"><button class="btn" id="vbtn">확인</button></div><div id="vmsg" class="small" role="alert"></div>`}</div>
+  <div class="sec"><h2><em>3</em>동의</h2>
+   <label class="chk"><input type="checkbox" id="a1" ${S.agree1?'checked':''}><span>위 문서의 내용을 모두 확인했고, <b>전자서명으로 체결하는 것에 동의</b>합니다. 이 전자서명은 손으로 한 서명·도장과 같은 효력을 가집니다.</span></label>
+   <label class="chk"><input type="checkbox" id="a2" ${S.agree2?'checked':''}><span>계약 체결과 증빙을 위해 이름·휴대폰 번호·서명·접속 기록(시각, IP, 기기)을 고래맥주창고가 수집·보관하는 것에 동의합니다.</span></label></div>
+  <div class="sec"><h2><em>4</em>서명</h2><div class="pad" id="pad"><canvas id="cv"></canvas><span id="hint">여기에 손가락으로 서명해 주세요</span></div>
+   <div class="row"><button class="btn2" id="clr">다시 그리기</button></div></div>
+  <div class="bar"><div class="t" id="bt"></div><button class="btn" id="go">서명하기</button></div>`;
+  drawPages();
+  if(!ver){$('#vbtn').onclick=verify;$('#ph').onkeydown=e=>{if(e.key==='Enter')verify()}}
+  $('#a1').onchange=e=>{S.agree1=e.target.checked;bar()};$('#a2').onchange=e=>{S.agree2=e.target.checked;bar()};
+  pad();$('#go').onclick=submit;bar()}
+
+function bar(){const b=$('#go'),t=$('#bt');if(!b)return;const me=S.G.me;const need=[];if(S.hashOk!==true)need.push('문서 확인');if(!me.verified)need.push('본인 확인');if(!S.agree1||!S.agree2)need.push('동의');if(!S.drawn)need.push('서명');b.disabled=!!need.length||S.busy;t.textContent=need.length?'남은 것: '+need.join(', '):'준비됐어요. 서명하기를 눌러 주세요'}
+
+async function verify(){const v=$('#ph').value,m=$('#vmsg');m.textContent='';if(v.replace(/\D/g,'').length<10){m.textContent='휴대폰 번호를 모두 입력해 주세요';return}
+  $('#vbtn').disabled=true;try{const r=await rpc('gw_portal_sign_verify',{p_token:TK,p_phone:v});if(r.ok){S.G.me.verified=true;draw()}else{m.textContent='번호가 맞지 않아요. '+(r.left>0?r.left+'번 더 틀리면 10분 동안 막혀요':'10분 뒤 다시 해 주세요');$('#vbtn').disabled=false}}catch(e){m.textContent=e.message;$('#vbtn').disabled=false}}
+
+let CV,CX,pts=0;
+function pad(){CV=$('#cv');const r=CV.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);CV.width=Math.round(r.width*dpr);CV.height=Math.round(r.height*dpr);CX=CV.getContext('2d');CX.scale(dpr,dpr);CX.lineWidth=2.6;CX.lineCap='round';CX.lineJoin='round';CX.strokeStyle='#111';S.drawn=false;pts=0;
+  let on=false,lx=0,ly=0;const pos=e=>{const b=CV.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  CV.onpointerdown=e=>{e.preventDefault();CV.setPointerCapture(e.pointerId);on=true;[lx,ly]=pos(e);CX.beginPath();CX.arc(lx,ly,1.2,0,7);CX.fillStyle='#111';CX.fill();$('#hint').style.display='none'};
+  CV.onpointermove=e=>{if(!on)return;e.preventDefault();const[x,y]=pos(e);CX.beginPath();CX.moveTo(lx,ly);CX.lineTo(x,y);CX.stroke();pts+=Math.hypot(x-lx,y-ly);lx=x;ly=y;if(pts>60&&!S.drawn){S.drawn=true;bar()}};
+  CV.onpointerup=CV.onpointercancel=()=>{on=false};
+  $('#clr').onclick=()=>{CX.save();CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.height);CX.restore();S.drawn=false;pts=0;$('#hint').style.display='';bar()}}
+
+function sigPng(){ // 서명만 잘라서 흰 바탕 PNG (작게)
+  const w=CV.width,h=CV.height,im=CX.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(im[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<=x0)return '';const m=12;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w,x1+m);y1=Math.min(h,y1+m);
+  const s=Math.min(1,600/(x1-x0),240/(y1-y0)),o=document.createElement('canvas');o.width=Math.round((x1-x0)*s);o.height=Math.round((y1-y0)*s);
+  const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(CV,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL('image/png')}
+
+async function submit(){if(S.busy)return;const img=sigPng();if(!img){S.drawn=false;bar();return}
+  S.busy=true;const b=$('#go');b.disabled=true;b.textContent='보내는 중';
+  try{await rpc('gw_portal_sign_submit',{p_token:TK,p_img:img,p_doc_hash:S.calc,p_agree:S.agree1&&S.agree2});S.busy=false;S.st='load';draw();await load();window.scrollTo(0,0)}
+  catch(e){S.busy=false;b.textContent='서명하기';$('#bt').textContent=e.message;b.disabled=false;if(/본인 확인/.test(e.message)){S.G.me.verified=false;draw()}}}
+load();
+</script>
+</body></html>
