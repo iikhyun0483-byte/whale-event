@@ -717,17 +717,17 @@ async def main():
         TILES = "(id)=>Object.fromEntries([...document.querySelectorAll('#'+id+' > *')].map(e=>[e.querySelector('span').innerText,e.querySelector('b').innerText]))"
         hv = await pg.evaluate("({h:location.hash,h2:(document.querySelector('#view h2')||{}).innerText,open:D.tasks.filter(isOpen).length,ev:(D.events||[]).filter(e=>e.at_date===today()&&!e.hidden).length})")
         live = await pg.evaluate(TILES, 'nowLive'); srv = await pg.evaluate(TILES, 'nowSrv')
-        check('H01 "현황 보여줘"라고 하면 AI를 부르지 않고 지금 현황이 열린다. 위 칸은 화면에 들어와 있는 자료와 같은 수, 아래 칸은 서버가 센 값', hv['h'] == '#/now' and hv['h2'] == '지금 현황' and len(st['asks']) == n0 and live.get('열린 할 일') == str(hv['open']) and live.get('오늘 일정') == str(hv['ev']) and len(live) == 6 and srv.get('영업 중 가맹점') == '63' and srv.get('최근 24시간 행사 주문') == '2' and srv.get('점주 발주 (30일)') == '4' and srv.get('가맹 문의') == '3' and srv.get('POS 판매 자료 마지막 달') == '2026-11' and not errs, {'위': live, '아래': srv})
+        check('H01 "현황 보여줘"라고 하면 AI를 부르지 않고 지금 현황이 열린다. 위 칸은 화면에 들어와 있는 자료와 같은 수(일반 계정에는 접속자 칸 없음 · 12-15), 아래 칸은 서버가 센 값', hv['h'] == '#/now' and hv['h2'] == '지금 현황' and len(st['asks']) == n0 and live.get('열린 할 일') == str(hv['open']) and live.get('오늘 일정') == str(hv['ev']) and len(live) == 5 and '지금 접속 중' not in live and srv.get('영업 중 가맹점') == '63' and srv.get('최근 24시간 행사 주문') == '2' and srv.get('점주 발주 (30일)') == '4' and srv.get('가맹 문의') == '3' and srv.get('POS 판매 자료 마지막 달') == '2026-11' and not errs, {'위': live, '아래': srv})
         st['now_24h'] = 7; k0 = st.get('now_calls', 0); await pg.evaluate("NOW.at=Date.now()-31000"); await pg.wait_for_timeout(11500)
         srv2 = await pg.evaluate(TILES, 'nowSrv')
         check('H02 화면을 열어 두면 30초보다 오래된 서버 집계를 스스로 다시 받아 숫자가 바뀐다', srv2.get('최근 24시간 행사 주문') == '7' and st.get('now_calls', 0) == k0 + 1, {'다시 받은 뒤': srv2.get('최근 24시간 행사 주문'), '서버 호출': st.get('now_calls', 0) - k0})
         st['now_fail'] = True; await pg.evaluate("NOW.at=0;draw(true)"); await pg.wait_for_timeout(900)
         f3 = await pg.evaluate("({err:(document.getElementById('nowErr')||{}).innerText||'',srv:[...document.querySelectorAll('#nowSrv b')].map(e=>e.innerText).join(''),live:document.querySelectorAll('#nowLive > *').length})")
-        check('H03 서버 집계를 못 받으면 그렇다고 적고 빈칸(–)으로 둔다(가짜 숫자 없음). 위 칸은 그대로 보인다', '받지 못했어요' in f3['err'] and set(f3['srv']) == {'–'} and f3['live'] == 6 and not errs, f3)
+        check('H03 서버 집계를 못 받으면 그렇다고 적고 빈칸(–)으로 둔다(가짜 숫자 없음). 위 칸은 그대로 보인다', '받지 못했어요' in f3['err'] and set(f3['srv']) == {'–'} and f3['live'] == 5 and not errs, f3)
         await go(pg, '#/home', 400); lk = await pg.evaluate("(()=>{const a=document.querySelector('#right a.nowlink');return a?a.getAttribute('href'):null})()"); await c.close()
         c, pg, errs, st = await page(b, 390, 844, path='#/now'); await pg.wait_for_timeout(1200)
         mo = await pg.evaluate("({sw:document.documentElement.scrollWidth,iw:innerWidth,n:document.querySelectorAll('#nowLive > *, #nowSrv > *').length})")
-        check('H04 오른쪽 창에 "지금 현황" 바로 가기가 있고, 휴대폰 폭에서도 옆으로 넘치지 않는다', lk == '#/now' and mo['sw'] <= mo['iw'] and mo['n'] == 14 and not errs, {'바로 가기': lk, **mo}); await c.close()
+        check('H04 오른쪽 창에 "지금 현황" 바로 가기가 있고, 휴대폰 폭에서도 옆으로 넘치지 않는다', lk == '#/now' and mo['sw'] <= mo['iw'] and mo['n'] == 13 and not errs, {'바로 가기': lk, **mo}); await c.close()
 
         # ── 10차(12.13): 행사 단가·광선비 바꾸기(지금 현황) ──
         c, pg, errs, st = await page(b, 1440, 900, path='#/now'); await pg.wait_for_timeout(1500)
