@@ -48,14 +48,16 @@
     return F.map((f) => {
       const who = P.find((x) => x.ord === f.party), mine = live && live.ord === f.party, col = PC[f.party % PC.length];
       const vals = mine ? live.vals || {} : (who && who.vals) || {}, signed = who && who.status === '서명', img = mine ? live.img : signed ? who.sign_img : '';
-      const st = `position:absolute;left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;container-type:size;white-space:nowrap;font-size:min(72cqh,14cqw);line-height:1;color:#111`;
+      const st = `position:absolute;left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;container-type:size;white-space:nowrap;font-size:12px;line-height:1;color:#111`;
+      // 글자 크기는 칸 안쪽 span 에서 칸 크기 기준(cqh·cqw)으로 정한다. 칸 자신에 cq 단위를 주면 바깥(화면) 기준이 되어 글자가 화면만큼 커진다
+      const T = (x) => `<span style="font-size:min(72cqh,14cqw)">${x}</span>`;
       let inner = '', filled = false;
       if (f.party === 0 && f.type === 'stamp') { const sg = (d.seals || {})[String(f.val || '').slice(5)]; inner = sg ? `<img src="${esc(sg)}" alt="회사 인감" style="max-width:100%;max-height:100%;object-fit:contain">` : `<span style="color:#c00;font-size:min(40cqh,12cqw)">회사 인감</span>`; filled = !!sg; }
-      else if (f.party === 0) { inner = f.type === 'check' ? '✔' : esc(f.val); filled = true; }
+      else if (f.party === 0) { inner = T(f.type === 'check' ? '✔' : esc(f.val)); filled = true; }
       else if (f.type === 'sign' || f.type === 'stamp') { if (img) { inner = `<img src="${esc(img)}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`; filled = true; } }
-      else if (f.type === 'date') { const v = vals[f.id] || (mine ? '서명하는 날' : ''); if (v) { inner = esc(v); filled = !!vals[f.id]; } }
-      else if (f.type === 'text') { if (vals[f.id]) { inner = esc(vals[f.id]); filled = true; } }
-      else if (f.type === 'check') { if (vals[f.id] === true) { inner = '✔'; filled = true; } }
+      else if (f.type === 'date') { const v = vals[f.id] || (mine ? '서명하는 날' : ''); if (v) { inner = T(esc(v)); filled = !!vals[f.id]; } }
+      else if (f.type === 'text') { if (vals[f.id]) { inner = T(esc(vals[f.id])); filled = true; } }
+      else if (f.type === 'check') { if (vals[f.id] === true) { inner = T('✔'); filled = true; } }
       const lab = { sign: '서명', stamp: '도장', date: '날짜', text: f.label || '글', check: f.label || '체크' }[f.type];
       if (!filled && !inner) inner = `<span style="color:${col};font-size:min(46cqh,12cqw);font-weight:700;text-align:center">${esc((who ? who.name + ' ' : '') + lab)}</span>`;
       const box = filled ? 'border:0' : `border:1.5px dashed ${col};background:${col}14`;

@@ -2336,7 +2336,7 @@ const pSt=(x,d)=>x.status==='서명'?`<span class="st ok">서명함 ${x.signed_a
 const SGTN={sign:'사인/도장',date:'날짜',text:'글',check:'체크',stamp:'회사 인감'},SGSZ={sign:[.24,.055],date:[.17,.026],text:[.3,.026],check:[.026,.019],stamp:[.11,.078]};
 const sgPages=()=>[...SG.filePages,...SG.genPages];
 const sgKST=t=>t?new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,10):'';
-async function signConvLoad(){if(!window.signConvert)await loadJs('sign-conv.js?v=20261215e');if(!window.signCertHTML)await loadJs('sign-cert.js?v=20261215e')}
+async function signConvLoad(){if(!window.signConvert)await loadJs('sign-conv.js?v=20261215e');if(!window.signCertHTML)await loadJs('sign-cert.js?v=20261215f')}
 async function sgLoad(){try{SGL=await rpc('gw_sign_list',{p_limit:500})}catch(e){SGL={err:e.message}}if(parse().p==='sign')draw(true)}
 async function sgCfg(){try{SGC=await rpc('gw_sign_cfg_state')}catch(e){SGC={err:e.message,on:false,has:{}}}if(parse().p==='sign')draw(true)}
 async function sgSeal(){try{const r=await rpc('gw_sign_seal_get');SGS=r&&r.hash&&r.img?r:null}catch(e){SGS=null}if(parse().p==='sign')draw(true)}

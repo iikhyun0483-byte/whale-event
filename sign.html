@@ -35,7 +35,7 @@ input.f,textarea.f{width:100%;border:1px solid #C8CFDA;border-radius:12px;paddin
 .otp{font-size:26px!important;letter-spacing:8px;text-align:center}
 .pages{padding:0 12px}.pg{background:#fff;border-radius:6px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.12);position:relative;overflow:hidden}.pg>div{position:relative}.pg>div>img{display:block;width:100%;min-height:200px;background:#F4F3F0}
 .pgn{position:absolute;right:8px;bottom:8px;font-size:11px;background:rgba(255,255,255,.9);border:1px solid var(--g2);border-radius:6px;padding:1px 6px;color:var(--g5)}
-.sgf.mine{cursor:pointer;animation:pl 1.6s ease-in-out infinite}.sgf.mine.done{animation:none}.sgf.cur{outline:3px solid var(--b);outline-offset:2px}
+.sgf.mine{cursor:pointer;animation:pl 1.6s ease-in-out infinite}.sgf.mine.sgdone{animation:none}.sgf.cur{outline:3px solid var(--b);outline-offset:2px}
 @keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(30,94,255,.0)}50%{box-shadow:0 0 0 4px rgba(30,94,255,.25)}}
 .fp{position:sticky;top:52px;z-index:15;background:#EEF3FF;color:#24408E;font-size:13px;padding:8px 14px;display:flex;justify-content:space-between;gap:8px}.fp b{color:var(--b)}
 .dim{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
@@ -53,7 +53,7 @@ input.f,textarea.f{width:100%;border:1px solid #C8CFDA;border-radius:12px;paddin
 .foot{text-align:center;font-size:12px;color:var(--g5);padding:18px 12px 0;line-height:1.6}
 @media print{.top,.bar,.noprint,.fp,.steps{display:none!important}body{background:#fff}.certw{margin:0;padding:0}}
 </style>
-<script src="sign-cert.js?v=20261215e"></script>
+<script src="sign-cert.js?v=20261215f"></script>
 </head><body>
 <div class="top"><span class="logo"><i>고</i>고래싸인</span><span class="tt" id="tt"></span><button class="mn noprint" id="mn" aria-label="메뉴" hidden>⋯</button></div>
 <div id="app" class="wrap"><div class="msg inf">불러오는 중이에요…</div></div>
@@ -87,7 +87,7 @@ async function load(){S.st='load';draw();
 // ── 문서 쪽 ──
 function drawPages(){const e=$('#pages');if(!e)return;const d=S.G.doc,me=S.G.me,live=d.status==='진행'&&me.status!=='서명'?{ord:me.ord,img:S.img,vals:S.vals}:null;
   e.innerHTML=S.pages.map((p,i)=>`<div class="pg"><div><img alt="${i+1}쪽" ${p.src?`src="${p.src}"`:''}>${window.signOverlayHTML(d,i,live)}</div><span class="pgn">${i+1}/${S.pages.length}${p.ok===false?' · 지문 불일치':''}</span></div>`).join('');
-  if(live&&S.step==='doc'){const F=myF();e.querySelectorAll('.sgf').forEach(el=>{const f=F.find(x=>x.id===el.dataset.f);if(!f||f.type==='date')return;el.classList.add('mine');if(filled(f))el.classList.add('done');if(S.cur===f.id)el.classList.add('cur');el.onclick=()=>openField(f)})}}
+  if(live&&S.step==='doc'){const F=myF();e.querySelectorAll('.sgf').forEach(el=>{const f=F.find(x=>x.id===el.dataset.f);if(!f||f.type==='date')return;el.classList.add('mine');if(filled(f))el.classList.add('sgdone');if(S.cur===f.id)el.classList.add('cur');el.onclick=()=>openField(f)})}}
 const filled=f=>f.type==='sign'||f.type==='stamp'?!!S.img:f.type==='date'?true:f.type==='text'?!!String(S.vals[f.id]||'').trim():f.type==='check'?!!S.vals[f.id]:true;
 const needF=f=>f.type==='sign'||f.type==='stamp'||(f.type==='text'&&f.req!==false)||(f.type==='check'&&f.req);
 function left(){const F=myF().filter(f=>f.type!=='date');const need=F.filter(f=>needF(f)&&!filled(f));const noSignField=!F.some(f=>f.type==='sign'||f.type==='stamp');const att=myReq().filter(r=>r.req!==false&&!myAtt(r.id));return{F,need,noSignField,att,total:F.filter(needF).length+(noSignField?1:0)+myReq().filter(r=>r.req!==false).length}}
