@@ -1,4 +1,4 @@
-// 고래웨어 홍보엔진 목소리 (gw-tts, 2026-12-13)
+// 고주에 홍보엔진 목소리 (gw-tts, 2026-12-13)
 // 홍보 문구를 AI 목소리(Gemini 음성 합성)로 읽어 소리 자료(PCM 16비트)를 돌려준다. 화면(홍보엔진)이 이 소리를 영상에 섞는다.
 // 비공개 표(gw_server_keys)의 AI_GEMINI 키를 쓴다. 키가 없으면 {ready:false}만 돌려주고 바깥으로 아무 요청도 보내지 않는다.
 // 선택 설정(gw_server_keys): TTS_MODEL(기본 gemini-2.5-flash-preview-tts), TTS_DAILY_MAX(하루 목소리 수 한도, 기본 30)
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method === "GET") return J({ v: VERSION });
   if (req.method !== "POST") return J({ ok: false, why: "POST 로 불러 주세요" }, 405);
-  if (!(await hqOk(req))) return J({ ok: false, why: "고래웨어에 로그인해야 해요" }, 401);
+  if (!(await hqOk(req))) return J({ ok: false, why: "고주에에 로그인해야 해요" }, 401);
   let b = {};
   try { b = (await req.json()) || {}; } catch { b = {}; }
   const c = await conf();

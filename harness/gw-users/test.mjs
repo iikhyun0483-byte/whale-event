@@ -64,7 +64,7 @@ check("U10 같은 이름을 다른 아이디에 또 붙이면 409 (기록 주인
 r = await call("admin", { mode: "invite", id: "store@example.com", name: "점주" });
 check("U11 점주 등 다른 곳 계정 메일은 건드리지 않고 409", r.s === 409 && !ST.accts.find((a) => a.email === "store@example.com"), r);
 r = await call("admin", { mode: "invite", id: "lost", name: "잃은사람" });
-check("U12 로그인 서비스에만 남아 있던 고래웨어 아이디는 '비밀번호 다시 정하는 링크'로 이어 붙인다", r.j.ok && r.j.kind === "recovery" && r.j.token === "tok-recovery-lost@goraeware.kr", r);
+check("U12 로그인 서비스에만 남아 있던 고주에 아이디는 '비밀번호 다시 정하는 링크'로 이어 붙인다", r.j.ok && r.j.kind === "recovery" && r.j.token === "tok-recovery-lost@goraeware.kr", r);
 r = await call("admin", { mode: "invite", id: "", name: "x" }); const r2 = await call("admin", { mode: "invite", id: "abc", name: "" });
 check("U13 아이디·이름이 비면 400", r.s === 400 && r2.s === 400, [r, r2]);
 ST.failLink = true; r = await call("admin", { mode: "invite", id: "fail", name: "실패" }); ST.failLink = false;

@@ -24,7 +24,7 @@ FLOWJS = r"""(()=>{const F=window.__FLOW={on:false,events:[],manual:false,tok:0,
 const of=window.fetch.bind(window);
 window.fetch=(u,init)=>{const url=String((u&&u.url)||u);if(!F.on||url.indexOf('/functions/v1/gw-gorae-flow')<0)return of(u,init);
   let body={};try{body=JSON.parse(init.body)}catch(e){}F.reqs.push(body);const J=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}}));
-  if(F.mode==='http500')return J({error:'x'},500);if(F.mode==='http401')return J({error:'고래웨어에 로그인해야 해요'},401);if(F.mode==='off')return J({useOld:true,why:'off'},200);if(F.mode==='neterr')return Promise.reject(new TypeError('Failed to fetch'));
+  if(F.mode==='http500')return J({error:'x'},500);if(F.mode==='http401')return J({error:'고주에에 로그인해야 해요'},401);if(F.mode==='off')return J({useOld:true,why:'off'},200);if(F.mode==='neterr')return Promise.reject(new TypeError('Failed to fetch'));
   const enc=new TextEncoder(),sig=init&&init.signal;let i=0;const dead=()=>{F.aborted=true;return new DOMException('aborted','AbortError')};
   return Promise.resolve(new Response(new ReadableStream({async pull(c){
     if(sig&&sig.aborted)return c.error(dead());if(i>=F.events.length)return c.close();
@@ -118,7 +118,7 @@ async def main():
         allerr += errs; await c.close()
         c, pg, errs, st = await fpage(b)
         await flow(pg, [], mode='http401'); await tv.ask(pg, '할 일 알려줘', 1200); t = await pg.evaluate(LAST)
-        check('S11 로그인이 풀렸으면 예전과 같은 안내(예전 함수에 다시 묻지 않음)', '고래웨어에 로그인해야 해요' in t and 'gw-gorae' not in st['ai_fns'], {'답': t[:90], '부른 함수': st['ai_fns']})
+        check('S11 로그인이 풀렸으면 예전과 같은 안내(예전 함수에 다시 묻지 않음)', '고주에에 로그인해야 해요' in t and 'gw-gorae' not in st['ai_fns'], {'답': t[:90], '부른 함수': st['ai_fns']})
         allerr += errs; await c.close()
         c, pg, errs, st = await fpage(b, ai2='claude')
         await flow(pg, [{'t': 'hi'}, D('흐르는 답'), END('흐르는 답')]); await tv.ask(pg, '할 일 알려줘', 1200); t = await pg.evaluate(LAST)

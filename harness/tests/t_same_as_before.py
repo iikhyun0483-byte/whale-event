@@ -60,10 +60,10 @@ async def run(b,file):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-        old,e1=await run(b,'_old_shell.html');new,e2=await run(b,'gorae-ware-next.html');await b.close()
+        old,e1=await run(b,'_old_shell.html');new,e2=await run(b,'gojue.html');await b.close()
     same=0;diff=[]
     for k in old:
-        if json.dumps(old[k],ensure_ascii=False,sort_keys=True).replace('고래웨어','고주에')==json.dumps(new.get(k),ensure_ascii=False,sort_keys=True): same+=1  # 2026-12-15 이름만 바뀐 것(고래웨어→고주에)은 같은 것으로 본다
+        if json.dumps(old[k],ensure_ascii=False,sort_keys=True).replace('\uace0\ub798\uc6e8\uc5b4','고주에')==json.dumps(new.get(k),ensure_ascii=False,sort_keys=True): same+=1  # 2026-12-15 이름만 바뀐 것(고주에→고주에)은 같은 것으로 본다
         else: diff.append(k)
     wrote=sum(1 for k in old if old[k][1])
     print('비교한 조작',len(old),'· 서버에 요청이 나간 조작',wrote,'· 같음',same,'· 다름',len(diff),'· 새 화면에만 있는 조작',[k for k in new if k not in old])

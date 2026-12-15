@@ -1,5 +1,5 @@
-"""2026-12-13 고래웨어 새 틀(v2) 시험 — 가짜 서버 응답만 쓰고 운영 서버에는 아무것도 보내지 않는다.
-사용: python3 harness/tests/t_v2_1213.py http://127.0.0.1:8790/        (파일을 바꾸려면 GW_FILE=gorae-ware-next.html)
+"""2026-12-13 고주에 새 틀(v2) 시험 — 가짜 서버 응답만 쓰고 운영 서버에는 아무것도 보내지 않는다.
+사용: python3 harness/tests/t_v2_1213.py http://127.0.0.1:8790/        (파일을 바꾸려면 GW_FILE=gojue.html)
 A 틀      : 접힌 메뉴·오른쪽 패널·입력창·오류/넘침·왼쪽 메뉴 3단·묶음 접기·내 메뉴
 B 첫 화면 : 인사+입력창+내 일에서 뽑은 단추(최대 4개)·색 규칙(직접 쓴 색 0개)
 C 대화    : 복사·다시 답하기·좋아요/아쉬워요·읽은 자료·멈춤·원인별 오류·적던 글 보존
@@ -13,7 +13,7 @@ I 에이전트: 바깥 명령 수신 꺼짐·도구 목록(MCP 형식)·제안�
 import asyncio, json, os, sys, datetime
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
-FILE = os.environ.get('GW_FILE', 'gorae-ware-next.html')
+FILE = os.environ.get('GW_FILE', 'gojue.html')
 ME = '[검수] 점검'
 KST = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=9)
 TD = KST.strftime('%Y-%m-%d'); YM = TD[:7]
@@ -265,7 +265,7 @@ async def main():
         back = await pg.evaluate(f"({{n:{NMSG},hash:location.hash}})")
         check('D03 새 대화는 빈 첫 화면이 되고, 최근 대화를 누르면 다른 화면에서도 그 대화가 열린다', r['n'] == 0 and r['he'] and r['rec'] == 1 and back['n'] == 2 and back['hash'] == '#/home', {'새대화': r, '다시열기': back})
         await pg.click('.brand-link'); await pg.wait_for_timeout(400)
-        check('D04 왼쪽 위 고래웨어를 눌러도 하던 대화가 사라지지 않는다', await pg.evaluate(NMSG) == 2)
+        check('D04 왼쪽 위 고주에를 눌러도 하던 대화가 사라지지 않는다', await pg.evaluate(NMSG) == 2)
         await pg.hover('#side .recents .crow'); await pg.click('#side .recents .cmore'); await pg.wait_for_timeout(300)
         await pg.fill('#cmN', '[검수] 바꾼 이름'); await pg.click('#cm1'); await pg.wait_for_timeout(500)
         nm = await pg.evaluate("document.querySelector('#side .recents .crow').innerText.trim()")
@@ -333,7 +333,7 @@ async def main():
         check('F01 전체 기능의 모든 항목이 같은 틀 안에서 열리는 주소다(밖으로 나가는 링크 0개)', r['n'] == r['total'] and r['total'] >= 40 and r['out'] == 0, r)
         await go(pg, '#/f/sales', 400); await wait_ff(pg); await pg.wait_for_timeout(2500)
         f = frame_of(pg)
-        r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:off('#goHead'),home:off('.bar a[href=\"gorae-ware-next.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
+        r = await f.evaluate("(()=>{const off=s=>[...document.querySelectorAll(s)].every(e=>getComputedStyle(e).display==='none');return{side:off('.side'),dock:off('#dock'),tab:off('#tabbar'),go:off('#goHead'),home:off('.bar a[href=\"gojue.html\"]'),hash:location.hash,ph:document.querySelector('#q').placeholder}})()") if f else {}
         o = await pg.evaluate("(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0};return{side:v('#side'),ask:v('#ask'),top:v('.top'),right:v('#right'),ctx:document.querySelector('#ctx').innerText,frameH:Math.round(document.querySelector('#fframe').getBoundingClientRect().height),doc:document.documentElement.scrollHeight,vh:innerHeight}})()")
         check('F02 1440 매출 화면이 틀 안에 열리고 예전 화면의 메뉴·독·처음 링크·예전 고래 단추는 숨는다(고래는 대화창 하나)', bool(f) and all(r.get(k) for k in ('side', 'dock', 'tab', 'go', 'home')) and r['hash'] == '#/sales' and 'Ctrl+K' not in r['ph'], r)
         check('F03 1440 바깥 틀(왼쪽 메뉴·입력창)은 그대로이고 머리줄은 하나, 화면이 두 번 스크롤되지 않는다', o['side'] and o['ask'] and not o['top'] and not o['right'] and '매출 화면에서 묻는 중' in o['ctx'] and o['frameH'] > 500 and o['doc'] <= o['vh'] + 1, o)
@@ -353,9 +353,9 @@ async def main():
         f2 = frame_of(pg); k = await f2.evaluate("({keep:window.__keep||'',q:document.querySelector('#q').value,hash:location.hash})") if f2 else {}
         o = await pg.evaluate("({hash:location.hash,vis:document.querySelector('#fframe').getBoundingClientRect().height>300})")
         check('F05b 물은 화면으로 돌아가는 링크를 누르면 그 화면이 다시 불러오지 않고 그대로 있다(적던 글 유지)', o['hash'] == '#/f/stock' and o['vis'] and k.get('keep') == '살아있음' and k.get('q') == '[검수] 적던 검색어', {'o': o, 'k': k})
-        await f2.evaluate("document.querySelector('a[href=\"gorae-ware-next.html#/notes\"]').click()"); await pg.wait_for_timeout(600)
+        await f2.evaluate("document.querySelector('a[href=\"gojue.html#/notes\"]').click()"); await pg.wait_for_timeout(600)
         o = await pg.evaluate("({hash:location.hash,h2:(document.querySelector('#view h2')||{}).innerText||'',nested:[...document.querySelectorAll('iframe')].length})")
-        check('F05c 예전 화면 안의 "고래 노트" 같은 링크는 바깥 틀에서 열린다(틀 안에 틀이 생기지 않음)', o['hash'] == '#/notes' and '고래 노트' in o['h2'] and frame_of(pg) is not None and all('gorae-ware-next' not in x.url and 'gorae-ware-v2' not in x.url for x in pg.frames if x != pg.main_frame), o)
+        check('F05c 예전 화면 안의 "고래 노트" 같은 링크는 바깥 틀에서 열린다(틀 안에 틀이 생기지 않음)', o['hash'] == '#/notes' and '고래 노트' in o['h2'] and frame_of(pg) is not None and all('gojue.html' not in x.url and 'gorae-ware-next' not in x.url and 'gorae-ware-v2' not in x.url for x in pg.frames if x != pg.main_frame), o)
         await go(pg, '#/c/order'); await pg.click('#q'); await pg.click('#ctx [data-act=noctx]'); await ask(pg, '[검수] 화면 정보 없이 묻기')  # 2026-12-14: 칩은 입력창을 눌렀을 때만 보임
         sent = json.dumps(st['asks'][-1], ensure_ascii=False)
         check('F06 화면 정보(×)를 빼면 질문만 간다', '화면에서 물음' not in sent and '화면 정보 없이 묻기' in sent, sent[:120])

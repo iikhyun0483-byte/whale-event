@@ -1,4 +1,4 @@
-// 고래웨어 홍보엔진 AI 영상 (gw-video, 2026-12-13)
+// 고주에 홍보엔진 AI 영상 (gw-video, 2026-12-13)
 // 사진 한 장을 영상 AI(Runway)에 보내 실제로 움직이는 짧은 영상을 받아 온다. 글자는 화면(홍보엔진)이 나중에 또렷하게 얹는다.
 // 비공개 표(gw_server_keys)에 VIDEO_RUNWAY 키가 있을 때만 일한다. 키가 없으면 {ready:false}만 돌려주고 바깥으로 아무 요청도 보내지 않는다.
 // 선택 설정(gw_server_keys): VIDEO_MODEL(gen4_turbo·gen4.5, 기본 gen4_turbo), VIDEO_DAILY_MAX(하루 영상 수 한도, 기본 5)
@@ -64,7 +64,7 @@ async function selfHash() { // 올라간 코드가 시험한 코드와 같은지
 async function handle(req) {
   if (req.method === "OPTIONS") return new Response("ok", { headers: H });
   if (req.method === "GET") return J({ v: VERSION, hash: await selfHash() });
-  if (!(await hqOk(req))) return J({ error: "고래웨어에 로그인해야 해요" }, 401);
+  if (!(await hqOk(req))) return J({ error: "고주에에 로그인해야 해요" }, 401);
   const b = await req.json().catch(() => ({}));
   const act = String(b.do || "");
   const c = await conf();
@@ -89,7 +89,7 @@ async function handle(req) {
     }
     if (act === "status" || act === "file") {
       const row = await mine(b.id);
-      if (!row) return J({ ok: false, why: "고래웨어에서 만든 영상이 아니에요" });
+      if (!row) return J({ ok: false, why: "고주에에서 만든 영상이 아니에요" });
       const t = await rw(c.key, "/v1/tasks/" + row.task_id, { method: "GET" });
       const st = String(t.status || "").toUpperCase();
       const state = st === "SUCCEEDED" ? "done" : st === "FAILED" || st === "CANCELLED" ? "fail" : st === "PENDING" || st === "THROTTLED" ? "wait" : "run";

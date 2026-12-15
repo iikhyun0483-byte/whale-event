@@ -223,14 +223,14 @@ async function claudeChat(key, model, msgs, tools, last, use, effort) {
 }
 
 // ── 고래 AI 에이전트 (2026-12-14): 사람이 맡긴 일을 계획 → 단계별 처리 → 정리로 나눠 한다 ──
-// 화면(gorae-ware-next.html)이 단계마다 이 함수를 mode 를 붙여 부른다: plan(계획, 도구 없음) · step(한 단계, 도구 씀) · final(정리, 도구 없음) · done(끝난 기록만).
+// 화면(gojue.html)이 단계마다 이 함수를 mode 를 붙여 부른다: plan(계획, 도구 없음) · step(한 단계, 도구 씀) · final(정리, 도구 없음) · done(끝난 기록만).
 // 연결된 AI를 순서대로 쓴다: 안 되면(잔액·한도·오류) 같은 요청 안에서 다음 AI로 넘어간다. 유료 모델은 gw_server_keys 에 열쇠만 넣으면 다음 요청부터 쓴다(agentAIs 참고).
 // 처리(do_action)는 여기서 실행하지 않고 화면에 돌려준다. 화면이 되돌릴 수 있는 내부 일은 바로 실행하고, 나머지는 확인 카드로 띄운다.
 const AGENT_MODES = ["plan", "step", "final", "done", "status"];
 const GEMINI_API = Deno.env.get("GW_GEMINI_API") || "https://generativelanguage.googleapis.com/v1beta/openai";
 const OPENAI_API = Deno.env.get("GW_OPENAI_API") || "https://api.openai.com/v1";
 const ROLE_KO = { lead: "팀장", research: "조사", analyze: "분석", write: "글", act: "실행", guide: "안내", check: "검토", helper: "도우미" };
-// 에이전트가 요청할 수 있는 처리. 화면(gorae-ware-next.html 의 ACTX)과 이름이 같아야 한다. 실제 실행은 화면이 로그인한 사람 이름으로 한다:
+// 에이전트가 요청할 수 있는 처리. 화면(gojue.html 의 ACTX)과 이름이 같아야 한다. 실제 실행은 화면이 로그인한 사람 이름으로 한다:
 // 되돌릴 수 있는 내부 일은 곧바로, 돈·점주와 거래처로 나가는 것·공지·그만두기는 사람이 확인 카드를 눌러야 실행된다(그 나눔은 화면의 AX_AUTO 가 정한다)
 const AGENT_ACTS = [...ACTS, "todo", "memo", "soldout", "price", "pay", "urgent", "open", "partner_reply", "cal_add", "feedback", "qna_answer", "lead_stage", "pickup_step"];
 const SCREENS = "n:home 고래와 대화 / n:agent 고래 AI 에이전트 / n:c/order 발주 업무 / n:c/event 행사·광선비 업무 / n:c/product 상품 업무 / n:c/store 가맹점관리 업무 / n:c/money 정산·입출금 업무 / n:c/dev 개발요청 업무 / n:c/notice 공지 업무 / n:c/urgent 긴급 / n:cal 일정표 / n:board 게시판 / n:files 자료보관함 / n:contacts 연락처 / n:help 도움 요청 / n:notes 고래 노트 / n:all 모든 기능 / home 오늘 / ceo 경영 현황 / data 자료 채우기 / catalog 상품 목록 / stock 전국 재고 / orders 점주 발주 / posup POS 판매 파일 / counts 실사 일치율 / sup 수입사별 상품 / collect 발주·주문 모으기 / sales 매출 / trend 인기 상품·행사 추천 / settle 정산 / billing 로열티 청구 / adfund 광선비 / showcard 쇼카드 / promo 홍보엔진 / team 누가 무엇을 / req 업무 요청 / history 요청 처리 기록 / tasks 할 일 / ai AI 개발 현황 / blocks 막힘 보드 / chat 메신저 / notices 공지 / kpi 성과 / fb 고주에 의견 / notify 알림 설정 / planned 개발 예정 기능 / partners 거래처 창구 / kb 고래 자료함 / photos 고래 사진함 / stores 가맹점 / storemap 가맹점 위치 / map 매장 지도·날씨 / leads 가맹 문의 / promofx 홍보 전후 비교 / buzz 온라인 언급 / pickups 픽업 예약 / survey 점주 설문 / opening 오픈 지원 / oct 월별 정산 명세 / insight 매출 인사이트 / library 자료실 / datamap 자료 지도 / guide 처음 쓰는 분";
@@ -643,7 +643,7 @@ async function srvAdvance(run, deadline) { // 한 일을 할 수 있는 만큼 �
   st.st = st.st === "error" ? "error" : "done"; st.t1 = Date.now(); st.did = st.acts.filter((a) => a.done).length; st.cards = st.acts.length - st.did;
   st.team.forEach((t) => { if (t.st !== "done") t.st = "done"; }); srvLog(st, "lead", "끝났어요. 다음에 고주에를 열면 보고서가 와 있어요.");
   await callAgent({ mode: "done", goal: run.goal, title: st.title, who, stats: { steps: st.steps.length, team: st.team.length, secs: Math.round((st.t1 - st.t0) / 1000), did: st.did, cards: st.cards, failed: st.st === "error" } });
-  await db.from("gw_notifications").insert({ to_who: who, kind: "고래 AI 에이전트", title: st.st === "done" ? "고래 AI 에이전트가 맡긴 일을 끝냈어요" : "고래 AI 에이전트가 일을 끝내지 못했어요", body: `${st.title || run.goal.slice(0, 40)} · 바로 처리 ${st.did}건${st.cards ? ` · 확인할 일 ${st.cards}건` : ""}`, link: "gorae-ware-next.html#/agent/srv" + run.id, mascot: "cheer", actor: "고래 AI 에이전트" }).then(() => 0, () => 0);
+  await db.from("gw_notifications").insert({ to_who: who, kind: "고래 AI 에이전트", title: st.st === "done" ? "고래 AI 에이전트가 맡긴 일을 끝냈어요" : "고래 AI 에이전트가 일을 끝내지 못했어요", body: `${st.title || run.goal.slice(0, 40)} · 바로 처리 ${st.did}건${st.cards ? ` · 확인할 일 ${st.cards}건` : ""}`, link: "gojue.html#/agent/srv" + run.id, mascot: "cheer", actor: "고래 AI 에이전트" }).then(() => 0, () => 0);
   return { status: st.st, state: st, plan, title: st.title, release: true };
 }
 async function tickHandle() { // 서버 실행기 한 바퀴. 한 번에 100초까지, 할 일이 없으면 바로 끝

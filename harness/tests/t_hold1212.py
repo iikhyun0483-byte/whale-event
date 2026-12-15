@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
 import os as _os
-FILE = _os.environ.get('GW_FILE', 'gorae-ware-next.html')  # 예전 화면은 GW_FILE=gorae-ware-classic.html
+FILE = _os.environ.get('GW_FILE', 'gojue.html')  # 예전 화면은 GW_FILE=gorae-ware-classic.html
 LIST = ['고래맥주창고 [검수]등록A', '고래맥주창고 [검수]등록B', '고래맥주창고 [검수]등록C']
 ITEM = {'id': 'i1', 'name': '[검수] 상품', 'ml': 500, 'pack': 1, 'price': 1000, 'ad': 0}
 TXT_UTF8 = '[검수] 한글 원문이 보여야 해요'.encode('utf-8')
@@ -51,8 +51,8 @@ def mock(scn):
             data = TXT_EUCKR if 'euckr' in u else TXT_UTF8
             return await route.fulfill(status=200, headers={'content-type': 'text/plain'}, body=data)
         if '/rest/v1/gw_members' in u: return await j([{'name': scn.get('me', '[검수] 점검'), 'role': '이사', 'active': True, 'sort': 1}, {'name': '[검수] 다른사람', 'role': '사원', 'active': True, 'sort': 2}])
-        if '/rest/v1/gw_docs' in u: return await j([{'id': 9001, 'title': '[검수] 한글.txt', 'kind': '자료', 'file_name': '한글.txt', 'file_path': '2026-12-12/qa-utf8.txt', 'mime': 'text/plain', 'source': '고래웨어 올림', 'who': '[검수] 점검', 'created_at': '2026-12-12T12:00:00Z', 'hidden': False, 'size': 40},
-                                                      {'id': 9002, 'title': '[검수] 옛한글.txt', 'kind': '자료', 'file_name': '옛한글.txt', 'file_path': '2026-12-12/qa-euckr.txt', 'mime': 'text/plain', 'source': '고래웨어 올림', 'who': '[검수] 점검', 'created_at': '2026-12-12T12:00:00Z', 'hidden': False, 'size': 30}])
+        if '/rest/v1/gw_docs' in u: return await j([{'id': 9001, 'title': '[검수] 한글.txt', 'kind': '자료', 'file_name': '한글.txt', 'file_path': '2026-12-12/qa-utf8.txt', 'mime': 'text/plain', 'source': '고주에 올림', 'who': '[검수] 점검', 'created_at': '2026-12-12T12:00:00Z', 'hidden': False, 'size': 40},
+                                                      {'id': 9002, 'title': '[검수] 옛한글.txt', 'kind': '자료', 'file_name': '옛한글.txt', 'file_path': '2026-12-12/qa-euckr.txt', 'mime': 'text/plain', 'source': '고주에 올림', 'who': '[검수] 점검', 'created_at': '2026-12-12T12:00:00Z', 'hidden': False, 'size': 30}])
         if '/rest/v1/' in u: return await j([])
         if '/functions/v1/' in u: return await j({})
         if '/auth/v1/' in u: return await j({})

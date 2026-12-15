@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<title>고래웨어 화면 점검기</title>
+<title>고주에 화면 점검기</title>
 <style>body{font:14px/1.5 system-ui,sans-serif;margin:8px}iframe{border:1px solid;display:block;margin:8px 0}table{border-collapse:collapse}td,th{border:1px solid;padding:2px 6px;vertical-align:top}.bad{font-weight:700}</style>
 </head><body>
 <!-- 시험 도구: 메뉴의 모든 화면을 정해진 폭의 틀 안에서 차례로 열고, 화면 오류·가로 넘침·작은 버튼·오류 문구를 모은다. 기록을 바꾸지 않는다. 사용: probe.html?w=390 또는 ?w=1440, &r=home,ceo 로 일부만 -->
@@ -20,7 +20,7 @@ f.onload=async()=>{
   w.addEventListener('unhandledrejection',e=>EV.push('약속 실패: '+String(e.reason&&e.reason.message||e.reason).slice(0,160)));
   const ce=w.console.error.bind(w.console);w.console.error=(...a)=>{EV.push('콘솔: '+a.map(String).join(' ').slice(0,160));ce(...a)};
   st('불러오는 중');
-  if(!await until(()=>w.eval('typeof D==="object"&&D.members&&D.members.length>0'),90000)){st('고래웨어를 불러오지 못했어요');return}
+  if(!await until(()=>w.eval('typeof D==="object"&&D.members&&D.members.length>0'),90000)){st('고주에를 불러오지 못했어요');return}
   const routes=w.eval('MENU').flatMap(g=>g[1].map(x=>x[0])).concat(['more','sup/고래몰','collect/dec-2026','collect/new','partners/공지','partners/송금','req/보낸','stock']).filter(r=>!only.length||only.includes(r));
   for(const r of routes){
     EV=[];st('여는 중: '+r);const t0=Date.now();

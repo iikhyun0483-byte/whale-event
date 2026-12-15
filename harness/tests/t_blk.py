@@ -31,10 +31,10 @@ async def main():
     t=await A.inner_text('#view');check('④ 회고·개선 → 재발 방지 목록에 쌓임',('반복 업무로 등록' in t and '재발 방지 목록' in t))
     st=await A.evaluate("[...document.querySelectorAll('.blk-s b')].map(e=>e.innerText)");check('보드 위 단계별 숫자·평균 푸는 시간',len(st)==6,st)
     await A.locator(f'.blk-col [data-blk="{bid}"]').click();await A.wait_for_selector('#bRe');await A.click('#bRe');await A.wait_for_function(f"D.blocks.rows.find(x=>x.id=={bid}).step===2",timeout=20000);check('다시 막힘 → ② 로 돌아감',True)
-    # 고래웨어 사용 막힘: 오류 알림에서 바로
+    # 고주에 사용 막힘: 오류 알림에서 바로
     await go('orders');await A.evaluate("toast('넣지 못했어요: 시험 오류 메시지')");await A.wait_for_selector('#toast .toast-act');await A.click('#toast .toast-act');await A.wait_for_selector('#bE')
-    k=await A.evaluate("document.querySelector('[name=bk]:checked').value");e=await A.input_value('#bE');check('오류 알림 → 막힘으로 기록 (종류·오류 자동)',k=='고래웨어 사용' and '시험 오류' in e,(k,e))
-    await A.fill('#bT','[시험] 발주 넣기 오류');await A.click('#bSave');await A.wait_for_function("D.blocks.rows.some(x=>x.title==='[시험] 발주 넣기 오류'&&x.kind==='고래웨어 사용'&&x.area==='orders')",timeout=20000);check('고래웨어 사용 막힘 저장(화면=점주 발주)',True)
+    k=await A.evaluate("document.querySelector('[name=bk]:checked').value");e=await A.input_value('#bE');check('오류 알림 → 막힘으로 기록 (종류·오류 자동)',k=='고주에 사용' and '시험 오류' in e,(k,e))
+    await A.fill('#bT','[시험] 발주 넣기 오류');await A.click('#bSave');await A.wait_for_function("D.blocks.rows.some(x=>x.title==='[시험] 발주 넣기 오류'&&x.kind==='고주에 사용'&&x.area==='orders')",timeout=20000);check('고주에 사용 막힘 저장(화면=점주 발주)',True)
     await A.wait_for_timeout(1500);await A.keyboard.press('Escape');await A.wait_for_timeout(800);await go('orders');await A.wait_for_function("route.p==='orders'");await A.wait_for_timeout(500);n=await A.evaluate("[$('blkN').hidden,$('blkN').textContent.trim(),D.blocks.rows.filter(b=>b.step<3&&b.area==='orders').length]");check('그 화면 막힘 건수가 버튼에 보임',(not n[0]) and n[1]==str(n[2]) and n[2]>=1,n)
     await go('home');await A.wait_for_timeout(2500);t=await A.inner_text('.gorae-brief');check('오늘 브리핑에 막힌 일 줄',('막힌 일' in t),t[-80:])
     await go('ceo');await A.wait_for_selector('.mandal');

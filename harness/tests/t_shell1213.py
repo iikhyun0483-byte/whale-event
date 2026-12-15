@@ -8,7 +8,7 @@ import asyncio, json, sys
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
 import os as _os
-FILE = _os.environ.get('GW_FILE', 'gorae-ware-next.html')  # 예전 화면은 GW_FILE=gorae-ware-classic.html
+FILE = _os.environ.get('GW_FILE', 'gojue.html')  # 예전 화면은 GW_FILE=gorae-ware-classic.html
 ME = '[검수] 점검'
 R = []
 def mock():

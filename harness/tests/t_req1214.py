@@ -2,7 +2,7 @@
 # 브라우저 없이 돈다: 화면 파일에서 reqFrom·reqLine 함수를 꺼내 node 로 실제 할 일 자료 모양을 넣어 본다. 실사이트(live)면 배포된 파일을 받아 같은 시험을 한다.
 import json, os, re, subprocess, sys, urllib.request
 ROOT = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790/'
-FILE = 'gorae-ware-next.html'
+FILE = 'gojue.html'
 if ROOT.startswith('http://127.0.0.1'):
     src = open(os.path.join(os.path.dirname(__file__), '..', '..', FILE), encoding='utf-8').read()
 else:

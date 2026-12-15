@@ -1,12 +1,12 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>[시험] 로그인 표 갱신 점검</title>
 <style>body{font:14px/1.5 system-ui;margin:8px}iframe{width:390px;height:600px;border:1px solid #333}pre{white-space:pre-wrap}</style></head><body>
 <!-- 시험 도구(2026-12-14): 로그인 표가 곧 끝나거나(near) 망가진(bad) 상태로 화면을 열어, 거절(401) 없이 새 표로 바뀌는지 본다. 기록을 바꾸지 않는다(화면이 평소처럼 읽기만 함).
-     사용: token-check.html?m=near|bad&p=gorae-ware.html|gorae-ware-next.html  (같은 탭에서 먼저 로그인돼 있어야 함) -->
+     사용: token-check.html?m=near|bad&p=gorae-ware.html|gojue.html  (같은 탭에서 먼저 로그인돼 있어야 함) -->
 <p id="st">준비 중</p><pre id="out"></pre><iframe id="f"></iframe>
 <script>
 const q=new URLSearchParams(location.search),M=q.get('m')||'near',P=q.get('p')||'gorae-ware.html',out=document.getElementById('out'),st=t=>document.getElementById('st').textContent=t;
 const tail=t=>t?String(t).slice(-6):'-';
-(async()=>{const s0=JSON.parse(sessionStorage.getItem('gw_sess')||'null');if(!s0||!s0.refresh_token){st('로그인 정보가 없어요. 먼저 고래웨어에 로그인해 주세요.');return}
+(async()=>{const s0=JSON.parse(sessionStorage.getItem('gw_sess')||'null');if(!s0||!s0.refresh_token){st('로그인 정보가 없어요. 먼저 고주에에 로그인해 주세요.');return}
   const s1={...s0};
   if(M==='near')s1.expires_at=Date.now()+80e3;                       // 80초 뒤 끝남: 요청 직전 갱신이 돌아야 함
   else{const t=s0.access_token;s1.access_token=t.slice(0,-3)+(t.slice(-3)==='AAA'?'BBB':'AAA');s1.expires_at=Date.now()+50*60e3} // 서명이 틀린 표: 거절 후 새 표로 한 번 다시 보내야 함
