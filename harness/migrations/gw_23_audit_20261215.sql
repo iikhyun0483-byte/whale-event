@@ -35,7 +35,7 @@ create or replace function public.gw_audit_stmt() returns trigger language plpgs
 declare pk text := coalesce(TG_ARGV[0],''); n int; me text; via text; t text := TG_TABLE_NAME;
   role text := coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'role','');
   fn text := nullif(left(regexp_replace(coalesce(current_setting('request.path',true),''),'^.*/',''),60),'');
-  skip text[] := array['updated_at','last_seen_at','first_login_at','beat','lease_until','last_run','archived_at','archived_by','prev_status'];
+  skip text[] := array['updated_at','last_seen_at','first_login_at','beat','lease_until','last_run','archived_at','archived_by','prev_status','calls'];  -- calls: 바깥 에이전트 호출 횟수(부를 때마다 올라가는 숫자)는 적지 않음
 begin
   me := gw_actor();
   via := case when me<>'' then '사람' when role='service_role' then 'AI·서버' when role in ('anon','authenticated') then '점주·바깥' else '자동 작업·관리 도구' end;
