@@ -10,6 +10,8 @@ S7 본사에 이번에 담은 행사 수량(JSON)을 남긴다 + 장바구니 �
 S8 같은 주문 "다시 맞추기"를 눌러도 수량이 그대로(두 번 눌러도 안 늘어남)
 S9 다시 보낼 때 0개로 뺀 품목: 장바구니의 행사 몫을 지운다(제임슨 2 → 없음)
 S10 0개로 뺀 품목에 점주가 따로 담은 몫이 있으면 그 몫만 남긴다(5 = 따로 3 + 행사 2 → 3)
+S11 고래몰이 "담았다"고 답했는데 장바구니에 안 생긴 품목(패키지 6969 등, 12-16 실측): 담았다고 하지 않고 안 담긴 품목·본사 실패 기록으로 남김
+S12 전부 그런 품목이면 장바구니로 넘어가지 않고 실패 안내
 사용: python3 harness/tests/t_cartsync1216.py http://127.0.0.1:8790/
 """
 import asyncio, json, os, sys
@@ -36,7 +38,7 @@ window.CAPP_ASYNC_METHODS={IS_LOGIN:true,AppCommon:{addCart:function(bt,pf,list)
   return fetch('/__add',{method:'POST',body:JSON.stringify(it)}).then(function(r){return r.json()})}}};
 </script>"""
 
-async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500):
+async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500, ghost=()):
     """cart: {product_no: qty} 시작 장바구니. 돌려줌: (끝 장바구니, 고래몰 호출 기록, 서버 기록, 페이지 글, 오류)"""
     state = {'cart': dict(cart), 'adds': [], 'dels': [], 'rpc': [], 'seq': 100}
     c = await b.new_context(viewport={'width': 390, 'height': 800}); errs = []
@@ -49,7 +51,7 @@ async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500):
         rq = route.request; path = urlparse(rq.url).path
         if path == '/__add':
             it = json.loads(rq.post_data); state['adds'].append([it['product_no'], it['quantity']])
-            state['cart'][it['product_no']] = state['cart'].get(it['product_no'], 0) + it['quantity']
+            if it['product_no'] not in ghost: state['cart'][it['product_no']] = state['cart'].get(it['product_no'], 0) + it['quantity']
             return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'cart': [it]}))
         if path == '/exec/front/order/basket/':
             q = parse_qs(rq.post_data or '')
@@ -58,7 +60,7 @@ async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500):
             return await route.fulfill(status=200, content_type='application/json', body='{"result":0}')
         if path.endswith('/order/basket.html') and rq.resource_type == 'fetch':
             if not basket_ok: return await route.fulfill(status=500, body='err')
-            lines = ['aBasketProductData = [];']
+            lines = ['var aBasketProductData = [];']
             for i, (no, q) in enumerate(state['cart'].items()):
                 state['seq'] += 1
                 lines.append('aBasketProductData[%d] = %s;' % (i, json.dumps({'product_no': no, 'opt_id': '000A', 'quantity': q, 'is_set_product': 'F', 'basket_prd_no': state['seq'], 'custom_data_idx': None, 'delvtype': 'A'})))
@@ -113,6 +115,16 @@ async def main():
         check('S9 0개로 뺀 제임슨: 장바구니에서 행사 몫(2) 지움, 테라는 그대로', s['cart'] == {3578: 1} and s['dels'] == [9955] and not s['adds'] and not errs, [s['cart'], s['dels'], s['adds'], errs]); await c.close()
         c, pg, s, errs = await run(b, {9955: 5, 3578: 1}, server_resp([0, 0, 1], {'9955:000A': 2, '3578:000A': 1}))
         check('S10 0개로 뺀 제임슨에 점주가 따로 담은 3병은 남김(5→3)', s['cart'] == {9955: 3, 3578: 1} and s['dels'] == [9955] and s['adds'] == [[9955, 3]], [s['cart'], s['dels'], s['adds']]); await c.close()
+        c, pg, s, errs = await run(b, {}, server_resp([1, 1, 1], {}), ghost={9940})
+        st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))")
+        marks = [x[1] for x in s['rpc'] if x[0] == 'event_mall_mark']
+        cartm = [json.loads(m['p_ref']) for m in marks if m['p_step'] == 'cart']; failm = [m['p_ref'] for m in marks if m['p_step'] == 'fail']
+        check('S11 장바구니에 안 생긴 글렌버기 15년: 안 담긴 품목으로 안내', st and any('글렌버기 15년' in x for x in st.get('miss', [])), st)
+        check('S11b 본사 기록: 담은 수량에서 빠지고 실패 기록에 남음', cartm and '9940:000A' not in cartm[0] and cartm[0].get('9955:000A') == 1 and failm and '글렌버기 15년' in failm[0], [cartm, failm]); await c.close()
+        c, pg, s, errs = await run(b, {}, server_resp([0, 1, 0], {}), ghost={9940})
+        t = await pg.evaluate('document.body.innerText')
+        failm = [x[1]['p_ref'] for x in s['rpc'] if x[0] == 'event_mall_mark' and x[1]['p_step'] == 'fail']
+        check('S12 전부 안 생기면 장바구니로 안 넘어가고 실패 안내·본사 기록', not pg.url.endswith('/order/basket.html') and '담지 못했어요' in t and failm, [pg.url, t[:160], failm]); await c.close()
         await b.close()
     print(f'\nTOTAL {sum(R)} / {len(R)}'); sys.exit(0 if all(R) else 1)
 

@@ -84,7 +84,21 @@
       if (delta > 0) msg = await addOne(A, it, delta);
       else if (delta < 0) { msg = (await delRows(rowsBy[key] || [])) ? '' : 'reduce failed'; if (!msg && target > 0) msg = await addOne(A, it, target); }
       if (msg) { if (!it.zero) bad.push(it.name); why.push(it.name + ': ' + (it.zero ? '장바구니에서 행사 수량을 빼지 못했어요' : reason(msg))); }
-      else { if (it.quantity > 0) carted[key] = it.quantity; if (c > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); }
+      else { it.target = target; it.key = key; if (it.quantity > 0) carted[key] = it.quantity; if (c > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); }
+    }
+    // 2026-12-16 실측: 패키지 상품(6969 중국술 6입 등)은 고래몰이 "담았다"고 답해도 장바구니에 줄이 안 생긴다.
+    // 담은 뒤 장바구니를 다시 읽어 수량이 실제로 맞는지 확인하고, 안 맞으면 안 담긴 품목으로 알린다(못 읽으면 건너뜀).
+    if (cartRows) {
+      var after = await readBasket();
+      if (after) {
+        var have2 = {};
+        after.forEach(function(x){ var kk = x.product_no + ':' + x.opt_id; have2[kk] = (have2[kk] || 0) + (+x.quantity || 0); });
+        all.forEach(function(it){
+          if (!it.key || it.zero || (have2[it.key] || 0) >= it.target) return;
+          bad.push(it.name); delete carted[it.key];
+          why.push(it.name + ': 고래몰이 담았다고 답했지만 장바구니에 없어요(패키지·옵션 상품, 직접 담아 주세요)');
+        });
+      }
     }
     if (bad.length === items.length) { var mix = why.some(function(w){ return /함께 주문|장바구니 상품|Failed to add/.test(w); });
       try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} bar(mix ? '장바구니에 함께 주문할 수 없는 다른 상품(비품 등)이 있어서 담지 못했어요. 장바구니의 그 상품을 먼저 주문하거나 지운 뒤, 주문 모으기 링크에서 다시 눌러 주세요. <a href="' + BASE + '/order/basket.html" style="color:inherit;font-weight:800;text-decoration:underline">장바구니 보기</a>' : '장바구니에 담지 못했어요(' + esc(why.join(', ')) + '). 본사에도 알렸어요.', 'warn'); return; }
@@ -113,6 +127,8 @@
     try {
       var r = await fetch(BASE + '/order/basket.html', {credentials: 'include', cache: 'no-store'}); if (!r.ok) return null;
       var t = await r.text(), rows = [], re = /aBasketProductData\[\d+\]\s*=\s*(\{.*?\});\s*\n/g, m;
+      // 장바구니 화면이 아니거나 고래몰 화면 구조가 바뀌어 장바구니 목록 선언(빈 배열로 시작하는 줄)이 없으면 "못 읽음"으로 본다
+      if (!/var\s+aBasketProductData\s*=\s*\[\s*\]/.test(t)) return null;
       while ((m = re.exec(t))) { try { rows.push(JSON.parse(m[1])); } catch(e) {} }
       return rows;
     } catch(e) { return null; }
