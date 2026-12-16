@@ -94,7 +94,7 @@
       if (delta > 0) msg = await addOne(A, it, delta);
       else if (delta < 0) { msg = (await delRows(rowsBy[key] || [])) ? '' : 'reduce failed'; if (!msg && target > 0) msg = await addOne(A, it, target); }
       if (msg) { if (!it.zero) bad.push(it.name); why.push(it.name + ': ' + (it.zero ? '장바구니에서 행사 수량을 빼지 못했어요' : reason(msg))); }
-      else { it.target = target; it.key = key; if (it.quantity > 0) carted[key] = it.quantity; if (c > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); }
+      else { it.target = target; it.key = key; if (it.quantity > 0) carted[key] = it.quantity; if (p > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); } // 같은 행사로 전에 담은 몫이 있을 때만 "맞췄어요"(다른 데서 담아 둔 몫에 더한 건 맞춘 게 아님)
     }
     // 2026-12-16 실측: 패키지 상품(6969 중국술 6입 등)은 고래몰이 "담았다"고 답해도 장바구니에 줄이 안 생긴다.
     // 담은 뒤 장바구니를 다시 읽어 수량이 실제로 맞는지 확인하고, 안 맞으면 안 담긴 품목으로 알린다(못 읽으면 건너뜀).

@@ -15,6 +15,7 @@ S12 전부 그런 품목이면 장바구니로 넘어가지 않고 실패 안내
 S13 고래몰 화면의 로그인 표시(IS_LOGIN)가 늦게 켜져 false 인데 실제로는 로그인 상태(12-16 실측): 로그인 화면으로 보내지 않고 담는다
 S14 그래서 로그인 화면에 와 있어도 실제 로그인 상태면 첫 화면으로 돌아가 이어서 담는다
 S15 정말 로그아웃이면 예전처럼 로그인 화면으로
+S16 다른 데서 담아 둔 몫(전에 이 행사로 담은 적 없음)에 더한 것은 "맞췄어요"라고 하지 않는다(12-16 실측 문구)
 사용: python3 harness/tests/t_cartsync1216.py http://127.0.0.1:8790/
 """
 import asyncio, json, os, sys
@@ -137,6 +138,9 @@ async def main():
         check('S14 로그인 화면에 왔지만 실제 로그인: 첫 화면으로 돌아가 이어서 담음', s['cart'] == {9955: 1, 9940: 1, 3578: 1} and pg.url.endswith('/order/basket.html'), [s['cart'], pg.url]); await c.close()
         c, pg, s, errs = await run(b, {}, server_resp([1, 1, 1], {}), login=False, server_login='F')
         check('S15 정말 로그아웃: 로그인 화면으로 보냄, 아무것도 안 담음', '/member/login.html' in pg.url and not s['adds'], [pg.url, s['adds']]); await c.close()
+        c, pg, s, errs = await run(b, {9955: 1}, server_resp([1, 0, 0], {}))
+        st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))")
+        check('S16 전에 이 행사로 담은 적 없으면 1+1=2 담고 "맞췄어요" 안내 없음', s['cart'] == {9955: 2} and st and not st.get('adj'), [s['cart'], st]); await c.close()
         await b.close()
     print(f'\nTOTAL {sum(R)} / {len(R)}'); sys.exit(0 if all(R) else 1)
 
