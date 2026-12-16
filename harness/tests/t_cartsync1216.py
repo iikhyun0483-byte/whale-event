@@ -1,0 +1,112 @@
+"""2026-12-16 주문 모으기 → 고래몰 장바구니: 다시 보내면 수량이 더해지던 문제 → 마지막 수량으로 맞추기 시험
+가짜 고래몰(장바구니 상태를 기억)로 mall/gw-cart.js 를 돌린다. 운영 서버·실제 고래몰에는 아무것도 보내지 않는다.
+S1 빈 장바구니: 주문 수량 그대로 담기
+S2 박도형 부장님 상황: 1차 1·1·1 담긴 뒤 2차 2·2·1 → 장바구니 2·2·1 (더해져서 3·3·2 가 되면 실패)
+S3 점주가 따로 담아 둔 몫은 남긴다: 장바구니 5(따로 4 + 행사 1), 새 수량 2 → 6
+S4 줄이기: 장바구니 3(전부 행사), 새 수량 1 → 그 줄을 지우고 1 담기
+S5 점주가 장바구니에서 지운 뒤 다시 보냄: 장바구니 0, 전에 2, 새 2 → 2
+S6 장바구니를 못 읽으면 예전처럼 더하기만(오류 없이)
+S7 본사에 이번에 담은 행사 수량(JSON)을 남긴다 + 장바구니 화면에 "맞췄어요" 안내
+S8 같은 주문 "다시 맞추기"를 눌러도 수량이 그대로(두 번 눌러도 안 늘어남)
+사용: python3 harness/tests/t_cartsync1216.py http://127.0.0.1:8790/
+"""
+import asyncio, json, os, sys
+from urllib.parse import urlparse, parse_qs
+from playwright.async_api import async_playwright
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CART_JS = open(os.path.join(REPO, 'mall', 'gw-cart.js'), encoding='utf-8').read()
+R = []
+def check(name, ok, info=''):
+    R.append(bool(ok)); print(('PASS' if ok else 'FAIL'), name, json.dumps(info, ensure_ascii=False)[:400], flush=True)
+
+TOK = 'b' * 36
+ITEMS = [{'product_no': 9955, 'variants_code': 'P0000OSX000A', 'name': '제임슨'},
+         {'product_no': 9940, 'variants_code': 'P0000OSI000A', 'name': '글렌버기 15년'},
+         {'product_no': 3578, 'variants_code': 'P0000FHQ000A', 'name': '테라'}]
+
+def server_resp(qty, prev, cart_at=None):
+    return {'ok': True, 'title': 't', 'store': '[검수] 1호점', 'cart_at': cart_at, 'order_at': None, 'label': '바로 주문', 'prev': prev,
+            'items': [dict(it, quantity=q) for it, q in zip(ITEMS, qty) if q > 0], 'missing': []}
+
+STUB = """<script>
+window.CAPP_ASYNC_METHODS={IS_LOGIN:true,AppCommon:{addCart:function(bt,pf,list){var it=list[0];
+  return fetch('/__add',{method:'POST',body:JSON.stringify(it)}).then(function(r){return r.json()})}}};
+</script>"""
+
+async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500):
+    """cart: {product_no: qty} 시작 장바구니. 돌려줌: (끝 장바구니, 고래몰 호출 기록, 서버 기록, 페이지 글, 오류)"""
+    state = {'cart': dict(cart), 'adds': [], 'dels': [], 'rpc': [], 'seq': 100}
+    c = await b.new_context(viewport={'width': 390, 'height': 800}); errs = []
+    async def sb(route):
+        u = route.request.url; fn = u.split('/rest/v1/rpc/')[1].split('?')[0]
+        body = json.loads(route.request.post_data or '{}'); state['rpc'].append([fn, body])
+        out = resp if fn == 'event_mall_cart' else 'ok'
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps(out, ensure_ascii=False))
+    async def mp(route):
+        rq = route.request; path = urlparse(rq.url).path
+        if path == '/__add':
+            it = json.loads(rq.post_data); state['adds'].append([it['product_no'], it['quantity']])
+            state['cart'][it['product_no']] = state['cart'].get(it['product_no'], 0) + it['quantity']
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'cart': [it]}))
+        if path == '/exec/front/order/basket/':
+            q = parse_qs(rq.post_data or '')
+            for row in q.get('checked_product', [''])[0].split(','):
+                no = int(row.split(':')[0]); state['dels'].append(no); state['cart'].pop(no, None)
+            return await route.fulfill(status=200, content_type='application/json', body='{"result":0}')
+        if path.endswith('/order/basket.html') and rq.resource_type == 'fetch':
+            if not basket_ok: return await route.fulfill(status=500, body='err')
+            lines = ['aBasketProductData = [];']
+            for i, (no, q) in enumerate(state['cart'].items()):
+                state['seq'] += 1
+                lines.append('aBasketProductData[%d] = %s;' % (i, json.dumps({'product_no': no, 'opt_id': '000A', 'quantity': q, 'is_set_product': 'F', 'basket_prd_no': state['seq'], 'custom_data_idx': None, 'delvtype': 'A'})))
+            return await route.fulfill(status=200, content_type='text/html; charset=utf-8', body='<html><body><script>\n' + '\n'.join(lines) + '\n</script></body></html>')
+        await route.fulfill(status=200, content_type='text/html; charset=utf-8',
+                            body='<!doctype html><html><head><meta charset="utf-8">' + STUB + '</head><body><script>' + CART_JS + '</script></body></html>')
+    await c.route('**/*supabase.co/**', sb); await c.route('https://mall.test/**', mp)
+    pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    if ls is not None:
+        await pg.goto('https://mall.test/blank.html'); await pg.evaluate("v=>{v.at=Date.now();localStorage.setItem('gw_cart',JSON.stringify(v))}", ls)
+    await pg.goto(url or ('https://mall.test/?gwo=' + TOK)); await pg.wait_for_timeout(wait)
+    return c, pg, state, errs
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        c, pg, s, errs = await run(b, {}, server_resp([1, 1, 1], {}))
+        check('S1 빈 장바구니: 주문 수량 그대로 담김', s['cart'] == {9955: 1, 9940: 1, 3578: 1} and not s['dels'], s['cart'])
+        check('S1b 담은 뒤 장바구니 화면으로 감, 오류 없음', pg.url.endswith('/order/basket.html') and not errs, [pg.url, errs]); await c.close()
+
+        prev = {'9955:000A': 1, '9940:000A': 1, '3578:000A': 1}
+        c, pg, s, errs = await run(b, {9955: 1, 9940: 1, 3578: 1}, server_resp([2, 2, 1], prev))
+        check('S2 부장님 상황: 1·1·1 담긴 뒤 2·2·1 보내면 장바구니 2·2·1 (더해지지 않음)', s['cart'] == {9955: 2, 9940: 2, 3578: 1}, s['cart'])
+        check('S2b 차이만 담음: 제임슨 +1, 글렌버기 +1, 테라는 그대로', s['adds'] == [[9955, 1], [9940, 1]] and not s['dels'], s['adds'])
+        marks = [x[1] for x in s['rpc'] if x[0] == 'event_mall_mark' and x[1]['p_step'] == 'cart']
+        check('S7 본사에 이번 행사 수량(JSON) 기록', marks and json.loads(marks[0]['p_ref']) == {'9955:000A': 2, '9940:000A': 2, '3578:000A': 1}, marks)
+        st = await pg.evaluate("JSON.parse(localStorage.getItem('gw_cart'))")
+        check('S7b 장바구니 화면에 "맞췄어요" 안내(제임슨 1→2)', st and any('제임슨 1→2' in a for a in st.get('adj', [])), st); await c.close()
+        c, pg, s2, errs = await run(b, {9955: 2, 9940: 2, 3578: 1}, server_resp([2, 2, 1], prev), url='https://mall.test/order/basket.html', ls={k: v for k, v in st.items() if k != 'noted'}, wait=800)
+        t = await pg.evaluate('document.body.innerText')
+        check('S7c 장바구니 화면 안내 문구 표시', '맞췄어요' in t and '제임슨 1→2' in t, t[:200]); await c.close()
+
+        c, pg, s, errs = await run(b, {9955: 5}, server_resp([2, 0, 0], {'9955:000A': 1}))
+        check('S3 점주가 따로 담은 4병은 남기고 행사 몫만 1→2 (5→6)', s['cart'] == {9955: 6} and s['adds'] == [[9955, 1]], s); await c.close()
+
+        c, pg, s, errs = await run(b, {9955: 3}, server_resp([1, 0, 0], {'9955:000A': 3}))
+        check('S4 줄이기: 3 → 1 (줄 지우고 1 담기)', s['cart'] == {9955: 1} and s['dels'] == [9955] and s['adds'] == [[9955, 1]], s); await c.close()
+
+        c, pg, s, errs = await run(b, {}, server_resp([2, 0, 0], {'9955:000A': 2}))
+        check('S5 점주가 장바구니에서 지운 뒤 다시 보내면 2 담김', s['cart'] == {9955: 2}, s['cart']); await c.close()
+
+        c, pg, s, errs = await run(b, {9955: 1}, server_resp([2, 0, 0], {'9955:000A': 1}), basket_ok=False)
+        check('S6 장바구니를 못 읽으면 예전처럼 더하기(1+2=3), 오류 없음', s['cart'] == {9955: 3} and not errs, [s['cart'], errs]); await c.close()
+
+        r = server_resp([2, 2, 1], {'9955:000A': 2, '9940:000A': 2, '3578:000A': 1}, cart_at='2026-12-16T07:00:00Z')
+        c, pg, s, errs = await run(b, {9955: 2, 9940: 2, 3578: 1}, r, wait=1200)
+        t = await pg.evaluate('document.body.innerText')
+        check('S8a 이미 담은 주문: 다시 맞추기 버튼 안내(더해지지 않는다고 설명)', '다시 맞추기' in t and '더해지지 않아요' in t and not s['adds'], t[:200])
+        await pg.evaluate("document.querySelector('[data-gw=again]').click()"); await pg.wait_for_timeout(2000)
+        check('S8b 다시 맞추기를 눌러도 수량 그대로 2·2·1', s['cart'] == {9955: 2, 9940: 2, 3578: 1} and not s['adds'] and not s['dels'], s); await c.close()
+        await b.close()
+    print(f'\nTOTAL {sum(R)} / {len(R)}'); sys.exit(0 if all(R) else 1)
+
+asyncio.run(main())

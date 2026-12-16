@@ -64,33 +64,66 @@
     var items = (d.items || []).filter(function(i){ return i.product_no > 0 && i.quantity > 0 && /^P.{11}$/.test(i.variants_code); });
     if (!items.length) { put(null); bar('고래몰에 담을 "' + esc(d.label || '바로 주문') + '" 품목이 없어요.', 'warn'); return; }
     if (d.cart_at && !st.again) {
-      var el = bar('이 주문은 ' + new Date(d.cart_at).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + '에 이미 장바구니에 담았어요. 다시 담으면 수량이 더해져요.<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-gw="go" style="flex:1;height:44px;border:0;border-radius:10px;background:#fff;color:#1F1E1D;font-weight:800">장바구니 보기</button><button type="button" data-gw="again" style="flex:1;height:44px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:800">한 번 더 담기</button></div>');
+      var el = bar('이 주문은 ' + new Date(d.cart_at).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + '에 이미 장바구니에 담았어요. 다시 맞추면 장바구니의 행사 수량이 이 주문 수량으로 맞춰져요(더해지지 않아요).<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-gw="go" style="flex:1;height:44px;border:0;border-radius:10px;background:#fff;color:#1F1E1D;font-weight:800">장바구니 보기</button><button type="button" data-gw="again" style="flex:1;height:44px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:800">다시 맞추기</button></div>');
       el.querySelector('[data-gw="go"]').onclick = function(){ put({t:st.t, step:'cart', at:st.at}); location.href = BASE + '/order/basket.html'; };
       el.querySelector('[data-gw="again"]').onclick = function(){ st.again = 1; fill(st); };
       return;
     }
-    // 하나씩 담는다: 고래몰은 실패를 오류로 던지거나 {errors:[...]} 로 돌려주므로 둘 다 실패로 본다
-    var bad = [], why = [];
+    // 2026-12-16 다시 보내면 수량이 더해지던 문제: 장바구니의 지금 수량을 읽고, 같은 행사로 전에 담은 몫(prev)을 뺀 뒤
+    // 이번 주문 수량으로 맞춘다. 점주가 따로 담아 둔 몫(지금 수량 - 전에 담은 몫)은 그대로 둔다.
+    var cartRows = await readBasket(), have = {}, rowsBy = {}, prev = (d.prev && typeof d.prev === 'object') ? d.prev : {};
+    (cartRows || []).forEach(function(x){ var key = x.product_no + ':' + x.opt_id; have[key] = (have[key] || 0) + (+x.quantity || 0); (rowsBy[key] = rowsBy[key] || []).push(x); });
+    var bad = [], why = [], carted = {}, adj = [];
     for (var k = 0; k < items.length; k++) {
-      var it = items[k], msg = '';
+      var it = items[k], msg = '', key = it.product_no + ':' + it.variants_code.slice(-4);
+      var c = cartRows ? (have[key] || 0) : 0, p = cartRows ? (+prev[key] || 0) : 0, target = Math.max(0, c - p) + it.quantity, delta = target - c;
       bar('행사 수량을 장바구니에 담는 중이에요… (' + (k + 1) + '/' + items.length + ')');
-      for (var pf = 0; pf < 2; pf++) { // 배송비 결제 방식이 착불(C)로만 된 상품은 한 번 더 시도
-        msg = '';
-        try {
-          var r = await A.AppCommon.addCart('A0000', pf ? 'C' : 'P', [{product_no: it.product_no, variants_code: it.variants_code, quantity: it.quantity}]);
-          if (!r || r.errors || !r.cart) msg = (r && r.errors && r.errors[0] && r.errors[0].message) || 'unknown';
-        } catch(e) { msg = (e && (e.message || e.error)) || 'failed'; }
-        if (!/shipping fee payment method/i.test(msg)) break;
-      }
+      if (delta > 0) msg = await addOne(A, it, delta);
+      else if (delta < 0) { msg = (await delRows(rowsBy[key] || [])) ? '' : 'reduce failed'; if (!msg && target > 0) msg = await addOne(A, it, target); }
       if (msg) { bad.push(it.name); why.push(it.name + ': ' + reason(msg)); }
+      else { carted[key] = it.quantity; if (c > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); }
     }
     if (bad.length === items.length) { var mix = why.some(function(w){ return /함께 주문|장바구니 상품|Failed to add/.test(w); });
       try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} bar(mix ? '장바구니에 함께 주문할 수 없는 다른 상품(비품 등)이 있어서 담지 못했어요. 장바구니의 그 상품을 먼저 주문하거나 지운 뒤, 주문 모으기 링크에서 다시 눌러 주세요. <a href="' + BASE + '/order/basket.html" style="color:inherit;font-weight:800;text-decoration:underline">장바구니 보기</a>' : '장바구니에 담지 못했어요(' + esc(why.join(', ')) + '). 본사에도 알렸어요.', 'warn'); return; }
-    try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'cart', p_ref: null}); } catch(e) {}
+    try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'cart', p_ref: JSON.stringify(carted)}); } catch(e) {}
     if (bad.length) { try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} }
     var miss = (d.missing || []).map(function(i){ return i.name; }).concat(why);
-    put({t: st.t, step: 'cart', at: st.at, miss: miss, lab: d.label || ''});
+    put({t: st.t, step: 'cart', at: st.at, miss: miss, lab: d.label || '', adj: adj});
     location.href = BASE + '/order/basket.html';
+  }
+
+  // 한 품목 담기: 고래몰은 실패를 오류로 던지거나 {errors:[...]} 로 돌려주므로 둘 다 실패로 본다. 배송비 착불(C) 상품은 한 번 더 시도
+  async function addOne(A, it, q){
+    var msg = '';
+    for (var pf = 0; pf < 2; pf++) {
+      msg = '';
+      try {
+        var r = await A.AppCommon.addCart('A0000', pf ? 'C' : 'P', [{product_no: it.product_no, variants_code: it.variants_code, quantity: q}]);
+        if (!r || r.errors || !r.cart) msg = (r && r.errors && r.errors[0] && r.errors[0].message) || 'unknown';
+      } catch(e) { msg = (e && (e.message || e.error)) || 'failed'; }
+      if (!/shipping fee payment method/i.test(msg)) break;
+    }
+    return msg;
+  }
+  // 장바구니 지금 상태(고래몰 장바구니 화면에 들어 있는 aBasketProductData). 못 읽으면 null → 예전처럼 더하기만 한다
+  async function readBasket(){
+    try {
+      var r = await fetch(BASE + '/order/basket.html', {credentials: 'include', cache: 'no-store'}); if (!r.ok) return null;
+      var t = await r.text(), rows = [], re = /aBasketProductData\[\d+\]\s*=\s*(\{.*?\});\s*\n/g, m;
+      while ((m = re.exec(t))) { try { rows.push(JSON.parse(m[1])); } catch(e) {} }
+      return rows;
+    } catch(e) { return null; }
+  }
+  // 장바구니 줄 지우기(고래몰 장바구니 화면의 "삭제"와 같은 요청)
+  async function delRows(rows){
+    if (!rows.length) return true;
+    try {
+      var body = new URLSearchParams({command: 'select_delete', delvtype: rows[0].delvtype || 'A',
+        checked_product: rows.map(function(x){ return [x.product_no, x.opt_id, x.is_set_product, x.basket_prd_no, x.custom_data_idx == null ? '' : x.custom_data_idx, x.delvtype].join(':'); }).join(','),
+        ch_ref: (window.CAFE24 && CAFE24.getChRefData && CAFE24.getChRefData()) || ''});
+      var r = await fetch(BASE + '/exec/front/order/basket/', {method: 'POST', credentials: 'include', headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest'}, body: body});
+      return r.ok;
+    } catch(e) { return false; }
   }
 
   function reason(m){
@@ -102,7 +135,8 @@
     return m.slice(0, 60);
   }
   function basketNote(st){
-    var m = st.miss && st.miss.length ? '<br><span style="font-weight:500">자동으로 안 담긴 품목: ' + esc(st.miss.join(', ')) + ' (본사가 따로 챙겨요)</span>' : '';
+    var m = (st.adj && st.adj.length ? '<br><span style="font-weight:500">전에 담은 행사 수량을 이번 수량으로 맞췄어요: ' + esc(st.adj.join(', ')) + '</span>' : '') +
+            (st.miss && st.miss.length ? '<br><span style="font-weight:500">자동으로 안 담긴 품목: ' + esc(st.miss.join(', ')) + ' (본사가 따로 챙겨요)</span>' : '');
     var el = bar('행사 "' + esc(st.lab || '바로 주문') + '"' + (st.lab ? '을' : ' 수량을') + ' 담았어요. 확인하고 <b>주문하기</b>를 눌러 주세요.' + m + '<button type="button" data-gw="x" aria-label="안내 닫기" style="position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:transparent;color:inherit;font-size:20px">×</button>', 'ok');
     el.querySelector('[data-gw="x"]').onclick = function(){ el.remove(); };
   }
