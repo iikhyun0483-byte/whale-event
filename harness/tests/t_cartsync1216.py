@@ -12,6 +12,9 @@ S9 다시 보낼 때 0개로 뺀 품목: 장바구니의 행사 몫을 지운다
 S10 0개로 뺀 품목에 점주가 따로 담은 몫이 있으면 그 몫만 남긴다(5 = 따로 3 + 행사 2 → 3)
 S11 고래몰이 "담았다"고 답했는데 장바구니에 안 생긴 품목(패키지 6969 등, 12-16 실측): 담았다고 하지 않고 안 담긴 품목·본사 실패 기록으로 남김
 S12 전부 그런 품목이면 장바구니로 넘어가지 않고 실패 안내
+S13 고래몰 화면의 로그인 표시(IS_LOGIN)가 늦게 켜져 false 인데 실제로는 로그인 상태(12-16 실측): 로그인 화면으로 보내지 않고 담는다
+S14 그래서 로그인 화면에 와 있어도 실제 로그인 상태면 첫 화면으로 돌아가 이어서 담는다
+S15 정말 로그아웃이면 예전처럼 로그인 화면으로
 사용: python3 harness/tests/t_cartsync1216.py http://127.0.0.1:8790/
 """
 import asyncio, json, os, sys
@@ -34,11 +37,11 @@ def server_resp(qty, prev, cart_at=None):
             'items': [dict(it, quantity=q) for it, q in zip(ITEMS, qty) if q > 0], 'zero': zero, 'missing': []}
 
 STUB = """<script>
-window.CAPP_ASYNC_METHODS={IS_LOGIN:true,AppCommon:{addCart:function(bt,pf,list){var it=list[0];
+window.CAPP_ASYNC_METHODS={IS_LOGIN:__LOGIN__,AppCommon:{addCart:function(bt,pf,list){var it=list[0];
   return fetch('/__add',{method:'POST',body:JSON.stringify(it)}).then(function(r){return r.json()})}}};
 </script>"""
 
-async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500, ghost=()):
+async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500, ghost=(), login=True, server_login='T'):
     """cart: {product_no: qty} 시작 장바구니. 돌려줌: (끝 장바구니, 고래몰 호출 기록, 서버 기록, 페이지 글, 오류)"""
     state = {'cart': dict(cart), 'adds': [], 'dels': [], 'rpc': [], 'seq': 100}
     c = await b.new_context(viewport={'width': 390, 'height': 800}); errs = []
@@ -53,6 +56,9 @@ async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500, ghost
             it = json.loads(rq.post_data); state['adds'].append([it['product_no'], it['quantity']])
             if it['product_no'] not in ghost: state['cart'][it['product_no']] = state['cart'].get(it['product_no'], 0) + it['quantity']
             return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'cart': [it]}))
+        if path == '/exec/front/order/basket/' and rq.method == 'GET':
+            state.setdefault('logincheck', 0); state['logincheck'] += 1
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'result': 0, 'isLogin': server_login, 'from': None}))
         if path == '/exec/front/order/basket/':
             q = parse_qs(rq.post_data or '')
             for row in q.get('checked_product', [''])[0].split(','):
@@ -66,7 +72,7 @@ async def run(b, cart, resp, basket_ok=True, url=None, ls=None, wait=2500, ghost
                 lines.append('aBasketProductData[%d] = %s;' % (i, json.dumps({'product_no': no, 'opt_id': '000A', 'quantity': q, 'is_set_product': 'F', 'basket_prd_no': state['seq'], 'custom_data_idx': None, 'delvtype': 'A'})))
             return await route.fulfill(status=200, content_type='text/html; charset=utf-8', body='<html><body><script>\n' + '\n'.join(lines) + '\n</script></body></html>')
         await route.fulfill(status=200, content_type='text/html; charset=utf-8',
-                            body='<!doctype html><html><head><meta charset="utf-8">' + STUB + '</head><body><script>' + CART_JS + '</script></body></html>')
+                            body='<!doctype html><html><head><meta charset="utf-8">' + STUB.replace('__LOGIN__', 'true' if login else 'false') + '</head><body><script>' + CART_JS + '</script></body></html>')
     await c.route('**/*supabase.co/**', sb); await c.route('https://mall.test/**', mp)
     pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     if ls is not None:
@@ -125,6 +131,12 @@ async def main():
         t = await pg.evaluate('document.body.innerText')
         failm = [x[1]['p_ref'] for x in s['rpc'] if x[0] == 'event_mall_mark' and x[1]['p_step'] == 'fail']
         check('S12 전부 안 생기면 장바구니로 안 넘어가고 실패 안내·본사 기록', not pg.url.endswith('/order/basket.html') and '담지 못했어요' in t and failm, [pg.url, t[:160], failm]); await c.close()
+        c, pg, s, errs = await run(b, {}, server_resp([1, 1, 1], {}), login=False, server_login='T')
+        check('S13 IS_LOGIN=false 인데 실제 로그인: 로그인 화면으로 안 가고 1·1·1 담음', s['cart'] == {9955: 1, 9940: 1, 3578: 1} and pg.url.endswith('/order/basket.html') and not errs, [s['cart'], pg.url, errs]); await c.close()
+        c, pg, s, errs = await run(b, {}, server_resp([1, 1, 1], {}), login=False, server_login='T', url='https://mall.test/member/login.html?returnUrl=' + '%2F%3Fgwo%3D' + TOK, wait=4000)
+        check('S14 로그인 화면에 왔지만 실제 로그인: 첫 화면으로 돌아가 이어서 담음', s['cart'] == {9955: 1, 9940: 1, 3578: 1} and pg.url.endswith('/order/basket.html'), [s['cart'], pg.url]); await c.close()
+        c, pg, s, errs = await run(b, {}, server_resp([1, 1, 1], {}), login=False, server_login='F')
+        check('S15 정말 로그아웃: 로그인 화면으로 보냄, 아무것도 안 담음', '/member/login.html' in pg.url and not s['adds'], [pg.url, s['adds']]); await c.close()
         await b.close()
     print(f'\nTOTAL {sum(R)} / {len(R)}'); sys.exit(0 if all(R) else 1)
 

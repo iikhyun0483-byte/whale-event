@@ -43,6 +43,13 @@
     el.innerHTML = html; return el;
   }
   function waitFor(test, ms){ return new Promise(function(res){ var t0 = Date.now(); (function tick(){ var v; try { v = test(); } catch(e){} if (v) return res(v); if (Date.now() - t0 > ms) return res(null); setTimeout(tick, 150); })(); }); }
+  // 고래몰 서버의 로그인 상태: true / false / null(모름)
+  async function serverLogin(){
+    try {
+      var r = await fetch('/exec/front/order/basket/?command=select_prdcnt&basket_type=all_buy', {credentials: 'include', cache: 'no-store'});
+      var j = await r.json(); return j && j.isLogin === 'T' ? true : j && j.isLogin === 'F' ? false : null;
+    } catch(e) { return null; }
+  }
   function loggedIn(){
     var A = window.CAPP_ASYNC_METHODS;
     if (A && typeof A.IS_LOGIN === 'boolean') return A.IS_LOGIN;
@@ -53,6 +60,9 @@
     var A = await waitFor(function(){ var a = window.CAPP_ASYNC_METHODS; return a && a.AppCommon && typeof a.AppCommon.addCart === 'function' && a; }, 12000);
     if (!A) { bar('고래몰 화면을 다 불러오지 못했어요. 새로고침해 주세요.', 'warn'); return; }
     var li = await waitFor(function(){ var v = loggedIn(); return v === null ? null : {v:v}; }, 4000);
+    // 2026-12-16 실측: 고래몰 화면의 IS_LOGIN 은 화면을 불러오는 순간의 쿠키로만 정해져서, 로그인 상태인데도 false 일 때가 있다.
+    // false 면 고래몰 서버에 한 번 더 물어보고, 서버도 로그아웃이라고 할 때만 로그인 화면으로 보낸다.
+    if (li && li.v === false && (await serverLogin()) === true) li = {v: true};
     if (li && li.v === false) {
       bar('로그인해 주세요. 로그인하면 행사 수량이 장바구니에 이어서 담겨요.');
       if (!onLogin) location.href = BASE + '/member/login.html?returnUrl=' + encodeURIComponent(BASE + '/?gwo=' + st.t);
@@ -169,7 +179,10 @@
   function run(){
     var st = get(); if (!st) return;
     if (onResult) { if (st.step === 'cart') report(st); return; }
-    if (st.step === 'new') { if (onLogin) { bar('로그인하면 행사 수량이 장바구니에 이어서 담겨요.'); return; } fill(st); return; }
+    if (st.step === 'new') {
+      if (onLogin) { bar('로그인하면 행사 수량이 장바구니에 이어서 담겨요.'); serverLogin().then(function(v){ if (v === true) location.replace(BASE + '/'); }); return; }
+      fill(st); return;
+    }
     if (st.step === 'cart' && onBasket && !st.noted) { basketNote(st); st.noted = 1; put(st); }
   }
   window.__gwCartTest = {findTok: findTok, get: get, put: put, run: run};
