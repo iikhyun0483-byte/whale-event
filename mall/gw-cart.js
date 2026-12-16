@@ -74,14 +74,17 @@
     var cartRows = await readBasket(), have = {}, rowsBy = {}, prev = (d.prev && typeof d.prev === 'object') ? d.prev : {};
     (cartRows || []).forEach(function(x){ var key = x.product_no + ':' + x.opt_id; have[key] = (have[key] || 0) + (+x.quantity || 0); (rowsBy[key] = rowsBy[key] || []).push(x); });
     var bad = [], why = [], carted = {}, adj = [];
-    for (var k = 0; k < items.length; k++) {
-      var it = items[k], msg = '', key = it.product_no + ':' + it.variants_code.slice(-4);
+    // 이번에 0개로 뺀 품목(전에 담았던 것)도 함께 맞춘다: 장바구니의 행사 몫만 빼고 점주가 따로 담은 몫은 남긴다
+    var zero = (d.zero || []).filter(function(i){ return i.product_no > 0 && /^P.{11}$/.test(i.variants_code); });
+    var all = items.concat(zero.map(function(i){ return {product_no: i.product_no, variants_code: i.variants_code, quantity: 0, name: i.name, zero: 1}; }));
+    for (var k = 0; k < all.length; k++) {
+      var it = all[k], msg = '', key = it.product_no + ':' + it.variants_code.slice(-4);
       var c = cartRows ? (have[key] || 0) : 0, p = cartRows ? (+prev[key] || 0) : 0, target = Math.max(0, c - p) + it.quantity, delta = target - c;
-      bar('행사 수량을 장바구니에 담는 중이에요… (' + (k + 1) + '/' + items.length + ')');
+      bar('행사 수량을 장바구니에 담는 중이에요… (' + (k + 1) + '/' + all.length + ')');
       if (delta > 0) msg = await addOne(A, it, delta);
       else if (delta < 0) { msg = (await delRows(rowsBy[key] || [])) ? '' : 'reduce failed'; if (!msg && target > 0) msg = await addOne(A, it, target); }
-      if (msg) { bad.push(it.name); why.push(it.name + ': ' + reason(msg)); }
-      else { carted[key] = it.quantity; if (c > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); }
+      if (msg) { if (!it.zero) bad.push(it.name); why.push(it.name + ': ' + (it.zero ? '장바구니에서 행사 수량을 빼지 못했어요' : reason(msg))); }
+      else { if (it.quantity > 0) carted[key] = it.quantity; if (c > 0 && delta !== 0) adj.push(it.name + ' ' + c + '→' + target); }
     }
     if (bad.length === items.length) { var mix = why.some(function(w){ return /함께 주문|장바구니 상품|Failed to add/.test(w); });
       try { await rpc('event_mall_mark', {p_token: st.t, p_step: 'fail', p_ref: why.join('|')}); } catch(e) {} bar(mix ? '장바구니에 함께 주문할 수 없는 다른 상품(비품 등)이 있어서 담지 못했어요. 장바구니의 그 상품을 먼저 주문하거나 지운 뒤, 주문 모으기 링크에서 다시 눌러 주세요. <a href="' + BASE + '/order/basket.html" style="color:inherit;font-weight:800;text-decoration:underline">장바구니 보기</a>' : '장바구니에 담지 못했어요(' + esc(why.join(', ')) + '). 본사에도 알렸어요.', 'warn'); return; }

@@ -8,6 +8,8 @@ S5 점주가 장바구니에서 지운 뒤 다시 보냄: 장바구니 0, 전에
 S6 장바구니를 못 읽으면 예전처럼 더하기만(오류 없이)
 S7 본사에 이번에 담은 행사 수량(JSON)을 남긴다 + 장바구니 화면에 "맞췄어요" 안내
 S8 같은 주문 "다시 맞추기"를 눌러도 수량이 그대로(두 번 눌러도 안 늘어남)
+S9 다시 보낼 때 0개로 뺀 품목: 장바구니의 행사 몫을 지운다(제임슨 2 → 없음)
+S10 0개로 뺀 품목에 점주가 따로 담은 몫이 있으면 그 몫만 남긴다(5 = 따로 3 + 행사 2 → 3)
 사용: python3 harness/tests/t_cartsync1216.py http://127.0.0.1:8790/
 """
 import asyncio, json, os, sys
@@ -25,8 +27,9 @@ ITEMS = [{'product_no': 9955, 'variants_code': 'P0000OSX000A', 'name': '제임�
          {'product_no': 3578, 'variants_code': 'P0000FHQ000A', 'name': '테라'}]
 
 def server_resp(qty, prev, cart_at=None):
+    zero = [dict(it, quantity=0) for it, q in zip(ITEMS, qty) if q == 0 and ('%d:000A' % it['product_no']) in prev]
     return {'ok': True, 'title': 't', 'store': '[검수] 1호점', 'cart_at': cart_at, 'order_at': None, 'label': '바로 주문', 'prev': prev,
-            'items': [dict(it, quantity=q) for it, q in zip(ITEMS, qty) if q > 0], 'missing': []}
+            'items': [dict(it, quantity=q) for it, q in zip(ITEMS, qty) if q > 0], 'zero': zero, 'missing': []}
 
 STUB = """<script>
 window.CAPP_ASYNC_METHODS={IS_LOGIN:true,AppCommon:{addCart:function(bt,pf,list){var it=list[0];
@@ -106,6 +109,10 @@ async def main():
         check('S8a 이미 담은 주문: 다시 맞추기 버튼 안내(더해지지 않는다고 설명)', '다시 맞추기' in t and '더해지지 않아요' in t and not s['adds'], t[:200])
         await pg.evaluate("document.querySelector('[data-gw=again]').click()"); await pg.wait_for_timeout(2000)
         check('S8b 다시 맞추기를 눌러도 수량 그대로 2·2·1', s['cart'] == {9955: 2, 9940: 2, 3578: 1} and not s['adds'] and not s['dels'], s); await c.close()
+        c, pg, s, errs = await run(b, {9955: 2, 3578: 1}, server_resp([0, 0, 1], {'9955:000A': 2, '3578:000A': 1}))
+        check('S9 0개로 뺀 제임슨: 장바구니에서 행사 몫(2) 지움, 테라는 그대로', s['cart'] == {3578: 1} and s['dels'] == [9955] and not s['adds'] and not errs, [s['cart'], s['dels'], s['adds'], errs]); await c.close()
+        c, pg, s, errs = await run(b, {9955: 5, 3578: 1}, server_resp([0, 0, 1], {'9955:000A': 2, '3578:000A': 1}))
+        check('S10 0개로 뺀 제임슨에 점주가 따로 담은 3병은 남김(5→3)', s['cart'] == {9955: 3, 3578: 1} and s['dels'] == [9955] and s['adds'] == [[9955, 3]], [s['cart'], s['dels'], s['adds']]); await c.close()
         await b.close()
     print(f'\nTOTAL {sum(R)} / {len(R)}'); sys.exit(0 if all(R) else 1)
 

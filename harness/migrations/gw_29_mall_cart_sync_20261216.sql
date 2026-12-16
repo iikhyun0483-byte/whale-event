@@ -22,6 +22,10 @@ begin
   end if;
   return jsonb_build_object('ok', true, 'title', c.title, 'label', c.intro->'labels'->>'init', 'store', o.store_name, 'cart_at', o.mall_cart_at, 'order_at', o.mall_order_at,
     'prev', v_prev,
+    -- 이번에 0개로 뺀 품목(전에 담았던 것) → 스크립트가 장바구니의 행사 몫을 뺀다
+    'zero', coalesce((select jsonb_agg(jsonb_build_object('product_no', i.mall_product_no, 'variants_code', i.mall_variant, 'quantity', 0, 'name', i.name) order by i.sort)
+             from event_items i where i.campaign_id = c.id and i.mall_product_no is not null and i.mall_variant is not null
+               and coalesce((o.lines ->> i.id::text)::int, 0) = 0 and v_prev ? (i.mall_product_no::text || ':' || right(i.mall_variant, 4))), '[]'::jsonb),
     'items', coalesce((select jsonb_agg(jsonb_build_object('product_no', i.mall_product_no, 'variants_code', i.mall_variant, 'quantity', (o.lines ->> i.id::text)::int, 'name', i.name) order by i.sort)
              from event_items i left join gw_mall_products m on m.product_no = i.mall_product_no
              where i.campaign_id = c.id and o.lines ? i.id::text and i.mall_product_no is not null and i.mall_variant is not null and coalesce(m.live_state,'ok') = 'ok'), '[]'::jsonb),
