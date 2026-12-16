@@ -252,3 +252,11 @@
 - [끝] 실제 실행 테스트(고주에 점주 화면 → 본사 저장 → 고래몰 장바구니): 1·1·1·1 담김 / 2·1·0·3 으로 다시 보내면 장바구니가 그대로 맞춰짐(카스 빠짐) / 달모어 섞으면 달모어만 "안 담긴 품목" / 원래 장바구니 글렌버기18 그대로. 시험 t_cartsync1216 22/22, t_mall1214 57/57
 - [남음·본사] 달모어·탐나불린 11종 고래몰 다시 진열 또는 새 번호, 품절 표시 448건 정리, 옵션 판매 안 함 25건, 12월 행사 발주 41종 고래몰 번호 연결
 - [남음·코드] 고래몰 상품 상태 자동 갱신(지금은 사람이 전수 확인할 때만 갱신됨)
+
+## 2026-12-17 아침 — "서버 전부 확인" 후 "진행해" (보안 경고 정리)
+- [끝·서버] gw_31_security_hardening_20261217: 로그인 없이 실행되던 SECURITY DEFINER 함수 255 → 59. gw_guard 가 이미 막던 gw_·hqr_·hqs_·hqi_ 196개의 anon·PUBLIC 실행 권한 회수(로그인 사용자·서버 권한은 그대로, gw_mall_import 는 PUBLIC 으로만 받던 로그인 권한을 명시 권한으로 옮김)
+- 남긴 59개: 점주·거래처 화면용(gw_portal*, event_*, gw_event_submit, gw_pickup_*, gw_lead_public, gw_public_stores, gw_hq_ok, whale_helper_*, pickup_*, customer_owner_note, record_proof_event)
+- [끝·서버] search_path 고정 7개(gw_audit_cut, gw_audit_title, gw_sign_digits/expired/fields_ok/req, qa_bak.rm). 경고 0
+- [증거] 적용 전 되돌리기 시험(예외로 롤백) 2회: anon 남은 수 59, 로그인 권한 빠진 함수 수 34 = 적용 전과 같음, service_role 빠짐 0. 적용 뒤 anon 역할로 gw_public_stores·gw_hq_ok·event_get 됨, gw_overview 는 permission denied
+- [못 함] 유출 비밀번호 차단: Supabase Pro 이상 기능, 지금 무료 요금제
+- [대기·사용자 확인] 백업·임시 표 정리(qa_bak 32개, bk20261211_* 3개, tmp_mall_scan) — 지우기 전 목록 확인
