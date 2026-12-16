@@ -56,6 +56,8 @@ const fire=(w,el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const cs=log.find(x=>x[0]==='event_columns_set');
  check('D6 저장 요청 내용',cs&&cs[1].p_slug==='gw-t'&&cs[1].p_token==='tok'&&cs[1].p.mode==='two'&&cs[1].p.init==='발주수량'&&cs[1].p.est==='추가 예정'&&cs[1].p.explain[1].t==='나중에',cs);
  check('D7 저장 뒤 완료 안내',d.querySelector('#cmsg')&&d.querySelector('#cmsg').textContent.includes('저장했어요'));
+ await w.hq();check('D7b 자동 새로고침 뒤에도 완료 안내 남음',d.querySelector('#cmsg')&&d.querySelector('#cmsg').textContent.includes('저장했어요'));
+ check('D7c 설명 칸 폭 꽉 참',d.querySelector('#c1t').getAttribute('style').includes('width:100%'));
  d.querySelector('input[name=cn][value=one]').checked=true;fire(w,d.querySelector('input[name=cn][value=one]'),'change');d.querySelector('#c1n').value='';await w.colsSave(d.querySelector('#csave'));
  check('D8 이름 빈칸 막음',d.querySelector('#cmsg').textContent.includes('첫째 칸 이름'));
  // E 1칸 + 예전 응답 없음 → 예상 표 없음

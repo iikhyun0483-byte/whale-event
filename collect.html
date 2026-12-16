@@ -206,20 +206,21 @@ async function hq2(){let d;try{d=await rpc('event_hq_v2',{p_slug:SLUG,p_token:HQ
   window.__hq2={IT,O,two,TT}}
 // 2026-12-16 점주 화면 수량 칸 편집(박아름 대리님 요청: 본사가 직접 1칸/2칸·칸 이름·설명을 바꿈). 이미 받은 수량은 그대로 남는다
 function colsHtml(twoMode){const X=Array.isArray(IN().explain)?IN().explain:[],xf=h=>X.find(x=>x&&x.h===h)||{},a=xf(L1()),b=xf(L2()),
-  fld=(id,lab,val,max,ph,area)=>`<label for="${id}">${lab}</label>${area?`<textarea class="f" id="${id}" maxlength="${max}" rows="2" placeholder="${esc(ph)}" style="height:auto;padding:10px 12px;line-height:1.5">${esc(val||'')}</textarea>`:`<input class="f" id="${id}" maxlength="${max}" value="${esc(val||'')}" placeholder="${esc(ph)}">`}`;
+  fld=(id,lab,val,max,ph,area)=>`<label for="${id}">${lab}</label>${area?`<textarea class="f" id="${id}" maxlength="${max}" rows="2" placeholder="${esc(ph)}" style="height:auto;width:100%;box-sizing:border-box;padding:10px 12px;line-height:1.5">${esc(val||'')}</textarea>`:`<input class="f" id="${id}" maxlength="${max}" value="${esc(val||'')}" placeholder="${esc(ph)}">`}`;
   return `<div class="sec" id="cols"><h2>점주 화면 수량 칸</h2><p class="note">점주 링크에 나오는 수량 칸을 여기서 바꿔요. 저장하면 같은 링크에 바로 반영돼요. 이미 받은 수량은 지워지지 않아요.</p>
   <div role="radiogroup" aria-label="수량 칸 개수" style="display:flex;gap:16px;margin:10px 0 4px"><label class="tog"><input type="radio" name="cn" value="one" ${twoMode?'':'checked'} onchange="colsMode()">1칸</label><label class="tog"><input type="radio" name="cn" value="two" ${twoMode?'checked':''} onchange="colsMode()">2칸</label></div>
   ${fld('c1n','첫째 칸 이름',IN().labels?L1():'발주수량',20,'예: 발주수량')}${fld('c1t','첫째 칸 설명(선택)',a.t,150,'예: 본 조사가 끝나면 바로 발주 진행되는 수량이에요.',1)}${fld('c1x','첫째 칸 예시(선택)',a.ex,150,'예) 달모어 12년 / 6 → 조사 끝나고 바로 6병 입고')}
   <div id="c2" style="display:${twoMode?'block':'none'}">${fld('c2n','둘째 칸 이름',IN().labels?L2():'추가 예정',20,'예: 예상 발주수량')}${fld('c2t','둘째 칸 설명(선택)',b.t,150,'예: 행사 기간 중 추가로 주문할 예정 수량이에요.',1)}${fld('c2x','둘째 칸 예시(선택)',b.ex,150,'예) 달모어 12년 셰리 / 12 → 1월 중 12병 더 주문 예정')}</div>
-  <div id="cmsg"></div><button class="btn" style="width:100%;margin-top:12px" id="csave" onclick="colsSave(this)">수량 칸 저장</button>
+  <div id="cmsg">${Date.now()-COLSOK<180000?'<div class="msg ok" role="status" style="margin:10px 0 0">저장했어요. 점주 링크에 바로 반영됐어요.</div>':''}</div><button class="btn" style="width:100%;margin-top:12px" id="csave" onclick="colsSave(this)">수량 칸 저장</button>
   <a class="btn2" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(location.pathname+'?e='+encodeURIComponent(SLUG))}" target="_blank" rel="noopener">점주 화면 미리 보기</a></div>`}
+let COLSOK=0;
 function colsMode(){const two=(document.querySelector('input[name=cn]:checked')||{}).value==='two';$('#c2').style.display=two?'block':'none';HQDIRTY=true}
 async function colsSave(b){const mode=(document.querySelector('input[name=cn]:checked')||{}).value||'one',v=id=>($('#'+id).value||'').trim(),m=$('#cmsg');
   const bad=!v('c1n')?'첫째 칸 이름을 적어 주세요.':mode==='two'&&!v('c2n')?'둘째 칸 이름을 적어 주세요.':mode==='two'&&v('c1n')===v('c2n')?'두 칸 이름이 같아요. 다르게 적어 주세요.':'';
   if(bad){m.innerHTML=`<div class="msg warn" role="alert" style="margin:10px 0 0">${esc(bad)}</div>`;return}
   b.disabled=true;b.textContent='저장하는 중…';
   try{const r=await rpc('event_columns_set',{p_slug:SLUG,p_token:HQ,p:{mode,init:v('c1n'),est:mode==='two'?v('c2n'):'',explain:[{t:v('c1t'),ex:v('c1x')},{t:mode==='two'?v('c2t'):'',ex:mode==='two'?v('c2x'):''}]}});if(!r||!r.ok)throw 0;
-    HQDIRTY=false;E=await rpc('event_get',{p_slug:SLUG});await hq();const m2=$('#cmsg');if(m2)m2.innerHTML='<div class="msg ok" role="status" style="margin:10px 0 0">저장했어요. 점주 링크에 바로 반영됐어요.</div>';const c=$('#cols');if(c)c.scrollIntoView({block:'start'})}
+    HQDIRTY=false;COLSOK=Date.now();E=await rpc('event_get',{p_slug:SLUG});await hq();const m2=$('#cmsg');if(m2)m2.innerHTML='<div class="msg ok" role="status" style="margin:10px 0 0">저장했어요. 점주 링크에 바로 반영됐어요.</div>';const c=$('#cols');if(c)c.scrollIntoView({block:'start'})}
   catch(e){b.disabled=false;b.textContent='저장하지 못했어요. 다시 눌러 주세요'}}
 async function copyHg(b){try{const t=await rpc('event_partner_token',{p_slug:SLUG,p_token:HQ});if(!t)throw 0;const u=location.origin+location.pathname+'?e='+encodeURIComponent(SLUG)+'#hg='+t;try{await navigator.clipboard.writeText(u);b.textContent='복사했어요 · 한가람 담당자에게 보내 주세요'}catch(e){prompt('한가람 링크',u)}window.__hglink=u}catch(e){b.textContent='링크를 못 만들었어요. 다시 눌러 주세요'}}
 async function partner(){let d;try{d=await rpc('event_partner_get',{p_slug:SLUG,p_token:HG})}catch(e){}
