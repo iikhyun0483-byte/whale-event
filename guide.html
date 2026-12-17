@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고주에 기능 안내서 · 실제 실행 결과 | 고래맥주창고</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="ds/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-page);color:var(--text-primary);font:var(--t-body2);font-family:var(--font);word-break:keep-all}
+.w{max-width:1120px;margin:0 auto;padding:var(--s-8) var(--s-5) var(--s-14)}
+h1{font:var(--t-display);margin:0 0 var(--s-2)}
+h2{font:var(--t-title1);margin:var(--s-10) 0 var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--line-default)}
+h3{font:var(--t-title3);margin:0}
+.lead{color:var(--text-secondary);margin:0 0 var(--s-4)}
+nav.toc{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:var(--s-4) 0}
+nav.toc a{padding:var(--s-2) var(--s-3);border-radius:var(--r-full);background:var(--bg-surface);border:1px solid var(--line-default);color:var(--text-primary);text-decoration:none;min-height:var(--touch);display:inline-flex;align-items:center}
+.callout{background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-5);margin:var(--s-4) 0}
+.feat{background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);padding:var(--s-5);margin:0 0 var(--s-5)}
+.feat header{display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap}
+.one{margin:var(--s-2) 0;font:var(--t-body1)}
+.steps{margin:var(--s-2) 0;padding-left:1.4em;color:var(--text-secondary)}
+.why{color:var(--warning-fg);font:var(--t-body3);margin:var(--s-1) 0}
+.res{color:var(--success-fg);margin:var(--s-1) 0}
+.src{color:var(--text-tertiary);font:var(--t-caption);margin:var(--s-3) 0 0}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s-3);margin-top:var(--s-3)}
+figure{margin:0}figure img{width:100%;height:auto;border:1px solid var(--line-default);border-radius:var(--r-md);display:block}
+figcaption{font:var(--t-caption);color:var(--text-tertiary);margin-top:var(--s-1)}
+.badge{display:inline-block;padding:2px var(--s-2);border-radius:var(--r-full);font:var(--t-caption);font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--success-bg);color:var(--success-fg)}.badge.info{background:var(--info-bg);color:var(--info-fg)}
+.badge.warn{background:var(--warning-bg);color:var(--warning-fg)}.badge.danger{background:var(--danger-bg);color:var(--danger-fg)}
+.tw{overflow-x:auto;border:1px solid var(--line-default);border-radius:var(--r-lg);background:var(--bg-surface)}
+table{border-collapse:collapse;width:100%;font:var(--t-body3)}
+th,td{text-align:left;vertical-align:top;padding:var(--s-2) var(--s-3);border-bottom:1px solid var(--line-subtle)}
+th{background:var(--bg-subtle);position:sticky;top:0}
+tr.tot td{font-weight:700}
+code{font-size:.9em;word-break:break-all}
+a{color:var(--text-link)}
+ul.find li{margin:var(--s-2) 0}
+</style></head><body><main class="w">
+<h1>고주에 기능 안내서</h1>
+<p class="lead">고주에(https://iikhyun0483-byte.github.io/whale-event/gojue.html)의 모든 기능을 2026년 12월 17일에 실제 고주에에서 직접 눌러 보고, 그때 나온 화면을 그대로 담았어요. 목업이나 꾸민 화면은 없습니다. 실행에는 "[안내서 예시]"라는 이름의 시험 자료만 썼고, 촬영 뒤 모두 지웠어요.</p>
+<div class="callout"><b>표시 읽는 법</b><br><span class="badge ok">실제 실행</span> 시험 자료로 실제로 눌러서 결과까지 확인했어요. <span class="badge info">보기 화면 (조회만)</span> 누를 것이 조회뿐인 화면이에요. <span class="badge warn">누르면 실행됨 (실행 안 함)</span> 돈이 움직이거나, 점주·거래처·전 직원에게 실제로 나가거나, 권한이 바뀌는 버튼이라 누르기 직전까지만 찍었어요. <span class="badge danger">실행했지만 오류</span> 실행했더니 오류가 났어요.<br>캡처 속 전화번호·금액·직원 이름·아이디는 ●, ○○로 가렸어요. 사진을 누르면 크게 보여요.</div>
+<nav class="toc"><a href="#g-기본 화면">기본 화면</a><a href="#g-업무 분류">업무 분류</a><a href="#g-도구">도구</a><a href="#g-업무 흐름">업무 흐름</a><a href="#g-본사 안">본사 안</a><a href="#g-대외 협력">대외 협력</a><a href="#g-가맹점·자료">가맹점·자료</a><a href="#g-cards">고래 카드 36가지</a><a href="#g-fns">서버 함수</a><a href="#proof">누락 없음 증명</a><a href="#stops">실행하지 않은 것</a><a href="#finds">발견한 문제</a></nav>
+<h2 id="g-기본 화면">기본 화면 <small>5개</small></h2><article class="feat" id="home">
+  <header><h3>오늘 (첫 화면)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">로그인하면 내 할 일, 기한, 요청, 오늘 일정이 한 화면에 모여요.</p>
+  <ol class="steps"><li>고주에에 로그인해요.</li><li>첫 화면 위쪽에서 오늘 할 일과 늦은 일을 봐요.</li><li>아래 입력창에 한 줄로 부탁하면 고래가 답하거나 카드를 만들어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-home-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-home-1.jpg" alt="f-home-1.jpg"></a><figcaption>1. f-home-1.jpg</figcaption></figure><figure><a href="guide/img/f-home-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-home-2.jpg" alt="f-home-2.jpg"></a><figcaption>2. f-home-2.jpg</figcaption></figure><figure><a href="guide/img/f-home-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-home-3.jpg" alt="f-home-3.jpg"></a><figcaption>3. f-home-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1121</code></p>
+</article><article class="feat" id="chat">
+  <header><h3>고래에게 물어보기 (AI 대화)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">아래 입력창에 질문을 적으면 고래가 고주에 자료를 찾아 답해요.</p>
+  <ol class="steps"><li>아래 입력창에 질문을 적어요.</li><li>보내기를 누르면 고래가 자료를 찾아요.</li><li>답 아래에서 복사·할 일 열기·AI로 더 자세히를 누를 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/chat-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/chat-1.jpg" alt="chat-1.jpg"></a><figcaption>1. chat-1.jpg</figcaption></figure><figure><a href="guide/img/chat-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/chat-2.jpg" alt="chat-2.jpg"></a><figcaption>2. chat-2.jpg</figcaption></figure><figure><a href="guide/img/chat-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/chat-3.jpg" alt="chat-3.jpg"></a><figcaption>3. chat-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1663</code></p>
+</article><article class="feat" id="task">
+  <header><h3>할 일 추가</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">업무 칸에서 할 일을 적고 담당과 기한을 정하면 전 직원 보드에 올라가요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 분류를 골라요.</li><li>할 일 제목, 담당, 기한을 적어요.</li><li>추가를 누르면 목록에 바로 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/task-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/task-1.jpg" alt="task-1.jpg"></a><figcaption>1. task-1.jpg</figcaption></figure><figure><a href="guide/img/task-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/task-2.jpg" alt="task-2.jpg"></a><figcaption>2. task-2.jpg</figcaption></figure><figure><a href="guide/img/task-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/task-3.jpg" alt="task-3.jpg"></a><figcaption>3. task-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1127</code> · 남은 기록 <code>gw_log #6314</code></p>
+</article><article class="feat" id="cal">
+  <header><h3>일정표</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">&quot;12월 29일 오후 3시 수원점 미팅&quot;처럼 한 줄로 적으면 날짜와 시간을 알아서 넣어요.</p>
+  <ol class="steps"><li>도구 &gt; 일정표를 열어요.</li><li>입력칸에 날짜·시간·내용을 한 줄로 적어요.</li><li>넣기를 누르면 달력에 표시돼요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/cal-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/cal-1.jpg" alt="cal-1.jpg"></a><figcaption>1. cal-1.jpg</figcaption></figure><figure><a href="guide/img/cal-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/cal-2.jpg" alt="cal-2.jpg"></a><figcaption>2. cal-2.jpg</figcaption></figure><figure><a href="guide/img/cal-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/cal-3.jpg" alt="cal-3.jpg"></a><figcaption>3. cal-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1258</code> · 남은 기록 <code>gw_log #6301, #6304</code></p>
+</article><article class="feat" id="note">
+  <header><h3>고래 노트</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">일 처리 순서를 적어 두면 고래가 다음에 같은 질문에 이 순서대로 답해요.</p>
+  <ol class="steps"><li>도구 &gt; 고래 노트를 열어요.</li><li>어떤 일인지와 처리 순서를 적어요.</li><li>저장하면 목록에 남고 고래가 참고해요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/note-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/note-1.jpg" alt="note-1.jpg"></a><figcaption>1. note-1.jpg</figcaption></figure><figure><a href="guide/img/note-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/note-2.jpg" alt="note-2.jpg"></a><figcaption>2. note-2.jpg</figcaption></figure><figure><a href="guide/img/note-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/note-3.jpg" alt="note-3.jpg"></a><figcaption>3. note-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1202</code> · 남은 기록 <code>gw_log #6303</code></p>
+</article><h2 id="g-업무 분류">업무 분류 <small>9개</small></h2><article class="feat" id="c-order">
+  <header><h3>발주</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">매일 거래처에 보내는 발주서. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;발주&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-order-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-order-1.jpg" alt="c-order-1.jpg"></a><figcaption>1. c-order-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-event">
+  <header><h3>행사·광선비</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">행사 등록부터 주문 모으기, 거래처 주문, 정산 연결까지. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;행사·광선비&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-event-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-event-1.jpg" alt="c-event-1.jpg"></a><figcaption>1. c-event-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-product">
+  <header><h3>상품</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">품절, 가격·표시 변경, 단가·재고 문의. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;상품&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-product-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-product-1.jpg" alt="c-product-1.jpg"></a><figcaption>1. c-product-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-store">
+  <header><h3>가맹점관리</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">점주 문의, 출고 문제, 채권, 신규 가맹. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;가맹점관리&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-store-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-store-1.jpg" alt="c-store-1.jpg"></a><figcaption>1. c-store-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-money">
+  <header><h3>정산·입출금</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">로열티, 광선비, 입금 확인·송금·환불·세금계산서, 거래처 원장. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;정산·입출금&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-money-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-money-1.jpg" alt="c-money-1.jpg"></a><figcaption>1. c-money-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-dev">
+  <header><h3>개발요청</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">상세페이지, 영상, POP, 링크, 프로그램. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;개발요청&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-dev-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-dev-1.jpg" alt="c-dev-1.jpg"></a><figcaption>1. c-dev-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-notice">
+  <header><h3>공지</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">점주·직원 공지와 보낸 기록. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;공지&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-notice-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-notice-1.jpg" alt="c-notice-1.jpg"></a><figcaption>1. c-notice-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-urgent">
+  <header><h3>긴급</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">맨 위에 고정되고 담당자에게 알림이 가요. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;긴급&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-urgent-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-urgent-1.jpg" alt="c-urgent-1.jpg"></a><figcaption>1. c-urgent-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:676</code></p>
+</article><article class="feat" id="c-etc">
+  <header><h3>기타</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">아직 업무를 정하지 않은 일. 이 분류에 속한 할 일만 모아 보여요.</p>
+  <ol class="steps"><li>왼쪽 업무 메뉴에서 &quot;기타&quot;을 눌러요.</li><li>이 분류의 할 일과 진행 상태를 봐요.</li><li>할 일을 누르면 자세히 보고 처리할 수 있어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/c-etc-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/c-etc-1.jpg" alt="c-etc-1.jpg"></a><figcaption>1. c-etc-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1127</code></p>
+</article><h2 id="g-도구">도구 <small>18개</small></h2><article class="feat" id="agent">
+  <header><h3>고래 AI 에이전트 (일 맡기기)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">목표를 한 줄로 맡기면 고래가 고주에를 돌며 확인하고, 사람이 눌러야 하는 일은 카드로 올려요.</p>
+  <ol class="steps"><li>왼쪽 &quot;고래 AI 에이전트&quot;를 눌러요.</li><li>맡길 일을 적고 보내요.</li><li>고래가 한 일과 올린 카드를 확인해요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-agent-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-agent-1.jpg" alt="t-agent-1.jpg"></a><figcaption>1. t-agent-1.jpg</figcaption></figure><figure><a href="guide/img/t-agent-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-agent-2.jpg" alt="t-agent-2.jpg"></a><figcaption>2. t-agent-2.jpg</figcaption></figure><figure><a href="guide/img/t-agent-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-agent-3.jpg" alt="t-agent-3.jpg"></a><figcaption>3. t-agent-3.jpg</figcaption></figure><figure><a href="guide/img/t-agent-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-agent-4.jpg" alt="t-agent-4.jpg"></a><figcaption>4. t-agent-4.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1241</code> · 남은 기록 <code>gw_log #6327</code></p>
+</article><article class="feat" id="agent-manage">
+  <header><h3>에이전트 관리</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">고래가 올린 카드 중 기다리는 것과 AI 상태를 한곳에서 봐요.</p>
+  <ol class="steps"><li>에이전트 화면 위 &quot;관리&quot; 탭을 눌러요.</li><li>기다리는 카드와 처리 기록을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-agentm-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-agentm-1.jpg" alt="t-agentm-1.jpg"></a><figcaption>1. t-agentm-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1242</code></p>
+</article><article class="feat" id="board">
+  <header><h3>게시판</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">방별로 직원끼리 글을 남겨요.</p>
+  <ol class="steps"><li>도구 &gt; 게시판을 열어요.</li><li>방을 고르고 글을 적어요.</li><li>올리기를 누르면 목록 맨 위에 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-board-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-board-1.jpg" alt="t-board-1.jpg"></a><figcaption>1. t-board-1.jpg</figcaption></figure><figure><a href="guide/img/t-board-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-board-2.jpg" alt="t-board-2.jpg"></a><figcaption>2. t-board-2.jpg</figcaption></figure><figure><a href="guide/img/t-board-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-board-3.jpg" alt="t-board-3.jpg"></a><figcaption>3. t-board-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1162</code> · 남은 기록 <code>gw_messages #147</code></p>
+</article><article class="feat" id="files">
+  <header><h3>자료보관함</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">회사 문서를 올리고 이름으로 찾아요.</p>
+  <ol class="steps"><li>도구 &gt; 자료보관함을 열어요.</li><li>찾기 칸에 단어를 넣거나 파일을 올려요.</li><li>결과를 눌러 열어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-files-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-files-1.jpg" alt="t-files-1.jpg"></a><figcaption>1. t-files-1.jpg</figcaption></figure><figure><a href="guide/img/t-files-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-files-2.jpg" alt="t-files-2.jpg"></a><figcaption>2. t-files-2.jpg</figcaption></figure><figure><a href="guide/img/t-files-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-files-3.jpg" alt="t-files-3.jpg"></a><figcaption>3. t-files-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1167</code> · 남은 기록 <code>gw_log #6324</code></p>
+</article><article class="feat" id="contacts">
+  <header><h3>연락처</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">거래처·매장 연락처를 찾아요.</p>
+  <ol class="steps"><li>도구 &gt; 연락처를 열어요.</li><li>이름이나 종류로 찾아요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-contacts-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-contacts-1.jpg" alt="t-contacts-1.jpg"></a><figcaption>1. t-contacts-1.jpg</figcaption></figure><figure><a href="guide/img/t-contacts-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-contacts-2.jpg" alt="t-contacts-2.jpg"></a><figcaption>2. t-contacts-2.jpg</figcaption></figure><figure><a href="guide/img/t-contacts-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-contacts-3.jpg" alt="t-contacts-3.jpg"></a><figcaption>3. t-contacts-3.jpg</figcaption></figure><figure><a href="guide/img/t-contacts-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-contacts-4.jpg" alt="t-contacts-4.jpg"></a><figcaption>4. t-contacts-4.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1175</code> · 남은 기록 <code>gw_log #6325</code></p>
+</article><article class="feat" id="help">
+  <header><h3>도움 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">막힌 일을 올리면 다른 직원이 답을 달아요.</p>
+  <ol class="steps"><li>도구 &gt; 도움 요청을 열어요.</li><li>무엇이 안 풀리는지 적어요.</li><li>올리면 목록에 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-help-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-help-1.jpg" alt="t-help-1.jpg"></a><figcaption>1. t-help-1.jpg</figcaption></figure><figure><a href="guide/img/t-help-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-help-2.jpg" alt="t-help-2.jpg"></a><figcaption>2. t-help-2.jpg</figcaption></figure><figure><a href="guide/img/t-help-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-help-3.jpg" alt="t-help-3.jpg"></a><figcaption>3. t-help-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1182</code> · 남은 기록 <code>gw_log #6326</code></p>
+</article><article class="feat" id="sign">
+  <header><h3>고래싸인 (전자 서명)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">계약서·확인서를 올리고 서명 받을 사람에게 링크를 보내요.</p>
+  <ol class="steps"><li>도구 &gt; 고래싸인을 열어요.</li><li>문서를 올리고 서명 칸을 놓아요.</li><li>받는 사람을 정하고 링크를 만들어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-sign-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-1.jpg" alt="t-sign-1.jpg"></a><figcaption>1. t-sign-1.jpg</figcaption></figure><figure><a href="guide/img/t-sign-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-2.jpg" alt="t-sign-2.jpg"></a><figcaption>2. t-sign-2.jpg</figcaption></figure><figure><a href="guide/img/t-sign-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-3.jpg" alt="t-sign-3.jpg"></a><figcaption>3. t-sign-3.jpg</figcaption></figure><figure><a href="guide/img/t-sign-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-4.jpg" alt="t-sign-4.jpg"></a><figcaption>4. t-sign-4.jpg</figcaption></figure><figure><a href="guide/img/t-sign-5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-5.jpg" alt="t-sign-5.jpg"></a><figcaption>5. t-sign-5.jpg</figcaption></figure><figure><a href="guide/img/t-sign-6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-6.jpg" alt="t-sign-6.jpg"></a><figcaption>6. t-sign-6.jpg</figcaption></figure><figure><a href="guide/img/t-sign-7.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-7.jpg" alt="t-sign-7.jpg"></a><figcaption>7. t-sign-7.jpg</figcaption></figure><figure><a href="guide/img/t-sign-8.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-8.jpg" alt="t-sign-8.jpg"></a><figcaption>8. t-sign-8.jpg</figcaption></figure><figure><a href="guide/img/t-sign-9.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-9.jpg" alt="t-sign-9.jpg"></a><figcaption>9. t-sign-9.jpg</figcaption></figure><figure><a href="guide/img/t-sign-10.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-10.jpg" alt="t-sign-10.jpg"></a><figcaption>10. t-sign-10.jpg</figcaption></figure><figure><a href="guide/img/t-sign-11.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-11.jpg" alt="t-sign-11.jpg"></a><figcaption>11. t-sign-11.jpg</figcaption></figure><figure><a href="guide/img/t-sign-12.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-12.jpg" alt="t-sign-12.jpg"></a><figcaption>12. t-sign-12.jpg</figcaption></figure><figure><a href="guide/img/t-sign-18.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-18.jpg" alt="t-sign-18.jpg"></a><figcaption>13. t-sign-18.jpg</figcaption></figure><figure><a href="guide/img/t-sign-19.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-19.jpg" alt="t-sign-19.jpg"></a><figcaption>14. t-sign-19.jpg</figcaption></figure><figure><a href="guide/img/t-sign-22.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-22.jpg" alt="t-sign-22.jpg"></a><figcaption>15. t-sign-22.jpg</figcaption></figure><figure><a href="guide/img/t-sign-23.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-23.jpg" alt="t-sign-23.jpg"></a><figcaption>16. t-sign-23.jpg</figcaption></figure><figure><a href="guide/img/t-sign-24.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-sign-24.jpg" alt="t-sign-24.jpg"></a><figcaption>17. t-sign-24.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:2341</code> · 남은 기록 <code>GW-SIGN-12</code></p>
+</article><article class="feat" id="all">
+  <header><h3>모든 기능</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">고주에 기능 전체를 한 화면에서 찾아 들어가요.</p>
+  <ol class="steps"><li>도구 &gt; 모든 기능을 열어요.</li><li>찾는 기능을 눌러 이동해요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-all-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-all-1.jpg" alt="t-all-1.jpg"></a><figcaption>1. t-all-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1270</code></p>
+</article><article class="feat" id="search">
+  <header><h3>검색 (Ctrl K)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장·주문 모으기·상품·할 일을 한 번에 찾아요.</p>
+  <ol class="steps"><li>위쪽 검색칸을 누르거나 Ctrl+K를 눌러요.</li><li>단어를 적으면 결과가 바로 떠요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-search-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-search-1.jpg" alt="t-search-1.jpg"></a><figcaption>1. t-search-1.jpg</figcaption></figure><figure><a href="guide/img/t-search-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-search-2.jpg" alt="t-search-2.jpg"></a><figcaption>2. t-search-2.jpg</figcaption></figure><figure><a href="guide/img/t-search-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-search-3.jpg" alt="t-search-3.jpg"></a><figcaption>3. t-search-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1804</code></p>
+</article><article class="feat" id="now">
+  <header><h3>지금 (실시간 현황)</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">지금 진행 중인 일과 최근 움직임을 봐요.</p>
+  <ol class="steps"><li>주소 #/now 또는 메뉴에서 열어요.</li><li>진행 중인 일을 확인해요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-now-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-now-1.jpg" alt="t-now-1.jpg"></a><figcaption>1. t-now-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1232</code></p>
+</article><article class="feat" id="morning">
+  <header><h3>아침 브리핑</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">오늘 챙길 일과 어제 생긴 일을 고래가 정리해요.</p>
+  <ol class="steps"><li>#/morning 을 열어요.</li><li>고래가 만든 브리핑을 읽어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-morning-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-morning-1.jpg" alt="t-morning-1.jpg"></a><figcaption>1. t-morning-1.jpg</figcaption></figure><figure><a href="guide/img/t-morning-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-morning-2.jpg" alt="t-morning-2.jpg"></a><figcaption>2. t-morning-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1213</code></p>
+</article><article class="feat" id="wxpromo">
+  <header><h3>날씨 홍보 문구</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장 날씨에 맞는 홍보 문구를 고래가 써 줘요.</p>
+  <ol class="steps"><li>#/wxpromo 를 열어요.</li><li>매장을 고르고 문구 받기를 눌러요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-wxpromo-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-wxpromo-1.jpg" alt="t-wxpromo-1.jpg"></a><figcaption>1. t-wxpromo-1.jpg</figcaption></figure><figure><a href="guide/img/t-wxpromo-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-wxpromo-2.jpg" alt="t-wxpromo-2.jpg"></a><figcaption>2. t-wxpromo-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1223</code></p>
+</article><article class="feat" id="day">
+  <header><h3>하루 보기</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">고른 날짜의 할 일과 일정을 봐요.</p>
+  <ol class="steps"><li>일정표에서 날짜를 누르거나 #/day 를 열어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-day-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-day-1.jpg" alt="t-day-1.jpg"></a><figcaption>1. t-day-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1150</code></p>
+</article><article class="feat" id="audit">
+  <header><h3>작업 기록</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">누가 언제 무엇을 바꿨는지 서버 기록을 봐요.</p>
+  <ol class="steps"><li>#/audit 을 열어요.</li><li>기록을 시간순으로 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-audit-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-audit-1.jpg" alt="t-audit-1.jpg"></a><figcaption>1. t-audit-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:2269</code></p>
+</article><article class="feat" id="ops">
+  <header><h3>운영 점검</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">고래 학습 자료, 알림, 서버 상태를 점검해요.</p>
+  <ol class="steps"><li>#/ops 를 열어요.</li><li>항목별 상태를 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-ops-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-ops-1.jpg" alt="t-ops-1.jpg"></a><figcaption>1. t-ops-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:2191</code></p>
+</article><article class="feat" id="users">
+  <header><h3>직원 계정</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">직원 로그인 아이디를 만들고 끕니다.</p>
+  <ol class="steps"><li>#/users 를 열어요.</li><li>아이디 추가 칸이 보여요.</li></ol>
+  <p class="why">권한 변경이라 화면까지만 확인했어요. &quot;추가&quot;를 누르면 실제 로그인 아이디가 생깁니다.</p>
+  <div class="shots"><figure><a href="guide/img/t-users-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-users-1.jpg" alt="t-users-1.jpg"></a><figcaption>1. t-users-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:2137</code></p>
+</article><article class="feat" id="archive">
+  <header><h3>보관함 (끝난 일)</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">끝난 할 일과 지난 기록을 봐요.</p>
+  <ol class="steps"><li>#/archive 를 열어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-archive-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-archive-1.jpg" alt="t-archive-1.jpg"></a><figcaption>1. t-archive-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:2304</code></p>
+</article><article class="feat" id="rpanel">
+  <header><h3>오른쪽 패널 (환율·날씨)</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">첫 화면 오른쪽에 환율과 매장 날씨가 보여요.</p>
+  <ol class="steps"><li>첫 화면 오른쪽 칸을 봐요.</li><li>환율 크게 보기를 누르면 자세히 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/t-rpanel-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-rpanel-1.jpg" alt="t-rpanel-1.jpg"></a><figcaption>1. t-rpanel-1.jpg</figcaption></figure><figure><a href="guide/img/t-rpanel-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/t-rpanel-2.jpg" alt="t-rpanel-2.jpg"></a><figcaption>2. t-rpanel-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html:1121</code></p>
+</article><h2 id="g-업무 흐름">업무 흐름 <small>17개</small></h2><article class="feat" id="f-home">
+  <header><h3>오늘 (한 바퀴)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">본사와 가맹점이 매달 도는 한 바퀴(발주·행사·정산)를 한 화면에서 봐요.</p>
+  <ol class="steps"><li>기타 &gt; 모든 기능 &gt; 오늘을 열어요.</li><li>이번 달 단계별 진행을 봐요.</li><li>항목을 누르면 그 화면으로 가요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-home-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-home-1.jpg" alt="f-home-1.jpg"></a><figcaption>1. f-home-1.jpg</figcaption></figure><figure><a href="guide/img/f-home-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-home-2.jpg" alt="f-home-2.jpg"></a><figcaption>2. f-home-2.jpg</figcaption></figure><figure><a href="guide/img/f-home-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-home-3.jpg" alt="f-home-3.jpg"></a><figcaption>3. f-home-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:395</code></p>
+</article><article class="feat" id="f-ceo">
+  <header><h3>경영 현황</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매출·정산·점검 숫자를 자료가 들어오는 대로 다시 계산해 보여요.</p>
+  <ol class="steps"><li>경영 현황을 열어요.</li><li>위 숫자 카드와 점검 항목을 봐요.</li><li>항목을 누르면 자세한 화면으로 가요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-ceo-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-ceo-1.jpg" alt="f-ceo-1.jpg"></a><figcaption>1. f-ceo-1.jpg</figcaption></figure><figure><a href="guide/img/f-ceo-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-ceo-2.jpg" alt="f-ceo-2.jpg"></a><figcaption>2. f-ceo-2.jpg</figcaption></figure><figure><a href="guide/img/f-ceo-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-ceo-3.jpg" alt="f-ceo-3.jpg"></a><figcaption>3. f-ceo-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2880</code></p>
+</article><article class="feat" id="f-data">
+  <header><h3>자료 채우기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">비어 있는 회사 자료를 영역별로 보고, 자료를 가진 사람이 채워요.</p>
+  <ol class="steps"><li>자료 채우기를 열어요.</li><li>영역을 눌러 비어 있는 칸을 봐요.</li><li>채우거나 받기를 눌러 자료를 넣어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-data-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-data-1.jpg" alt="f-data-1.jpg"></a><figcaption>1. f-data-1.jpg</figcaption></figure><figure><a href="guide/img/f-data-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-data-2.jpg" alt="f-data-2.jpg"></a><figcaption>2. f-data-2.jpg</figcaption></figure><figure><a href="guide/img/f-data-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-data-3.jpg" alt="f-data-3.jpg"></a><figcaption>3. f-data-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1401</code></p>
+</article><article class="feat" id="f-catalog">
+  <header><h3>상품 목록</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">고래몰·POS 상품을 이름으로 찾아요.</p>
+  <ol class="steps"><li>상품 목록을 열어요.</li><li>찾기 칸에 상품 이름을 넣어요.</li><li>상품을 누르면 자세히 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-catalog-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-catalog-1.jpg" alt="f-catalog-1.jpg"></a><figcaption>1. f-catalog-1.jpg</figcaption></figure><figure><a href="guide/img/f-catalog-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-catalog-2.jpg" alt="f-catalog-2.jpg"></a><figcaption>2. f-catalog-2.jpg</figcaption></figure><figure><a href="guide/img/f-catalog-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-catalog-3.jpg" alt="f-catalog-3.jpg"></a><figcaption>3. f-catalog-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:452</code></p>
+</article><article class="feat" id="f-stock">
+  <header><h3>전국 재고</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장·창고별 재고를 상품으로 찾아봐요.</p>
+  <ol class="steps"><li>전국 재고를 열어요.</li><li>상품 이름으로 찾아요.</li><li>매장별 수량을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-stock-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-stock-1.jpg" alt="f-stock-1.jpg"></a><figcaption>1. f-stock-1.jpg</figcaption></figure><figure><a href="guide/img/f-stock-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-stock-2.jpg" alt="f-stock-2.jpg"></a><figcaption>2. f-stock-2.jpg</figcaption></figure><figure><a href="guide/img/f-stock-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-stock-3.jpg" alt="f-stock-3.jpg"></a><figcaption>3. f-stock-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:503</code></p>
+</article><article class="feat" id="f-orders">
+  <header><h3>점주 발주</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">점주가 가맹점 화면에서 낸 발주를 확인 → 출고 → 도착까지 관리해요.</p>
+  <ol class="steps"><li>점주 발주를 열어요.</li><li>&quot;매장 대신 발주&quot;로 발주서를 적을 수 있어요.</li><li>확인·출고 단계를 눌러 진행해요.</li></ol>
+  <p class="why">출고를 누르면 본사 창고 재고가 실제로 빠지고 매장 재고에 들어가요. 발주서 작성 화면까지만 확인했어요.</p>
+  <div class="shots"><figure><a href="guide/img/f-orders-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-orders-1.jpg" alt="f-orders-1.jpg"></a><figcaption>1. f-orders-1.jpg</figcaption></figure><figure><a href="guide/img/f-orders-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-orders-2.jpg" alt="f-orders-2.jpg"></a><figcaption>2. f-orders-2.jpg</figcaption></figure><figure><a href="guide/img/f-orders-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-orders-3.jpg" alt="f-orders-3.jpg"></a><figcaption>3. f-orders-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2364</code></p>
+</article><article class="feat" id="f-posup">
+  <header><h3>POS 판매 파일</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장 POS 판매 파일을 올리면 그 매장 재고에서 판매 수량만큼 빠져요.</p>
+  <ol class="steps"><li>POS 판매 파일을 열어요.</li><li>매장을 고르고 파일을 올려요.</li><li>올린 기록과 반영 결과를 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-posup-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-posup-1.jpg" alt="f-posup-1.jpg"></a><figcaption>1. f-posup-1.jpg</figcaption></figure><figure><a href="guide/img/f-posup-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-posup-2.jpg" alt="f-posup-2.jpg"></a><figcaption>2. f-posup-2.jpg</figcaption></figure><figure><a href="guide/img/f-posup-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-posup-3.jpg" alt="f-posup-3.jpg"></a><figcaption>3. f-posup-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2402</code></p>
+</article><article class="feat" id="f-counts">
+  <header><h3>실사 일치율</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">실사 때 장부 수량과 센 수량이 같았는지 남기고, 낮은 곳부터 보여 줘요.</p>
+  <ol class="steps"><li>실사 일치율을 열어요.</li><li>실사 결과를 적어요.</li><li>일치율 목록을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-counts-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-counts-1.jpg" alt="f-counts-1.jpg"></a><figcaption>1. f-counts-1.jpg</figcaption></figure><figure><a href="guide/img/f-counts-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-counts-2.jpg" alt="f-counts-2.jpg"></a><figcaption>2. f-counts-2.jpg</figcaption></figure><figure><a href="guide/img/f-counts-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-counts-3.jpg" alt="f-counts-3.jpg"></a><figcaption>3. f-counts-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2433</code></p>
+</article><article class="feat" id="f-sup">
+  <header><h3>수입사별 상품</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">POS 판매를 수입사별로 묶어 판매수량·실매출을 봐요.</p>
+  <ol class="steps"><li>수입사별 상품을 열어요.</li><li>수입사를 눌러요.</li><li>그 수입사 상품의 판매를 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-sup-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-sup-1.jpg" alt="f-sup-1.jpg"></a><figcaption>1. f-sup-1.jpg</figcaption></figure><figure><a href="guide/img/f-sup-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-sup-2.jpg" alt="f-sup-2.jpg"></a><figcaption>2. f-sup-2.jpg</figcaption></figure><figure><a href="guide/img/f-sup-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-sup-3.jpg" alt="f-sup-3.jpg"></a><figcaption>3. f-sup-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1806</code></p>
+</article><article class="feat" id="f-collect">
+  <header><h3>발주·주문 모으기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">점주에게 수량을 받는 취합·사전 발주·행사 발주를 만들고 응답을 모아요.</p>
+  <ol class="steps"><li>발주·주문 모으기 &gt; 새 주문 모으기 만들기를 눌러요.</li><li>이름·마감·상품을 적고 만들어요.</li><li>점주용 링크로 응답이 들어오면 매장별 현황이 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-collect-0.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-0.jpg" alt="f-collect-0.jpg"></a><figcaption>1. f-collect-0.jpg</figcaption></figure><figure><a href="guide/img/f-collect-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-1.jpg" alt="f-collect-1.jpg"></a><figcaption>2. f-collect-1.jpg</figcaption></figure><figure><a href="guide/img/f-collect-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-2.jpg" alt="f-collect-2.jpg"></a><figcaption>3. f-collect-2.jpg</figcaption></figure><figure><a href="guide/img/f-collect-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-3.jpg" alt="f-collect-3.jpg"></a><figcaption>4. f-collect-3.jpg</figcaption></figure><figure><a href="guide/img/f-collect-3b.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-3b.jpg" alt="f-collect-3b.jpg"></a><figcaption>5. f-collect-3b.jpg</figcaption></figure><figure><a href="guide/img/f-collect-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-4.jpg" alt="f-collect-4.jpg"></a><figcaption>6. f-collect-4.jpg</figcaption></figure><figure><a href="guide/img/f-collect-5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-5.jpg" alt="f-collect-5.jpg"></a><figcaption>7. f-collect-5.jpg</figcaption></figure><figure><a href="guide/img/f-collect-6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-6.jpg" alt="f-collect-6.jpg"></a><figcaption>8. f-collect-6.jpg</figcaption></figure><figure><a href="guide/img/f-collect-7.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-7.jpg" alt="f-collect-7.jpg"></a><figcaption>9. f-collect-7.jpg</figcaption></figure><figure><a href="guide/img/f-collect-8.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-collect-8.jpg" alt="f-collect-8.jpg"></a><figcaption>10. f-collect-8.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1069</code> · 남은 기록 <code>gw_log #6306, #6307, #6308</code></p>
+</article><article class="feat" id="f-sales">
+  <header><h3>매출</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장·상품별 POS 매출을 기간으로 봐요.</p>
+  <ol class="steps"><li>매출을 열어요.</li><li>기간과 매장을 골라요.</li><li>표와 그래프를 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-sales-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-sales-1.jpg" alt="f-sales-1.jpg"></a><figcaption>1. f-sales-1.jpg</figcaption></figure><figure><a href="guide/img/f-sales-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-sales-2.jpg" alt="f-sales-2.jpg"></a><figcaption>2. f-sales-2.jpg</figcaption></figure><figure><a href="guide/img/f-sales-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-sales-3.jpg" alt="f-sales-3.jpg"></a><figcaption>3. f-sales-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:384</code></p>
+</article><article class="feat" id="f-trend">
+  <header><h3>인기 상품·행사 추천</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">계절·분기마다 많이 팔린 상품을 줄 세우고 행사 후보를 추천해요.</p>
+  <ol class="steps"><li>인기 상품·행사 추천을 열어요.</li><li>계절이나 분기를 골라요.</li><li>추천 목록을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-trend-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-trend-1.jpg" alt="f-trend-1.jpg"></a><figcaption>1. f-trend-1.jpg</figcaption></figure><figure><a href="guide/img/f-trend-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-trend-2.jpg" alt="f-trend-2.jpg"></a><figcaption>2. f-trend-2.jpg</figcaption></figure><figure><a href="guide/img/f-trend-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-trend-3.jpg" alt="f-trend-3.jpg"></a><figcaption>3. f-trend-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1710</code></p>
+</article><article class="feat" id="f-settle">
+  <header><h3>정산</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장별 월 정산(매출·로열티·공제)을 봐요.</p>
+  <ol class="steps"><li>정산을 열어요.</li><li>달을 골라요.</li><li>매장별 금액을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-settle-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-settle-1.jpg" alt="f-settle-1.jpg"></a><figcaption>1. f-settle-1.jpg</figcaption></figure><figure><a href="guide/img/f-settle-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-settle-2.jpg" alt="f-settle-2.jpg"></a><figcaption>2. f-settle-2.jpg</figcaption></figure><figure><a href="guide/img/f-settle-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-settle-3.jpg" alt="f-settle-3.jpg"></a><figcaption>3. f-settle-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:384</code></p>
+</article><article class="feat" id="f-billing">
+  <header><h3>로열티 청구</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">매장마다 받을 돈과 받은 돈을 한 장부로 보고 남은 돈을 청구해요.</p>
+  <ol class="steps"><li>로열티 청구를 열어요.</li><li>매장을 눌러 장부를 봐요.</li><li>청구 버튼이 보여요.</li></ol>
+  <p class="why">&quot;청구&quot;를 누르면 점주 창구로 청구가 나가요(돈 관련 외부 발송). 장부 화면까지만 확인했어요.</p>
+  <div class="shots"><figure><a href="guide/img/f-billing-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-billing-1.jpg" alt="f-billing-1.jpg"></a><figcaption>1. f-billing-1.jpg</figcaption></figure><figure><a href="guide/img/f-billing-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-billing-2.jpg" alt="f-billing-2.jpg"></a><figcaption>2. f-billing-2.jpg</figcaption></figure><figure><a href="guide/img/f-billing-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-billing-3.jpg" alt="f-billing-3.jpg"></a><figcaption>3. f-billing-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:665</code></p>
+</article><article class="feat" id="f-adfund">
+  <header><h3>광선비</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">행사마다 매장별 예상 광선비를 보고, 동의를 받고, 확정하면 정산에서 공제돼요.</p>
+  <ol class="steps"><li>광선비를 열어요.</li><li>행사를 골라요.</li><li>매장별 예상 금액을 봐요.</li></ol>
+  <p class="why">&quot;확정&quot;은 정산 공제 금액을 실제로 바꿔요. 금액 화면까지만 확인했어요.</p>
+  <div class="shots"><figure><a href="guide/img/f-adfund-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-adfund-1.jpg" alt="f-adfund-1.jpg"></a><figcaption>1. f-adfund-1.jpg</figcaption></figure><figure><a href="guide/img/f-adfund-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-adfund-2.jpg" alt="f-adfund-2.jpg"></a><figcaption>2. f-adfund-2.jpg</figcaption></figure><figure><a href="guide/img/f-adfund-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-adfund-3.jpg" alt="f-adfund-3.jpg"></a><figcaption>3. f-adfund-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:711</code></p>
+</article><article class="feat" id="f-showcard">
+  <header><h3>쇼카드</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">쇼카드 종류를 고르고 참여 업체를 정해 매장 배송까지 관리해요.</p>
+  <ol class="steps"><li>쇼카드 &gt; 새 회차를 만들어요.</li><li>상품 줄을 넣어요.</li><li>저장하면 회차 목록에 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-showcard-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-showcard-1.jpg" alt="f-showcard-1.jpg"></a><figcaption>1. f-showcard-1.jpg</figcaption></figure><figure><a href="guide/img/f-showcard-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-showcard-2.jpg" alt="f-showcard-2.jpg"></a><figcaption>2. f-showcard-2.jpg</figcaption></figure><figure><a href="guide/img/f-showcard-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-showcard-3.jpg" alt="f-showcard-3.jpg"></a><figcaption>3. f-showcard-3.jpg</figcaption></figure><figure><a href="guide/img/f-showcard-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-showcard-4.jpg" alt="f-showcard-4.jpg"></a><figcaption>4. f-showcard-4.jpg</figcaption></figure><figure><a href="guide/img/f-showcard-5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-showcard-5.jpg" alt="f-showcard-5.jpg"></a><figcaption>5. f-showcard-5.jpg</figcaption></figure><figure><a href="guide/img/f-showcard-6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-showcard-6.jpg" alt="f-showcard-6.jpg"></a><figcaption>6. f-showcard-6.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:834</code> · 남은 기록 <code>gw_log #6310</code></p>
+</article><article class="feat" id="f-promo">
+  <header><h3>홍보엔진</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">사진함 사진으로 SNS·매장 홍보 이미지와 영상을 만들어요.</p>
+  <ol class="steps"><li>홍보엔진을 열어요.</li><li>사진과 문구를 골라요.</li><li>만들기를 누르면 이미지가 생겨요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-promo-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-1.jpg" alt="f-promo-1.jpg"></a><figcaption>1. f-promo-1.jpg</figcaption></figure><figure><a href="guide/img/f-promo-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-2.jpg" alt="f-promo-2.jpg"></a><figcaption>2. f-promo-2.jpg</figcaption></figure><figure><a href="guide/img/f-promo-2b.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-2b.jpg" alt="f-promo-2b.jpg"></a><figcaption>3. f-promo-2b.jpg</figcaption></figure><figure><a href="guide/img/f-promo-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-3.jpg" alt="f-promo-3.jpg"></a><figcaption>4. f-promo-3.jpg</figcaption></figure><figure><a href="guide/img/f-promo-3b.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-3b.jpg" alt="f-promo-3b.jpg"></a><figcaption>5. f-promo-3b.jpg</figcaption></figure><figure><a href="guide/img/f-promo-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-4.jpg" alt="f-promo-4.jpg"></a><figcaption>6. f-promo-4.jpg</figcaption></figure><figure><a href="guide/img/f-promo-5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-5.jpg" alt="f-promo-5.jpg"></a><figcaption>7. f-promo-5.jpg</figcaption></figure><figure><a href="guide/img/f-promo-6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promo-6.jpg" alt="f-promo-6.jpg"></a><figcaption>8. f-promo-6.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:887</code></p>
+</article><h2 id="g-본사 안">본사 안 <small>12개</small></h2><article class="feat" id="f-team">
+  <header><h3>누가 무엇을</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">직원마다 지금 맡은 일, 늦어진 일, 오늘 한 일이에요.</p>
+  <ol class="steps"><li>누가 무엇을 열어요.</li><li>직원을 눌러 맡은 일을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-team-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-team-1.jpg" alt="f-team-1.jpg"></a><figcaption>1. f-team-1.jpg</figcaption></figure><figure><a href="guide/img/f-team-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-team-2.jpg" alt="f-team-2.jpg"></a><figcaption>2. f-team-2.jpg</figcaption></figure><figure><a href="guide/img/f-team-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-team-3.jpg" alt="f-team-3.jpg"></a><figcaption>3. f-team-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1243</code></p>
+</article><article class="feat" id="f-req">
+  <header><h3>업무 요청</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">카톡 대신 일을 부탁하고 받아요. 받은 사람이 수락하면 할 일로 이어져요.</p>
+  <ol class="steps"><li>업무 요청 &gt; 요청하기를 눌러요.</li><li>받는 사람, 내용, 기한을 적어요.</li><li>보내면 받는 사람에게 알림이 가요.</li></ol>
+  <p class="why">받는 사람 목록에서 나 자신은 빠져 있어 실제 직원에게 알림이 가요. 작성 화면까지만 확인했어요.</p>
+  <div class="shots"><figure><a href="guide/img/f-req-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-req-1.jpg" alt="f-req-1.jpg"></a><figcaption>1. f-req-1.jpg</figcaption></figure><figure><a href="guide/img/f-req-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-req-2.jpg" alt="f-req-2.jpg"></a><figcaption>2. f-req-2.jpg</figcaption></figure><figure><a href="guide/img/f-req-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-req-3.jpg" alt="f-req-3.jpg"></a><figcaption>3. f-req-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1534</code> · 남은 기록 <code>gw_log #6311</code></p>
+</article><article class="feat" id="f-history">
+  <header><h3>요청 처리 기록</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">의견·메신저·업무 요청으로 들어온 요청을 누가 어떻게 처리했는지 봐요.</p>
+  <ol class="steps"><li>요청 처리 기록을 열어요.</li><li>항목을 눌러 처리 내용을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-history-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-history-1.jpg" alt="f-history-1.jpg"></a><figcaption>1. f-history-1.jpg</figcaption></figure><figure><a href="guide/img/f-history-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-history-2.jpg" alt="f-history-2.jpg"></a><figcaption>2. f-history-2.jpg</figcaption></figure><figure><a href="guide/img/f-history-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-history-3.jpg" alt="f-history-3.jpg"></a><figcaption>3. f-history-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2101</code></p>
+</article><article class="feat" id="f-tasks">
+  <header><h3>할 일 보드</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">누가, 무엇을, 언제까지. 전 직원이 같은 보드를 봐요.</p>
+  <ol class="steps"><li>할 일을 열어요.</li><li>단계별 칸에서 일을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/task-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/task-1.jpg" alt="task-1.jpg"></a><figcaption>1. task-1.jpg</figcaption></figure><figure><a href="guide/img/task-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/task-2.jpg" alt="task-2.jpg"></a><figcaption>2. task-2.jpg</figcaption></figure><figure><a href="guide/img/task-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/task-3.jpg" alt="task-3.jpg"></a><figcaption>3. task-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1262</code></p>
+</article><article class="feat" id="f-ai">
+  <header><h3>AI 개발 현황</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">할 일·업무 요청에 올린 개발 일을 AI가 하루 3번 확인해 만들고 결과를 남겨요.</p>
+  <ol class="steps"><li>AI 개발 현황을 열어요.</li><li>진행 중인 개발 일을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-ai-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-ai-1.jpg" alt="f-ai-1.jpg"></a><figcaption>1. f-ai-1.jpg</figcaption></figure><figure><a href="guide/img/f-ai-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-ai-2.jpg" alt="f-ai-2.jpg"></a><figcaption>2. f-ai-2.jpg</figcaption></figure><figure><a href="guide/img/f-ai-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-ai-3.jpg" alt="f-ai-3.jpg"></a><figcaption>3. f-ai-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1771</code></p>
+</article><article class="feat" id="f-blocks">
+  <header><h3>막힘 보드</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">막힌 일을 올리고 블로커 → 트러블슈팅 → 해제 → 회고 순서로 풀어요.</p>
+  <ol class="steps"><li>막힘 보드 &gt; 막혔어요를 눌러요.</li><li>무엇이 막혔는지 적어요.</li><li>올리면 보드에 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-blocks-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-blocks-1.jpg" alt="f-blocks-1.jpg"></a><figcaption>1. f-blocks-1.jpg</figcaption></figure><figure><a href="guide/img/f-blocks-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-blocks-2.jpg" alt="f-blocks-2.jpg"></a><figcaption>2. f-blocks-2.jpg</figcaption></figure><figure><a href="guide/img/f-blocks-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-blocks-3.jpg" alt="f-blocks-3.jpg"></a><figcaption>3. f-blocks-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:3076</code> · 남은 기록 <code>gw_log #6312</code></p>
+</article><article class="feat" id="f-chat">
+  <header><h3>메신저</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">직원끼리 방을 만들어 대화해요. 대화를 할 일로 바꿀 수 있어요.</p>
+  <ol class="steps"><li>메신저 &gt; 새 방을 만들어요.</li><li>메시지를 적어 보내요.</li><li>방 목록에 숫자가 떠요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-chat-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-chat-1.jpg" alt="f-chat-1.jpg"></a><figcaption>1. f-chat-1.jpg</figcaption></figure><figure><a href="guide/img/f-chat-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-chat-2.jpg" alt="f-chat-2.jpg"></a><figcaption>2. f-chat-2.jpg</figcaption></figure><figure><a href="guide/img/f-chat-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-chat-3.jpg" alt="f-chat-3.jpg"></a><figcaption>3. f-chat-3.jpg</figcaption></figure><figure><a href="guide/img/f-chat-3a.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-chat-3a.jpg" alt="f-chat-3a.jpg"></a><figcaption>4. f-chat-3a.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1147</code> · 남은 기록 <code>gw_log #6313, gw_messages #146</code></p>
+</article><article class="feat" id="f-notices">
+  <header><h3>공지</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">본사 직원 전체에게 공지를 보내고 확인 여부를 받아요.</p>
+  <ol class="steps"><li>공지 &gt; 공지 쓰기를 눌러요.</li><li>제목과 내용을 적어요.</li><li>올리기 버튼이 보여요.</li></ol>
+  <p class="why">&quot;올리기&quot;를 누르면 전 직원에게 공지가 게시돼요. 작성 화면까지만 확인했어요.</p>
+  <div class="shots"><figure><a href="guide/img/f-notices-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-notices-1.jpg" alt="f-notices-1.jpg"></a><figcaption>1. f-notices-1.jpg</figcaption></figure><figure><a href="guide/img/f-notices-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-notices-2.jpg" alt="f-notices-2.jpg"></a><figcaption>2. f-notices-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1197</code></p>
+</article><article class="feat" id="f-kpi">
+  <header><h3>성과</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">고주에 도입 전후를 같은 잣대로 비교해요.</p>
+  <ol class="steps"><li>성과를 열어요.</li><li>항목별 전후 숫자를 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-kpi-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-kpi-1.jpg" alt="f-kpi-1.jpg"></a><figcaption>1. f-kpi-1.jpg</figcaption></figure><figure><a href="guide/img/f-kpi-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-kpi-2.jpg" alt="f-kpi-2.jpg"></a><figcaption>2. f-kpi-2.jpg</figcaption></figure><figure><a href="guide/img/f-kpi-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-kpi-3.jpg" alt="f-kpi-3.jpg"></a><figcaption>3. f-kpi-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1464</code></p>
+</article><article class="feat" id="f-fb">
+  <header><h3>고주에 의견</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">별점·후기, 고쳐 달라는 의견, 사용법 질문이 모여요.</p>
+  <ol class="steps"><li>고주에 의견을 열어요.</li><li>별점과 내용을 적어요.</li><li>보내면 목록에 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-fb-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-fb-1.jpg" alt="f-fb-1.jpg"></a><figcaption>1. f-fb-1.jpg</figcaption></figure><figure><a href="guide/img/f-fb-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-fb-2.jpg" alt="f-fb-2.jpg"></a><figcaption>2. f-fb-2.jpg</figcaption></figure><figure><a href="guide/img/f-fb-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-fb-3.jpg" alt="f-fb-3.jpg"></a><figcaption>3. f-fb-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1575</code></p>
+</article><article class="feat" id="f-notify">
+  <header><h3>알림 설정</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">요청·답장·공지가 오면 이 기기로 알림을 받게 켜요.</p>
+  <ol class="steps"><li>알림 설정을 열어요.</li><li>&quot;이 기기 알림 켜기&quot;를 눌러요.</li><li>시험 알림이 오면 성공이에요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-notify-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-notify-1.jpg" alt="f-notify-1.jpg"></a><figcaption>1. f-notify-1.jpg</figcaption></figure><figure><a href="guide/img/f-notify-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-notify-2.jpg" alt="f-notify-2.jpg"></a><figcaption>2. f-notify-2.jpg</figcaption></figure><figure><a href="guide/img/f-notify-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-notify-3.jpg" alt="f-notify-3.jpg"></a><figcaption>3. f-notify-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1944</code> · 남은 기록 <code>gw_log #6317</code></p>
+</article><article class="feat" id="f-planned">
+  <header><h3>개발 예정 기능</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">아직 실제로 되지 않는 기능과 그 이유예요.</p>
+  <ol class="steps"><li>개발 예정 기능을 열어요.</li><li>항목별 필요한 것을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-planned-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-planned-1.jpg" alt="f-planned-1.jpg"></a><figcaption>1. f-planned-1.jpg</figcaption></figure><figure><a href="guide/img/f-planned-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-planned-2.jpg" alt="f-planned-2.jpg"></a><figcaption>2. f-planned-2.jpg</figcaption></figure><figure><a href="guide/img/f-planned-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-planned-3.jpg" alt="f-planned-3.jpg"></a><figcaption>3. f-planned-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:481</code></p>
+</article><h2 id="g-대외 협력">대외 협력 <small>1개</small></h2><article class="feat" id="f-partners">
+  <header><h3>거래처 창구</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">점주·유통사·수입사와 주고받는 창구예요. 거래처마다 전용 주소가 있어요.</p>
+  <ol class="steps"><li>거래처 창구를 열어요.</li><li>송금 신고·창구 주소 탭을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-partners-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-partners-1.jpg" alt="f-partners-1.jpg"></a><figcaption>1. f-partners-1.jpg</figcaption></figure><figure><a href="guide/img/f-partners-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-partners-2.jpg" alt="f-partners-2.jpg"></a><figcaption>2. f-partners-2.jpg</figcaption></figure><figure><a href="guide/img/f-partners-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-partners-3.jpg" alt="f-partners-3.jpg"></a><figcaption>3. f-partners-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1300</code></p>
+</article><h2 id="g-가맹점·자료">가맹점·자료 <small>16개</small></h2><article class="feat" id="f-kb">
+  <header><h3>고래 자료함</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">엑셀·문서·사진·메모를 보내 두고, 고주에 전체에서 찾아요.</p>
+  <ol class="steps"><li>고래 자료함을 열어요.</li><li>찾기 칸에 단어를 넣고 찾기를 눌러요.</li><li>분류를 눌러 결과를 좁혀요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-kb-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-kb-1.jpg" alt="f-kb-1.jpg"></a><figcaption>1. f-kb-1.jpg</figcaption></figure><figure><a href="guide/img/f-kb-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-kb-2.jpg" alt="f-kb-2.jpg"></a><figcaption>2. f-kb-2.jpg</figcaption></figure><figure><a href="guide/img/f-kb-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-kb-3.jpg" alt="f-kb-3.jpg"></a><figcaption>3. f-kb-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2205</code></p>
+</article><article class="feat" id="f-photos">
+  <header><h3>고래 사진함</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">상품·행사 사진을 모아 보고 홍보에 써요.</p>
+  <ol class="steps"><li>고래 사진함을 열어요.</li><li>상품·행사 분류를 눌러요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-photos-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-photos-1.jpg" alt="f-photos-1.jpg"></a><figcaption>1. f-photos-1.jpg</figcaption></figure><figure><a href="guide/img/f-photos-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-photos-2.jpg" alt="f-photos-2.jpg"></a><figcaption>2. f-photos-2.jpg</figcaption></figure><figure><a href="guide/img/f-photos-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-photos-3.jpg" alt="f-photos-3.jpg"></a><figcaption>3. f-photos-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:764</code></p>
+</article><article class="feat" id="f-stores">
+  <header><h3>가맹점</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">영업 중인 매장의 최근 3개월 매출과 주문 모으기 응답 여부예요.</p>
+  <ol class="steps"><li>가맹점을 열어요.</li><li>매장 줄을 눌러 자세히 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-stores-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-stores-1.jpg" alt="f-stores-1.jpg"></a><figcaption>1. f-stores-1.jpg</figcaption></figure><figure><a href="guide/img/f-stores-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-stores-2.jpg" alt="f-stores-2.jpg"></a><figcaption>2. f-stores-2.jpg</figcaption></figure><figure><a href="guide/img/f-stores-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-stores-3.jpg" alt="f-stores-3.jpg"></a><figcaption>3. f-stores-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1970</code></p>
+</article><article class="feat" id="f-storemap">
+  <header><h3>가맹점 위치</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">가맹점을 지도에 보여요. 핀을 누르면 전화·매출·날씨·길찾기가 나와요.</p>
+  <ol class="steps"><li>가맹점 위치를 열어요.</li><li>지역을 골라요.</li><li>매장을 누르면 정보가 나와요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-storemap-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-storemap-1.jpg" alt="f-storemap-1.jpg"></a><figcaption>1. f-storemap-1.jpg</figcaption></figure><figure><a href="guide/img/f-storemap-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-storemap-2.jpg" alt="f-storemap-2.jpg"></a><figcaption>2. f-storemap-2.jpg</figcaption></figure><figure><a href="guide/img/f-storemap-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-storemap-3.jpg" alt="f-storemap-3.jpg"></a><figcaption>3. f-storemap-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2533</code></p>
+</article><article class="feat" id="f-map">
+  <header><h3>매장 지도·날씨</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장별 3일 날씨와 진열·홍보 추천을 봐요.</p>
+  <ol class="steps"><li>매장 지도·날씨를 열어요.</li><li>지역을 골라요.</li><li>매장별 날씨를 봐요.</li></ol>
+  <p class="why">&quot;카카오에서 위치 자동 찾기&quot;는 실제 매장 주소·좌표를 바꿔서 누르지 않았어요.</p>
+  <div class="shots"><figure><a href="guide/img/f-map-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-map-1.jpg" alt="f-map-1.jpg"></a><figcaption>1. f-map-1.jpg</figcaption></figure><figure><a href="guide/img/f-map-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-map-2.jpg" alt="f-map-2.jpg"></a><figcaption>2. f-map-2.jpg</figcaption></figure><figure><a href="guide/img/f-map-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-map-3.jpg" alt="f-map-3.jpg"></a><figcaption>3. f-map-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2457</code></p>
+</article><article class="feat" id="f-leads">
+  <header><h3>가맹 문의</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">가맹 상담 문의를 접수 → 상담 → 방문 → 계약까지 관리해요.</p>
+  <ol class="steps"><li>문의 적기를 눌러요.</li><li>이름·연락처·지역을 적고 접수해요.</li><li>문의를 눌러 단계를 바꾸고 저장해요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-leads-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-leads-1.jpg" alt="f-leads-1.jpg"></a><figcaption>1. f-leads-1.jpg</figcaption></figure><figure><a href="guide/img/f-leads-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-leads-2.jpg" alt="f-leads-2.jpg"></a><figcaption>2. f-leads-2.jpg</figcaption></figure><figure><a href="guide/img/f-leads-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-leads-3.jpg" alt="f-leads-3.jpg"></a><figcaption>3. f-leads-3.jpg</figcaption></figure><figure><a href="guide/img/f-leads-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-leads-4.jpg" alt="f-leads-4.jpg"></a><figcaption>4. f-leads-4.jpg</figcaption></figure><figure><a href="guide/img/f-leads-5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-leads-5.jpg" alt="f-leads-5.jpg"></a><figcaption>5. f-leads-5.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2565</code> · 남은 기록 <code>gw_lead_log #120, #121</code></p>
+</article><article class="feat" id="f-promofx">
+  <header><h3>홍보 전후 비교</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장이 홍보한 날을 적으면 앞뒤 14일 판매 수량을 나란히 보여 줘요.</p>
+  <ol class="steps"><li>홍보 올린 날 적기를 눌러요.</li><li>매장·날짜·채널을 적어요.</li><li>저장하면 전후 비교가 보여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-promofx-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promofx-1.jpg" alt="f-promofx-1.jpg"></a><figcaption>1. f-promofx-1.jpg</figcaption></figure><figure><a href="guide/img/f-promofx-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promofx-2.jpg" alt="f-promofx-2.jpg"></a><figcaption>2. f-promofx-2.jpg</figcaption></figure><figure><a href="guide/img/f-promofx-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-promofx-3.jpg" alt="f-promofx-3.jpg"></a><figcaption>3. f-promofx-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2584</code></p>
+</article><article class="feat" id="f-buzz">
+  <header><h3>온라인 언급</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">Daum 블로그·카페·웹에서 우리 매장 이름이 나온 글을 모아 봐요.</p>
+  <ol class="steps"><li>온라인 언급을 열어요.</li><li>매장을 고르고 찾기를 눌러요.</li><li>블로그·카페 탭을 바꿔 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-buzz-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-buzz-1.jpg" alt="f-buzz-1.jpg"></a><figcaption>1. f-buzz-1.jpg</figcaption></figure><figure><a href="guide/img/f-buzz-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-buzz-2.jpg" alt="f-buzz-2.jpg"></a><figcaption>2. f-buzz-2.jpg</figcaption></figure><figure><a href="guide/img/f-buzz-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-buzz-3.jpg" alt="f-buzz-3.jpg"></a><figcaption>3. f-buzz-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2606</code></p>
+</article><article class="feat" id="f-pickups">
+  <header><h3>픽업 예약</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">손님이 매장 찾기 페이지에서 픽업을 예약하면 여기에 와요.</p>
+  <ol class="steps"><li>픽업 예약을 열어요.</li><li>예약 목록을 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-pickups-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-pickups-1.jpg" alt="f-pickups-1.jpg"></a><figcaption>1. f-pickups-1.jpg</figcaption></figure><figure><a href="guide/img/f-pickups-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-pickups-2.jpg" alt="f-pickups-2.jpg"></a><figcaption>2. f-pickups-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2592</code></p>
+</article><article class="feat" id="f-survey">
+  <header><h3>점주 설문</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">점주 설문 결과와 점주가 본사에 남긴 말이에요.</p>
+  <ol class="steps"><li>점주 설문을 열어요.</li><li>탭을 바꿔 결과를 봐요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-survey-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-survey-1.jpg" alt="f-survey-1.jpg"></a><figcaption>1. f-survey-1.jpg</figcaption></figure><figure><a href="guide/img/f-survey-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-survey-2.jpg" alt="f-survey-2.jpg"></a><figcaption>2. f-survey-2.jpg</figcaption></figure><figure><a href="guide/img/f-survey-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-survey-3.jpg" alt="f-survey-3.jpg"></a><figcaption>3. f-survey-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2129</code></p>
+</article><article class="feat" id="f-opening">
+  <header><h3>오픈 지원</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">새 가맹점에 준비 안내 링크를 보내고 점주가 보낸 답과 사진을 봐요.</p>
+  <ol class="steps"><li>지점 이름을 적고 링크 만들기를 눌러요.</li><li>점주가 링크를 열어 답을 적고 제출해요.</li><li>본사 화면에 점주 답이 모여요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-opening-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-1.jpg" alt="f-opening-1.jpg"></a><figcaption>1. f-opening-1.jpg</figcaption></figure><figure><a href="guide/img/f-opening-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-2.jpg" alt="f-opening-2.jpg"></a><figcaption>2. f-opening-2.jpg</figcaption></figure><figure><a href="guide/img/f-opening-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-3.jpg" alt="f-opening-3.jpg"></a><figcaption>3. f-opening-3.jpg</figcaption></figure><figure><a href="guide/img/f-opening-4.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-4.jpg" alt="f-opening-4.jpg"></a><figcaption>4. f-opening-4.jpg</figcaption></figure><figure><a href="guide/img/f-opening-5.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-5.jpg" alt="f-opening-5.jpg"></a><figcaption>5. f-opening-5.jpg</figcaption></figure><figure><a href="guide/img/f-opening-6.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-6.jpg" alt="f-opening-6.jpg"></a><figcaption>6. f-opening-6.jpg</figcaption></figure><figure><a href="guide/img/f-opening-7.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-opening-7.jpg" alt="f-opening-7.jpg"></a><figcaption>7. f-opening-7.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2988</code> · 남은 기록 <code>gw_log #6321, whale_helper.invites [안내서 예시] 수원점</code></p>
+</article><article class="feat" id="f-oct">
+  <header><h3>월별 정산 명세</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매장별 로열티·이월 미수·광선비 공제를 달마다 봐요.</p>
+  <ol class="steps"><li>월별 정산 명세를 열어요.</li><li>달을 고르고 매장을 찾아요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-oct-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-oct-1.jpg" alt="f-oct-1.jpg"></a><figcaption>1. f-oct-1.jpg</figcaption></figure><figure><a href="guide/img/f-oct-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-oct-2.jpg" alt="f-oct-2.jpg"></a><figcaption>2. f-oct-2.jpg</figcaption></figure><figure><a href="guide/img/f-oct-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-oct-3.jpg" alt="f-oct-3.jpg"></a><figcaption>3. f-oct-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2975</code></p>
+</article><article class="feat" id="f-insight">
+  <header><h3>매출 인사이트</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">시간대·요일·성별로 매출을 나눠 봐요.</p>
+  <ol class="steps"><li>매출 인사이트를 열어요.</li><li>기간과 매장을 골라요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-insight-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-insight-1.jpg" alt="f-insight-1.jpg"></a><figcaption>1. f-insight-1.jpg</figcaption></figure><figure><a href="guide/img/f-insight-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-insight-2.jpg" alt="f-insight-2.jpg"></a><figcaption>2. f-insight-2.jpg</figcaption></figure><figure><a href="guide/img/f-insight-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-insight-3.jpg" alt="f-insight-3.jpg"></a><figcaption>3. f-insight-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:384</code></p>
+</article><article class="feat" id="f-library">
+  <header><h3>자료실</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">지금까지 만든 본사·점주용 화면 모음이에요.</p>
+  <ol class="steps"><li>자료실을 열어요.</li><li>화면을 눌러 열거나 링크를 복사해요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-library-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-library-1.jpg" alt="f-library-1.jpg"></a><figcaption>1. f-library-1.jpg</figcaption></figure><figure><a href="guide/img/f-library-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-library-2.jpg" alt="f-library-2.jpg"></a><figcaption>2. f-library-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:1996</code></p>
+</article><article class="feat" id="f-datamap">
+  <header><h3>자료 지도</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">서버와 GitHub 자료가 고주에 어디서 보이는지 봐요.</p>
+  <ol class="steps"><li>자료 지도를 열어요.</li><li>줄을 누르면 그 화면으로 가요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-datamap-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-datamap-1.jpg" alt="f-datamap-1.jpg"></a><figcaption>1. f-datamap-1.jpg</figcaption></figure><figure><a href="guide/img/f-datamap-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-datamap-2.jpg" alt="f-datamap-2.jpg"></a><figcaption>2. f-datamap-2.jpg</figcaption></figure><figure><a href="guide/img/f-datamap-3.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-datamap-3.jpg" alt="f-datamap-3.jpg"></a><figcaption>3. f-datamap-3.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2170</code></p>
+</article><article class="feat" id="f-guide">
+  <header><h3>처음 쓰는 분</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">고주에 사용법 안내예요.</p>
+  <ol class="steps"><li>처음 쓰는 분을 열어요.</li><li>순서대로 읽어요.</li></ol>
+  
+  <div class="shots"><figure><a href="guide/img/f-guide-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-guide-1.jpg" alt="f-guide-1.jpg"></a><figcaption>1. f-guide-1.jpg</figcaption></figure><figure><a href="guide/img/f-guide-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/f-guide-2.jpg" alt="f-guide-2.jpg"></a><figcaption>2. f-guide-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gorae-ware.html:2002</code></p>
+</article>
+<h2 id="g-cards">고래 카드 36가지</h2>
+<p class="lead">고래(AI)나 사람이 일을 맡기면 고주에는 바로 실행하지 않고 "이대로 할까요?" 카드를 올려요. 사람이 카드를 눌러야 실행돼요. 에이전트 화면의 "맡길 수 있는 일 36가지"를 하나씩 열고, 받는 사람을 나 자신이나 시험 거래처로 해서 눌렀어요.</p>
+<article class="feat" id="k-0">
+  <header><h3>1. 품절 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">상품 품절을 걸거나 풀어 달라는 요청을 담당자 할 일로 보내요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;품절 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 내 할 일에 &quot;품절 걸기 · [안내서 예시] 시험 상품&quot;이 생겼어요. 받는 사람을 나(시험 계정)로 해서 눌렀어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-0-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-0-1.jpg" alt="k-0-1.jpg"></a><figcaption>1. k-0-1.jpg</figcaption></figure><figure><a href="guide/img/k-0-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-0-2.jpg" alt="k-0-2.jpg"></a><figcaption>2. k-0-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=card_soldout</code></p>
+</article><article class="feat" id="k-1">
+  <header><h3>2. 가격 변경 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">가격을 바꿔 달라는 요청을 담당자 할 일로 보내요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;가격 변경 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;가격 변경 · 10,000원 → 11,000원&quot; 할 일이 생겼어요. 실제 가격은 바뀌지 않아요.</p>
+  <div class="shots"><figure><a href="guide/img/k-1-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-1-1.jpg" alt="k-1-1.jpg"></a><figcaption>1. k-1-1.jpg</figcaption></figure><figure><a href="guide/img/k-1-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-1-2.jpg" alt="k-1-2.jpg"></a><figcaption>2. k-1-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=card_price</code></p>
+</article><article class="feat" id="k-2">
+  <header><h3>3. 입출금 요청 (요청 카드)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">송금·환불·입금 확인을 담당자 할 일로 요청해요. 돈은 사람이 따로 보내요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;입출금 요청 (요청 카드)&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;입금 확인 · [안내서 예시] 시험 매장 1,000원&quot; 할 일이 생겼어요. 돈은 움직이지 않았어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-2-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-2-1.jpg" alt="k-2-1.jpg"></a><figcaption>1. k-2-1.jpg</figcaption></figure><figure><a href="guide/img/k-2-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-2-2.jpg" alt="k-2-2.jpg"></a><figcaption>2. k-2-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=card_money</code></p>
+</article><article class="feat" id="k-3">
+  <header><h3>4. 주문 모으기 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">행사 주문 모으기를 만들어 달라고 담당자에게 요청해요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;주문 모으기 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;주문 모으기 · [안내서 예시] 시험 상품 행사&quot; 할 일이 생겼어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-3-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-3-1.jpg" alt="k-3-1.jpg"></a><figcaption>1. k-3-1.jpg</figcaption></figure><figure><a href="guide/img/k-3-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-3-2.jpg" alt="k-3-2.jpg"></a><figcaption>2. k-3-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=card_collect</code></p>
+</article><article class="feat" id="k-4">
+  <header><h3>5. 긴급 요청</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">긴급 일을 맨 위에 고정하고 담당자에게 알려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;긴급 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">누르면 고주에 맨 위에 긴급으로 고정되고 알림이 가서 실제 직원들 화면에 보여요.</p>
+  <div class="shots"><figure><a href="guide/img/k-4-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-4-1.jpg" alt="k-4-1.jpg"></a><figcaption>1. k-4-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=card_urgent</code></p>
+</article><article class="feat" id="k-5">
+  <header><h3>6. 할 일 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">할 일을 분류·담당·기한과 함께 만들어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;할 일 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 할 일 요청 카드 시험&quot; 할 일이 생겼어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-5-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-5-1.jpg" alt="k-5-1.jpg"></a><figcaption>1. k-5-1.jpg</figcaption></figure><figure><a href="guide/img/k-5-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-5-2.jpg" alt="k-5-2.jpg"></a><figcaption>2. k-5-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=card_task</code></p>
+</article><article class="feat" id="k-6">
+  <header><h3>7. 공지 올리기</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">본사 직원 전체에게 공지를 올려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;공지 올리기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">누르면 전 직원에게 공지가 게시돼요.</p>
+  <div class="shots"><figure><a href="guide/img/k-6-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-6-1.jpg" alt="k-6-1.jpg"></a><figcaption>1. k-6-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=notice</code></p>
+</article><article class="feat" id="k-7">
+  <header><h3>8. 게시판 글</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">게시판 방에 글을 올려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;게시판 글&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 방&quot;에 글이 올라갔어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-7-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-7-1.jpg" alt="k-7-1.jpg"></a><figcaption>1. k-7-1.jpg</figcaption></figure><figure><a href="guide/img/k-7-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-7-2.jpg" alt="k-7-2.jpg"></a><figcaption>2. k-7-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=post</code></p>
+</article><article class="feat" id="k-8">
+  <header><h3>9. 할 일 끝내기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">열린 할 일을 끝내고 결과를 남겨요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;할 일 끝내기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 강남점 행사 POP 확인&quot;이 끝남으로 바뀌고 결과 보고가 남았어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-8-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-8-1.jpg" alt="k-8-1.jpg"></a><figcaption>1. k-8-1.jpg</figcaption></figure><figure><a href="guide/img/k-8-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-8-2.jpg" alt="k-8-2.jpg"></a><figcaption>2. k-8-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=done</code></p>
+</article><article class="feat" id="k-9">
+  <header><h3>10. 끝난 일 다시 열기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">끝낸 일을 다시 열어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;끝난 일 다시 열기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 같은 할 일이 다시 열렸어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-9-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-9-1.jpg" alt="k-9-1.jpg"></a><figcaption>1. k-9-1.jpg</figcaption></figure><figure><a href="guide/img/k-9-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-9-2.jpg" alt="k-9-2.jpg"></a><figcaption>2. k-9-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=reopen</code></p>
+</article><article class="feat" id="k-10">
+  <header><h3>11. 담당 바꾸기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">할 일의 담당을 바꿔요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;담당 바꾸기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 담당이 시험 계정으로 다시 지정됐어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-10-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-10-1.jpg" alt="k-10-1.jpg"></a><figcaption>1. k-10-1.jpg</figcaption></figure><figure><a href="guide/img/k-10-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-10-2.jpg" alt="k-10-2.jpg"></a><figcaption>2. k-10-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=reassign</code></p>
+</article><article class="feat" id="k-11">
+  <header><h3>12. 기한 바꾸기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">할 일 기한을 바꿔요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;기한 바꾸기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;기한을 12.30로 바꿨어요&quot;가 떴어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-11-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-11-1.jpg" alt="k-11-1.jpg"></a><figcaption>1. k-11-1.jpg</figcaption></figure><figure><a href="guide/img/k-11-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-11-2.jpg" alt="k-11-2.jpg"></a><figcaption>2. k-11-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=due</code></p>
+</article><article class="feat" id="k-12">
+  <header><h3>13. 주문 모으기 시작</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">점주가 수량을 보내는 주문 모으기와 점주용 링크를 만들어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;주문 모으기 시작&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 카드로 만든 주문 모으기&quot;(상품 2개)가 만들어졌어요. 링크는 점주에게 보내지 않았어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-12-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-12-1.jpg" alt="k-12-1.jpg"></a><figcaption>1. k-12-1.jpg</figcaption></figure><figure><a href="guide/img/k-12-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-12-2.jpg" alt="k-12-2.jpg"></a><figcaption>2. k-12-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=collect_new</code></p>
+</article><article class="feat" id="k-13">
+  <header><h3>14. 모으기 마감</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">주문 모으기를 마감해요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;모으기 마감&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 위 주문 모으기가 마감됐어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-13-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-13-1.jpg" alt="k-13-1.jpg"></a><figcaption>1. k-13-1.jpg</figcaption></figure><figure><a href="guide/img/k-13-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-13-2.jpg" alt="k-13-2.jpg"></a><figcaption>2. k-13-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=collect_close</code></p>
+</article><article class="feat" id="k-14">
+  <header><h3>15. 주문 모으기 단계 바꾸기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">주문 모으기를 &quot;거래처에 주문&quot;, &quot;끝&quot; 단계로 옮겨요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;주문 모으기 단계 바꾸기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 단계가 &quot;끝&quot;으로 바뀌었어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-14-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-14-1.jpg" alt="k-14-1.jpg"></a><figcaption>1. k-14-1.jpg</figcaption></figure><figure><a href="guide/img/k-14-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-14-2.jpg" alt="k-14-2.jpg"></a><figcaption>2. k-14-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=collect_stage</code></p>
+</article><article class="feat" id="k-15">
+  <header><h3>16. 도움 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">막힌 일을 막힘 보드에 올려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;도움 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 도움 요청 카드 시험&quot;이 막힘 보드에 올라갔어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-15-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-15-1.jpg" alt="k-15-1.jpg"></a><figcaption>1. k-15-1.jpg</figcaption></figure><figure><a href="guide/img/k-15-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-15-2.jpg" alt="k-15-2.jpg"></a><figcaption>2. k-15-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=help</code></p>
+</article><article class="feat" id="k-16">
+  <header><h3>17. 반복 할 일</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">매일·매주·매월 자동으로 생기는 할 일을 걸어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;반복 할 일&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;매월 28일&quot; 반복 할 일이 걸렸어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-16-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-16-1.jpg" alt="k-16-1.jpg"></a><figcaption>1. k-16-1.jpg</figcaption></figure><figure><a href="guide/img/k-16-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-16-2.jpg" alt="k-16-2.jpg"></a><figcaption>2. k-16-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=routine_add</code></p>
+</article><article class="feat" id="k-17">
+  <header><h3>18. 반복 그만하기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">걸어 둔 반복 할 일을 멈춰요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;반복 그만하기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 위 반복 할 일이 멈췄어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-17-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-17-1.jpg" alt="k-17-1.jpg"></a><figcaption>1. k-17-1.jpg</figcaption></figure><figure><a href="guide/img/k-17-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-17-2.jpg" alt="k-17-2.jpg"></a><figcaption>2. k-17-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=routine_stop</code></p>
+</article><article class="feat" id="k-18">
+  <header><h3>19. 연락처 넣기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">거래처·기타 연락처를 넣어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;연락처 넣기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 카드 연락처&quot;가 들어갔어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-18-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-18-1.jpg" alt="k-18-1.jpg"></a><figcaption>1. k-18-1.jpg</figcaption></figure><figure><a href="guide/img/k-18-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-18-2.jpg" alt="k-18-2.jpg"></a><figcaption>2. k-18-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=contact_add</code></p>
+</article><article class="feat" id="k-19">
+  <header><h3>20. 일 맡기기</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">다른 직원에게 일을 맡겨요. 받은 사람이 수락하면 할 일로 이어져요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;일 맡기기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">나 자신에게는 막혀 있고, 다른 직원을 고르면 실제 직원에게 알림이 가서 누르지 않았어요.</p><p class="res">실행 결과: 나에게 맡기려 하니 &quot;나에게 맡기는 일은 할 일 넣기로 해 주세요&quot;라고 막았어요(정상 동작).</p>
+  <div class="shots"><figure><a href="guide/img/k-19-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-19-1.jpg" alt="k-19-1.jpg"></a><figcaption>1. k-19-1.jpg</figcaption></figure><figure><a href="guide/img/k-19-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-19-2.jpg" alt="k-19-2.jpg"></a><figcaption>2. k-19-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=request</code></p>
+</article><article class="feat" id="k-20">
+  <header><h3>21. 담당자에게 질문</h3><span class="badge danger">실행했지만 오류</span></header>
+  <p class="one">담당 직원에게 질문을 보내요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;담당자에게 질문&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">다른 직원에게 보내는 것은 실제 알림이 가서 시험하지 않았어요.</p><p class="res">실행 결과: 나 자신에게 보내니 화면에 아무 결과가 없고 서버가 500 오류(gw_chat_save)를 냈어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-20-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-20-1.jpg" alt="k-20-1.jpg"></a><figcaption>1. k-20-1.jpg</figcaption></figure><figure><a href="guide/img/k-20-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-20-2.jpg" alt="k-20-2.jpg"></a><figcaption>2. k-20-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=ask</code></p>
+</article><article class="feat" id="k-21">
+  <header><h3>22. 사람에게 넘기기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">처리할 사람에게 일을 넘겨요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;사람에게 넘기기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;이사 김○○님께 넘겼어요&quot; · 업무 요청이 생겼어요. 받는 사람을 나(시험 계정)로 해서 눌렀어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-21-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-21-1.jpg" alt="k-21-1.jpg"></a><figcaption>1. k-21-1.jpg</figcaption></figure><figure><a href="guide/img/k-21-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-21-2.jpg" alt="k-21-2.jpg"></a><figcaption>2. k-21-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=handoff</code></p>
+</article><article class="feat" id="k-22">
+  <header><h3>23. 고래 노트 저장</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">일 처리 순서를 고래 노트에 남겨요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;고래 노트 저장&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;저장했어요. 다음부터 고래가 이 순서로 안내해요&quot;</p>
+  <div class="shots"><figure><a href="guide/img/k-22-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-22-1.jpg" alt="k-22-1.jpg"></a><figcaption>1. k-22-1.jpg</figcaption></figure><figure><a href="guide/img/k-22-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-22-2.jpg" alt="k-22-2.jpg"></a><figcaption>2. k-22-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=note</code></p>
+</article><article class="feat" id="k-23">
+  <header><h3>24. 할 일 넣기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">담당·기한·업무 분류를 정해 할 일을 넣어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;할 일 넣기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 할 일 넣기 카드 시험&quot;이 생겼어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-23-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-23-1.jpg" alt="k-23-1.jpg"></a><figcaption>1. k-23-1.jpg</figcaption></figure><figure><a href="guide/img/k-23-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-23-2.jpg" alt="k-23-2.jpg"></a><figcaption>2. k-23-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=todo</code></p>
+</article><article class="feat" id="k-24">
+  <header><h3>25. 할 일에 메모 남기기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">할 일에 진행 메모를 남겨요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;할 일에 메모 남기기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 강남점 행사 POP 확인&quot;에 메모가 붙었어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-24-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-24-1.jpg" alt="k-24-1.jpg"></a><figcaption>1. k-24-1.jpg</figcaption></figure><figure><a href="guide/img/k-24-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-24-2.jpg" alt="k-24-2.jpg"></a><figcaption>2. k-24-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=memo</code></p>
+</article><article class="feat" id="k-25">
+  <header><h3>26. 품절 걸기·풀기 요청</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">품절 걸기·풀기를 담당자에게 요청해요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;품절 걸기·풀기 요청&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;품절 걸기 · [안내서 예시] 시험 상품&quot; 할 일이 생겼어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-25-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-25-1.jpg" alt="k-25-1.jpg"></a><figcaption>1. k-25-1.jpg</figcaption></figure><figure><a href="guide/img/k-25-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-25-2.jpg" alt="k-25-2.jpg"></a><figcaption>2. k-25-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=soldout</code></p>
+</article><article class="feat" id="k-26">
+  <header><h3>27. 가격 변경 요청 (에이전트용)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">가격 변경을 담당자에게 요청해요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;가격 변경 요청 (에이전트용)&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 할 일이 생겼어요. 서버가 느리던 때라 담당 칸이 비어 담당 없는 일로 들어갔어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-26-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-26-1.jpg" alt="k-26-1.jpg"></a><figcaption>1. k-26-1.jpg</figcaption></figure><figure><a href="guide/img/k-26-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-26-2.jpg" alt="k-26-2.jpg"></a><figcaption>2. k-26-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=price</code></p>
+</article><article class="feat" id="k-27">
+  <header><h3>28. 입출금 요청 (에이전트용)</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">입출금을 담당자에게 요청해요. 돈은 사람이 따로 보내요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;입출금 요청 (에이전트용)&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;입금 확인 · 1,000원&quot; 할 일이 생겼어요(담당 없음). 돈은 움직이지 않았어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-27-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-27-1.jpg" alt="k-27-1.jpg"></a><figcaption>1. k-27-1.jpg</figcaption></figure><figure><a href="guide/img/k-27-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-27-2.jpg" alt="k-27-2.jpg"></a><figcaption>2. k-27-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=pay</code></p>
+</article><article class="feat" id="k-28">
+  <header><h3>29. 긴급 알리기</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">긴급 상황을 담당자에게 바로 알려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;긴급 알리기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">누르면 긴급으로 고정되고 실제 알림이 가요.</p>
+  <div class="shots"><figure><a href="guide/img/k-28-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-28-1.jpg" alt="k-28-1.jpg"></a><figcaption>1. k-28-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=urgent</code></p>
+</article><article class="feat" id="k-29">
+  <header><h3>30. 화면 열어 두기</h3><span class="badge info">보기 화면 (조회만)</span></header>
+  <p class="one">고래가 특정 고주에 화면을 열어 보여 줘요(대화 중에 씀).</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;화면 열어 두기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 카드 열기를 누르면 입력 칸 없이 화면만 열려요.</p>
+  <div class="shots"><figure><a href="guide/img/k-29-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-29-1.jpg" alt="k-29-1.jpg"></a><figcaption>1. k-29-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=open</code></p>
+</article><article class="feat" id="k-30">
+  <header><h3>31. 거래처 창구 답장</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">거래처 창구로 답장을 보내요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;거래처 창구 답장&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 시험으로 만든 &quot;[안내서 예시] 거래처&quot;에게만 답장을 보냈어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-30-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-30-1.jpg" alt="k-30-1.jpg"></a><figcaption>1. k-30-1.jpg</figcaption></figure><figure><a href="guide/img/k-30-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-30-2.jpg" alt="k-30-2.jpg"></a><figcaption>2. k-30-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=partner_reply</code></p>
+</article><article class="feat" id="k-31">
+  <header><h3>32. 일정 넣기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">일정표에 일정을 넣어요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;일정 넣기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;12.30 [안내서 예시] 일정 카드 시험&quot;이 들어갔어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-31-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-31-1.jpg" alt="k-31-1.jpg"></a><figcaption>1. k-31-1.jpg</figcaption></figure><figure><a href="guide/img/k-31-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-31-2.jpg" alt="k-31-2.jpg"></a><figcaption>2. k-31-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=cal_add</code></p>
+</article><article class="feat" id="k-32">
+  <header><h3>33. 고주에 의견 올리기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">고주에 의견(불편·기능·아이디어·좋아요)을 올려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;고주에 의견 올리기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: &quot;[안내서 예시] 의견 카드 시험&quot;이 의견 목록에 올라갔어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-32-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-32-1.jpg" alt="k-32-1.jpg"></a><figcaption>1. k-32-1.jpg</figcaption></figure><figure><a href="guide/img/k-32-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-32-2.jpg" alt="k-32-2.jpg"></a><figcaption>2. k-32-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=feedback</code></p>
+</article><article class="feat" id="k-33">
+  <header><h3>34. 점주 질문에 답 올리기</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">점주가 남긴 질문에 본사 답을 올려요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;점주 질문에 답 올리기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">시험 점주 질문이 없고, 실제 점주 질문에 답하면 점주에게 보여요.</p>
+  <div class="shots"><figure><a href="guide/img/k-33-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-33-1.jpg" alt="k-33-1.jpg"></a><figcaption>1. k-33-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=qna_answer</code></p>
+</article><article class="feat" id="k-34">
+  <header><h3>35. 가맹 문의 단계 바꾸기</h3><span class="badge ok">실제 실행</span></header>
+  <p class="one">가맹 문의 단계를 바꿔요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;가맹 문의 단계 바꾸기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="res">실행 결과: 시험 가맹 문의 112번이 &quot;상담 → 방문&quot;으로 바뀌었어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-34-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-34-1.jpg" alt="k-34-1.jpg"></a><figcaption>1. k-34-1.jpg</figcaption></figure><figure><a href="guide/img/k-34-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-34-2.jpg" alt="k-34-2.jpg"></a><figcaption>2. k-34-2.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=lead_stage</code></p>
+</article><article class="feat" id="k-35">
+  <header><h3>36. 픽업 예약 단계 바꾸기</h3><span class="badge warn">누르면 실행됨 (실행 안 함)</span></header>
+  <p class="one">손님 픽업 예약을 준비됨·받아감·취소로 바꿔요.</p>
+  <ol class="steps"><li>고래 AI 에이전트 &gt; 카드·연결·기록에서 &quot;픽업 예약 단계 바꾸기&quot; 카드 열기를 눌러요.</li><li>카드 칸을 채워요.</li><li>카드 아래 버튼을 누르면 실행돼요.</li></ol>
+  <p class="why">픽업 예약이 0건이라 바꿀 대상이 없어요. 시험 예약을 만들려면 손님용 매장 찾기 페이지에서 실제 매장에 예약을 넣어야 해서 하지 않았어요.</p>
+  <div class="shots"><figure><a href="guide/img/k-35-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="guide/img/k-35-1.jpg" alt="k-35-1.jpg"></a><figcaption>1. k-35-1.jpg</figcaption></figure></div>
+  <p class="src">코드 위치 <code>gojue.html · data-n=pickup_step</code></p>
+</article>
+<h2 id="g-fns">서버 함수 15개와 바깥 에이전트 도구</h2>
+<p class="lead">화면 뒤에서 도는 Supabase 서버 함수예요. 호출 횟수는 Supabase 함수 기록(2026-12-17 08:00~11:40)에서 셌어요.</p>
+<div class="tw"><table><tr><th>함수</th><th>하는 일</th><th>어느 화면에서 실행 확인</th><th>상태</th><th>호출 기록</th></tr><tr><td><code>gw-gorae-flow</code></td><td>고래 대화 답을 흐르듯 받아 오기</td><td>고래에게 물어보기, 날씨 홍보 문구</td><td><span class="badge ok">실제 실행</span></td><td>200 × 6</td></tr><tr><td><code>gw-gorae2</code></td><td>고래 AI 에이전트(계획 → 나눠서 실행 → 보고)</td><td>고래 AI 에이전트 일 맡기기</td><td><span class="badge ok">실제 실행</span></td><td>200 × 261, 401 × 4, 546 × 3</td></tr><tr><td><code>gw-gorae</code></td><td>홍보엔진 문구 만들기</td><td>홍보엔진</td><td><span class="badge ok">실제 실행</span></td><td>200 × 2</td></tr><tr><td><code>gw-mcp</code></td><td>바깥 에이전트(Claude 등)가 고주에 일을 하는 문</td><td>바깥 에이전트 도구 표 참고</td><td><span class="badge ok">실제 실행</span></td><td>200 × 90, 202 × 39, 503 × 2, 546 × 1</td></tr><tr><td><code>gw-sign</code></td><td>고래싸인 문서 봉인·서명</td><td>고래싸인</td><td><span class="badge ok">실제 실행</span></td><td>200 × 28</td></tr><tr><td><code>gw-users</code></td><td>직원 계정 목록·등록</td><td>직원 계정(목록 보기만)</td><td><span class="badge ok">실제 실행</span></td><td>200 × 2</td></tr><tr><td><code>gw-daum-search</code></td><td>Daum 블로그·카페·웹 검색</td><td>온라인 언급</td><td><span class="badge ok">실제 실행</span></td><td>200 × 15</td></tr><tr><td><code>gw-public-data</code></td><td>공공데이터(날씨 등)</td><td>매장 지도·날씨, 오른쪽 날씨</td><td><span class="badge ok">실제 실행</span></td><td>200 × 43</td></tr><tr><td><code>gw-notify</code></td><td>휴대폰·PC 알림 보내기</td><td>알림 설정 &gt; 시험 알림</td><td><span class="badge ok">실제 실행</span></td><td>200 × 3</td></tr><tr><td><code>gw-video</code></td><td>홍보 영상 만들기(영상 AI 키가 있을 때)</td><td>홍보엔진</td><td><span class="badge ok">실제 실행</span></td><td>200 × 6</td></tr><tr><td><code>event-export</code></td><td>옛 본사 현황 화면의 응답 엑셀 받기</td><td>옛 본사 현황 화면(본사 열쇠 주소)</td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span><div class="why">본사 열쇠가 붙은 옛 현황 주소에서만 불러요. 지금 고주에 주문 모으기 화면의 &quot;엑셀로 받기&quot;는 브라우저에서 바로 파일을 만들고, 이것은 실행해서 &quot;[안내서 예시] 하이볼 신제품 수량 취합_2026-12-17.xlsx&quot;(20KB)를 받았어요(f-collect-8).</div></td><td>오늘 호출 없음</td></tr><tr><td><code>gw-tts</code></td><td>홍보 문구를 목소리로 만들기</td><td>홍보엔진 &gt; 문구를 목소리로 넣기</td><td><span class="badge ok">실제 실행</span></td><td>실행 결과: &quot;목소리 6.01초를 준비했어요&quot; (f-promo-6)</td></tr><tr><td><code>gw-geo-fill</code></td><td>카카오로 매장 좌표 자동 찾기</td><td>매장 지도·날씨 &gt; 카카오에서 위치 자동 찾기</td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span><div class="why">누르면 실제 매장 주소·좌표가 바뀌어요.</div></td><td>오늘 호출 없음</td></tr><tr><td><code>whale-oct26-reader</code></td><td>2026년 10월 정산 명세(옛 화면) 읽기</td><td>옛 10월 정산 화면</td><td><span class="badge info">보기 화면 (조회만)</span></td><td>기본 주소로 열면 &quot;발급받은 전체 주소로 열어 주세요&quot;가 떠요(fn-oct26-1). 지금 정산은 월별 정산 명세 화면이 대신해요.</td></tr><tr><td><code>gw-staff</code></td><td>직원 관련 옛 함수</td><td>없음</td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span><div class="why">whale-event 저장소의 어떤 화면도 이 함수를 부르지 않아요(grep 0건). 쓰지 않는 함수로 보여요.</div></td><td>오늘 호출 없음</td></tr></table></div>
+<div class="tw" style="margin-top:var(--s-4)"><table><tr><th>바깥 에이전트 도구 (gw-mcp)</th><th>하는 일</th><th>상태</th><th>실행 결과</th></tr><tr><td><code>gw_my_work</code></td><td>내 할 일·담당 없는 일·최근 65분 새 일 보기</td><td><span class="badge ok">실제 실행</span></td><td>담당 일 1건(11874), 새 도움 요청 1건, 고래 AI 답 실패 1건(Claude 크레딧 부족)</td></tr><tr><td><code>gw_brief</code></td><td>직원·역할·고래 노트·공지·모으는 중 행사</td><td><span class="badge ok">실제 실행</span></td><td>직원 6명, 모으는 중 5개, 최근 공지 1개를 돌려줌</td></tr><tr><td><code>gw_data</code></td><td>매출·매장·상품·기록 등 업무 자료 보기</td><td><span class="badge ok">실제 실행</span></td><td>what=stores → 영업 중 가맹점 63곳</td></tr><tr><td><code>gw_task_new</code></td><td>할 일 만들기</td><td><span class="badge ok">실제 실행</span></td><td>할 일 #21535 [안내서 예시] 바깥 에이전트 할 일 시험</td></tr><tr><td><code>gw_task_start</code></td><td>내 일을 진행 중으로</td><td><span class="badge ok">실제 실행</span></td><td>#21535 진행 중</td></tr><tr><td><code>gw_task_note</code></td><td>내 일에 진행 메모</td><td><span class="badge ok">실제 실행</span></td><td>#21535 메모</td></tr><tr><td><code>gw_task_done</code></td><td>내 일 끝내고 결과 적기</td><td><span class="badge ok">실제 실행</span></td><td>#21535 끝남</td></tr><tr><td><code>gw_task_take</code></td><td>담당 없는 일을 맡기</td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span><div class="why">지금 담당 없는 일이 0건이라 맡을 대상이 없어요.</div></td><td></td></tr><tr><td><code>gw_card_task</code></td><td>할 일 요청 제안 카드 올리기</td><td><span class="badge ok">실제 실행</span></td><td>제안 #9 (대기, 누르지 않음)</td></tr><tr><td><code>gw_promo</code></td><td>홍보물 제안 카드 올리기</td><td><span class="badge ok">실제 실행</span></td><td>제안 #10 (대기, 누르지 않음)</td></tr><tr><td><code>gw_proposal_status</code></td><td>올린 제안 상태 보기</td><td><span class="badge ok">실제 실행</span></td><td>제안 #9·#10 대기 확인</td></tr><tr><td><code>gw_learn</code></td><td>고래 노트에 AI 메모 남기기</td><td><span class="badge ok">실제 실행</span></td><td>AI 메모 #29</td></tr><tr><td><code>gw_say</code></td><td>본사 게시판(자유·영업 등)에 말하기</td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span><div class="why">시험 방을 고를 수 없고 전 직원이 보는 방에만 올라가서 누르지 않았어요.</div></td><td></td></tr></table></div>
+<h2 id="proof">누락 없음 증명</h2>
+<p class="lead">기능 목록은 사람이 고른 것이 아니라 코드에서 뽑았어요. 고주에 메뉴(<code>gorae-ware.html:358</code> MENU 46개), 고주에 화면 경로(<code>gojue.html:1120</code> VIEW와 #/sign·#/audit·#/ops·#/users·#/archive), 업무 분류(<code>gojue.html:676</code> CATS 8개 + 기타), 에이전트 카드(#/agent/manage의 "맡길 수 있는 일 36가지", <code>agent-tools.json</code> 24개 포함), Supabase에 올라간 서버 함수 15개(list_edge_functions)를 하나도 빼지 않고 아래 표에 넣었어요.</p>
+<div class="tw"><table><tr><th>종류</th><th>목록 수</th><th>실제 실행</th><th>보기 화면</th><th>누르면 실행됨</th><th>오류</th><th>캡처·기록 있음</th></tr><tr><td>화면</td><td>78</td><td>53</td><td>19</td><td>6</td><td>0</td><td>78</td></tr><tr><td>고래 카드</td><td>36</td><td>28</td><td>1</td><td>6</td><td>1</td><td>36</td></tr><tr><td>서버 함수</td><td>15</td><td>11</td><td>1</td><td>3</td><td>0</td><td>15</td></tr><tr><td>바깥 에이전트 도구</td><td>13</td><td>11</td><td>0</td><td>2</td><td>0</td><td>13</td></tr><tr class="tot"><td>합계</td><td>142</td><td>103</td><td>21</td><td>17</td><td>1</td><td></td></tr></table></div>
+<div class="tw" style="margin-top:var(--s-4);max-height:720px"><table><tr><th>#</th><th>종류</th><th>이름</th><th>코드 위치</th><th>상태</th><th>캡처</th><th>DB 기록 · 메모</th></tr><tr><td>1</td><td>화면</td><td>오늘 (첫 화면)</td><td><code>gojue.html:1121</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-home-1.jpg">f-home-1</a> <a href="guide/img/f-home-2.jpg">f-home-2</a> <a href="guide/img/f-home-3.jpg">f-home-3</a></td><td></td></tr><tr><td>2</td><td>화면</td><td>고래에게 물어보기 (AI 대화)</td><td><code>gojue.html:1663</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/chat-1.jpg">chat-1</a> <a href="guide/img/chat-2.jpg">chat-2</a> <a href="guide/img/chat-3.jpg">chat-3</a></td><td></td></tr><tr><td>3</td><td>화면</td><td>할 일 추가</td><td><code>gojue.html:1127</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/task-1.jpg">task-1</a> <a href="guide/img/task-2.jpg">task-2</a> <a href="guide/img/task-3.jpg">task-3</a></td><td>gw_log #6314</td></tr><tr><td>4</td><td>화면</td><td>일정표</td><td><code>gojue.html:1258</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/cal-1.jpg">cal-1</a> <a href="guide/img/cal-2.jpg">cal-2</a> <a href="guide/img/cal-3.jpg">cal-3</a></td><td>gw_log #6301, #6304</td></tr><tr><td>5</td><td>화면</td><td>고래 노트</td><td><code>gojue.html:1202</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/note-1.jpg">note-1</a> <a href="guide/img/note-2.jpg">note-2</a> <a href="guide/img/note-3.jpg">note-3</a></td><td>gw_log #6303</td></tr><tr><td>6</td><td>화면</td><td>발주</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-order-1.jpg">c-order-1</a></td><td></td></tr><tr><td>7</td><td>화면</td><td>행사·광선비</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-event-1.jpg">c-event-1</a></td><td></td></tr><tr><td>8</td><td>화면</td><td>상품</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-product-1.jpg">c-product-1</a></td><td></td></tr><tr><td>9</td><td>화면</td><td>가맹점관리</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-store-1.jpg">c-store-1</a></td><td></td></tr><tr><td>10</td><td>화면</td><td>정산·입출금</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-money-1.jpg">c-money-1</a></td><td></td></tr><tr><td>11</td><td>화면</td><td>개발요청</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-dev-1.jpg">c-dev-1</a></td><td></td></tr><tr><td>12</td><td>화면</td><td>공지</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-notice-1.jpg">c-notice-1</a></td><td></td></tr><tr><td>13</td><td>화면</td><td>긴급</td><td><code>gojue.html:676</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-urgent-1.jpg">c-urgent-1</a></td><td></td></tr><tr><td>14</td><td>화면</td><td>기타</td><td><code>gojue.html:1127</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/c-etc-1.jpg">c-etc-1</a></td><td></td></tr><tr><td>15</td><td>화면</td><td>고래 AI 에이전트 (일 맡기기)</td><td><code>gojue.html:1241</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-agent-1.jpg">t-agent-1</a> <a href="guide/img/t-agent-2.jpg">t-agent-2</a> <a href="guide/img/t-agent-3.jpg">t-agent-3</a> <a href="guide/img/t-agent-4.jpg">t-agent-4</a></td><td>gw_log #6327</td></tr><tr><td>16</td><td>화면</td><td>에이전트 관리</td><td><code>gojue.html:1242</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-agentm-1.jpg">t-agentm-1</a></td><td></td></tr><tr><td>17</td><td>화면</td><td>게시판</td><td><code>gojue.html:1162</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-board-1.jpg">t-board-1</a> <a href="guide/img/t-board-2.jpg">t-board-2</a> <a href="guide/img/t-board-3.jpg">t-board-3</a></td><td>gw_messages #147</td></tr><tr><td>18</td><td>화면</td><td>자료보관함</td><td><code>gojue.html:1167</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-files-1.jpg">t-files-1</a> <a href="guide/img/t-files-2.jpg">t-files-2</a> <a href="guide/img/t-files-3.jpg">t-files-3</a></td><td>gw_log #6324</td></tr><tr><td>19</td><td>화면</td><td>연락처</td><td><code>gojue.html:1175</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-contacts-1.jpg">t-contacts-1</a> <a href="guide/img/t-contacts-2.jpg">t-contacts-2</a> <a href="guide/img/t-contacts-3.jpg">t-contacts-3</a> <a href="guide/img/t-contacts-4.jpg">t-contacts-4</a></td><td>gw_log #6325</td></tr><tr><td>20</td><td>화면</td><td>도움 요청</td><td><code>gojue.html:1182</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-help-1.jpg">t-help-1</a> <a href="guide/img/t-help-2.jpg">t-help-2</a> <a href="guide/img/t-help-3.jpg">t-help-3</a></td><td>gw_log #6326</td></tr><tr><td>21</td><td>화면</td><td>고래싸인 (전자 서명)</td><td><code>gojue.html:2341</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-sign-1.jpg">t-sign-1</a> <a href="guide/img/t-sign-2.jpg">t-sign-2</a> <a href="guide/img/t-sign-3.jpg">t-sign-3</a> <a href="guide/img/t-sign-4.jpg">t-sign-4</a> <a href="guide/img/t-sign-5.jpg">t-sign-5</a> <a href="guide/img/t-sign-6.jpg">t-sign-6</a> <a href="guide/img/t-sign-7.jpg">t-sign-7</a> <a href="guide/img/t-sign-8.jpg">t-sign-8</a> <a href="guide/img/t-sign-9.jpg">t-sign-9</a> <a href="guide/img/t-sign-10.jpg">t-sign-10</a> <a href="guide/img/t-sign-11.jpg">t-sign-11</a> <a href="guide/img/t-sign-12.jpg">t-sign-12</a> <a href="guide/img/t-sign-18.jpg">t-sign-18</a> <a href="guide/img/t-sign-19.jpg">t-sign-19</a> <a href="guide/img/t-sign-22.jpg">t-sign-22</a> <a href="guide/img/t-sign-23.jpg">t-sign-23</a> <a href="guide/img/t-sign-24.jpg">t-sign-24</a></td><td>GW-SIGN-12</td></tr><tr><td>22</td><td>화면</td><td>모든 기능</td><td><code>gojue.html:1270</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-all-1.jpg">t-all-1</a></td><td></td></tr><tr><td>23</td><td>화면</td><td>검색 (Ctrl K)</td><td><code>gojue.html:1804</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-search-1.jpg">t-search-1</a> <a href="guide/img/t-search-2.jpg">t-search-2</a> <a href="guide/img/t-search-3.jpg">t-search-3</a></td><td></td></tr><tr><td>24</td><td>화면</td><td>지금 (실시간 현황)</td><td><code>gojue.html:1232</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-now-1.jpg">t-now-1</a></td><td></td></tr><tr><td>25</td><td>화면</td><td>아침 브리핑</td><td><code>gojue.html:1213</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-morning-1.jpg">t-morning-1</a> <a href="guide/img/t-morning-2.jpg">t-morning-2</a></td><td></td></tr><tr><td>26</td><td>화면</td><td>날씨 홍보 문구</td><td><code>gojue.html:1223</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/t-wxpromo-1.jpg">t-wxpromo-1</a> <a href="guide/img/t-wxpromo-2.jpg">t-wxpromo-2</a></td><td></td></tr><tr><td>27</td><td>화면</td><td>하루 보기</td><td><code>gojue.html:1150</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-day-1.jpg">t-day-1</a></td><td></td></tr><tr><td>28</td><td>화면</td><td>작업 기록</td><td><code>gojue.html:2269</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-audit-1.jpg">t-audit-1</a></td><td></td></tr><tr><td>29</td><td>화면</td><td>운영 점검</td><td><code>gojue.html:2191</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-ops-1.jpg">t-ops-1</a></td><td></td></tr><tr><td>30</td><td>화면</td><td>직원 계정</td><td><code>gojue.html:2137</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/t-users-1.jpg">t-users-1</a></td><td><div class="why">권한 변경이라 화면까지만 확인했어요. &quot;추가&quot;를 누르면 실제 로그인 아이디가 생깁니다.</div></td></tr><tr><td>31</td><td>화면</td><td>보관함 (끝난 일)</td><td><code>gojue.html:2304</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-archive-1.jpg">t-archive-1</a></td><td></td></tr><tr><td>32</td><td>화면</td><td>오른쪽 패널 (환율·날씨)</td><td><code>gojue.html:1121</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/t-rpanel-1.jpg">t-rpanel-1</a> <a href="guide/img/t-rpanel-2.jpg">t-rpanel-2</a></td><td></td></tr><tr><td>33</td><td>화면</td><td>오늘 (한 바퀴)</td><td><code>gorae-ware.html:395</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-home-1.jpg">f-home-1</a> <a href="guide/img/f-home-2.jpg">f-home-2</a> <a href="guide/img/f-home-3.jpg">f-home-3</a></td><td></td></tr><tr><td>34</td><td>화면</td><td>경영 현황</td><td><code>gorae-ware.html:2880</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-ceo-1.jpg">f-ceo-1</a> <a href="guide/img/f-ceo-2.jpg">f-ceo-2</a> <a href="guide/img/f-ceo-3.jpg">f-ceo-3</a></td><td></td></tr><tr><td>35</td><td>화면</td><td>자료 채우기</td><td><code>gorae-ware.html:1401</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-data-1.jpg">f-data-1</a> <a href="guide/img/f-data-2.jpg">f-data-2</a> <a href="guide/img/f-data-3.jpg">f-data-3</a></td><td></td></tr><tr><td>36</td><td>화면</td><td>상품 목록</td><td><code>gorae-ware.html:452</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-catalog-1.jpg">f-catalog-1</a> <a href="guide/img/f-catalog-2.jpg">f-catalog-2</a> <a href="guide/img/f-catalog-3.jpg">f-catalog-3</a></td><td></td></tr><tr><td>37</td><td>화면</td><td>전국 재고</td><td><code>gorae-ware.html:503</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-stock-1.jpg">f-stock-1</a> <a href="guide/img/f-stock-2.jpg">f-stock-2</a> <a href="guide/img/f-stock-3.jpg">f-stock-3</a></td><td></td></tr><tr><td>38</td><td>화면</td><td>점주 발주</td><td><code>gorae-ware.html:2364</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/f-orders-1.jpg">f-orders-1</a> <a href="guide/img/f-orders-2.jpg">f-orders-2</a> <a href="guide/img/f-orders-3.jpg">f-orders-3</a></td><td><div class="why">출고를 누르면 본사 창고 재고가 실제로 빠지고 매장 재고에 들어가요. 발주서 작성 화면까지만 확인했어요.</div></td></tr><tr><td>39</td><td>화면</td><td>POS 판매 파일</td><td><code>gorae-ware.html:2402</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-posup-1.jpg">f-posup-1</a> <a href="guide/img/f-posup-2.jpg">f-posup-2</a> <a href="guide/img/f-posup-3.jpg">f-posup-3</a></td><td></td></tr><tr><td>40</td><td>화면</td><td>실사 일치율</td><td><code>gorae-ware.html:2433</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-counts-1.jpg">f-counts-1</a> <a href="guide/img/f-counts-2.jpg">f-counts-2</a> <a href="guide/img/f-counts-3.jpg">f-counts-3</a></td><td></td></tr><tr><td>41</td><td>화면</td><td>수입사별 상품</td><td><code>gorae-ware.html:1806</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-sup-1.jpg">f-sup-1</a> <a href="guide/img/f-sup-2.jpg">f-sup-2</a> <a href="guide/img/f-sup-3.jpg">f-sup-3</a></td><td></td></tr><tr><td>42</td><td>화면</td><td>발주·주문 모으기</td><td><code>gorae-ware.html:1069</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-collect-0.jpg">f-collect-0</a> <a href="guide/img/f-collect-1.jpg">f-collect-1</a> <a href="guide/img/f-collect-2.jpg">f-collect-2</a> <a href="guide/img/f-collect-3.jpg">f-collect-3</a> <a href="guide/img/f-collect-3b.jpg">f-collect-3b</a> <a href="guide/img/f-collect-4.jpg">f-collect-4</a> <a href="guide/img/f-collect-5.jpg">f-collect-5</a> <a href="guide/img/f-collect-6.jpg">f-collect-6</a> <a href="guide/img/f-collect-7.jpg">f-collect-7</a> <a href="guide/img/f-collect-8.jpg">f-collect-8</a></td><td>gw_log #6306, #6307, #6308</td></tr><tr><td>43</td><td>화면</td><td>매출</td><td><code>gorae-ware.html:384</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-sales-1.jpg">f-sales-1</a> <a href="guide/img/f-sales-2.jpg">f-sales-2</a> <a href="guide/img/f-sales-3.jpg">f-sales-3</a></td><td></td></tr><tr><td>44</td><td>화면</td><td>인기 상품·행사 추천</td><td><code>gorae-ware.html:1710</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-trend-1.jpg">f-trend-1</a> <a href="guide/img/f-trend-2.jpg">f-trend-2</a> <a href="guide/img/f-trend-3.jpg">f-trend-3</a></td><td></td></tr><tr><td>45</td><td>화면</td><td>정산</td><td><code>gorae-ware.html:384</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-settle-1.jpg">f-settle-1</a> <a href="guide/img/f-settle-2.jpg">f-settle-2</a> <a href="guide/img/f-settle-3.jpg">f-settle-3</a></td><td></td></tr><tr><td>46</td><td>화면</td><td>로열티 청구</td><td><code>gorae-ware.html:665</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/f-billing-1.jpg">f-billing-1</a> <a href="guide/img/f-billing-2.jpg">f-billing-2</a> <a href="guide/img/f-billing-3.jpg">f-billing-3</a></td><td><div class="why">&quot;청구&quot;를 누르면 점주 창구로 청구가 나가요(돈 관련 외부 발송). 장부 화면까지만 확인했어요.</div></td></tr><tr><td>47</td><td>화면</td><td>광선비</td><td><code>gorae-ware.html:711</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/f-adfund-1.jpg">f-adfund-1</a> <a href="guide/img/f-adfund-2.jpg">f-adfund-2</a> <a href="guide/img/f-adfund-3.jpg">f-adfund-3</a></td><td><div class="why">&quot;확정&quot;은 정산 공제 금액을 실제로 바꿔요. 금액 화면까지만 확인했어요.</div></td></tr><tr><td>48</td><td>화면</td><td>쇼카드</td><td><code>gorae-ware.html:834</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-showcard-1.jpg">f-showcard-1</a> <a href="guide/img/f-showcard-2.jpg">f-showcard-2</a> <a href="guide/img/f-showcard-3.jpg">f-showcard-3</a> <a href="guide/img/f-showcard-4.jpg">f-showcard-4</a> <a href="guide/img/f-showcard-5.jpg">f-showcard-5</a> <a href="guide/img/f-showcard-6.jpg">f-showcard-6</a></td><td>gw_log #6310</td></tr><tr><td>49</td><td>화면</td><td>홍보엔진</td><td><code>gorae-ware.html:887</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-promo-1.jpg">f-promo-1</a> <a href="guide/img/f-promo-2.jpg">f-promo-2</a> <a href="guide/img/f-promo-2b.jpg">f-promo-2b</a> <a href="guide/img/f-promo-3.jpg">f-promo-3</a> <a href="guide/img/f-promo-3b.jpg">f-promo-3b</a> <a href="guide/img/f-promo-4.jpg">f-promo-4</a> <a href="guide/img/f-promo-5.jpg">f-promo-5</a> <a href="guide/img/f-promo-6.jpg">f-promo-6</a></td><td></td></tr><tr><td>50</td><td>화면</td><td>누가 무엇을</td><td><code>gorae-ware.html:1243</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-team-1.jpg">f-team-1</a> <a href="guide/img/f-team-2.jpg">f-team-2</a> <a href="guide/img/f-team-3.jpg">f-team-3</a></td><td></td></tr><tr><td>51</td><td>화면</td><td>업무 요청</td><td><code>gorae-ware.html:1534</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/f-req-1.jpg">f-req-1</a> <a href="guide/img/f-req-2.jpg">f-req-2</a> <a href="guide/img/f-req-3.jpg">f-req-3</a></td><td>gw_log #6311<div class="why">받는 사람 목록에서 나 자신은 빠져 있어 실제 직원에게 알림이 가요. 작성 화면까지만 확인했어요.</div></td></tr><tr><td>52</td><td>화면</td><td>요청 처리 기록</td><td><code>gorae-ware.html:2101</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-history-1.jpg">f-history-1</a> <a href="guide/img/f-history-2.jpg">f-history-2</a> <a href="guide/img/f-history-3.jpg">f-history-3</a></td><td></td></tr><tr><td>53</td><td>화면</td><td>할 일 보드</td><td><code>gorae-ware.html:1262</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/task-1.jpg">task-1</a> <a href="guide/img/task-2.jpg">task-2</a> <a href="guide/img/task-3.jpg">task-3</a></td><td></td></tr><tr><td>54</td><td>화면</td><td>AI 개발 현황</td><td><code>gorae-ware.html:1771</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-ai-1.jpg">f-ai-1</a> <a href="guide/img/f-ai-2.jpg">f-ai-2</a> <a href="guide/img/f-ai-3.jpg">f-ai-3</a></td><td></td></tr><tr><td>55</td><td>화면</td><td>막힘 보드</td><td><code>gorae-ware.html:3076</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-blocks-1.jpg">f-blocks-1</a> <a href="guide/img/f-blocks-2.jpg">f-blocks-2</a> <a href="guide/img/f-blocks-3.jpg">f-blocks-3</a></td><td>gw_log #6312</td></tr><tr><td>56</td><td>화면</td><td>메신저</td><td><code>gorae-ware.html:1147</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-chat-1.jpg">f-chat-1</a> <a href="guide/img/f-chat-2.jpg">f-chat-2</a> <a href="guide/img/f-chat-3.jpg">f-chat-3</a> <a href="guide/img/f-chat-3a.jpg">f-chat-3a</a></td><td>gw_log #6313, gw_messages #146</td></tr><tr><td>57</td><td>화면</td><td>공지</td><td><code>gorae-ware.html:1197</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/f-notices-1.jpg">f-notices-1</a> <a href="guide/img/f-notices-2.jpg">f-notices-2</a></td><td><div class="why">&quot;올리기&quot;를 누르면 전 직원에게 공지가 게시돼요. 작성 화면까지만 확인했어요.</div></td></tr><tr><td>58</td><td>화면</td><td>성과</td><td><code>gorae-ware.html:1464</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-kpi-1.jpg">f-kpi-1</a> <a href="guide/img/f-kpi-2.jpg">f-kpi-2</a> <a href="guide/img/f-kpi-3.jpg">f-kpi-3</a></td><td></td></tr><tr><td>59</td><td>화면</td><td>고주에 의견</td><td><code>gorae-ware.html:1575</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-fb-1.jpg">f-fb-1</a> <a href="guide/img/f-fb-2.jpg">f-fb-2</a> <a href="guide/img/f-fb-3.jpg">f-fb-3</a></td><td></td></tr><tr><td>60</td><td>화면</td><td>알림 설정</td><td><code>gorae-ware.html:1944</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-notify-1.jpg">f-notify-1</a> <a href="guide/img/f-notify-2.jpg">f-notify-2</a> <a href="guide/img/f-notify-3.jpg">f-notify-3</a></td><td>gw_log #6317</td></tr><tr><td>61</td><td>화면</td><td>개발 예정 기능</td><td><code>gorae-ware.html:481</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-planned-1.jpg">f-planned-1</a> <a href="guide/img/f-planned-2.jpg">f-planned-2</a> <a href="guide/img/f-planned-3.jpg">f-planned-3</a></td><td></td></tr><tr><td>62</td><td>화면</td><td>거래처 창구</td><td><code>gorae-ware.html:1300</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-partners-1.jpg">f-partners-1</a> <a href="guide/img/f-partners-2.jpg">f-partners-2</a> <a href="guide/img/f-partners-3.jpg">f-partners-3</a></td><td></td></tr><tr><td>63</td><td>화면</td><td>고래 자료함</td><td><code>gorae-ware.html:2205</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-kb-1.jpg">f-kb-1</a> <a href="guide/img/f-kb-2.jpg">f-kb-2</a> <a href="guide/img/f-kb-3.jpg">f-kb-3</a></td><td></td></tr><tr><td>64</td><td>화면</td><td>고래 사진함</td><td><code>gorae-ware.html:764</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-photos-1.jpg">f-photos-1</a> <a href="guide/img/f-photos-2.jpg">f-photos-2</a> <a href="guide/img/f-photos-3.jpg">f-photos-3</a></td><td></td></tr><tr><td>65</td><td>화면</td><td>가맹점</td><td><code>gorae-ware.html:1970</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-stores-1.jpg">f-stores-1</a> <a href="guide/img/f-stores-2.jpg">f-stores-2</a> <a href="guide/img/f-stores-3.jpg">f-stores-3</a></td><td></td></tr><tr><td>66</td><td>화면</td><td>가맹점 위치</td><td><code>gorae-ware.html:2533</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-storemap-1.jpg">f-storemap-1</a> <a href="guide/img/f-storemap-2.jpg">f-storemap-2</a> <a href="guide/img/f-storemap-3.jpg">f-storemap-3</a></td><td></td></tr><tr><td>67</td><td>화면</td><td>매장 지도·날씨</td><td><code>gorae-ware.html:2457</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-map-1.jpg">f-map-1</a> <a href="guide/img/f-map-2.jpg">f-map-2</a> <a href="guide/img/f-map-3.jpg">f-map-3</a></td><td></td></tr><tr><td>68</td><td>화면</td><td>가맹 문의</td><td><code>gorae-ware.html:2565</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-leads-1.jpg">f-leads-1</a> <a href="guide/img/f-leads-2.jpg">f-leads-2</a> <a href="guide/img/f-leads-3.jpg">f-leads-3</a> <a href="guide/img/f-leads-4.jpg">f-leads-4</a> <a href="guide/img/f-leads-5.jpg">f-leads-5</a></td><td>gw_lead_log #120, #121</td></tr><tr><td>69</td><td>화면</td><td>홍보 전후 비교</td><td><code>gorae-ware.html:2584</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-promofx-1.jpg">f-promofx-1</a> <a href="guide/img/f-promofx-2.jpg">f-promofx-2</a> <a href="guide/img/f-promofx-3.jpg">f-promofx-3</a></td><td></td></tr><tr><td>70</td><td>화면</td><td>온라인 언급</td><td><code>gorae-ware.html:2606</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-buzz-1.jpg">f-buzz-1</a> <a href="guide/img/f-buzz-2.jpg">f-buzz-2</a> <a href="guide/img/f-buzz-3.jpg">f-buzz-3</a></td><td></td></tr><tr><td>71</td><td>화면</td><td>픽업 예약</td><td><code>gorae-ware.html:2592</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/f-pickups-1.jpg">f-pickups-1</a> <a href="guide/img/f-pickups-2.jpg">f-pickups-2</a></td><td></td></tr><tr><td>72</td><td>화면</td><td>점주 설문</td><td><code>gorae-ware.html:2129</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-survey-1.jpg">f-survey-1</a> <a href="guide/img/f-survey-2.jpg">f-survey-2</a> <a href="guide/img/f-survey-3.jpg">f-survey-3</a></td><td></td></tr><tr><td>73</td><td>화면</td><td>오픈 지원</td><td><code>gorae-ware.html:2988</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-opening-1.jpg">f-opening-1</a> <a href="guide/img/f-opening-2.jpg">f-opening-2</a> <a href="guide/img/f-opening-3.jpg">f-opening-3</a> <a href="guide/img/f-opening-4.jpg">f-opening-4</a> <a href="guide/img/f-opening-5.jpg">f-opening-5</a> <a href="guide/img/f-opening-6.jpg">f-opening-6</a> <a href="guide/img/f-opening-7.jpg">f-opening-7</a></td><td>gw_log #6321, whale_helper.invites [안내서 예시] 수원점</td></tr><tr><td>74</td><td>화면</td><td>월별 정산 명세</td><td><code>gorae-ware.html:2975</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-oct-1.jpg">f-oct-1</a> <a href="guide/img/f-oct-2.jpg">f-oct-2</a> <a href="guide/img/f-oct-3.jpg">f-oct-3</a></td><td></td></tr><tr><td>75</td><td>화면</td><td>매출 인사이트</td><td><code>gorae-ware.html:384</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-insight-1.jpg">f-insight-1</a> <a href="guide/img/f-insight-2.jpg">f-insight-2</a> <a href="guide/img/f-insight-3.jpg">f-insight-3</a></td><td></td></tr><tr><td>76</td><td>화면</td><td>자료실</td><td><code>gorae-ware.html:1996</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-library-1.jpg">f-library-1</a> <a href="guide/img/f-library-2.jpg">f-library-2</a></td><td></td></tr><tr><td>77</td><td>화면</td><td>자료 지도</td><td><code>gorae-ware.html:2170</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/f-datamap-1.jpg">f-datamap-1</a> <a href="guide/img/f-datamap-2.jpg">f-datamap-2</a> <a href="guide/img/f-datamap-3.jpg">f-datamap-3</a></td><td></td></tr><tr><td>78</td><td>화면</td><td>처음 쓰는 분</td><td><code>gorae-ware.html:2002</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/f-guide-1.jpg">f-guide-1</a> <a href="guide/img/f-guide-2.jpg">f-guide-2</a></td><td></td></tr><tr><td>79</td><td>고래 카드</td><td>품절 요청</td><td><code>gojue.html (#/agent/manage, data-n=card_soldout)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-0-1.jpg">k-0-1</a> <a href="guide/img/k-0-2.jpg">k-0-2</a></td><td>gw_log #6328</td></tr><tr><td>80</td><td>고래 카드</td><td>가격 변경 요청</td><td><code>gojue.html (#/agent/manage, data-n=card_price)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-1-1.jpg">k-1-1</a> <a href="guide/img/k-1-2.jpg">k-1-2</a></td><td>gw_log #6329</td></tr><tr><td>81</td><td>고래 카드</td><td>입출금 요청 (요청 카드)</td><td><code>gojue.html (#/agent/manage, data-n=card_money)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-2-1.jpg">k-2-1</a> <a href="guide/img/k-2-2.jpg">k-2-2</a></td><td>gw_log #6330</td></tr><tr><td>82</td><td>고래 카드</td><td>주문 모으기 요청</td><td><code>gojue.html (#/agent/manage, data-n=card_collect)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-3-1.jpg">k-3-1</a> <a href="guide/img/k-3-2.jpg">k-3-2</a></td><td>gw_log #6331</td></tr><tr><td>83</td><td>고래 카드</td><td>긴급 요청</td><td><code>gojue.html (#/agent/manage, data-n=card_urgent)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/k-4-1.jpg">k-4-1</a></td><td><div class="why">누르면 고주에 맨 위에 긴급으로 고정되고 알림이 가서 실제 직원들 화면에 보여요.</div></td></tr><tr><td>84</td><td>고래 카드</td><td>할 일 요청</td><td><code>gojue.html (#/agent/manage, data-n=card_task)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-5-1.jpg">k-5-1</a> <a href="guide/img/k-5-2.jpg">k-5-2</a></td><td>gw_log #6332</td></tr><tr><td>85</td><td>고래 카드</td><td>공지 올리기</td><td><code>gojue.html (#/agent/manage, data-n=notice)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/k-6-1.jpg">k-6-1</a></td><td><div class="why">누르면 전 직원에게 공지가 게시돼요.</div></td></tr><tr><td>86</td><td>고래 카드</td><td>게시판 글</td><td><code>gojue.html (#/agent/manage, data-n=post)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-7-1.jpg">k-7-1</a> <a href="guide/img/k-7-2.jpg">k-7-2</a></td><td>gw_messages #148, #149</td></tr><tr><td>87</td><td>고래 카드</td><td>할 일 끝내기</td><td><code>gojue.html (#/agent/manage, data-n=done)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-8-1.jpg">k-8-1</a> <a href="guide/img/k-8-2.jpg">k-8-2</a></td><td>gw_log #6333, #6334</td></tr><tr><td>88</td><td>고래 카드</td><td>끝난 일 다시 열기</td><td><code>gojue.html (#/agent/manage, data-n=reopen)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-9-1.jpg">k-9-1</a> <a href="guide/img/k-9-2.jpg">k-9-2</a></td><td>gw_log #6335</td></tr><tr><td>89</td><td>고래 카드</td><td>담당 바꾸기</td><td><code>gojue.html (#/agent/manage, data-n=reassign)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-10-1.jpg">k-10-1</a> <a href="guide/img/k-10-2.jpg">k-10-2</a></td><td>gw_log #6336</td></tr><tr><td>90</td><td>고래 카드</td><td>기한 바꾸기</td><td><code>gojue.html (#/agent/manage, data-n=due)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-11-1.jpg">k-11-1</a> <a href="guide/img/k-11-2.jpg">k-11-2</a></td><td></td></tr><tr><td>91</td><td>고래 카드</td><td>주문 모으기 시작</td><td><code>gojue.html (#/agent/manage, data-n=collect_new)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-12-1.jpg">k-12-1</a> <a href="guide/img/k-12-2.jpg">k-12-2</a></td><td>gw_log #6337</td></tr><tr><td>92</td><td>고래 카드</td><td>모으기 마감</td><td><code>gojue.html (#/agent/manage, data-n=collect_close)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-13-1.jpg">k-13-1</a> <a href="guide/img/k-13-2.jpg">k-13-2</a></td><td>gw_log #6338, #6339</td></tr><tr><td>93</td><td>고래 카드</td><td>주문 모으기 단계 바꾸기</td><td><code>gojue.html (#/agent/manage, data-n=collect_stage)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-14-1.jpg">k-14-1</a> <a href="guide/img/k-14-2.jpg">k-14-2</a></td><td>gw_log #6340</td></tr><tr><td>94</td><td>고래 카드</td><td>도움 요청</td><td><code>gojue.html (#/agent/manage, data-n=help)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-15-1.jpg">k-15-1</a> <a href="guide/img/k-15-2.jpg">k-15-2</a></td><td>gw_log #6341</td></tr><tr><td>95</td><td>고래 카드</td><td>반복 할 일</td><td><code>gojue.html (#/agent/manage, data-n=routine_add)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-16-1.jpg">k-16-1</a> <a href="guide/img/k-16-2.jpg">k-16-2</a></td><td>gw_log #6342</td></tr><tr><td>96</td><td>고래 카드</td><td>반복 그만하기</td><td><code>gojue.html (#/agent/manage, data-n=routine_stop)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-17-1.jpg">k-17-1</a> <a href="guide/img/k-17-2.jpg">k-17-2</a></td><td>gw_log #6343</td></tr><tr><td>97</td><td>고래 카드</td><td>연락처 넣기</td><td><code>gojue.html (#/agent/manage, data-n=contact_add)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-18-1.jpg">k-18-1</a> <a href="guide/img/k-18-2.jpg">k-18-2</a></td><td>gw_log #6344</td></tr><tr><td>98</td><td>고래 카드</td><td>일 맡기기</td><td><code>gojue.html (#/agent/manage, data-n=request)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/k-19-1.jpg">k-19-1</a> <a href="guide/img/k-19-2.jpg">k-19-2</a></td><td><div class="why">나 자신에게는 막혀 있고, 다른 직원을 고르면 실제 직원에게 알림이 가서 누르지 않았어요.</div></td></tr><tr><td>99</td><td>고래 카드</td><td>담당자에게 질문</td><td><code>gojue.html (#/agent/manage, data-n=ask)</code></td><td><span class="badge danger">실행했지만 오류</span></td><td><a href="guide/img/k-20-1.jpg">k-20-1</a> <a href="guide/img/k-20-2.jpg">k-20-2</a></td><td><div class="why">다른 직원에게 보내는 것은 실제 알림이 가서 시험하지 않았어요.</div></td></tr><tr><td>100</td><td>고래 카드</td><td>사람에게 넘기기</td><td><code>gojue.html (#/agent/manage, data-n=handoff)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-21-1.jpg">k-21-1</a> <a href="guide/img/k-21-2.jpg">k-21-2</a></td><td>gw_log #6346</td></tr><tr><td>101</td><td>고래 카드</td><td>고래 노트 저장</td><td><code>gojue.html (#/agent/manage, data-n=note)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-22-1.jpg">k-22-1</a> <a href="guide/img/k-22-2.jpg">k-22-2</a></td><td>gw_log #6345, #6348</td></tr><tr><td>102</td><td>고래 카드</td><td>할 일 넣기</td><td><code>gojue.html (#/agent/manage, data-n=todo)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-23-1.jpg">k-23-1</a> <a href="guide/img/k-23-2.jpg">k-23-2</a></td><td>gw_log #6347</td></tr><tr><td>103</td><td>고래 카드</td><td>할 일에 메모 남기기</td><td><code>gojue.html (#/agent/manage, data-n=memo)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-24-1.jpg">k-24-1</a> <a href="guide/img/k-24-2.jpg">k-24-2</a></td><td>gw_log #6349</td></tr><tr><td>104</td><td>고래 카드</td><td>품절 걸기·풀기 요청</td><td><code>gojue.html (#/agent/manage, data-n=soldout)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-25-1.jpg">k-25-1</a> <a href="guide/img/k-25-2.jpg">k-25-2</a></td><td>gw_log #6350</td></tr><tr><td>105</td><td>고래 카드</td><td>가격 변경 요청 (에이전트용)</td><td><code>gojue.html (#/agent/manage, data-n=price)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-26-1.jpg">k-26-1</a> <a href="guide/img/k-26-2.jpg">k-26-2</a></td><td>gw_log #6356, #6358</td></tr><tr><td>106</td><td>고래 카드</td><td>입출금 요청 (에이전트용)</td><td><code>gojue.html (#/agent/manage, data-n=pay)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-27-1.jpg">k-27-1</a> <a href="guide/img/k-27-2.jpg">k-27-2</a></td><td>gw_log #6357</td></tr><tr><td>107</td><td>고래 카드</td><td>긴급 알리기</td><td><code>gojue.html (#/agent/manage, data-n=urgent)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/k-28-1.jpg">k-28-1</a></td><td><div class="why">누르면 긴급으로 고정되고 실제 알림이 가요.</div></td></tr><tr><td>108</td><td>고래 카드</td><td>화면 열어 두기</td><td><code>gojue.html (#/agent/manage, data-n=open)</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td><a href="guide/img/k-29-1.jpg">k-29-1</a></td><td></td></tr><tr><td>109</td><td>고래 카드</td><td>거래처 창구 답장</td><td><code>gojue.html (#/agent/manage, data-n=partner_reply)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-30-1.jpg">k-30-1</a> <a href="guide/img/k-30-2.jpg">k-30-2</a></td><td>gw_log #6351</td></tr><tr><td>110</td><td>고래 카드</td><td>일정 넣기</td><td><code>gojue.html (#/agent/manage, data-n=cal_add)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-31-1.jpg">k-31-1</a> <a href="guide/img/k-31-2.jpg">k-31-2</a></td><td>gw_log #6352</td></tr><tr><td>111</td><td>고래 카드</td><td>고주에 의견 올리기</td><td><code>gojue.html (#/agent/manage, data-n=feedback)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-32-1.jpg">k-32-1</a> <a href="guide/img/k-32-2.jpg">k-32-2</a></td><td>gw_log #6353, #6354</td></tr><tr><td>112</td><td>고래 카드</td><td>점주 질문에 답 올리기</td><td><code>gojue.html (#/agent/manage, data-n=qna_answer)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/k-33-1.jpg">k-33-1</a></td><td><div class="why">시험 점주 질문이 없고, 실제 점주 질문에 답하면 점주에게 보여요.</div></td></tr><tr><td>113</td><td>고래 카드</td><td>가맹 문의 단계 바꾸기</td><td><code>gojue.html (#/agent/manage, data-n=lead_stage)</code></td><td><span class="badge ok">실제 실행</span></td><td><a href="guide/img/k-34-1.jpg">k-34-1</a> <a href="guide/img/k-34-2.jpg">k-34-2</a></td><td>gw_lead_log #122</td></tr><tr><td>114</td><td>고래 카드</td><td>픽업 예약 단계 바꾸기</td><td><code>gojue.html (#/agent/manage, data-n=pickup_step)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td><a href="guide/img/k-35-1.jpg">k-35-1</a></td><td><div class="why">픽업 예약이 0건이라 바꿀 대상이 없어요. 시험 예약을 만들려면 손님용 매장 찾기 페이지에서 실제 매장에 예약을 넣어야 해서 하지 않았어요.</div></td></tr><tr><td>115</td><td>서버 함수</td><td>gw-gorae-flow</td><td><code>gojue.html:1623</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 6</td></tr><tr><td>116</td><td>서버 함수</td><td>gw-gorae2</td><td><code>gojue.html:920</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 261, 401 × 4, 546 × 3</td></tr><tr><td>117</td><td>서버 함수</td><td>gw-gorae</td><td><code>gorae-ware.html (홍보 문구)</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 2</td></tr><tr><td>118</td><td>서버 함수</td><td>gw-mcp</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 90, 202 × 39, 503 × 2, 546 × 1</td></tr><tr><td>119</td><td>서버 함수</td><td>gw-sign</td><td><code>gojue.html:2345</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 28</td></tr><tr><td>120</td><td>서버 함수</td><td>gw-users</td><td><code>gojue.html:2136</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 2</td></tr><tr><td>121</td><td>서버 함수</td><td>gw-daum-search</td><td><code>gorae-ware.html:2605</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 15</td></tr><tr><td>122</td><td>서버 함수</td><td>gw-public-data</td><td><code>gorae-ware.html:2451</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 43</td></tr><tr><td>123</td><td>서버 함수</td><td>gw-notify</td><td><code>gorae-ware.html:1944 (알림 설정)</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 3</td></tr><tr><td>124</td><td>서버 함수</td><td>gw-video</td><td><code>gorae-ware.html:1017</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>200 × 6</td></tr><tr><td>125</td><td>서버 함수</td><td>event-export</td><td><code>collect.html (본사 현황 #hq= 열쇠 화면)</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td>—</td><td>오늘 호출 없음<div class="why">본사 열쇠가 붙은 옛 현황 주소에서만 불러요. 지금 고주에 주문 모으기 화면의 &quot;엑셀로 받기&quot;는 브라우저에서 바로 파일을 만들고, 이것은 실행해서 &quot;[안내서 예시] 하이볼 신제품 수량 취합_2026-12-17.xlsx&quot;(20KB)를 받았어요(f-collect-8).</div></td></tr><tr><td>126</td><td>서버 함수</td><td>gw-tts</td><td><code>gorae-ware.html:974</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>실행 결과: &quot;목소리 6.01초를 준비했어요&quot; (f-promo-6)</td></tr><tr><td>127</td><td>서버 함수</td><td>gw-geo-fill</td><td><code>gorae-ware.html:2466</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td>—</td><td>오늘 호출 없음<div class="why">누르면 실제 매장 주소·좌표가 바뀌어요.</div></td></tr><tr><td>128</td><td>서버 함수</td><td>whale-oct26-reader</td><td><code>settlement-2026-10-hq.html</code></td><td><span class="badge info">보기 화면 (조회만)</span></td><td>—</td><td>기본 주소로 열면 &quot;발급받은 전체 주소로 열어 주세요&quot;가 떠요(fn-oct26-1). 지금 정산은 월별 정산 명세 화면이 대신해요.</td></tr><tr><td>129</td><td>서버 함수</td><td>gw-staff</td><td><code>화면 코드에서 부르는 곳 없음</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td>—</td><td>오늘 호출 없음<div class="why">whale-event 저장소의 어떤 화면도 이 함수를 부르지 않아요(grep 0건). 쓰지 않는 함수로 보여요.</div></td></tr><tr><td>130</td><td>바깥 에이전트 도구</td><td>gw_my_work</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>담당 일 1건(11874), 새 도움 요청 1건, 고래 AI 답 실패 1건(Claude 크레딧 부족)</td></tr><tr><td>131</td><td>바깥 에이전트 도구</td><td>gw_brief</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>직원 6명, 모으는 중 5개, 최근 공지 1개를 돌려줌</td></tr><tr><td>132</td><td>바깥 에이전트 도구</td><td>gw_data</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>what=stores → 영업 중 가맹점 63곳</td></tr><tr><td>133</td><td>바깥 에이전트 도구</td><td>gw_task_new</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>할 일 #21535 [안내서 예시] 바깥 에이전트 할 일 시험</td></tr><tr><td>134</td><td>바깥 에이전트 도구</td><td>gw_task_start</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>#21535 진행 중</td></tr><tr><td>135</td><td>바깥 에이전트 도구</td><td>gw_task_note</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>#21535 메모</td></tr><tr><td>136</td><td>바깥 에이전트 도구</td><td>gw_task_done</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>#21535 끝남</td></tr><tr><td>137</td><td>바깥 에이전트 도구</td><td>gw_task_take</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td>—</td><td><div class="why">지금 담당 없는 일이 0건이라 맡을 대상이 없어요.</div></td></tr><tr><td>138</td><td>바깥 에이전트 도구</td><td>gw_card_task</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>제안 #9 (대기, 누르지 않음)</td></tr><tr><td>139</td><td>바깥 에이전트 도구</td><td>gw_promo</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>제안 #10 (대기, 누르지 않음)</td></tr><tr><td>140</td><td>바깥 에이전트 도구</td><td>gw_proposal_status</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>제안 #9·#10 대기 확인</td></tr><tr><td>141</td><td>바깥 에이전트 도구</td><td>gw_learn</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge ok">실제 실행</span></td><td>—</td><td>AI 메모 #29</td></tr><tr><td>142</td><td>바깥 에이전트 도구</td><td>gw_say</td><td><code>harness/gw-mcp/index.js</code></td><td><span class="badge warn">누르면 실행됨 (실행 안 함)</span></td><td>—</td><td><div class="why">시험 방을 고를 수 없고 전 직원이 보는 방에만 올라가서 누르지 않았어요.</div></td></tr></table></div>
+<h2 id="stops">실행하지 않은 것 (17개)</h2>
+<p class="lead">아래는 누르면 실제로 돈이 움직이거나, 실제 점주·거래처·전 직원에게 나가거나, 권한·매장 정보가 바뀌어서 누르지 않았어요. 실행해 볼지는 정해 주세요.</p>
+<div class="tw"><table><tr><th>종류</th><th>이름</th><th>왜 안 눌렀나</th></tr><tr><td>화면</td><td>직원 계정</td><td>권한 변경이라 화면까지만 확인했어요. &quot;추가&quot;를 누르면 실제 로그인 아이디가 생깁니다.</td></tr><tr><td>화면</td><td>점주 발주</td><td>출고를 누르면 본사 창고 재고가 실제로 빠지고 매장 재고에 들어가요. 발주서 작성 화면까지만 확인했어요.</td></tr><tr><td>화면</td><td>로열티 청구</td><td>&quot;청구&quot;를 누르면 점주 창구로 청구가 나가요(돈 관련 외부 발송). 장부 화면까지만 확인했어요.</td></tr><tr><td>화면</td><td>광선비</td><td>&quot;확정&quot;은 정산 공제 금액을 실제로 바꿔요. 금액 화면까지만 확인했어요.</td></tr><tr><td>화면</td><td>업무 요청</td><td>받는 사람 목록에서 나 자신은 빠져 있어 실제 직원에게 알림이 가요. 작성 화면까지만 확인했어요.</td></tr><tr><td>화면</td><td>공지</td><td>&quot;올리기&quot;를 누르면 전 직원에게 공지가 게시돼요. 작성 화면까지만 확인했어요.</td></tr><tr><td>고래 카드</td><td>긴급 요청</td><td>누르면 고주에 맨 위에 긴급으로 고정되고 알림이 가서 실제 직원들 화면에 보여요.</td></tr><tr><td>고래 카드</td><td>공지 올리기</td><td>누르면 전 직원에게 공지가 게시돼요.</td></tr><tr><td>고래 카드</td><td>일 맡기기</td><td>나 자신에게는 막혀 있고, 다른 직원을 고르면 실제 직원에게 알림이 가서 누르지 않았어요.</td></tr><tr><td>고래 카드</td><td>긴급 알리기</td><td>누르면 긴급으로 고정되고 실제 알림이 가요.</td></tr><tr><td>고래 카드</td><td>점주 질문에 답 올리기</td><td>시험 점주 질문이 없고, 실제 점주 질문에 답하면 점주에게 보여요.</td></tr><tr><td>고래 카드</td><td>픽업 예약 단계 바꾸기</td><td>픽업 예약이 0건이라 바꿀 대상이 없어요. 시험 예약을 만들려면 손님용 매장 찾기 페이지에서 실제 매장에 예약을 넣어야 해서 하지 않았어요.</td></tr><tr><td>서버 함수</td><td>event-export</td><td>본사 열쇠가 붙은 옛 현황 주소에서만 불러요. 지금 고주에 주문 모으기 화면의 &quot;엑셀로 받기&quot;는 브라우저에서 바로 파일을 만들고, 이것은 실행해서 &quot;[안내서 예시] 하이볼 신제품 수량 취합_2026-12-17.xlsx&quot;(20KB)를 받았어요(f-collect-8).</td></tr><tr><td>서버 함수</td><td>gw-geo-fill</td><td>누르면 실제 매장 주소·좌표가 바뀌어요.</td></tr><tr><td>서버 함수</td><td>gw-staff</td><td>whale-event 저장소의 어떤 화면도 이 함수를 부르지 않아요(grep 0건). 쓰지 않는 함수로 보여요.</td></tr><tr><td>바깥 에이전트 도구</td><td>gw_task_take</td><td>지금 담당 없는 일이 0건이라 맡을 대상이 없어요.</td></tr><tr><td>바깥 에이전트 도구</td><td>gw_say</td><td>시험 방을 고를 수 없고 전 직원이 보는 방에만 올라가서 누르지 않았어요.</td></tr></table></div>
+<h2 id="finds">실행하면서 발견한 문제</h2>
+<ul class="find"><li><b>서버 과부하(2026-12-17 11:22~11:40)</b>: 고주에 서버(PostgREST)가 504 시간 초과를 분당 최대 186건 냈고, 그동안 화면이 빈칸으로 나왔어요. 이 안내서 촬영용 자동 브라우저가 같은 시간 가장 많은 요청(약 40%)을 보냈어요. 바깥 에이전트 문(gw-mcp)과 고래 에이전트(gw-gorae2)도 130초씩 걸리다 멈췄어요. 사람 몇 명이 동시에 쓰는 정도의 부하에도 버티지 못한다는 뜻이라 서버 크기·연결 수 점검이 필요해요.</li><li><b>Claude AI 크레딧 부족</b>: 고래 답 기록(gw_ai_log)에서 claude-sonnet-5-5 호출이 7일 동안 22번 모두 "credit balance is too low"로 실패했고, 답은 전부 예비 모델(gemini-2.5-flash)이 했어요. 오늘 날씨 홍보 문구·에이전트 실행도 예비 모델이었어요.</li><li><b>품절 요청 카드 단추 글자</b>: 단추가 "품절 undefined"로 보여요(카드 1번).</li><li><b>담당자에게 질문 카드</b>: 받는 사람을 나로 하면 결과 없이 서버 500 오류(gw_chat_save)가 나요(카드 21번).</li><li><b>에이전트 보고와 실제가 달라요</b>: 에이전트가 "할 일을 등록했어요"라고 보고했지만 실제로는 확인 카드만 올라가고 할 일은 생기지 않았어요(같은 보고 아래 "확인 카드를 누르면 반영돼요"라고도 써 있음).</li><li><b>서버가 느릴 때 담당 칸이 빈 채로 저장돼요</b>: 직원 목록을 못 불러오면 요청 카드의 담당 칸이 비고, 그대로 눌러도 막지 않아 담당 없는 할 일이 생겨요(카드 27·28번).</li><li><b>주문 모으기</b>: 만든 직후 자세히 화면이 "주문 모으기를 찾지 못했어요"로 나오고, 점주 응답이 들어와도 새로고침 전에는 바뀌지 않아요.</li><li><b>숫자가 화면마다 달라요</b>: 모으는 중인 주문 모으기 수가 첫 화면 5, 고래 답 4, DB 6. 매장 수가 지도·사진함 63, 가맹점 표 62, 정산 55.</li><li><b>자료 지도</b>: "줄을 누르면 그 화면으로 가요"라고 써 있지만 "가맹 신청" 줄을 눌러도 움직이지 않았어요.</li><li><b>온라인 언급</b>: "고래맥주창고 방이점"으로 찾은 카페 글이 덴마크 여행기 등 관계없는 글이에요.</li><li><b>상품 목록</b>: 매출 자료에는 있는 "발베니"가 상품 목록 찾기에서는 나오지 않아요.</li><li><b>오픈 지원 점주 화면</b>: 1MB가 넘는 사진을 붙이면 제출 단추를 눌러도 아무 안내 없이 제출되지 않아요(1MB 이하 사진은 바로 접수됨).</li><li><b>안내 문구</b>: 처음 쓰는 분 화면에 "로그인 없이 이 주소만 열면 됩니다"라고 써 있지만 실제로는 로그인해야 열려요.</li><li><b>느린 화면</b>: 인기 상품·행사 추천 약 16초, 매출 인사이트 약 14초, 정산 약 13초.</li><li><b>검색</b>: 같은 docx 파일이 4번 나와요. "방이점"처럼 매장 이름만 넣으면 매장 결과 없이 "고래에게 묻기"만 나와요.</li><li><b>할 일 보드</b>: "수락 전" 요청이 완료 칸에 보이고, 같은 일이 두 번 보이는 경우가 있어요.</li><li><b>쓰지 않는 서버 함수</b>: gw-staff는 저장소의 어떤 화면도 부르지 않아요.</li></ul>
+<p class="src">만든 날 2026-12-17 · 시험 계정 김익현 이사 · 시험 자료 이름 "[안내서 예시]" · 촬영 뒤 시험 자료 삭제</p>
+</main></body></html>
