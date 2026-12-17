@@ -2084,17 +2084,29 @@ async function openStore(name){const k=nkey(name),short=String(name).replace('�
   const dr=drawer(short,body(RESP),foot);if(!RESP&&open.length){const R=await respLoad();drBody(dr,body(R),foot)}}
 // 2026-12-17: 사진을 먼저 보여 줌. 예전에는 판매 자료(supLoad, 몇 달 치 POS)를 다 읽은 뒤에야 그렸고, 주문 모으기·수입사 화면에서는
 // 상품 코드 없이 이름만 넘어와 사진을 찾지 않아 회색 칸만 보였다(김익현 이사 화면 사진: 달모어 12년). 사진은 행사 사진 → 상품 코드 → 이름 순서로 찾는다
+// 상품 설명(고래몰 상세 페이지에서 가져온 글·사양·설명 사진). 없으면 없다고 말한다
+const MALLIMG=u=>/^https:\/\/(www\.)?whalebeermall\.com\/(web|file)\//.test(String(u||''))||/^https:\/\/[a-z0-9-]+\.cafe24img\.com\//.test(String(u||''));
+function prodDescH(P){if(!P)return `<p class="pdesc-none" style="margin:0 0 var(--s-5);padding:var(--s-3) var(--s-4);background:var(--bg-subtle);border-radius:var(--r-lg);color:var(--text-secondary)">이 상품의 설명을 아직 찾지 못했어요.</p>`;
+  const sp=P.spec&&typeof P.spec==='object'?Object.entries(P.spec).filter(([k,v])=>v&&!/판매가|할인가|적립|배송|수량|구매|가격|쿠폰|상품명/.test(k)).slice(0,10):[];
+  const di=(Array.isArray(P.dimgs)?P.dimgs:[]).filter(MALLIMG).slice(0,6);
+  return `<section class="pdesc" style="margin-bottom:var(--s-5)"><h3 class="h" style="margin:0 0 var(--s-3)">상품 설명</h3>
+   ${P.summary?`<p style="margin:0 0 var(--s-3);font-weight:600">${esc(P.summary)}</p>`:''}
+   ${P.desc?`<p style="margin:0 0 var(--s-3);white-space:pre-line;line-height:1.6">${esc(P.desc)}</p>`:''}
+   ${sp.length?kv(sp.map(([k,v])=>[k,String(v)])):''}
+   ${di.length?`<div style="display:grid;gap:var(--s-2);margin-top:var(--s-3)">${di.map(u=>`<img loading="lazy" src="${esc(u)}" alt="${esc(P.name||'')} 설명 사진" style="display:block;width:100%;border-radius:var(--r-md)">`).join('')}</div>`:''}
+   <p style="margin:var(--s-3) 0 0;color:var(--text-secondary)"><small>출처: 고래몰 상품 페이지${P.pno?` (상품 번호 ${esc(P.pno)})`:''}</small></p></section>`}
 async function openProd(name,i){i=i||{};const box=`<div id="prodPh" style="margin-bottom:var(--s-5)"><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div></div>`;
   const dr=drawer(name,box+'<div class="skeleton" style="height:120px;border-radius:var(--r-lg)"></div>');
   let pu=PPOK(i.img)?i.img:'';if(!pu&&i.code){await photoLoad();pu=photoUrl(i.code)}
   if(!pu&&window.ProdPhoto){const g=await ProdPhoto.find([name]).catch(()=>({}));pu=(g[name]||{}).url||''}
   const phH=pu?`<img src="${esc(pu)}" alt="${esc(name)}" ${PPA(name,{img:pu})} style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg-subtle);border-radius:var(--r-lg)">`:`<p style="margin:0;padding:var(--s-4);background:var(--bg-subtle);border-radius:var(--r-lg);color:var(--text-secondary)">이 상품의 사진을 아직 찾지 못했어요. 상품 목록에 사진이 올라오면 여기서도 보여요.</p>`;
   {const ph=dr.querySelector('#prodPh');if(ph)ph.innerHTML=phH}
-  const M=await mallLoad();if(!SUP){try{await supLoad()}catch{}}
+  const [M,PI]=await Promise.all([mallLoad(),rpc('gw_prod_info',{p_code:i.code||null,p_name:name}).catch(()=>null)]);if(!SUP){try{await supLoad()}catch{}}
   const k=pkey(name),p=SUP&&SUP.PR.find(x=>x.k===k),f=mallFind(M.I,name),sup=(p&&p.sup)||(f&&f.sup)||'',how=p&&p.how||(f?'고래몰 공급사 (자동)':'');
   const mc=f?f.by.replace(/^브랜드 /,''):mcore(name),sim=M.rows.filter(r=>{const c=mcore(r.name);return c&&(c===mcore(name)||c.startsWith(mc))}).slice(0,8);
   const mons=SUP?[...SUP.MS,SUP.cur]:[];
-  const html=`<div style="margin-bottom:var(--s-5)">${phH}</div>${kv([['상품 코드',i.code],['종류',i.cat?(CATN[i.cat]||i.cat):(p?GL(p.group):'')],['용량',i.ml?fmt(i.ml)+'ml':''],['제조사',i.maker],['판매 단위',(i.skus||[]).map(s=>s.unit+(s.pack>1?'×'+s.pack:'')).join(', ')],['수입사',sup?`<b>${esc(sup)}</b> <small>${esc(how)}</small>`:'아직 정하지 않았어요',1],['POS',p?[...p.src].map(s=>s==='KIWOOM'?'키움':'오케이').join('·'):'']])}
+  const mi=!pu&&PI&&Array.isArray(PI.imgs)?PI.imgs.find(MALLIMG):'',phH2=mi?`<img src="${esc(mi)}" alt="${esc(name)}" style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg-subtle);border-radius:var(--r-lg)">`:phH;
+  const html=`<div style="margin-bottom:var(--s-5)">${phH2}</div>${prodDescH(PI)}${kv([['상품 코드',i.code],['종류',i.cat?(CATN[i.cat]||i.cat):(p?GL(p.group):'')],['용량',i.ml?fmt(i.ml)+'ml':''],['제조사',i.maker],['판매 단위',(i.skus||[]).map(s=>s.unit+(s.pack>1?'×'+s.pack:'')).join(', ')],['수입사',sup?`<b>${esc(sup)}</b> <small>${esc(how)}</small>`:'아직 정하지 않았어요',1],['POS',p?[...p.src].map(s=>s==='KIWOOM'?'키움':'오케이').join('·'):'']])}
    <h3 class="h" style="margin-top:var(--s-6)">월별 판매수량</h3>${p?`<div class="tbl"><table><tbody>${mons.map(m=>`<tr><td>${m.slice(2).replace('-','.')}${m===SUP.cur?' <small>(일부)</small>':''}</td><td class="r"><b>${fmt(mv(p,m,'q'))}</b>개</td><td class="r"><small>${eok(mv(p,m,'v'))}원</small></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--text-secondary)">POS 판매 기록을 찾지 못했어요. POS에 다른 이름으로 등록돼 있을 수 있어요.</p>'}
    ${sim.length?`<h3 class="h" style="margin-top:var(--s-6)">고래몰 등록 상품</h3><div class="rows">${sim.map(r=>`<div class="row" style="padding-left:0"><div class="body"><b style="font-weight:500;white-space:normal" ${PPA(r.name)}>${esc(r.name)}</b><span>${esc(r.code)} · ${esc(r.supplier)}</span></div></div>`).join('')}</div>`:''}`;
   drBody(dr,html,sup?`<a class="btn primary" style="flex:1" href="#/sup/${encodeURIComponent(sup)}">${esc(sup)} 상품 모두 보기</a>`:`<a class="btn secondary" style="flex:1" href="#/sup/${encodeURIComponent('수입사 미지정')}">수입사 정하러 가기</a>`)}

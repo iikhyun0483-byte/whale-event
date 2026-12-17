@@ -127,6 +127,9 @@ async def main3():
                 if '/rest/v1/rpc/event_get' in u:
                     return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'title': '[검수] gw-qa-p', 'period': '', 'deadline': '2026-12-20', 'open': True, 'stores': LIST, 'items': [item]}, ensure_ascii=False))
                 if '/rest/v1/rpc/gw_prod_photos' in u: seen.append('pp'); return await route.fulfill(status=200, content_type='application/json', body='[]')
+                if '/rest/v1/rpc/gw_prod_info' in u:
+                    body = json.dumps({'code': 'WH00366', 'name': '달모어 12년 700ml', 'summary': '[검수] 요약 한 줄', 'desc': '[검수] 설명 글<b>굵게</b>', 'spec': {'용량': '700ml', '판매가': '1원'}, 'dimgs': ['https://whalebeermall.com/web/upload/a.jpg', 'https://evil.example/x.jpg'], 'pno': '1234'} if W == 1440 else None, ensure_ascii=False)
+                    return await route.fulfill(status=200, content_type='application/json', body=body)
                 if '/rest/v1/hqs_' in u or 'gw_sales' in u or '/rest/v1/rpc/hqs' in u:
                     seen.append('slow'); await asyncio.sleep(6)  # 판매 자료는 느림(운영에서 몇 초)
                 return await base2(route)
@@ -142,6 +145,12 @@ async def main3():
             await pg.click('tr[data-open=pname] td.r >> nth=-1'); await pg.wait_for_timeout(1200)
             r = await pg.evaluate("(()=>{const d=document.querySelector('.drawer');const i=d&&d.querySelector('#prodPh img');return {drawer:!!d,src:i?i.getAttribute('src'):'',grey:!!(d&&d.querySelector('#prodPh .skeleton'))}})()")
             check(f'P09 {W} 줄 누르면 정보 창: 1.2초 안에 사진(판매 자료 기다리지 않음)', r['drawer'] and r['src'] == EVIMG and not r['grey'], r)
+            await pg.wait_for_function("!document.querySelector('.drawer .skeleton')", timeout=20000)
+            r = await pg.evaluate("(()=>{const d=document.querySelector('.drawer');const t=d?d.innerText:'';return {h:t.includes('상품 설명'),sum:t.includes('[검수] 요약 한 줄'),raw:!!(d&&d.querySelector('.pdesc b')),vol:t.includes('700ml'),price:t.includes('1원'),imgs:d?[...d.querySelectorAll('.pdesc img')].map(i=>i.getAttribute('src')):[],none:t.includes('설명을 아직 찾지 못했어요'),src:t.includes('상품 번호 1234')}})()")
+            if W == 1440:
+                check(f'P11 {W} 정보 창에 고래몰 설명(요약·글·사양·출처), 글은 그대로 글자로, 가격 칸 빼고, 고래몰 아닌 사진은 안 씀', r['h'] and r['sum'] and not r['raw'] and r['vol'] and not r['price'] and r['imgs'] == ['https://whalebeermall.com/web/upload/a.jpg'] and r['src'], r)
+            else:
+                check(f'P12 {W} 설명이 없으면 없다고 말함', r['none'], r)
             sw = await pg.evaluate('document.documentElement.scrollWidth')
             check(f'P10 {W} 옆으로 넘치지 않음', sw <= W, sw)
             allerr += errs; await c.close()
