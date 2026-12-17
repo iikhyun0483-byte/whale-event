@@ -270,9 +270,14 @@ textarea.inp{height:auto;padding:var(--s-3)}
 .pmenu{position:absolute;bottom:calc(100% + 8px);left:0;min-width:220px;background:var(--bg-surface);border:1px solid var(--line-default);border-radius:var(--r-lg);box-shadow:var(--sh-lg);padding:var(--s-1);z-index:30}
 .pmenu button{display:block;width:100%;text-align:left;min-height:var(--touch);padding:var(--s-2) var(--s-3);border-radius:var(--r-md);font:600 15px/1.3 var(--font);color:var(--text-primary)}.pmenu button:hover{background:var(--bg-subtle)}
 .pmenu small{display:block;font:var(--t-body3);color:var(--text-secondary);font-weight:500}
-#dropov{position:fixed;inset:0;z-index:60;background:var(--bg-overlay);display:grid;place-items:center;padding:var(--s-5)}#dropov[hidden]{display:none}
-#dropov>div{background:var(--bg-surface);border:2px dashed var(--brand-ink);border-radius:var(--r-xl);padding:var(--s-8) var(--s-6);text-align:center;max-width:420px;display:grid;gap:var(--s-2);justify-items:center}
-#dropov img{width:96px;height:96px;border-radius:var(--r-xl)}#dropov b{font:var(--t-title2)}#dropov span{color:var(--text-secondary)}
+#dropov{position:fixed;inset:0;z-index:90;background:var(--bg-overlay);display:grid;place-items:center;padding:var(--s-5)}#dropov[hidden]{display:none}
+#dropov .dzw{background:var(--bg-surface);border-radius:var(--r-xl);box-shadow:var(--sh-lg);padding:var(--s-6);width:min(760px,100%);display:grid;gap:var(--s-4);text-align:center}
+#dropov .dzh{font:var(--t-title2);margin:0}#dropov .dzn{font:var(--t-body3);color:var(--text-secondary)}
+#dropov .dzl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-3)}
+#dropov .dz{min-height:180px;border:3px dashed var(--line-strong);border-radius:var(--r-xl);background:var(--bg-page);display:grid;align-content:center;justify-items:center;gap:var(--s-2);padding:var(--s-5) var(--s-4);transition:background var(--d-fast),border-color var(--d-fast),transform var(--d-fast)}
+#dropov .dz *{pointer-events:none}#dropov .dz svg{width:44px;height:44px;color:var(--text-secondary)}#dropov .dz b{font:var(--t-title3)}#dropov .dz span{font:var(--t-body3);color:var(--text-secondary)}
+#dropov .dz.on{border-style:solid;border-color:var(--action-primary);background:var(--warning-bg);transform:scale(1.02)}#dropov .dz.on svg{color:var(--text-primary)}
+#dropov .dz .dzk{font:var(--t-caption);color:var(--text-tertiary)}
 .fchip{display:inline-flex;align-items:center;gap:var(--s-1);padding:2px var(--s-2);border-radius:var(--r-full);background:var(--bg-subtle);font:600 13px/1.6 var(--font);margin:0 var(--s-1) var(--s-1) 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:760px){#composer .face{display:none}}
 @media (prefers-reduced-motion:reduce){#composer .mic[aria-pressed="true"]{animation:none}}
@@ -423,7 +428,8 @@ body.home-empty #composer{position:static;background:none;padding-top:var(--s-6)
 #palf{flex:none;border-top:1px solid var(--line-subtle);padding:var(--s-2) var(--s-4);font:500 12px/1.4 var(--font);color:var(--text-secondary)}
 /* 기능 46개를 같은 틀 안에서 — 패턴 2·4·17 */
 .fframe{flex:1;width:100%;border:0;min-height:0;display:block;background:var(--bg-page)}
-.sgdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:2px dashed var(--line-strong);border-radius:14px;padding:var(--s-4);text-align:center;cursor:pointer;background:var(--bg-page)}.sgdrop.has{border-style:solid}.sgdrop b{font:var(--t-body2);font-weight:700}.sgdrop span{font:var(--t-caption);color:var(--text-secondary)}
+.sgdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);min-height:220px;border:3px dashed var(--line-strong);border-radius:var(--r-xl);padding:var(--s-6) var(--s-4);text-align:center;cursor:pointer;background:var(--bg-page);transition:background var(--d-fast),border-color var(--d-fast)}.sgdrop:hover,.sgdrop:focus-within{border-color:var(--action-primary);background:var(--warning-bg)}.sgdrop.has{border-style:solid;min-height:140px}.sgdrop b{font:var(--t-title3)}.sgdrop span{font:var(--t-body3);color:var(--text-secondary)}.sgdrop svg{width:48px;height:48px;color:var(--text-secondary)}.sgdrop .sgpick{display:inline-flex;align-items:center;min-height:var(--touch);padding:0 var(--s-5);border-radius:var(--r-full);background:var(--action-strong);color:var(--on-strong);font:var(--t-body2);font-weight:700}
+.sgdrop b span{font:inherit;color:var(--text-primary)}.sgdrop .sgpick{color:var(--on-strong)}.sgdrop .sgfmt{display:flex;flex-wrap:wrap;gap:var(--s-1);justify-content:center}.sgdrop .sgfmt i{font-style:normal;font:var(--t-caption);padding:2px var(--s-2);border-radius:var(--r-full);background:var(--bg-surface);border:1px solid var(--line-default);color:var(--text-secondary)}
 .sgthumbs{display:flex;gap:6px;overflow-x:auto;padding:var(--s-2) 0}.sgthumbs img{height:110px;border:1px solid var(--line-subtle);border-radius:6px;background:var(--bg-surface)}.sgthumbs span{align-self:center;font:var(--t-caption);color:var(--text-secondary);white-space:nowrap}
 .sgug{display:grid;grid-template-columns:1fr;gap:6px;margin-top:var(--s-3)}.sgug label{font:var(--t-caption);color:var(--text-secondary);font-weight:700}
 .sgp{display:grid;grid-template-columns:28px 1fr 1.3fr 0.8fr auto;gap:6px;margin-top:6px;align-items:center}.sgp .tap{width:40px;height:40px}.sgo{width:24px;height:24px;border-radius:50%;color:var(--text-inverse);display:flex;align-items:center;justify-content:center;font:var(--t-caption);font-weight:700}@media(max-width:560px){.sgp{grid-template-columns:28px 1fr 1fr}.sgp select{grid-column:2}}
@@ -614,7 +620,7 @@ body:not(.home-empty) .top{background:var(--bg-surface)}
 <div id="toast" role="status" hidden></div>
 <div id="dlg"></div>
 <div id="pal" hidden><div role="dialog" aria-modal="true" aria-label="검색"><div class="palh"><input id="palq" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="화면·기능·할 일·자료·대화 찾기" aria-controls="pall"><button type="button" class="palx" data-act="palclose" aria-label="찾기 닫기">닫기</button></div><div id="pall" role="listbox"></div><div id="palf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div></div>
-<div id="dropov" hidden><div><img src="ds/gorae/data.webp" alt=""><b>놓으면 바로 올라가요</b><span>자료보관함에 저장하고, 고래가 내용을 읽어서 할 일을 찾아 드려요</span></div></div>
+<div id="dropov" hidden><div class="dzw" role="dialog" aria-modal="true" aria-labelledby="dzh"><p class="dzh" id="dzh">원하는 칸 위에서 손을 놓으세요</p><div class="dzl" id="dzl"></div><span class="dzn" id="dzn"></span></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="ds/prodphoto.js?v=20261217"></script>
 <script>
@@ -1168,7 +1174,7 @@ board(){const ms=D.msgs.filter(m=>m.channel===UI.ch).slice(-60).reverse();
   <div>${ms.length?ms.map(m=>`<div class="row in"><span style="padding-left:var(--s-2)">${av(m.who,m.who===ME)}</span><div class="bd"><b style="white-space:pre-wrap">${esc(m.body)}</b><small>${esc(full(m.who))} · ${when(m.created_at)}</small></div></div>`).join(''):'<div class="empty2">아직 글이 없어요. 첫 글을 올려 보세요.</div>'}</div>`},
 files(){const q=UI.q.trim(),L=D.docs.filter(d=>!q||(d.title+' '+(d.file_name||'')+' '+(d.area||'')+' '+(d.who||'')).includes(q));
   return `<div class="h"><h2>자료보관함</h2><p>사진·파일·엑셀을 한곳에.</p></div>
-  <div class="drop" id="drop" tabindex="0"><div class="t"><b id="dropT"><span class="kbdonly">파일을 여기로 끌어다 놓으세요</span><span class="touchonly">사진·파일 올리기</span></b><span class="sub"><span class="kbdonly">PC는 끌어다 놓거나 Ctrl+V로 붙여 넣기. 휴대폰은 "파일 고르기"로 사진·파일을 바로 올려요.</span><span class="touchonly">"파일 고르기"를 누르면 사진·파일을 바로 올려요. 여러 개도 돼요.</span></span></div>
+  <div class="drop" id="drop" tabindex="0"><div class="t"><b id="dropT"><span class="kbdonly">이 화면 어디에 끌어다 놓아도 바로 올라가요</span><span class="touchonly">사진·파일 올리기</span></b><span class="sub"><span class="kbdonly">사진·파일을 끌어다 놓거나 Ctrl+V로 붙여 넣기. 여러 개도 한 번에 돼요. 휴대폰은 "파일 고르기"를 누르세요.</span><span class="touchonly">"파일 고르기"를 누르면 사진·파일을 바로 올려요. 여러 개도 돼요.</span></span></div>
   <label class="btn strong" style="cursor:pointer">파일 고르기<input type="file" id="fpick" multiple class="sr"></label></div>
   <label class="sr" for="fq">자료 찾기</label><input class="inp" id="fq" data-in="q" value="${esc(UI.q)}" placeholder="제목·올린 사람으로 찾기">
   <div id="flist">${VIEW.filelist(L)}</div>`},
@@ -2087,20 +2093,52 @@ async function attachFiles(list){list=[...(list||[])].filter(f=>f&&f.size);if(!l
   if(!files.length){w.wait=false;w.err=true;BUSY=false;w.text='파일을 올리지 못했어요. '+fail.join(' / ')+' 인터넷 연결을 확인하고 다시 넣어 주세요.';draw();return}
   w.text=`${files.length}개를 자료보관함에 올렸어요. 고래가 내용을 읽는 중이에요…`;draw();
   await askCore(q||'방금 올린 파일을 읽고, 무슨 자료인지와 해야 할 일을 알려 줘.',{files,images},w);if(fail.length)toast('일부는 올리지 못했어요. '+fail.join(' / '))}
-async function upload(files){files=[...files].filter(f=>f&&f.size);if(!files.length)return;const big=files.find(f=>f.size>50*1024*1024);if(big){toast(big.name+': 50MB까지 올릴 수 있어요');return}
-  const T=$('dropT');let ok=0;for(const f of files){if(T)T.textContent=`올리는 중 ${ok+1} / ${files.length}`;const name=f.name||('붙여 넣은 파일'+(f.type&&f.type.includes('/')?'.'+f.type.split('/')[1]:'')),ext=((name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=`${today()}/${Date.now()}-${Math.random().toString(36).slice(2,8)}${ext}`;
+async function upload(files){const all=[...(files||[])].filter(Boolean);files=all.filter(f=>f.size);if(!files.length){if(all.length)toast('빈 파일(0KB)이라 올리지 않았어요');return}const big=files.find(f=>f.size>50*1024*1024);if(big){toast(big.name+': 50MB까지 올릴 수 있어요');return}
+  let ok=0;for(const f of files){const T=$('dropT'),msg=`올리는 중 ${ok+1} / ${files.length} · ${f.name||'붙여 넣은 파일'}`;if(T)T.textContent=msg;else toast(msg);const name=f.name||('붙여 넣은 파일'+(f.type&&f.type.includes('/')?'.'+f.type.split('/')[1]:'')),ext=((name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=`${today()}/${Date.now()}-${Math.random().toString(36).slice(2,8)}${ext}`;
     try{const r=await fetch(SB+'/storage/v1/object/gw-docs/'+path,{method:'POST',headers:{...HD(),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});if(!r.ok)throw Error('서버 응답 '+r.status);
       const body=await fileText(f,ext);await rpc('gw_doc_add',{p:{title:name,kind:'파일',body,file_path:path,file_name:name,mime:f.type,size:f.size,who:ME}});ok++}catch(e){toast(name+': 올리지 못했어요. '+e.message)}}
-  await load(['docs','log']);draw();if(ok)toast(`파일 ${ok}개를 올렸어요`)}
-function bindDrop(){const d=$('drop');if(!d)return;d.ondragover=e=>{e.preventDefault();d.classList.add('over');$('dropT').textContent='여기에 놓으세요'};d.ondragleave=()=>{d.classList.remove('over');$('dropT').textContent='파일을 여기로 끌어다 놓으세요'};
-  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');upload(e.dataTransfer.files)};$('fpick').onchange=e=>{upload(e.target.files);e.target.value=''}}
+  await load(['docs','log']);draw();if(ok){if(parse().p==='files')toast(`파일 ${ok}개를 자료보관함에 저장했어요`,null,null,true);else toast(`파일 ${ok}개를 자료보관함에 저장했어요`,()=>nav('#/files'),'자료보관함 보기',true)}return ok}
+function bindDrop(){const p=$('fpick');if(p)p.onchange=e=>{upload(e.target.files);e.target.value=''}}
 document.addEventListener('paste',e=>{const f=e.clipboardData&&e.clipboardData.files;if(!f||!f.length)return;if(parse().p==='files'){e.preventDefault();upload(f);return}const t=e.target;if(t&&t.closest&&(t.closest('#composer')||!t.closest('form'))){e.preventDefault();attachFiles(f)}});
-// 끌어다 놓기: 자료보관함 화면은 그 화면의 상자가 받고, 다른 화면은 어디에 놓든 고래가 받는다
-let DRAGN=0;const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
-document.addEventListener('dragenter',e=>{if(!hasFiles(e)||parse().p==='files'||$('app').hidden)return;e.preventDefault();DRAGN++;$('dropov').hidden=false});
-document.addEventListener('dragover',e=>{if(!hasFiles(e)||parse().p==='files'||$('app').hidden)return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
-document.addEventListener('dragleave',e=>{if(!hasFiles(e)||parse().p==='files')return;DRAGN=Math.max(0,DRAGN-1);if(!DRAGN)$('dropov').hidden=true});
-document.addEventListener('drop',e=>{if(!hasFiles(e)||parse().p==='files'||$('app').hidden)return;e.preventDefault();DRAGN=0;$('dropov').hidden=true;attachFiles(e.dataTransfer.files)});
+/* 끌어다 놓기 (2026-12-17 고침)
+   예전 원인: 자료보관함은 점선 상자만 받았다. 상자 위에 처음 올라오면 제목 글자를 통째로 바꿔 끼워(textContent) 손가락 밑 요소가 사라지고,
+   dragenter 를 받아 주지 않아 브라우저가 놓을 곳을 body 로 바꿨다 → 빨리 놓으면 drop 이 오지 않음. 상자 밖(검색칸·목록)에 놓으면 아무도 받지 않음.
+   지금: 어느 화면이든 파일을 끌고 들어오면 화면 전체를 덮는 "놓을 칸"을 크게 보여 준다. 칸 밖에 놓아도 첫 칸으로 들어간다. */
+let DZ=null,DZT=0;const hasFiles=e=>{const t=e.dataTransfer&&e.dataTransfer.types;return !!t&&[...t].includes('Files')};
+const DZI={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
+  sign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 17c1.5-2 2.5-2 3 0s1.5 1 2.5-.5"/></svg>'};
+function dzInputs(){return [...document.querySelectorAll('#view input[type=file]')].filter(i=>!['fpick','sgf'].includes(i.id)&&!i.disabled&&(i.offsetParent||[...(i.labels||[])].some(l=>l.offsetParent))).slice(0,2)}
+function dzLabel(i){const l=(i.labels&&i.labels[0])||i.closest('label');return String((l&&l.innerText)||i.getAttribute('aria-label')||'파일 칸').replace(/\s+/g,' ').trim().slice(0,30)}
+function dzZones(){const p=parse().p,Z=[],home=p==='home'||p==='agent';
+  if(p==='sign')Z.push({k:'sign',i:'sign',t:'서명 요청 문서로 열기',s:'PDF·워드·한글·엑셀·사진 · 여러 개면 한 문서로 합쳐요'});
+  dzInputs().forEach(el=>Z.push({k:'in',i:'up',t:`"${dzLabel(el)}"에 넣기`,s:'이 화면의 파일 칸에 바로 들어가요',el}));
+  const ai={k:'ai',i:'ai',t:'고래에게 보내기',s:'자료보관함에 저장하고, 고래가 읽어서 할 일을 찾아 드려요'},docs={k:'docs',i:'up',t:'자료보관함에 저장',s:p==='files'?'놓으면 바로 올라가요':'지금 화면 그대로 두고 바로 저장해요'};
+  if(home)Z.push(ai,docs);else{Z.push(docs);if(p!=='files'&&p!=='sign')Z.push(ai)}
+  return Z.slice(0,3)}
+function dzShow(){DZ=dzZones();$('dzl').innerHTML=DZ.map((z,n)=>`<div class="dz${n?'':' on'}" data-dz="${n}">${DZI[z.i]}<b>${esc(z.t)}</b><span>${esc(z.s)}</span>${DZ.length>1?`<span class="dzk">${n?'':'칸 밖에 놓아도 여기로 들어가요'}</span>`:''}</div>`).join('');
+  $('dzn').textContent=DZ.length>1?'그만두려면 파일을 화면 밖으로 빼거나 Esc':'칸 밖 어디에 놓아도 돼요 · 그만두려면 화면 밖으로 빼거나 Esc';$('dropov').hidden=false}
+function dzOff(){clearTimeout(DZT);DZ=null;const o=$('dropov');if(o)o.hidden=true}
+function dzPick(e){const z=e.target&&e.target.closest&&e.target.closest('.dz');return z?+z.dataset.dz:-1}
+function dzFiles(dt){const out=[];let dirs=0;const it=[...(dt.items||[])].filter(x=>x.kind==='file');
+  if(it.length){for(const x of it){const en=x.webkitGetAsEntry&&x.webkitGetAsEntry();if(en&&en.isDirectory){dirs++;continue}const f=x.getAsFile();if(f)out.push(f)}}else out.push(...(dt.files||[]));
+  return{files:out,dirs}}
+const dzNo=()=>$('app').hidden||!!document.querySelector('#dlg .dlg'); // 로그인 전·확인 창이 떠 있을 때는 받지 않는다(브라우저가 파일을 여는 것도 막음)
+['dragenter','dragover'].forEach(t=>window.addEventListener(t,e=>{if(!hasFiles(e))return;e.preventDefault();const no=dzNo();e.dataTransfer.dropEffect=no?'none':'copy';if(no){dzOff();return}
+  if(!DZ)dzShow();const n=dzPick(e);if(n>=0)document.querySelectorAll('#dzl .dz').forEach((z,i)=>z.classList.toggle('on',i===n));clearTimeout(DZT);DZT=setTimeout(dzOff,700)},true));
+window.addEventListener('dragleave',e=>{if(DZ&&!e.relatedTarget&&(e.clientX<=0||e.clientY<=0||e.clientX>=innerWidth||e.clientY>=innerHeight))dzOff()},true);
+window.addEventListener('dragend',dzOff,true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DZ)dzOff()},true);
+window.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();e.stopPropagation();if(dzNo()){dzOff();return}
+  const Z=DZ||dzZones(),n=dzPick(e),on=document.querySelector('#dzl .dz.on'),z=Z[n>=0?n:on?+on.dataset.dz:0]||Z[0],{files,dirs}=dzFiles(e.dataTransfer);dzOff();
+  if(!files.length){toast(dirs?'폴더는 넣을 수 없어요. 폴더를 열고 안의 파일을 골라 끌어다 놓아 주세요':'파일을 읽지 못했어요. 파일을 PC(바탕화면 등)에 저장한 뒤 다시 끌어다 놓아 주세요');return}
+  if(dirs)toast('폴더는 빼고 파일만 넣었어요');dzGo(z,files)},true);
+async function dzGo(z,files){
+  if(z.k==='sign'){if(SG.made||(SG.file&&SG.step>1&&!(await ask2('지금 만들던 서명 요청을 이 파일로 바꿀까요?\n정해 둔 입력란은 새 파일에 맞춰 다시 만들어요.','바꾸기'))))return;
+    if(SG.made){sgPages().forEach(p=>URL.revokeObjectURL(p.u));SG=SGF0()}SG.step=1;if(parse().x!=='new')nav('#/sign/new');return window.signPick(files)}
+  if(z.k==='in'){const el=z.el;if(!el||!el.isConnected){toast('파일 칸이 사라졌어요. 다시 끌어다 놓아 주세요');return}const dt=new DataTransfer();(el.multiple?files:files.slice(0,1)).forEach(f=>dt.items.add(f));el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}));
+    toast(`"${dzLabel(el)}"에 ${files.length>1&&!el.multiple?'첫 파일 ':''}${files[0].name}을(를) 넣었어요`,null,null,true);(el.labels&&el.labels[0]||el).scrollIntoView({block:'center'});return}
+  if(z.k==='ai')return attachFiles(files);
+  return upload(files)}
 // + 메뉴와 말로 입력
 const voiceLabel=()=>{const v=$('pmVoice');if(!v)return;v.hidden=!window.speechSynthesis;const on=voiceOn();v.setAttribute('aria-pressed',String(on));v.firstChild.nodeValue=on?'말로 주고받기 끄기':'말로 주고받기 켜기'};
 const pmenu=open=>{const m=$('pmenu'),b=$('plusBtn');if(!m)return;if(open)voiceLabel();m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){ovOpen('pmenu',()=>pmenu(false));const f=m.querySelector('button');f&&f.focus()}else ovShut('pmenu')};
@@ -2388,9 +2426,6 @@ window.signPick=async files=>{const L=[...(files||[])].filter(Boolean).slice(0,1
   if(!SG.title||SG.kind==='거래 조건 확인서'){SG.title=(f.name||'').replace(/\.[^.]+$/,'').slice(0,120);if(SG.kind==='거래 조건 확인서')SG.kind=/정보공개서/.test(L.map(q=>q.name).join(' '))?'정보공개서 제공':/가맹계약/.test(f.name||'')?'가맹계약서':'계약서'}draw(true);
   try{await signConvLoad();const how=[],warn=[];let B=[];for(let k=0;k<L.length;k++){const r=await window.signConvert(L[k],(i,n)=>{SG.busy=`${L.length>1?(k+1)+'/'+L.length+'번째 파일 · ':''}쪽 그림 만드는 중 ${i}/${n}`;const e=$('sgbusy');if(e)e.textContent=SG.busy});B=B.concat(r.pages);how.push(r.how);if(r.warn&&!warn.includes(r.warn))warn.push(r.warn)}
     if(B.length>150)throw Error(`모두 ${B.length}쪽이에요. 150쪽까지 한 문서로 보낼 수 있어요`);SG.filePages=B.map(b=>({b,u:URL.createObjectURL(b)}));SG.how=L.length>1?`파일 ${L.length}개 · 모두 ${B.length}쪽 (${how.join(' + ')})`:how[0];SG.warn=warn.join(' ');SG.genKey='';await sgGen();if(!SG.fields.length)sgAuto(false)}catch(e){SG.err=e.message;SG.file=null;SG.files=[]}SG.busy='';draw(true)};
-document.addEventListener('dragover',e=>{if(parse().p==='sign'&&hasFiles(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
-document.addEventListener('dragenter',e=>{if(parse().p==='sign'&&hasFiles(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
-document.addEventListener('drop',e=>{if(parse().p==='sign'&&hasFiles(e)){e.preventDefault();e.stopImmediatePropagation();if(parse().x==='new'&&SG.step===1)window.signPick(e.dataTransfer.files)}},true);
 // ── 화면 조각 ──
 const sgTabs=cur=>`<div class="sgnav" role="tablist">${[['','문서함'],['new','서명 요청'],['tpl','템플릿'],['bulk','대량전송'],['set','설정']].map(([k,n])=>`<a href="#/sign${k?'/'+k:''}" role="tab" aria-selected="${cur===k}">${n}</a>`).join('')}</div>`;
 function sgParty(x,i){return `<div class="sgp"><span class="sgo" style="background:${window.signPartyColor?window.signPartyColor(i+1):'var(--text-tertiary)'}">${i+1}</span><input class="inp" placeholder="이름 (예: 홍길동)" maxlength="40" value="${esc(x.name)}" oninput="SG.parties[${i}].name=this.value" onchange="SG.genKey='';" aria-label="${i+1}번째 서명자 이름"><input class="inp" placeholder="휴대폰 01012345678" inputmode="numeric" maxlength="13" value="${esc(x.phone)}" oninput="SG.parties[${i}].phone=this.value" aria-label="${i+1}번째 서명자 휴대폰"><select class="inp" onchange="SG.parties[${i}].role=this.value;SG.genKey=''" aria-label="${i+1}번째 서명자 역할">${['본사','거래처','점주','가맹희망자','가맹점사업자','직원','고객','기타'].map(r=>`<option${r===x.role?' selected':''}>${r}</option>`).join('')}</select>${SG.parties.length>1?`<button type="button" class="tap" data-act="sgdel" data-i="${i}" aria-label="${i+1}번째 서명자 빼기" title="빼기">✕</button>`:''}</div>`}
@@ -2440,10 +2475,10 @@ function sgNewView(){if(!SGC)sgOnce('c',sgCfg);if(SGS===undefined)sgOnce('s',sgS
   if(m)return `<div class="h"><h2>고래싸인</h2></div>${sgTabs('new')}<section class="card2"><h3>서명 요청을 만들었어요 · ${esc(m.title)}</h3><div style="padding:0 var(--s-4) var(--s-3)">${m.__sent?`<div class="callout">${esc(m.__sent)}</div>`:''}<p class="b3 sub" style="margin:0 0 var(--s-2)">${m.ordered?'순서대로 서명해요. 1번이 서명하면 다음 사람에게 '+(SGC&&SGC.on?'알림톡이 저절로 가요.':'링크를 보내 주세요.'):'각 사람에게 보내 주세요.'} 보낸 뒤에도 문서함에서 다시 보낼 수 있어요.</p>${sgLinks(m)}<div class="acts" style="padding:var(--s-2) 0 0"><a class="btn secondary s" href="#/sign/${m.id}">진행 상황 보기</a><button type="button" class="btn ghost s" data-act="sgnew">새 서명 요청 하나 더</button></div></div></section>`;
   const s1=()=>`<section class="card2"><h3>1. 문서 ${SG.prev_id?`<small class="sub">· 이전 버전 GW-SIGN-${SG.prev_id}을 고치는 중</small>`:SG.tpl_id?'<small class="sub">· 템플릿에서 불러옴</small>':''}</h3><div style="padding:0 var(--s-4) var(--s-3)">
    <div class="ev-chips" role="group" aria-label="만드는 방법"><button type="button" class="chip" data-act="sgmode" data-m="form" aria-pressed="${SG.mode==='form'}">거래 조건 확인서 양식</button><button type="button" class="chip" data-act="sgmode" data-m="file" aria-pressed="${SG.mode==='file'}">계약서 파일 올리기</button></div>
-   ${SG.mode==='file'?`<div class="sgug" style="margin-bottom:var(--s-2)"><label for="sg_k">문서 종류</label><select class="inp" id="sg_k" onchange="sgKind(this.value)">${SG_KINDS.map(k=>`<option${k===SG.kind?' selected':''}>${k}</option>`).join('')}</select></div>
+   ${SG.mode!=='file'?'<p class="b3 sub kbdonly" style="margin:0 0 var(--s-2)">계약서 파일이 있으면 이 화면 어디에나 끌어다 놓으세요. 바로 "계약서 파일 올리기"로 바뀌어요.</p>':''}${SG.mode==='file'?`<div class="sgug" style="margin-bottom:var(--s-2)"><label for="sg_k">문서 종류</label><select class="inp" id="sg_k" onchange="sgKind(this.value)">${SG_KINDS.map(k=>`<option${k===SG.kind?' selected':''}>${k}</option>`).join('')}</select></div>
     ${SG.kind==='정보공개서 제공'?`<div class="callout" style="margin-bottom:var(--s-2)"><b>가맹사업법 정보공개서 제공</b> · 정보공개서와 가맹계약서(안) 파일을 함께 끌어다 놓으면 한 문서로 합쳐요. 맨 뒤에 <b>정보공개서 수령확인증</b> 쪽이 붙고, 가맹희망자가 처음 열어 본 시각·수령 확인 시각이 서버 시각으로 남아요(시행령 제6조). 이 기록이 있어야 14일 뒤 가맹계약서를 보낼 수 있어요.<label class="b3" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" ${SG.withContract?'checked':''} onchange="SG.withContract=this.checked;SG.genKey=''"> 가맹계약서(안)도 함께 넣음 (가맹사업법 제11조)</label></div>`:SG.kind==='가맹계약서'?`<div class="callout" style="margin-bottom:var(--s-2)"><b>가맹계약서</b> · 정보공개서·가맹계약서(안)를 준 날부터 14일(자문 시 7일)이 지나야 보낼 수 있어요. 2단계에서 수령 기록을 골라요.${SGS&&SGS.can_use?' 3단계에서 "요청자(본사)가 미리 써 넣기 → 회사 인감"으로 갑 날인 자리에 인감을 찍어요.':''}</div>`:''}
     <label class="sgdrop${SG.file?' has':''}" for="sgf"><input type="file" id="sgf" hidden multiple accept=".pdf,.docx,.hwp,.hwpx,.xlsx,.xls,.csv,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,image/*,application/pdf" onchange="signPick([...this.files]);this.value=''">
-    ${SG.busy?`<b id="sgbusy">${esc(SG.busy)}</b>`:SG.file&&SG.filePages.length?`<b>${esc(SG.files.length>1?SG.files.map(q=>q.name).join(' + '):SG.file.name)}</b><span>${esc(SG.how)} · 다른 파일로 바꾸려면 눌러서 고르거나 끌어다 놓으세요</span>`:'<b>계약서 파일을 여기에 끌어다 놓거나 눌러서 고르세요</b><span>PDF · 워드 · 한글 · 엑셀 · 사진 · 여러 파일을 한 번에 놓으면 한 문서로 합쳐요 (150쪽까지)</span>'}</label>
+    ${SG.busy?`<b id="sgbusy">${esc(SG.busy)}</b>`:SG.file&&SG.filePages.length?`<b>${esc(SG.files.length>1?SG.files.map(q=>q.name).join(' + '):SG.file.name)}</b><span>${esc(SG.how)}</span><span class="sgpick">다른 파일로 바꾸기</span><span class="kbdonly">새 파일을 화면 어디에나 끌어다 놓아도 바뀌어요</span>`:`${DZI.up}<b><span class="kbdonly">계약서 파일을 이 화면 어디에나 끌어다 놓으세요</span><span class="touchonly">계약서 파일을 골라 주세요</span></b><span class="sgpick">파일 고르기</span><span class="sgfmt"><i>PDF</i><i>워드</i><i>한글</i><i>엑셀</i><i>사진</i></span><span>여러 파일을 한 번에 놓으면 한 문서로 합쳐요 (150쪽까지)</span>`}</label>
     ${SG.err?`<div class="callout" role="alert">${esc(SG.err)}</div>`:''}${SG.warn?`<p class="b3 sub">${esc(SG.warn)}</p>`:''}
     ${SG.filePages.length?`<div class="sgthumbs">${SG.filePages.slice(0,8).map((p,i)=>`<img src="${p.u}" alt="${i+1}쪽">`).join('')}${SG.filePages.length>8?`<span>+${SG.filePages.length-8}쪽</span>`:''}</div>`:''}`:`
     <div class="sgug"><label for="sgf_p">거래처 (상호)</label><input class="inp" id="sgf_p" maxlength="80" oninput="SG.form.party=this.value" placeholder="예: 한가람유통 주식회사">
