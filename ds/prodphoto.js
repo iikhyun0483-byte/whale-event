@@ -69,7 +69,12 @@ img[data-pp]:hover{text-decoration:none;outline:2px solid var(--brand-line);outl
     const got = await find(keys);
     const hit = keys.map(k => got[k]).find(Boolean);
     if (!box) return;
-    if (hit) show(hit.url, '상품 목록 사진 · ' + esc(hit.name || '') + (hit.code ? ' (' + esc(hit.code) + ')' : ''));
+    if (hit) { show(hit.url, '상품 목록 사진 · ' + esc(hit.name || '') + (hit.code ? ' (' + esc(hit.code) + ')' : '')); return }
+    // 상품 목록에 사진 파일이 없으면 고래몰 상품 페이지 대표 사진(12-17 수집, gw_prod_info)
+    let P = null; try { P = RPC ? await RPC('gw_prod_info', { p_code: opt.code || null, p_name: name }) : null } catch (e) { P = null }
+    if (!box) return;
+    const mu = P && Array.isArray(P.imgs) ? P.imgs.find(u => /^https:\/\/(www\.)?whalebeermall\.com\/(web|file)\//.test(String(u || ''))) : '';
+    if (mu) show(mu, '고래몰 상품 사진 · ' + esc(P.name || '') + (P.pno ? ' (고래몰 ' + esc(P.pno) + ')' : ''));
     else paint(name, `<div class="pp-none">이 상품의 사진을 아직 찾지 못했어요.<br>상품 목록에 사진이 올라오면 여기서도 보여요.</div>`);
   }
   // 누를 때: data-pp 가 붙은 글자·사진 (줄 전체를 누르는 동작보다 먼저)

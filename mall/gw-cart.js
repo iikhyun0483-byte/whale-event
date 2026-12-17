@@ -185,6 +185,67 @@
     }
     if (st.step === 'cart' && onBasket && !st.noted) { basketNote(st); st.noted = 1; put(st); }
   }
+
+  // 2026-12-17 고래몰 상태 자동 확인(읽기만): 로그인한 사람이 고래몰을 열면 6시간에 한 번, 고주에 행사에 쓰는 상품 몇십 개의 상세 페이지를 읽어
+  // 판매 중·품절·옵션·없어짐을 고주에에 알린다. 번호가 없거나 없어진 행사 상품은 이름으로 검색해 새 번호 후보를 알린다(연결은 고주에 서버가 정함).
+  // 장바구니에 담지 않고, 다른 버튼도 누르지 않는다. 담기 중(gwo 열쇠가 있을 때)·로그인 화면에서는 돌지 않는다.
+  var LIVE = 'gw_live_at', LIVE_GAP = 6 * 36e5, LIVE_STEP = 1500;
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function jsVar(html, name){ var m = html.match(new RegExp('(?:var\\s+|window\\.)' + name + "\\s*=\\s*'((?:[^'\\\\]|\\\\.)*)'")); return m ? m[1] : null; }
+  function jsonVar(html, name){
+    var raw = jsVar(html, name); if (!raw) return null;
+    try { return JSON.parse(raw); } catch(e) {}
+    try { return JSON.parse(raw.replace(/\\'/g, "'").replace(/\\\\/g, '\\')); } catch(e) {}
+    return null;
+  }
+  function hidden(el){ for (var x = el; x && x.nodeType === 1; x = x.parentElement) { if (/\bdisplaynone\b/.test(x.className || '') || /display\s*:\s*none/i.test(x.getAttribute('style') || '')) return true; } return false; }
+  // 상세 페이지 글 → {pno, code, name, state, items, has_option, min_qty} (로그인 화면이면 null)
+  function parseDetail(pno, html, finalUrl){
+    if (/member\/login\.html|intro\/member\.html|protected\/member_passport_login/.test(finalUrl || '')) return null;
+    var item = jsVar(html, 'item_code'), code = jsVar(html, 'product_code'), opt = jsonVar(html, 'option_stock_data');
+    var items = opt && typeof opt === 'object' ? Object.keys(opt).filter(function(k){ var v = opt[k] || {}; return /^P[0-9A-Z]{11}$/.test(k) && v.is_selling !== 'F' && v.is_display !== 'F'; }) : [];
+    if (!items.length && item && /^P[0-9A-Z]{11}$/.test(item)) items = [item];
+    if (!code && items[0]) code = items[0].slice(0, 8);
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var nm = doc.querySelector('.headingArea h2, .infoArea h2, .prdName'), og = doc.querySelector('meta[property="og:title"]');
+    var name = ((nm && nm.textContent) || (og && og.getAttribute('content')) || '').replace(/\s*-\s*whalebeermall.*$/i, '').trim();
+    if (!code && !items.length) return {pno: pno, state: 'gone', name: name};
+    var buy = doc.querySelector('#actionBuy'), buyEl = buy && (buy.closest('a,button') || buy);
+    var sold = [].some.call(doc.querySelectorAll('#actionSoldout, .soldout, .sold_out, .infoArea .btnArea *, .xans-product-action *'), function(e){ return !e.children.length && /SOLD ?OUT|품절/i.test(e.textContent || '') && !hidden(e); });
+    var hasOpt = jsVar(html, 'has_option') === 'T' || (opt && Object.keys(opt).length > 1) || !!doc.querySelector('select[id^="product_option_id"], select[option_title]');
+    var state = sold || (buyEl && hidden(buyEl)) ? 'soldout' : !items.length ? 'soldout' : hasOpt && items.length > 1 ? 'option' : 'ok';
+    return {pno: pno, code: code, name: name, state: state, items: items, has_option: !!hasOpt, min_qty: parseInt(jsVar(html, 'product_min'), 10) || null};
+  }
+  async function readDetail(pno){
+    try { var r = await fetch(BASE + '/product/detail.html?product_no=' + pno, {credentials: 'include', cache: 'no-store'}); if (r.status === 403 || r.status === 429) return 'stop';
+      if (r.status === 404) return {pno: pno, state: 'gone'}; return parseDetail(pno, await r.text(), r.url); } catch(e) { return undefined; }
+  }
+  function kw(name){ var t = String(name).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').trim().split(/\s+/)[0] || ''; return t; }
+  function compact(s){ return String(s || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|\d+(\.\d+)?\s*(ml|l)\b/g, '').replace(/[^0-9a-z가-힣]/g, ''); }
+  async function searchMall(q){
+    try { var r = await fetch(BASE + '/product/search.html?keyword=' + encodeURIComponent(q), {credentials: 'include', cache: 'no-store'}); if (!r.ok) return [];
+      var doc = new DOMParser().parseFromString(await r.text(), 'text/html'), out = [];
+      [].forEach.call(doc.querySelectorAll('[id^="anchorBoxId_"]'), function(el){ var n = el.querySelector('.name, .prdName, .description .name'), im = el.querySelector('img[alt]');
+        out.push({pno: +el.id.replace('anchorBoxId_', ''), name: ((n && n.textContent) || (im && im.alt) || '').replace(/^\s*상품명\s*:\s*/, '').trim()}); });
+      return out.filter(function(x){ return x.pno > 0; });
+    } catch(e) { return []; }
+  }
+  async function liveCheck(){
+    try { if (Date.now() - (+localStorage.getItem(LIVE) || 0) < LIVE_GAP) return; localStorage.setItem(LIVE, String(Date.now())); } catch(e) { return; }
+    if ((await serverLogin()) !== true) { try { localStorage.removeItem(LIVE); } catch(e) {} return; }
+    var w; try { w = await rpc('event_mall_watch', {}); } catch(e) { return; }
+    var rows = [], found = [], seen = {};
+    for (var i = 0; i < (w.check || []).length; i++) { var d = await readDetail(w.check[i]); if (d === 'stop' || d === null) return; if (d) { rows.push(d); seen[d.pno] = 1; } await sleep(LIVE_STEP); }
+    for (var j = 0; j < (w.search || []).length && found.length < 100; j++) {
+      var q = w.search[j], k = kw(q), core = compact(q), dg = core.replace(/\D/g, ''); if (!k) continue;
+      var res = await searchMall(k); if (!res.length && /^더/.test(k)) res = await searchMall(k.slice(1)); await sleep(LIVE_STEP);
+      var hit = res.filter(function(x){ var c = compact(x.name); return !seen[x.pno] && c.replace(/\D/g, '') === dg && (c.indexOf(core.replace(/^더/, '')) >= 0 || core.indexOf(c) >= 0); }).slice(0, 3);
+      for (var h = 0; h < hit.length; h++) { var dd = await readDetail(hit[h].pno); if (dd === 'stop' || dd === null) return; if (dd) { dd.q = q; found.push(dd); seen[dd.pno] = 1; } await sleep(LIVE_STEP); }
+    }
+    try { await rpc('event_mall_live_report', {p_rows: rows, p_found: found}); } catch(e) {}
+  }
+  window.__gwLive = {parseDetail: parseDetail, compact: compact, kw: kw, run: liveCheck};
   window.__gwCartTest = {findTok: findTok, get: get, put: put, run: run};
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  function start(){ run(); if (!onLogin && !get() && !window.__gwNoLive) setTimeout(function(){ liveCheck(); }, 8000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
