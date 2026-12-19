@@ -23,7 +23,7 @@
         try { rows = (await RPC('gw_prod_photos', { p_names: part })) || [] } catch (e) { rows = null }
         if (rows === null) continue; // 서버 오류면 기억하지 않음(다음에 다시)
         part.forEach(n => { CACHE[n] = null });
-        rows.forEach(r => { if (r && r.n && r.file) CACHE[r.n] = { code: r.code, name: r.name, url: fileUrl(r.file) } });
+        rows.forEach(r => { if (r && r.n && (r.url || r.file)) CACHE[r.n] = { code: r.code, name: r.name, url: r.url || fileUrl(r.file), asset: !!r.url } }); // url = 정리본(공식 원본 정리) 우선
       }
     }
     const out = {};
@@ -42,7 +42,7 @@
 .pp-x{min-width:var(--touch,44px);min-height:var(--touch,44px);border:none;background:transparent;color:var(--text-secondary);border-radius:var(--r-full);cursor:pointer;font:var(--t-body1)}
 .pp-x:hover{background:var(--bg-subtle)}.pp-x:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .pp-bd{padding:var(--s-4);overflow:auto}
-.pp-img{display:block;width:100%;max-height:min(64vh,520px);object-fit:contain;background:var(--bg-subtle);border-radius:var(--r-lg)}
+.pp-img{display:block;max-width:100%;max-height:min(64vh,520px);width:auto;height:auto;margin:0 auto;object-fit:contain;background:var(--bg-subtle);border-radius:var(--r-lg)}
 .pp-none{display:flex;align-items:center;justify-content:center;text-align:center;min-height:200px;background:var(--bg-subtle);border-radius:var(--r-lg);color:var(--text-secondary);font:var(--t-body2);padding:var(--s-5);word-break:keep-all}
 .pp-ft{margin:var(--s-3) 0 0;color:var(--text-secondary);font:var(--t-body3);word-break:keep-all}
 [data-pp]{cursor:zoom-in}[data-pp]:hover{text-decoration:underline;text-underline-offset:3px}
@@ -69,12 +69,14 @@ img[data-pp]:hover{text-decoration:none;outline:2px solid var(--brand-line);outl
     const got = await find(keys);
     const hit = keys.map(k => got[k]).find(Boolean);
     if (!box) return;
-    if (hit) { show(hit.url, '상품 목록 사진 · ' + esc(hit.name || '') + (hit.code ? ' (' + esc(hit.code) + ')' : '')); return }
+    if (hit) { show(hit.url, (hit.asset ? '정리된 상품 사진 · ' : '상품 목록 사진 · ') + esc(hit.name || '') + (hit.code ? ' (' + esc(hit.code) + ')' : '')); return }
     // 상품 목록에 사진 파일이 없으면 고래몰 상품 페이지 대표 사진(12-17 수집, gw_prod_info)
     let P = null; try { P = RPC ? await RPC('gw_prod_info', { p_code: opt.code || null, p_name: name }) : null } catch (e) { P = null }
     if (!box) return;
+    const au = P && /^https:\/\/jvzegpgnuolevutfgirt\.supabase\.co\/storage\/v1\/object\/public\//.test(String(P.img || '')) ? P.img : '';
     const mu = P && Array.isArray(P.imgs) ? P.imgs.find(u => /^https:\/\/(www\.)?whalebeermall\.com\/(web|file)\//.test(String(u || ''))) : '';
-    if (mu) show(mu, '고래몰 상품 사진 · ' + esc(P.name || '') + (P.pno ? ' (고래몰 ' + esc(P.pno) + ')' : ''));
+    if (au) show(au, '정리된 상품 사진 · ' + esc(P.name || ''));
+    else if (mu) show(mu, '고래몰 상품 사진 · ' + esc(P.name || '') + (P.pno ? ' (고래몰 ' + esc(P.pno) + ')' : ''));
     else paint(name, `<div class="pp-none">이 상품의 사진을 아직 찾지 못했어요.<br>상품 목록에 사진이 올라오면 여기서도 보여요.</div>`);
   }
   // 누를 때: data-pp 가 붙은 글자·사진 (줄 전체를 누르는 동작보다 먼저)

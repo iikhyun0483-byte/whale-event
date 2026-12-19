@@ -2094,18 +2094,22 @@ function prodDescH(P){if(!P)return `<p class="pdesc-none" style="margin:0 0 var(
    ${P.desc?`<p style="margin:0 0 var(--s-3);white-space:pre-line;line-height:1.6">${esc(P.desc)}</p>`:''}
    ${sp.length?kv(sp.map(([k,v])=>[k,String(v)])):''}
    ${di.length?`<div style="display:grid;gap:var(--s-2);margin-top:var(--s-3)">${di.map(u=>`<img loading="lazy" src="${esc(u)}" alt="${esc(P.name||'')} 설명 사진" style="display:block;width:100%;border-radius:var(--r-md)">`).join('')}</div>`:''}
-   <p style="margin:var(--s-3) 0 0;color:var(--text-secondary)"><small>출처: ${P.src==='mall'?'고래몰 상품 페이지':'상품 목록(고래몰 상세)'}${P.pno?` (상품 번호 ${esc(P.pno)})`:''}${P.name?` · 기준 상품: ${esc(P.name)}`:''}</small></p></section>`}
+   <p style="margin:var(--s-3) 0 0;color:var(--text-secondary)"><small>출처: ${P.desc_src?`제조사·수입사 공식 자료 <a href="${esc(P.desc_src)}" target="_blank" rel="noopener">${esc((()=>{try{return new URL(P.desc_src).hostname.replace(/^www\./,'')}catch{return '링크'}})())}</a>`:P.src==='mall'?'고래몰 상품 페이지':'상품 목록(고래몰 상세)'}${P.pno&&!P.desc_src?` (상품 번호 ${esc(P.pno)})`:''}${P.name&&!P.asset?` · 기준 상품: ${esc(P.name)}`:''}</small></p></section>`}
+// 사진 창: 작은 사진은 억지로 키우지 않는다(뿌옇게 보임). 가로 최대 100%, 세로 최대 300px, 가운데
+const PIMG=(u,name,extra)=>`<div style="display:flex;justify-content:center;background:var(--bg-subtle);border-radius:var(--r-lg);padding:var(--s-3)"><img src="${esc(u)}" alt="${esc(name)}" ${extra||''} style="display:block;max-width:100%;max-height:300px;width:auto;height:auto;object-fit:contain"></div>`;
+const SRCH=(u,label)=>{if(!u)return '';let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch{return ''}return `<p style="margin:var(--s-2) 0 0;color:var(--text-secondary)"><small>${esc(label)}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a></small></p>`};
 async function openProd(name,i){i=i||{};const box=`<div id="prodPh" style="margin-bottom:var(--s-5)"><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div></div>`;
   const dr=drawer(name,box+'<div class="skeleton" style="height:120px;border-radius:var(--r-lg)"></div>');
-  let pu=PPOK(i.img)?i.img:'';if(!pu&&i.code){await photoLoad();pu=photoUrl(i.code)}
-  if(!pu&&window.ProdPhoto){const g=await ProdPhoto.find([name]).catch(()=>({}));pu=(g[name]||{}).url||''}
-  const phH=pu?`<img src="${esc(pu)}" alt="${esc(name)}" ${PPA(name,{img:pu})} style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg-subtle);border-radius:var(--r-lg)">`:`<p style="margin:0;padding:var(--s-4);background:var(--bg-subtle);border-radius:var(--r-lg);color:var(--text-secondary)">이 상품의 사진을 아직 찾지 못했어요. 상품 목록에 사진이 올라오면 여기서도 보여요.</p>`;
-  {const ph=dr.querySelector('#prodPh');if(ph)ph.innerHTML=phH}
+  // 2026-12-19 사진 순서: 정리본(공식 원본, gw_prod_assets) → 행사 파일 사진 → 상품 목록 사진 → 이름으로 찾은 사진 → 고래몰 대표 사진
   const [M,PI]=await Promise.all([mallLoad(),rpc('gw_prod_info',{p_code:i.code||null,p_name:name}).catch(()=>null)]);if(!SUP){try{await supLoad()}catch{}}
+  let pu=PI&&PPOK(PI.img)?PI.img:'';if(!pu&&PPOK(i.img))pu=i.img;if(!pu&&i.code){await photoLoad();pu=photoUrl(i.code)}
+  if(!pu&&window.ProdPhoto){const g=await ProdPhoto.find([name]).catch(()=>({}));pu=(g[name]||{}).url||''}
+  const phH=pu?PIMG(pu,name,PPA(name,{img:pu}))+(PI&&PI.img&&PI.img===pu?SRCH(PI.img_src,'사진 출처'):''):`<p style="margin:0;padding:var(--s-4);background:var(--bg-subtle);border-radius:var(--r-lg);color:var(--text-secondary)">이 상품의 사진을 아직 찾지 못했어요. 상품 목록에 사진이 올라오면 여기서도 보여요.</p>`;
+  {const ph=dr.querySelector('#prodPh');if(ph)ph.innerHTML=phH}
   const k=pkey(name),p=SUP&&SUP.PR.find(x=>x.k===k),f=mallFind(M.I,name),sup=(p&&p.sup)||(f&&f.sup)||'',how=p&&p.how||(f?'고래몰 공급사 (자동)':'');
   const mc=f?f.by.replace(/^브랜드 /,''):mcore(name),sim=M.rows.filter(r=>{const c=mcore(r.name);return c&&(c===mcore(name)||c.startsWith(mc))}).slice(0,8);
   const mons=SUP?[...SUP.MS,SUP.cur]:[];
-  const mi=!pu&&PI&&Array.isArray(PI.imgs)?PI.imgs.find(MALLIMG):'',phH2=mi?`<img src="${esc(mi)}" alt="${esc(name)}" style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg-subtle);border-radius:var(--r-lg)">`:phH;
+  const mi=!pu&&PI&&Array.isArray(PI.imgs)?PI.imgs.find(MALLIMG):'',phH2=mi?PIMG(mi,name):phH;
   const html=`<div style="margin-bottom:var(--s-5)">${phH2}</div>${prodDescH(PI)}${kv([['상품 코드',i.code],['종류',i.cat?(CATN[i.cat]||i.cat):(p?GL(p.group):'')],['용량',i.ml?fmt(i.ml)+'ml':''],['제조사',i.maker],['판매 단위',(i.skus||[]).map(s=>s.unit+(s.pack>1?'×'+s.pack:'')).join(', ')],['수입사',sup?`<b>${esc(sup)}</b> <small>${esc(how)}</small>`:'아직 정하지 않았어요',1],['POS',p?[...p.src].map(s=>s==='KIWOOM'?'키움':'오케이').join('·'):'']])}
    <h3 class="h" style="margin-top:var(--s-6)">월별 판매수량</h3>${p?`<div class="tbl"><table><tbody>${mons.map(m=>`<tr><td>${m.slice(2).replace('-','.')}${m===SUP.cur?' <small>(일부)</small>':''}</td><td class="r"><b>${fmt(mv(p,m,'q'))}</b>개</td><td class="r"><small>${eok(mv(p,m,'v'))}원</small></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--text-secondary)">POS 판매 기록을 찾지 못했어요. POS에 다른 이름으로 등록돼 있을 수 있어요.</p>'}
    ${sim.length?`<h3 class="h" style="margin-top:var(--s-6)">고래몰 등록 상품</h3><div class="rows">${sim.map(r=>`<div class="row" style="padding-left:0"><div class="body"><b style="font-weight:500;white-space:normal" ${PPA(r.name)}>${esc(r.name)}</b><span>${esc(r.code)} · ${esc(r.supplier)}</span></div></div>`).join('')}</div>`:''}`;
@@ -2139,8 +2143,9 @@ OPEN.hist=ds=>{const x=reqItems().find(i=>i.k===ds.k);if(!x)return;
    `<a class="btn secondary" style="flex:1" href="${x.link}">${x.msgCh?'원래 메시지 보기':x.src==='고주에 의견'?'의견 화면 보기':x.src==='질문'?'질문 화면 보기':'원래 화면 보기'}</a>${x.tid?`<button type="button" class="btn ghost" data-ot="${x.tid}">할 일 보기</button>`:''}`);
   const ot=document.querySelector('[data-ot]');if(ot)ot.onclick=()=>{const id=ot.dataset.ot;closeDrawer(true);openTask(id)}};
 // ── 상품 사진 (Supabase 사진함 catalog-photos) ──
-let PHOTO=null;async function photoLoad(){if(!PHOTO){try{const n=await rpc('gw_photo_names');PHOTO={};for(const f of n||[]){const c=f.replace(/\.[a-z]+$/i,'').replace(/_back$/,'');if(!PHOTO[c])PHOTO[c]=f}}catch{PHOTO={}}}return PHOTO}
-const photoUrl=code=>PHOTO&&PHOTO[code]?SB+'/storage/v1/object/public/catalog-photos/'+encodeURIComponent(PHOTO[code]):'';
+let PHOTO=null,ASSET={};async function photoLoad(){if(!PHOTO){const [n,a]=await Promise.all([rpc('gw_photo_names').catch(()=>[]),rpc('gw_prod_asset_map').catch(()=>({}))]);PHOTO={};for(const f of n||[]){const c=f.replace(/\.[a-z]+$/i,'').replace(/_back$/,'');if(!PHOTO[c])PHOTO[c]=f}ASSET=a&&typeof a==='object'?a:{}}return PHOTO}
+// 2026-12-19 정리본 사진(gw_prod_assets, 공식 원본을 흰 배경으로 정리)이 있으면 그것부터, 없으면 상품 목록 사진 파일
+const photoUrl=code=>ASSET[code]&&PPOK(ASSET[code])?ASSET[code]:(PHOTO&&PHOTO[code]?SB+'/storage/v1/object/public/catalog-photos/'+encodeURIComponent(PHOTO[code]):'');
 const thumb=(code,sz)=>{const u=photoUrl(code);if(!u&&code)mallThumbLater();return u?`<img src="${u}" alt="" loading="lazy" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:var(--r-sm);background:var(--bg-subtle);flex:none">`:`<span data-mthumb="${esc(code||'')}" data-sz="${sz}" style="width:${sz}px;height:${sz}px;border-radius:var(--r-sm);background:var(--bg-subtle);flex:none;display:inline-block"></span>`};
 // 상품 목록에 사진 파일이 없는 상품: 고래몰 상품 페이지의 대표 사진(gw_33 mall_imgs)으로 채움. 한 번 찾은 코드는 기억
 const MTH={};let mthT=0;function mallThumbLater(){clearTimeout(mthT);mthT=setTimeout(async()=>{for(const el of document.querySelectorAll('span[data-mthumb]')){const c=el.dataset.mthumb;if(!c)continue;
