@@ -2094,7 +2094,7 @@ function prodDescH(P){if(!P)return `<p class="pdesc-none" style="margin:0 0 var(
    ${P.desc?`<p style="margin:0 0 var(--s-3);white-space:pre-line;line-height:1.6">${esc(P.desc)}</p>`:''}
    ${sp.length?kv(sp.map(([k,v])=>[k,String(v)])):''}
    ${di.length?`<div style="display:grid;gap:var(--s-2);margin-top:var(--s-3)">${di.map(u=>`<img loading="lazy" src="${esc(u)}" alt="${esc(P.name||'')} 설명 사진" style="display:block;width:100%;border-radius:var(--r-md)">`).join('')}</div>`:''}
-   <p style="margin:var(--s-3) 0 0;color:var(--text-secondary)"><small>출처: 고래몰 상품 페이지${P.pno?` (상품 번호 ${esc(P.pno)})`:''}</small></p></section>`}
+   <p style="margin:var(--s-3) 0 0;color:var(--text-secondary)"><small>출처: ${P.src==='mall'?'고래몰 상품 페이지':'상품 목록(고래몰 상세)'}${P.pno?` (상품 번호 ${esc(P.pno)})`:''}${P.name?` · 기준 상품: ${esc(P.name)}`:''}</small></p></section>`}
 async function openProd(name,i){i=i||{};const box=`<div id="prodPh" style="margin-bottom:var(--s-5)"><div class="skeleton" style="height:200px;border-radius:var(--r-lg)"></div></div>`;
   const dr=drawer(name,box+'<div class="skeleton" style="height:120px;border-radius:var(--r-lg)"></div>');
   let pu=PPOK(i.img)?i.img:'';if(!pu&&i.code){await photoLoad();pu=photoUrl(i.code)}
