@@ -70,6 +70,7 @@
     }
     bar('행사 수량을 장바구니에 담는 중이에요…');
     var d; try { d = await rpc('event_mall_cart', {p_token: st.t}); } catch(e) { d = null; }
+    if (d && d.closed) { put(null); bar('이 행사는 ' + (d.end ? (+String(d.end).slice(5,7)) + '.' + (+String(d.end).slice(8,10)) + '에 ' : '') + '끝나서 고래몰 장바구니에 담지 않아요. 문의는 본사로 해 주세요.', 'warn'); return; }
     if (!d || !d.ok) { put(null); bar('주문 정보를 찾지 못했어요. 주문 모으기 링크에서 다시 눌러 주세요.', 'warn'); return; }
     var items = (d.items || []).filter(function(i){ return i.product_no > 0 && i.quantity > 0 && /^P.{11}$/.test(i.variants_code); });
     if (!items.length) { put(null); bar('고래몰에 담을 "' + esc(d.label || '바로 주문') + '" 품목이 없어요.', 'warn'); return; }

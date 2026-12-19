@@ -29,6 +29,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;b
 .whol{display:grid;gap:0}.whor{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #E7E5E1}.whor:first-child{border-top:0}.whor b{display:block;font-size:16px}.whor small{display:block;font-size:13px;color:#5A6474}.whor .mst{margin:0;white-space:nowrap}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.miss span{font-size:13px;padding:6px 10px;border-radius:8px;background:#F2F4F7}em.warn{font-style:normal;font-weight:700;color:#B4541A}
 .row2{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:12px}.row2 .info{margin-bottom:8px}.row2 .duo{flex-basis:100%}.pimg{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#F5F4EF;flex:none}.duo{display:flex;gap:10px;flex-wrap:wrap}.duo>div{flex:1;min-width:150px}.duo small{display:block;font-size:13px;font-weight:700;color:#4A5568;margin-bottom:4px}.duo small i{font-style:normal;font-weight:500;color:#5A6474}
+.endtag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px;background:#E5F5EC;color:#14532D}.endtag.off{background:#FDECEC;color:#8A1C1C}
 .malltag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#F0EFEC;color:#4A4946;margin-top:4px}
 .mallbtn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:12px;background:#1F1E1D;color:#fff;font-size:17px;font-weight:800;text-decoration:none;margin-top:12px}
 .mst{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}.mst.done{background:#E5F5EC;color:#14532D}.mst.cart{background:#FFF1E0;color:#7A3E00}.mst.none{background:#F0EFEC;color:#4A4946}
@@ -63,6 +64,15 @@ const pimg=i=>/^https:\/\/jvzegpgnuolevutfgirt\.supabase\.co\/storage\/v1\/objec
 const TWO=()=>E&&E.qty_mode==='two',MALL=()=>E&&E.mall_order===true,NEW=()=>TWO()||MALL();
 // 2026-12-15 행사마다 안내문·참고 링크·칸 이름·수량 설명(본사가 넣은 값이 있을 때만)
 const IN=()=>(E&&E.intro&&typeof E.intro==='object')?E.intro:{},L1=()=>(IN().labels&&IN().labels.init)||'바로 주문',L2=()=>(IN().labels&&IN().labels.est)||'추가 예정',TOT=()=>IN().totals===true,GRID=()=>TWO()||!!IN().labels; // 2026-12-16 1칸이어도 본사가 칸 이름을 넣었으면 같은 모양(이름·합계)으로 보인다
+// 2026-12-19 본사 요청: 행사 기간이 끝나면 주문 막기. 주문 마감일(E.end) = 행사 끝나는 날·접수 마감일 중 빠른 날(서버 event_end)
+const md2=d=>d?(+String(d).slice(5,7))+'.'+(+String(d).slice(8,10)):'';
+const dLeft=()=>E&&E.end?Math.round((new Date(E.end)-new Date(E.today||new Date().toISOString().slice(0,10)))/864e5):null;
+const endTag=()=>{if(!E||!E.end)return '';if(E.ended)return `<span class="endtag off">행사 종료 · ${md2(E.end)}까지였어요</span>`;const n=dLeft();return `<span class="endtag">${md2(E.end)}까지 주문 · ${n<=0?'오늘 마감':'D-'+n}</span>`};
+function endHtml(){return `<div class="sec" id="endset"><h2>주문 받는 기간</h2><p style="margin:0 0 8px">${endTag()||'<span class="endtag">끝나는 날이 없어요 · 계속 받는 중</span>'}</p>
+  <div class="duo"><div><small><label for="dlIn" style="margin:0">접수 마감일</label></small><input type="date" id="dlIn" value="${esc(E.deadline||'')}"></div><div><small><label for="peIn" style="margin:0">행사 끝나는 날</label></small><input type="date" id="peIn" value="${esc(E.period_end||'')}"></div></div>
+  <button class="btn2" id="endsave" onclick="endSave(this)">기간 저장</button>
+  <p class="note" style="margin-top:8px">둘 중 빠른 날이 지나면(한국 시간 자정) 점주 주문과 고래몰 담기가 자동으로 막히고, 점주 화면에 "행사 종료"가 떠요. 날짜를 뒤로 바꾸면 다시 열려요.</p></div>`}
+async function endSave(b){b.disabled=true;b.textContent='저장 중…';await mallSet({deadline:$('#dlIn').value,period_end:$('#peIn').value});const e=$('#endsave');if(e&&e.disabled){e.disabled=false;e.textContent='기간 저장'}}
 const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||''))?String(u):'';
 function introHtml(){const I=IN(),ln=Array.isArray(I.lines)?I.lines:[],lk=(Array.isArray(I.links)?I.links:[]).filter(x=>x&&safeUrl(x.u));if(!ln.length&&!lk.length)return '';
   return `<div class="sec intro">${ln.map(t=>`<p>${esc(t)}</p>`).join('')}${lk.length?`<div class="notes">${lk.map(x=>`<a class="notebtn" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener">${esc(x.t||'참고 자료')}</a>`).join('')}</div>`:''}</div>`}
@@ -81,7 +91,7 @@ async function boot(){
 let HQDIRTY=false;
 function total(){let q_=0,a=0,l=0,e=0;for(const it of E.items){const n=qty[it.id]||0,m=TWO()?(est[it.id]||0):0;if(n>0){q_+=n;a+=n*it.price}if(n>0||m>0)l++;e+=m}return{q:q_,a,l,e}}
 function draw(){
-  const t=total(),dl=E.deadline?` · ${+E.deadline.slice(5,7)}.${+E.deadline.slice(8,10)}까지 보내 주세요`:'';
+  const t=total(),dl=E.end&&!E.ended?` · ${md2(E.end)}까지 보내 주세요${(n=>n<=0?' (오늘 마감)':' (D-'+n+')')(dLeft())}`:'';
   if(state==='done'){
     const store=curStore();
     if(NEW())return drawDone2(store,t);
@@ -89,8 +99,8 @@ function draw(){
     <div class="sec"><div class="msg ok" style="margin:0 0 12px">본사에 바로 전달됐어요. 수량을 바꾸려면 아래 버튼을 누르고 다시 보내면 마지막 수량으로 바뀌어요.</div>
     <table><tr><th>품목</th><th>수량</th><th>금액</th></tr>${E.items.filter(i=>qty[i.id]>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml</td><td>${qty[i.id]}병</td><td>${won(qty[i.id]*i.price)}</td></tr>`).join('')}</table>
     ${opinion?`<p class="order-opinion"><b>남긴 의견</b>${esc(opinion)}</p>`:''}<button class="btn2" onclick="state='idle';draw()">수량 고치기</button></div>`;return}
-  $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)}</h1><p>${E.period?'행사 기간 '+esc(E.period)+dl:String(dl).replace(/^\s*·\s*/,'')}</p></div>
-  ${E.open?'':'<div class="sec keep"><div class="msg warn" style="margin:0">'+(E.locked?'마감일이 지나 접수가 끝났어요. 수량을 바꾸려면 본사에 문의해 주세요.':'접수가 끝났어요. 수량을 바꾸려면 본사에 문의해 주세요.')+'</div></div><style>#app>.sec:not(.keep),#bar{display:none!important}</style>'}
+  $('#app').innerHTML=`<div class="head"><h1>${esc(E.title)}</h1><p>${E.period?'행사 기간 '+esc(E.period)+dl:String(dl).replace(/^\s*·\s*/,'')}</p>${E.ended?`<p style="margin-top:6px">${endTag()}</p>`:''}</div>
+  ${E.open?'':'<div class="sec keep"><div class="msg warn" style="margin:0">'+(E.ended?'행사 기간이 끝났어요('+md2(E.end)+'까지). 이제 주문하거나 고래몰 장바구니에 담을 수 없어요. 문의는 본사로 해 주세요.':E.locked?'마감일이 지나 접수가 끝났어요. 수량을 바꾸려면 본사에 문의해 주세요.':'접수가 끝났어요. 수량을 바꾸려면 본사에 문의해 주세요.')+'</div></div><style>#app>.sec:not(.keep),#bar{display:none!important}</style>'}
   ${introHtml()}
   <div class="sec"><label for="st">매장</label><select id="st" onchange="pick(this.value)"><option value="">매장을 골라 주세요</option>${E.stores.map(s=>`<option value="${esc(s)}">${esc(s.replace(/^고래맥주창고\s*/,''))}</option>`).join('')}<option value="__o">목록에 없는 매장(직접 적기)</option></select>
   <input class="f" id="so" placeholder="예: 고래맥주창고 ○○점" maxlength="40" style="display:none;margin-top:8px" aria-label="매장 이름">
@@ -166,6 +176,7 @@ async function hq(){if(NEW())return hq2();let d;try{d=await rpc(OPINIONS?'event_
   <div class="sec"><h2>안 보낸 매장 ${miss.length}곳</h2>${miss.length?`<p class="note">전체 ${E.stores.length}곳 중 ${sentN}곳이 보냈어요.</p><p class="miss">${miss.map(m=>`<span>${esc(m.replace(/^고래맥주창고\s*/,''))}</span>`).join('')}</p>`:'<p class="note">목록의 매장이 모두 보냈어요.</p>'}</div>
   <div class="sec"><h2>품목별</h2>${by.some(i=>i.n>0)?`<div class="scroll"><table><tr><th>품목 · 주문한 매장</th><th>수량</th><th>금액</th></tr>${by.filter(i=>i.n>0).map(i=>`<tr><td>${esc(i.name)} ${i.ml||''}ml<span class="who">${O.filter(o=>(o.lines[i.id]||0)>0).map(o=>esc(o.store.replace(/^고래맥주창고\s*/,''))+' '+o.lines[i.id]).join(' · ')}</span></td><td>${i.n}</td><td>${won(i.amount)}</td></tr>`).join('')}</table></div>`:''}<p class="note">주문이 없는 품목 ${by.filter(i=>i.n===0).length}개는 숨겼어요. 엑셀에는 모든 품목이 매장별 칸으로 나와요.</p></div>`;
   $('#app').insertAdjacentHTML('beforeend',`<div class="sec"><h2>고래몰 담기</h2><p class="note">켜면 점주 화면이 <b>바로 주문 · 추가 예정</b> 두 칸으로 바뀌고, 보낸 뒤 "고래몰에서 바로 주문하기" 버튼이 생겨요. 상품은 이름으로 고래몰 상품에 자동 연결돼요.</p><button class="btn2" id="mallon" onclick="mallOn(this)">고래몰 담기 켜기</button></div>`);
+  $('#app').insertAdjacentHTML('beforeend',endHtml());
   $('#app').insertAdjacentHTML('beforeend',colsHtml(TWO()));
   window.__hq={by,O}}
 async function mallOn(b){b.disabled=true;b.textContent='켜는 중…';try{const r=await rpc('event_mall_setup',{p_slug:SLUG,p_token:HQ,p:{qty_mode:'two',mall_order:true}});if(!r||!r.ok)throw 0;await rpc('event_mall_automatch',{p_slug:SLUG,p_token:HQ});E=await rpc('event_get',{p_slug:SLUG});await hq()}catch(e){b.disabled=false;b.textContent='켜지 못했어요. 다시 눌러 주세요'}}
@@ -197,6 +208,7 @@ async function hq2(){let d;try{d=await rpc('event_hq_v2',{p_slug:SLUG,p_token:HQ
   <div class="sec"><h2>안 보낸 매장 ${miss.length}곳</h2>${miss.length?`<p class="miss">${miss.map(m=>`<span>${esc(m.replace(/^고래맥주창고\s*/,''))}</span>`).join('')}</p>`:'<p class="note">목록의 매장이 모두 보냈어요.</p>'}</div>
   ${HT?`<div class="sec"><h2>품목별</h2><div class="scroll"><table class="num"><tr><th>품목</th><th>${esc(L1())}</th><th>초기 금액</th><th>${esc(L2())}</th><th>예상 금액</th><th>광고선전비</th></tr>${by.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.n}</td><td>${won(i.n*i.price)}</td><td>${i.m}</td><td>${won(i.m*i.price)}</td><td>${won((i.n+i.m)*(+i.ad||0))}</td></tr>`).join('')}<tr class="tot"><td>합계</td><td>${tq}</td><td>${won(ta)}</td><td>${te}</td><td>${won(tea)}</td><td>${won(tad)}</td></tr></table></div></div><div class="sec" id="mx"><h2>매장 × 품목</h2><p class="note">칸마다 ${esc(L1())} / ${esc(L2())} 병 수예요. 안 보낸 매장은 회색이에요.</p><div class="scroll"><table class="num mx"><tr><th>매장</th><th>점주</th><th>보낸 시각</th>${IT.map(i=>`<th>${esc(i.name)}</th>`).join('')}<th>초기 금액</th><th>예상 금액</th><th>광고선전비</th><th>의견</th></tr>${[...new Set([...(E.stores||[]).map(x=>x.trim()),...O.map(o=>o.store.trim())])].map(st=>{const o=O.find(x=>x.store.trim()===st);if(!o)return `<tr class="off"><td>${esc(st.replace(/^고래맥주창고\s*/,''))}</td><td colspan="${IT.length+6}">안 보냄</td></tr>`;const ea=IT.reduce((s,i)=>s+(o.est[i.id]||0)*i.price,0),ad=IT.reduce((s,i)=>s+((o.lines[i.id]||0)+(o.est[i.id]||0))*(+i.ad||0),0);return `<tr><td>${esc(st.replace(/^고래맥주창고\s*/,''))}</td><td>${esc(o.name)}</td><td>${fmtT(o.at)}</td>${IT.map(i=>`<td>${o.lines[i.id]||0} / ${o.est[i.id]||0}</td>`).join('')}<td>${won(o.amt)}</td><td>${won(ea)}</td><td>${won(ad)}</td><td class="op">${esc(o.opinion||'')}</td></tr>`}).join('')}</table></div></div>`:`<div class="sec"><h2>품목별</h2><div class="scroll"><table><tr><th>품목</th><th>바로 주문</th>${two?'<th>추가 예정</th>':''}<th>금액</th></tr>${by.filter(i=>i.n||i.m).map(i=>`<tr><td>${esc(i.name)}</td><td>${i.n}</td>${two?`<td>${i.m}</td>`:''}<td>${won(i.n*i.price)}</td></tr>`).join('')}</table></div></div>`}
   ${colsHtml(twoMode)}
+  ${endHtml()}
   <div class="sec" id="msetup"><h2>고래몰 담기 설정</h2>
   <label class="tog"><input type="checkbox" id="tgTwo" ${twoMode?'checked':''} onchange="mallSet({qty_mode:this.checked?'two':'one'})">점주 화면에 바로 주문·추가 예정 두 칸</label>
   <label class="tog"><input type="checkbox" id="tgMall" ${d.mall_order?'checked':''} onchange="mallSet({mall_order:this.checked})">보낸 뒤 고래몰 장바구니 담기 버튼</label>
