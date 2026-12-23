@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>고주에 이동 중…</title>
+<script>
+var p = location.pathname.replace(/^\/whale-event\/?/, '/');
+location.replace('https://gojue.pages.dev' + p + location.search + location.hash);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://gojue.pages.dev/price-stock"></noscript>
+<p style="font:15px/1.6 system-ui;text-align:center;margin-top:20vh;color:#334155">새 주소로 이동 중입니다… <a id="go" href="https://gojue.pages.dev/price-stock">바로 열기</a></p>
+<script>document.getElementById('go').href='https://gojue.pages.dev'+(location.pathname.replace(/^\/whale-event\/?/, '/'))+location.search+location.hash;</script>
+</html>
